@@ -12,7 +12,7 @@ else if(s.indexOf("https://friendbot.stellar.org")===0){u="/api/friendbot"+s.sli
 <!-- Single live version: bump liqward-build (and BUILD_ID in the script + footer stamp) on every deploy.
      Open tabs compare this stamp against the live page and offer a reload when a newer build is live,
      so nobody — user, judge or agent — stays stuck reviewing an old copy. -->
-<meta name="liqward-build" content="2026-12-27.0300-ist">
+<meta name="liqward-build" content="2026-12-27.0256-ist">
 <script>try{var _t=localStorage.getItem("liqward-theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -498,10 +498,11 @@ details:not([open])>*:not(summary){display:none!important}
     <h1>A Blend position,<br><span class="grad">rescued before liquidation.</span></h1>
     <p class="lede">A Soroban guardian contract holds a Blend position and a USDC reserve. When the contract-computed health factor (real Blend position + fresh oracle prices, checked on-chain) drops below 1.25, anyone can trigger a rescue and it repays toward the 1.35 target — restoring it fully only when the needed amount fits inside the reserve, floor and caps — otherwise the rescue rejects with no partial spend (the caller bounty can shrink to fit remaining room; the repay itself never shrinks) — before liquidation at 1.0. Testnet only, and every rescue below is a transaction you can open and check. <strong>No always-on keeper is running</strong> — the rescue is permissionless: anyone may call <span class="mono">rescue(caller)</span> when HF is below trigger, and the contract itself checks every gate on-chain.</p>
     <div class="cta">
-      <a class="btn primary pulse" href="#/dashboard">2-minute no-wallet route</a>
-      <a class="btn primary pulse" href="#/video">▶ Demo Video (2:02)</a>
-      <a class="btn ghost" href="#/proof">See the rescue proof</a>
+      <a class="btn primary pulse" href="#/dashboard">JUDGE: TRY IN 2 MINUTES</a>
+      <a class="btn primary pulse" href="#/video">▶ WATCH DEMO</a>
+      <a class="btn ghost" href="#/proof">VERIFY ON-CHAIN</a>
     </div>
+    <p class="mut small" style="margin-top:12px"><strong>The 2–3 minute story:</strong> a Blend position slides toward liquidation (problem) → drag the price and watch the rescue maths (simulation) → open the recorded rescue receipt, HF 1.1969 → 1.3501 (receipt) → see the contract refuse healthy/stale/underfunded calls with no funds moved (rejection) → compare honestly with Aegis and Parachute below (difference). No wallet needed for any of it; signing, if you choose it, is wallet-extension only — this site never asks for a secret key.</p>
     </div>
     <div class="hero-visual" aria-label="Live-style visual: health factor gauge, trigger and target">
       <canvas id="hero-canvas" width="640" height="460" aria-hidden="true"></canvas>
@@ -1212,20 +1213,10 @@ details:not([open])>*:not(summary){display:none!important}
             <span>I reviewed the contract, method, caller, network and fee estimate above, and I understand this signs <span class="mono">rescue(caller)</span> on Stellar testnet only.</span>
           </label>
 
-          <h3 style="margin:18px 0 0">2 · Sign — option A: Varial / Freighter wallet</h3>
+          <h3 style="margin:18px 0 0">2 · Sign — Varial / Freighter testnet wallet only</h3>
           <p class="mut small" style="margin-top:8px">The wallet must be on Testnet and hold the caller address above. The network passphrase and address are re-checked immediately before signing, and the signed transaction is re-verified against the allowlist before it is submitted. Your secret never touches this page.</p>
           <button class="btn primary" id="sr-sign-freighter" type="button" style="margin-top:10px" disabled>Sign with wallet &amp; submit</button>
-
-          <h3 style="margin:18px 0 0">2 · Sign — option B: generated testnet account secret</h3>
-          <p class="mut small" style="margin-top:8px">Only for the throwaway account generated in step 1. The secret is read into memory, used once to sign, and cleared from this field immediately. It is never stored, logged or sent anywhere.</p>
-          <div class="note err" style="margin-top:10px"><strong>Never paste a mainnet secret key into any website — including this one.</strong> Testnet secret for the caller address above only. If the secret does not match the caller address, signing is refused.</div>
-          <label class="f" for="sr-secret">Testnet secret key (S..., memory only)</label>
-          <input type="password" id="sr-secret" placeholder="S... (cleared immediately after signing)" autocomplete="off" spellcheck="false"
-                 style="width:100%;min-height:46px;padding:11px 13px;border-radius:11px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit">
-          <div class="row" style="margin-top:12px">
-            <button class="btn primary" id="sr-sign-secret" type="button" disabled>Sign with secret &amp; submit</button>
-            <button class="btn ghost small" id="sr-clear-secret" type="button">Clear secret field</button>
-          </div>
+          <div class="note err" style="margin-top:14px"><strong>Never paste a secret key into any website — including this one.</strong> LiqWard has no secret-key entry field and will never ask for one. Signing happens only in your Varial/Freighter testnet wallet extension.</div>
         </div>
 
         <div id="sr-result" style="margin-top:14px" aria-live="polite"></div>
@@ -1240,7 +1231,7 @@ details:not([open])>*:not(summary){display:none!important}
       </div>
 
       <div class="note note-safety1"><strong>How we know it is testnet:</strong> a G-address looks identical on testnet and mainnet — the address alone proves nothing. This page is pinned to testnet by its endpoints (<span class="mono">friendbot.stellar.org</span>, <span class="mono">horizon-testnet.stellar.org</span>) and, for the wallet, by checking its network passphrase (<span class="mono">Test SDF Network ; September 2015</span>) before reading the address — if the passphrase cannot be read or does not match, the connection is blocked. Funding success is only shown after a real testnet receipt — a transaction hash confirmed on Horizon. If a live read is blocked by the network or browser, every error below offers a retry plus the raw Horizon response and explorer links, so you can verify outside this page.</div>
-      <div class="note warn note-safety2"><strong>Testnet only.</strong> Test XLM has no real value. Never paste a mainnet secret key into any website — including this one. Step 5 optionally accepts a generated <strong>testnet</strong> secret to sign the rescue — memory only, cleared the moment it is read, never stored or sent. Never paste a mainnet secret anywhere.</div>
+      <div class="note warn note-safety2"><strong>Testnet only.</strong> Test XLM has no real value. Never paste a mainnet secret key into any website — including this one. Step 5 signs only through a Varial/Freighter testnet wallet extension — there is no secret-key entry field on this site. Never paste a mainnet secret anywhere.</div>
     </div>
   </div>
 </section>
@@ -2930,22 +2921,18 @@ function srSetPhase(phase,label,pillClass){
 function srSyncButtons(){
   var confirm=srEl("sr-confirm"),ready=SR.phase==="review"&&!!SR.preparedTx
     &&confirm&&confirm.checked&&!SR.busy&&Date.now()<SR.expiresAt;
-  ["sr-sign-secret","sr-sign-freighter"].forEach(function(id){
+  ["sr-sign-freighter"].forEach(function(id){
     var b=srEl(id);if(b)b.disabled=!ready;});
   var prep=srEl("sr-prepare");
   if(prep)prep.disabled=SR.busy||SR.phase==="pending"||SR.phase==="unverified";
   var caller=srEl("sr-caller");
   if(caller)caller.disabled=SR.busy||SR.phase==="pending";
 }
-function srClearSecret(){
-  var f=srEl("sr-secret");if(f)f.value="";
-}
 function srInvalidate(reason){
   if(SR.timer){clearInterval(SR.timer);SR.timer=null;}
   SR.preparedTx=null;SR.preparedXdr="";SR.seq="";SR.feeStroops="";SR.expiresAt=0;
   var sign=srEl("sr-sign");if(sign)sign.hidden=true;
   var c=srEl("sr-confirm");if(c)c.checked=false;
-  srClearSecret();
   if(reason){var r=srEl("sr-review");
     if(r)r.innerHTML='<div class="note warn">'+esc(reason)+'</div>';}
   /* Only a review/preparing state falls back to idle — a terminal or
@@ -3158,29 +3145,6 @@ function srGuardSign(){
   if(!srEl("sr-confirm").checked)return "Tick the review confirmation first.";
   return null;
 }
-async function srSignWithSecret(){
-  var guard=srGuardSign();if(guard){srEl("sr-result").innerHTML='<div class="note warn">'+esc(guard)+"</div>";return;}
-  var field=srEl("sr-secret"),secret=field.value.replace(/\s+/g,"");
-  field.value=""; /* cleared from the DOM the moment it is read */
-  if(!/^S[A-Z2-7]{55}$/.test(secret)){
-    secret="";srEl("sr-result").innerHTML='<div class="note err"><strong>That is not a Stellar secret key</strong> (56 characters, starting with S). Nothing was signed.</div>';return;
-  }
-  SR.busy=true;srSyncButtons();
-  try{
-    var S=window.StellarSdk,kp=S.Keypair.fromSecret(secret);secret="";
-    if(kp.publicKey()!==SR.caller){
-      srEl("sr-result").innerHTML='<div class="note err"><strong>Secret does not match the caller address — signing refused.</strong> The prepared transaction is for <span class="addr">'+esc(SR.caller)+'</span>. Nothing was signed or submitted.</div>';
-      return;
-    }
-    srAssertAllowlist(S,SR.preparedTx,SR.caller);
-    SR.preparedTx.sign(kp);kp=null;
-    await srSubmit(S,SR.preparedTx);
-  }catch(e){
-    secret="";
-    srEl("sr-result").innerHTML='<div class="note err"><strong>Signing failed.</strong> '+esc(String(e&&e.message||e))+" Nothing was submitted from this attempt.</div>";
-    srInvalidate("Signing failed — re-run preflight before trying again (sequence/simulation may be stale).");
-  }finally{SR.busy=false;srSyncButtons();}
-}
 async function srSignWithFreighter(){
   var guard=srGuardSign();if(guard){srEl("sr-result").innerHTML='<div class="note warn">'+esc(guard)+"</div>";return;}
   SR.busy=true;srSyncButtons();
@@ -3192,7 +3156,7 @@ async function srSignWithFreighter(){
       throw new Error("Varial/Freighter connector with signTransaction is not available in this browser");
     function wErr(r){return r&&r.error?(typeof r.error==="string"?r.error:(r.error.message||"wallet error")):null;}
     var conn=await srWithTimeout(api.isConnected(),6000,"Wallet detection");
-    if(wErr(conn)||!conn.isConnected)throw new Error("wallet extension not detected — install/unlock it, or use option B");
+    if(wErr(conn)||!conn.isConnected)throw new Error("wallet extension not detected — install/unlock it, install/unlock the testnet wallet extension");
     var net=await srWithTimeout(api.getNetwork(),8000,"Wallet network check");
     var pass=net&&(net.networkPassphrase||net.passphrase);
     if(wErr(net)||pass!==SR_PASSPHRASE)
@@ -3362,9 +3326,7 @@ async function srReconcile(hash){
   });
   srEl("sr-confirm").addEventListener("change",srSyncButtons);
   srEl("sr-prepare").addEventListener("click",srPrepare);
-  srEl("sr-sign-secret").addEventListener("click",srSignWithSecret);
   srEl("sr-sign-freighter").addEventListener("click",srSignWithFreighter);
-  srEl("sr-clear-secret").addEventListener("click",srClearSecret);
   srEl("sr-reset").addEventListener("click",function(){
     if(SR.busy)return;
     if((SR.phase==="pending"||SR.phase==="unverified")&&SR.hash&&
@@ -3373,7 +3335,6 @@ async function srReconcile(hash){
     srEl("sr-review").innerHTML="";srEl("sr-result").innerHTML="";
     srSetPhase("idle","NOT PREPARED","sim");
   });
-  window.addEventListener("pagehide",srClearSecret);
   srSyncButtons();
 })();
 /* === TASKAB-JS-END === */
@@ -4144,7 +4105,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)poll
    tag and the footer stamp). An open tab periodically re-reads the live
    page's stamp; if a newer build is live it offers a reload, so no one
    keeps reviewing an old copy. Fails silently offline / in sandboxes. */
-var BUILD_ID="2026-12-27.0300-ist";
+var BUILD_ID="2026-12-27.0256-ist";
 var updateDismissed=false,updateShown=false,updateInFlight=false;
 function checkForUpdate(){
   if(document.hidden||updateDismissed||updateShown||updateInFlight)return;
