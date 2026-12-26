@@ -288,10 +288,10 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
       <span class="badge"><span class="dot"></span>Soroban contract deployed · Testnet</span>
     </div>
     <h1>A Blend position,<br><span class="grad">rescued before liquidation.</span></h1>
-    <p class="lede">A Soroban guardian contract holds a Blend position and a USDC reserve. When the health factor drops below 1.25, it repays just enough to restore 1.35 — before liquidation at 1.0. Testnet only, and every rescue below is a transaction you can open and check.</p>
+    <p class="lede">A Soroban guardian contract holds a Blend position and a USDC reserve. When the keeper-attested health factor drops below 1.25, it repays toward the 1.35 target — restoring it fully only when the needed amount fits inside the reserve and the 100 USDC on-chain cap — before liquidation at 1.0. Testnet only, and every rescue below is a transaction you can open and check.</p>
     <div class="cta">
       <a class="btn primary" href="#/testlab">Test it yourself — get test XLM</a>
-      <a class="btn ghost" href="#/proof">See the real rescue proof</a>
+      <a class="btn ghost" href="#/proof">See the rescue proof</a>
     </div>
   </div>
 
@@ -346,7 +346,7 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
 
   <div class="grid g3" style="margin-top:16px">
     <div class="card"><div class="step-num">1</div><h3>Monitor the health factor</h3><p class="mut small">The authorized keeper computes the position health factor from the Blend pool and oracle — trigger at <strong>1.25</strong>, well before the liquidation line at 1.0. No always-on hosted keeper runs in this build; the keeper is a script the team runs.</p></div>
-    <div class="card"><div class="step-num">2</div><h3>Compute the repay amount</h3><p class="mut small">The repay amount restores the target health factor <strong>1.35</strong> and is capped on-chain at 100 USDC per rescue, so the reserve is not spent in one event.</p></div>
+    <div class="card"><div class="step-num">2</div><h3>Compute the repay amount</h3><p class="mut small">The repay amount aims at the target health factor <strong>1.35</strong> and is capped on-chain at 100 USDC per rescue; if the cap or the reserve is too small, the health factor only recovers part of the way.</p></div>
     <div class="card"><div class="step-num">3</div><h3>Repay from the reserve</h3><p class="mut small">The authorized keeper calls the contract, which enforces the trigger, cap, reserve, cooldown and existing debt on-chain, then repays from its own reserve — debt reduced, collateral untouched.</p></div>
   </div>
 
@@ -367,7 +367,7 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
 <section class="page" data-page="dashboard">
   <div class="kicker">Dashboard</div>
   <h2>Health-factor simulator</h2>
-  <p class="lede">It opens at the real rescue moment — XLM at $0.42, health factor 1.197, exact repay 34.00 USDC. Drag the price and watch the trigger and repay change. <span class="pill sim">SIMPLIFIED DEMO</span> — uses the real Blend TestnetV2 reserve factors (XLM collateral factor 0.90, USDC liability factor 0.95) on the recorded 1,000 XLM / 300 USDC position; no real funds move here.</p>
+  <p class="lede">It opens at the recorded rescue moment — XLM at $0.42, health factor 1.197, exact repay 34.00 USDC. Drag the price and watch the trigger and repay change. <span class="pill sim">SIMPLIFIED DEMO</span> — uses the Blend TestnetV2 reserve factors (XLM collateral factor 0.90, USDC liability factor 0.95) on the recorded 1,000 XLM / 300 USDC position; no funds move here.</p>
 
   <div class="grid g2" style="margin-top:20px;align-items:start">
     <div class="card">
@@ -395,7 +395,7 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
       </div>
       <div class="card">
         <h3>How the exact repay is calculated</h3>
-        <p class="mut small">Blend health factor = (collateral value × <strong>0.90</strong> collateral factor) ÷ (debt ÷ <strong>0.95</strong> liability factor) — the real Blend TestnetV2 reserve factors for XLM and USDC. At $0.42: ($420 × 0.90) ÷ (300 ÷ 0.95) = $378 ÷ $315.79 = <strong>HF 1.197</strong>. Repay to target 1.35 = 300 − ($420 × 0.90 × 0.95 ÷ 1.35) = <strong>34.00 USDC</strong>, matching the real rescue. Simplified: one collateral, one debt, slider price instead of the oracle, no interest or fees.</p>
+        <p class="mut small">Blend health factor = (collateral value × <strong>0.90</strong> collateral factor) ÷ (debt ÷ <strong>0.95</strong> liability factor) — the Blend TestnetV2 reserve factors for XLM and USDC. At $0.42: ($420 × 0.90) ÷ (300 ÷ 0.95) = $378 ÷ $315.79 = <strong>HF 1.197</strong>. Repay to target 1.35 = 300 − ($420 × 0.90 × 0.95 ÷ 1.35) = <strong>34.00 USDC</strong>, matching the assisted rescue. Simplified: one collateral, one debt, slider price instead of the oracle, no interest or fees.</p>
       </div>
       <div class="card">
         <div class="spread"><h3 style="margin:0">Live account lookup</h3><span class="pill live">LIVE · HORIZON</span></div>
@@ -413,7 +413,7 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
 <section class="page" data-page="testlab">
   <div class="kicker">Test Lab</div>
   <h2>Testnet account and balance checks</h2>
-  <p class="lede">Everything on this page is real and runs against the Stellar testnet from your browser. Keys are generated locally — your secret key never leaves this tab and is never sent to any server.</p>
+  <p class="lede">The actions on this page run against the Stellar testnet from your browser. Keys are generated locally — your secret key never leaves this tab and is never sent to any server.</p>
   <div class="note warn" style="margin-top:20px"><strong>Funding correction — read this first.</strong> Friendbot gives <strong>test XLM only, never USDC</strong>. And generic <strong>Circle test USDC is NOT the Blend reserve USDC</strong> used in the 34-USDC rescue proof — same "USDC" code, different issuer, different token. A Circle USDC balance cannot repay a Blend position. Before any repayment, the exact Blend USDC trustline and balance must be checked (step 4 below).</div>
 
   <div class="grid g2" style="margin-top:20px;align-items:start">
@@ -427,7 +427,7 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
 
       <div class="card">
         <div class="spread"><h3 style="margin:0">2 · Fund with test XLM (Friendbot)</h3><span class="pill live">LIVE</span></div>
-        <p class="mut small" style="margin-top:8px">Friendbot is Stellar's official testnet faucet and it gives <strong>10,000 test XLM only — no USDC of any kind</strong>. One click funds the account above, or paste any testnet address to fund that instead. If the account already exists on testnet, Friendbot refuses — this page then checks Horizon and shows the real balance instead of claiming success.</p>
+        <p class="mut small" style="margin-top:8px">Friendbot is Stellar's official testnet faucet and it gives <strong>10,000 test XLM only — no USDC of any kind</strong>. One click funds the account above, or paste any testnet address to fund that instead. If the account already exists on testnet, Friendbot refuses — this page then checks Horizon and shows the balance from Horizon instead of claiming success.</p>
         <label class="f" for="fund-addr">Address to fund</label>
         <input type="text" id="fund-addr" placeholder="G... (filled automatically when you generate)" autocomplete="off" spellcheck="false">
         <button class="btn primary" id="fund-btn" style="margin-top:12px">Fund with 10,000 test XLM</button>
@@ -590,8 +590,8 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
         <p class="mut small" style="margin-top:12px">The contract enforces trigger, cap, reserve, cooldown and existing debt on-chain. It does not yet recompute the health factor from the oracle, and no always-on hosted keeper runs in this build.</p>
       </div>
       <div class="card">
-        <h3>Why exact repay matters</h3>
-        <p class="mut small">Repaying too little leaves the position one price move from liquidation. Repaying everything wastes your reserve and kills your position's upside. LiqWard repays the precise amount that restores the target health factor — in the real rescue, 34 USDC out of a 300 USDC debt.</p>
+        <h3>Why the repay amount matters</h3>
+        <p class="mut small">Repaying too little leaves the position one price move from liquidation. Repaying everything wastes your reserve and kills your position's upside. LiqWard repays the amount calculated for the target health factor, limited by the reserve and the 100 USDC cap — in the assisted rescue that was 34 USDC out of a 300 USDC debt.</p>
         <a class="btn ghost small" href="#/dashboard" style="margin-top:14px">Try the crash simulator</a>
       </div>
     </div>
@@ -645,7 +645,7 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
 <section class="page" data-page="proof">
   <div class="kicker">Rescue Proof</div>
   <h2>Rescue transactions and verification</h2>
-  <p class="lede">On Stellar testnet, a real Blend position slid toward liquidation and the LiqWard keeper pulled it back — first in an assisted off-chain rescue, then in a contract-owned position, and again on 26 Dec 2026 in the current refund-fix redeploy (cargo test 15/15 pass), including the owner overpay-refund and collateral-return proof. Open every transaction, or verify them live from Horizon right here. Failed first attempts are included, not hidden, and superseded contracts are labelled as history.</p>
+  <p class="lede">On Stellar testnet, a Blend position slid toward liquidation and the LiqWard keeper pulled it back — first in an assisted off-chain rescue, then in a contract-owned position, and again on 26 Dec 2026 in the current refund-fix redeploy (cargo test 15/15 pass), including the owner overpay-refund and collateral-return proof. Open every transaction, or verify them live from Horizon right here. Failed first attempts are included, not hidden, and superseded contracts are labelled as history.</p>
 
   <div class="grid g3" style="margin-top:20px">
     <div class="card"><div class="stat-num">1,000 XLM</div><div class="stat-lbl">Collateral supplied · 300 Blend USDC borrowed</div></div>
@@ -730,14 +730,14 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
   <div class="demo-intro">
   <div class="kicker">Demo Video</div>
   <h2>Watch a rescue, start to finish.</h2>
-  <p class="lede">A narrated demo video in five scenes (about 62 seconds) — the problem, the trigger, the exact repay, back to safety, and the real on-chain rescue. Note: this walkthrough describes the earlier assisted off-chain rescue. The current Soroban contract (CDUO24A6HRX6QCGNTJNXA6IP2LYRODLQKK6U565H26NEXTGV6LXM7S44, refund-fix redeploy 26 Dec 2026, cargo test 15/15 pass) holds a contract-owned position; autonomous repayment of an external borrower remains impossible under Blend authorization, and the health factor is keeper-attested with oracle recompute pending.</p>
+  <p class="lede">A narrated demo video in five scenes (about 62 seconds) — the problem, the trigger, the exact repay, back to safety, and the on-chain rescue. Note: this walkthrough describes the earlier assisted off-chain rescue. The current Soroban contract (CDUO24A6HRX6QCGNTJNXA6IP2LYRODLQKK6U565H26NEXTGV6LXM7S44, refund-fix redeploy 26 Dec 2026, cargo test 15/15 pass) holds a contract-owned position; autonomous repayment of an external borrower remains impossible under Blend authorization, and the health factor is keeper-attested with oracle recompute pending.</p>
   </div>
   <div class="card" style="margin-top:20px;padding:14px">
     <video controls preload="metadata" playsinline poster="assets/demo-poster.png" style="width:100%;height:auto;display:block;border-radius:14px;background:#0f172a" aria-label="LiqWard demo video — a Blend position rescued before liquidation">
       <source src="assets/liqward-demo.mp4" type="video/mp4">
       Your browser cannot play this video. <a href="assets/liqward-demo.mp4">Download the demo video (MP4)</a> instead.
     </video>
-    <p style="margin:12px 4px 2px">Five scenes: the problem (1,000 XLM collateral, 300 USDC borrowed, HF 1.197), the trigger (HF 1.25), the exact repay (34 USDC), back to safety (HF 1.350), and the real on-chain rescue on Stellar testnet. Prefer audio only? The scene-by-scene narration is below.</p>
+    <p style="margin:12px 4px 2px">Five scenes: the problem (1,000 XLM collateral, 300 USDC borrowed, HF 1.197), the trigger (HF 1.25), the exact repay (34 USDC), back to safety (HF 1.350), and the on-chain rescue on Stellar testnet. Prefer audio only? The scene-by-scene narration is below.</p>
   </div>
   <div class="card" style="margin-top:20px">
     <div class="spread">
@@ -773,13 +773,13 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
   <input type="search" id="docs-search" placeholder="Try: USDC, keeper, secret key, permissionless…" autocomplete="off">
   <div class="empty" id="docs-empty" style="margin-top:14px" hidden>No answer matches that search. Try a shorter word — for example “USDC”, “keeper” or “testnet” — or clear the search to see every answer.</div>
   <div class="grid" style="gap:12px;margin-top:20px" id="docs-list">
-    <details open><summary>What does LiqWard actually do?</summary><p>It guards a Blend lending position on Stellar. When the position's health factor falls below the trigger (default 1.25), the exact USDC amount needed to restore the target health factor (default 1.35) is repaid before liquidation at 1.0 can take the collateral. The deployed Soroban contract owns the Blend position itself and repays from its own reserve.</p></details>
+    <details open><summary>What does LiqWard actually do?</summary><p>It guards a Blend lending position on Stellar. When the position's health factor falls below the trigger (default 1.25), the USDC amount needed to restore the target health factor (default 1.35) is repaid from the reserve, up to the 100 USDC on-chain cap — if that is not enough, recovery is partial. The health factor itself is keeper-attested today. The deployed Soroban contract owns the Blend position itself and repays from its own reserve.</p></details>
     <details><summary>Is this real, or a demo?</summary><p>Both, clearly labelled. The rescue on the Proof page is a real Stellar testnet transaction you can open on the explorer and verify live via Horizon. The Dashboard crash simulator is simulated maths. The Soroban guardian contract is deployed on testnet and its contract-owned rescue is a real transaction too (ledger 6447985), as are the owner overpay refund (ledger 6447987) and the 100 XLM collateral return on close (ledger 6447988). The keeper that attests the health factor is still an off-chain script, and that limit is labelled as such.</p></details>
     <details><summary>How do I get test XLM?</summary><p>Open the Test Lab, generate an account in your browser, and click "Fund with 10,000 test XLM" — Friendbot, Stellar's official testnet faucet, sends test XLM to the address. Friendbot gives <strong>XLM only, never USDC</strong>. Then check the balance live from Horizon. Test XLM has no monetary value.</p></details>
     <details><summary>Which USDC does the rescue repay — Circle or Blend?</summary><p><strong>Blend reserve USDC</strong>, always. Its issuer is <span class="mono">GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56</span> and its SAC is <span class="mono">CAQCFVLOBK5GIULPNZRGATJJMIZL5BSP7X5YJVMGCPTUEPFM4AVSRCJU</span>. Generic Circle test USDC (issuer <span class="mono">GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5</span>) is a different token with the same code — it is <strong>not</strong> the Blend reserve token used in the 34-USDC proof and cannot repay a Blend position. Checking the exact Blend USDC trustline and balance on Horizon before any repayment is mandatory; the Test Lab (step 4) and the Position lookup do this and label Circle USDC separately so the two can never be confused.</p></details>
     <details><summary>How do I get Blend test USDC?</summary><p>Not from Friendbot — that gives XLM only. <a href="https://testnet.blend.capital" target="_blank" rel="noopener">testnet.blend.capital</a> shows a test-assets banner, but faucet success there is <strong>UNTESTED</strong> by us so far, so we do not claim it works. If you claim test assets there, verify afterwards with the exact Blend USDC check in the Test Lab: only a balance under the Blend issuer counts.</p></details>
-    <details><summary>Does LiqWard ever see my secret key?</summary><p>No. Accounts generated in the Test Lab are created locally with the Stellar SDK and shown only to you. This site has no server and sends nothing anywhere except public testnet requests to Friendbot and Horizon. Never paste a mainnet secret key into any website.</p></details>
-    <details><summary>Why repay exactly, instead of everything?</summary><p>Your reserve is finite and your position has upside if price recovers. Exact repay restores safety with the smallest possible spend — 34 USDC in the real rescue, against a 300 USDC debt — leaving reserve for the next dip.</p></details>
+    <details><summary>Does LiqWard ever see my secret key?</summary><p>No. Accounts generated in the Test Lab are created locally with the Stellar SDK and shown only to you. This site has no account server and stores no keys; public testnet requests to Friendbot and Horizon go through same-origin Vercel proxy endpoints (<span class="mono">/api/horizon</span>, <span class="mono">/api/friendbot</span>) or directly to those public services. Never paste a mainnet secret key into any website.</p></details>
+    <details><summary>Why repay exactly, instead of everything?</summary><p>Your reserve is finite and your position has upside if price recovers. Repaying only what is needed restores safety with a smaller spend when the reserve and cap allow it — 34 USDC in the assisted rescue, against a 300 USDC debt — leaving reserve for the next dip.</p></details>
     <details><summary>What is Blend?</summary><p>Blend is a lending protocol on Stellar (Soroban). You supply collateral such as XLM and borrow assets such as USDC. If collateral value falls too far, the position can be liquidated. LiqWard sits between you and that liquidation line. The guarded pool here is Blend TestnetV2.</p></details>
     <details><summary>Where is the Soroban contract, and what did it actually do?</summary><p>The guardian contract is deployed on Stellar testnet at <span class="mono">CDUO24A6HRX6QCGNTJNXA6IP2LYRODLQKK6U565H26NEXTGV6LXM7S44</span> — open it on the explorer from the Home or Keeper page. Its actual flow: the contract supplied <strong>100 XLM</strong> collateral, borrowed <strong>30 USDC</strong>, and held a <strong>10 USDC</strong> reserve. In the rescue it repaid <strong>3.4 USDC from that reserve</strong>, leaving the reserve at <strong>6.6 USDC</strong> (verified via <span class="mono">get_reserve</span>) and the debt at 26.6 USDC. Health factor 1.197 → 1.350 is <strong>keeper-attested</strong>, with on-chain oracle recomputation pending. The successful rescue transaction is <span class="mono">9a1fdf0c9d26b60ac0315a8a2a91faa8c0c26fa08a2a9dfd5eeae50f82ff3f06</span> at ledger 6447985. The owner then overpaid 30 USDC (net applied 26.6000062 USDC, refund 3.3999938 USDC to the owner, debt zero, ledger 6447987) and <span class="mono">close_position</span> returned the full 100 XLM collateral (ledger 6447988). Verify any of them live via Horizon on the Proof page.</p></details>
     <details><summary>What changed in the 26 Dec 2026 refund-fix redeploy?</summary><p>Three P0 fixes are live in the current contract (<span class="mono">CDUO24A6HRX6QCGNTJNXA6IP2LYRODLQKK6U565H26NEXTGV6LXM7S44</span>, cargo test <strong>15/15 pass</strong>). (1) Owner and keeper are bound atomically by the <span class="mono">__constructor</span> in the creation transaction (ledger 6447980) — there is no separate initialize function, so the initialize race is gone. (2) A new <span class="mono">owner_repay</span> path lets the owner repay the debt from their own wallet and then withdraw collateral, including while paused. (3) Overpay refunds go to the owner, not the vault, and the reserve is charged only the net amount applied — proven on-chain by the 3.3999938 USDC refund at ledger 6447987 and the 100 XLM return at ledger 6447988. Config is trigger 1.25, target 1.35, cap 100 USDC, cooldown 60s. <strong>History, superseded and not current:</strong> previous contracts <span class="mono">CBPM244YCWKQNUP2VHW2IMRNHYGTXZU7K3LPPHMQVXLBTQDO7JX423LZ</span>, <span class="mono">CC77WGQBRAWTAP4MFX36OHCB6ZO3OHZWCY4EHOV5GEHT3XZKOVLGK5IY</span> and <span class="mono">CDWNEV3L3N2MGFUM2SCQ6PDNBI3QZZJA4DMASM7WBAH36XC37URE2JRJ</span>.</p></details>
@@ -792,7 +792,7 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
   </div>
   <div class="card" style="margin-top:16px">
     <div class="spread">
-      <div><h3 style="margin:0">Verification paths</h3><p class="mut small" style="margin-top:6px">Every number on this page can be checked live: fund an account in the Test Lab, then verify every rescue — failed attempts and the superseded previous contract included — on the Proof page.</p></div>
+      <div><h3 style="margin:0">Verification paths</h3><p class="mut small" style="margin-top:6px">The on-chain numbers can be checked live: fund an account in the Test Lab, then verify the rescue transactions — failed attempts and the superseded previous contract included — on the Proof page. Simulator and keeper-preview numbers are local maths, labelled as such.</p></div>
       <div class="row"><a class="btn ghost" href="#/testlab">Test Lab</a><a class="btn primary" href="#/proof">Rescue Proof</a></div>
     </div>
   </div>
@@ -802,7 +802,7 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
 <section class="page" data-page="engineering">
   <div class="kicker">Engineering</div>
   <h2>Fast, secure, reliable — with the limits stated</h2>
-  <p class="lede">LiqWard's web app is one static page: no server, no database, no passwords, no API keys, no cookies. So some classic checklist items are done inside this page, some belong to the hosting/deploy layer, and some simply do not apply until there is a backend. Every row below says which — nothing is marked done that is not.</p>
+  <p class="lede">LiqWard's web app is a static page plus two small same-origin Vercel proxy endpoints (<span class="mono">/api/horizon</span> and <span class="mono">/api/friendbot</span>) that forward public testnet reads: no database, no passwords, no API keys, no cookies. So some classic checklist items are done inside this page, some belong to the hosting/deploy layer, and some simply do not apply without a fuller backend. Every row below says which — nothing is marked done that is not.</p>
 
   <div class="grid g4" style="margin-top:20px">
     <div class="card"><div class="stat-num" id="eng-p95">—</div><div class="stat-lbl">p95 Horizon latency, this tab (live)</div></div>
@@ -814,13 +814,13 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
   <div class="grid g2" style="margin-top:16px;align-items:start">
     <div class="card">
       <div class="spread"><h3 style="margin:0">In-page integration tests</h3><span class="pill live">RUNS HERE</span></div>
-      <p class="mut small" style="margin-top:8px">Real assertions against this page's own logic: rescue maths (HF 1.197, exact repay 34.00), address validation, HTML escaping, cache expiry, debounce, pagination, percentile maths and the job-queue concurrency cap. Contract unit tests live with the contract code, not in this page: the current contract (<span class="addr">CDUO24A6HRX6QCGNTJNXA6IP2LYRODLQKK6U565H26NEXTGV6LXM7S44</span>, refund-fix redeploy 26 Dec 2026) passes <strong>cargo test 15/15</strong> — see the Keeper page.</p>
+      <p class="mut small" style="margin-top:8px">Assertions against this page's own logic: rescue maths (HF 1.197, exact repay 34.00), address validation, HTML escaping, cache expiry, debounce, pagination, percentile maths and the job-queue concurrency cap. Contract unit tests live with the contract code, not in this page: the current contract (<span class="addr">CDUO24A6HRX6QCGNTJNXA6IP2LYRODLQKK6U565H26NEXTGV6LXM7S44</span>, refund-fix redeploy 26 Dec 2026) passes <strong>cargo test 15/15</strong> — see the Keeper page.</p>
       <button class="btn primary" id="eng-test-btn" style="margin-top:14px">Run tests</button>
       <div id="eng-test-out" style="margin-top:14px"><div class="empty">Not run yet in this tab. Tap “Run tests” — results appear here, pass or fail, with counts.</div></div>
     </div>
     <div class="card">
       <div class="spread"><h3 style="margin:0">Structured log + traces</h3><span class="pill live">IN-TAB ONLY</span></div>
-      <p class="mut small" style="margin-top:8px">Every Horizon/Friendbot call is logged as structured JSON (event, status, milliseconds, cache hit) with a trace id — the client-side equivalent of structured logging and tracing. There is no backend to export OpenTelemetry to yet, and nothing here leaves your tab unless you download it.</p>
+      <p class="mut small" style="margin-top:8px">Every Horizon/Friendbot call is logged as structured JSON (event, status, milliseconds, cache hit) with a trace id — the client-side equivalent of structured logging and tracing. There is no tracing backend to export OpenTelemetry to yet, and the log itself stays in your tab unless you download it.</p>
       <div class="row" style="margin-top:12px">
         <button class="btn ghost small" id="eng-log-copy">Copy log JSON</button>
         <button class="btn ghost small" id="eng-log-download">Download log JSON</button>
@@ -831,16 +831,16 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
   </div>
 
   <div class="card" style="margin-top:16px">
-    <h3>The 32-point checklist, honestly mapped to this project</h3>
-    <p class="mut small" style="margin-top:6px"><span class="pill live">DONE IN PAGE</span> means it runs in this tab and you can test it. <span class="pill pend">DEPLOY LEVEL</span> means it belongs to hosting/GitHub/Vercel, not page code. <span class="pill sim">N/A · NO SERVER</span> means the thing it protects does not exist here yet — adding it now would be theatre.</p>
+    <h3>The 32-point checklist, mapped to this project</h3>
+    <p class="mut small" style="margin-top:6px"><span class="pill live">DONE IN PAGE</span> means it runs in this tab and you can test it. <span class="pill pend">DEPLOY LEVEL</span> means it belongs to hosting/GitHub/Vercel, not page code. <span class="pill sim">N/A</span> means the thing it protects does not exist here yet — adding it now would be theatre.</p>
     <table class="eng-table" style="margin-top:14px">
       <tr><th>#</th><th>Item</th><th>Status</th><th>What actually happens here</th></tr>
-      <tr><td>1</td><td>Redis caching</td><td><span class="pill live">DONE IN PAGE</span></td><td>No server, so no Redis. Horizon reads are cached in-tab with TTLs (accounts 8s, transactions 5 min) and identical in-flight requests are merged into one.</td></tr>
+      <tr><td>1</td><td>Redis caching</td><td><span class="pill live">DONE IN PAGE</span></td><td>No app server or database, so no Redis. Horizon reads are cached in-tab with TTLs (accounts 8s, transactions 5 min) and identical in-flight requests are merged into one.</td></tr>
       <tr><td>2</td><td>Paginate API results</td><td><span class="pill live">DONE IN PAGE</span></td><td>Wallet trustline lists paginate 8 per page with Prev/Next, so a wallet with many trustlines never dumps one huge table.</td></tr>
       <tr><td>3</td><td>Brotli compression</td><td><span class="pill pend">DEPLOY LEVEL</span></td><td>Compression is set by the host/CDN serving this file, not by page code. It applies when the site is served from the production host; this page cannot switch it on itself.</td></tr>
       <tr><td>4</td><td>Lazy-load images</td><td><span class="pill live">DONE IN PAGE</span></td><td>There are no photos to lazy-load. The heavy Stellar and wallet SDKs now load only when you tap Generate/Connect, and demo audio loads only when a scene is played.</td></tr>
       <tr><td>5</td><td>Fix N+1 queries</td><td><span class="pill live">DONE IN PAGE</span></td><td>No database queries exist. The equivalent waste — duplicate Horizon calls — is removed by request merging, caching, and one shared read per transaction hash across the Proof page.</td></tr>
-      <tr><td>6</td><td>Convert photos to WebP</td><td><span class="pill sim">N/A · NO PHOTOS</span></td><td>The site ships no photos; the logo is inline SVG and the app icon is already WebP.</td></tr>
+      <tr><td>6</td><td>Convert photos to WebP</td><td><span class="pill sim">N/A · NO PHOTOS</span></td><td>The site ships no photos; the logo and the app icon are inline SVG.</td></tr>
       <tr><td>7</td><td>Debounce the search box</td><td><span class="pill live">DONE IN PAGE</span></td><td>The Docs search and every address field validate on a 300&nbsp;ms debounce instead of on every keystroke.</td></tr>
       <tr><td>8</td><td>API keys on the server</td><td><span class="pill live">DONE IN PAGE</span></td><td>There are no API keys anywhere in this app — Horizon and Friendbot are public testnet endpoints. A generated secret key never leaves your tab.</td></tr>
       <tr><td>9</td><td>Rate limiting</td><td><span class="pill live">DONE IN PAGE</span></td><td>Client-side: verify-all runs at most 3 requests at once, retries back off with jitter, the ledger poll backs off when Horizon fails, and duplicate submits are blocked. Server-side limits belong to Horizon itself.</td></tr>
@@ -848,25 +848,25 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
       <tr><td>11</td><td>Secure cookies</td><td><span class="pill sim">N/A · NO COOKIES</span></td><td>This page sets no cookies and stores nothing between visits.</td></tr>
       <tr><td>12</td><td>Prevent SQL injection</td><td><span class="pill sim">N/A · NO SQL</span></td><td>No database exists. The equivalent input risks are handled: addresses are validated (checksum included), URL parts are encoded, and everything rendered from the network is HTML-escaped.</td></tr>
       <tr><td>13</td><td>RBAC</td><td><span class="pill live">ON-CHAIN</span></td><td>Roles live in the contract and are bound atomically by its <span class="mono">__constructor</span> at creation (no separate initialize): only the authorized keeper can call rescue, only the owner controls config and can use <span class="mono">owner_repay</span> to exit, including while paused. This web app is read-only for everyone. Demo limit: keeper and owner are the same account today.</td></tr>
-      <tr><td>14</td><td>Automated rollbacks</td><td><span class="pill pend">DEPLOY LEVEL</span></td><td>Every build carries a version stamp and open tabs offer a reload when a newer build is live. True one-click rollback needs the GitHub/Vercel deploy pipeline, which is pending.</td></tr>
-      <tr><td>15</td><td>Monitor p95 latency</td><td><span class="pill live">DONE IN PAGE</span></td><td>p50/p95 Horizon latency is measured live in this tab and shown at the top of this page, from real requests — not sample data.</td></tr>
+      <tr><td>14</td><td>Automated rollbacks</td><td><span class="pill pend">DEPLOY LEVEL</span></td><td>Every build carries a version stamp and open tabs offer a reload when a newer build is live. The site deploys from the GitHub repo <span class="mono">DarkFlamerDev/liqward</span> to Vercel production (live at liqward-rkwok777s-projects.vercel.app), so a previous deployment can be promoted again from Vercel; automated rollback on a failed health check is not set up.</td></tr>
+      <tr><td>15</td><td>Monitor p95 latency</td><td><span class="pill live">DONE IN PAGE</span></td><td>p50/p95 Horizon latency is measured live in this tab and shown at the top of this page, from requests made in this tab — not sample data.</td></tr>
       <tr><td>16</td><td>API timeouts</td><td><span class="pill live">DONE IN PAGE</span></td><td>Every network call has a hard timeout (Horizon/Friendbot 12s, ledger poll 8s, wallet calls 6–60s by step) and fails with a retry path instead of hanging.</td></tr>
-      <tr><td>17</td><td>Automated backups</td><td><span class="pill pend">PENDING</span></td><td>There is no user data to back up. Code backup = the GitHub repo; keeping it synced with this live page is still pending, so this is not claimed as done.</td></tr>
-      <tr><td>18</td><td>OpenTelemetry tracing</td><td><span class="pill pend">PARTIAL</span></td><td>Each request gets a trace id and a structured span in the log above. Exporting to an OpenTelemetry collector needs a backend endpoint, which does not exist yet.</td></tr>
-      <tr><td>19</td><td>Integration tests</td><td><span class="pill live">DONE IN PAGE</span></td><td>The test runner above executes real assertions in your browser. Contract unit tests are team-run with the contract code: current contract <span class="addr">CDUO24A6HRX6QCGNTJNXA6IP2LYRODLQKK6U565H26NEXTGV6LXM7S44</span> passes cargo test 15/15; the Keeper page shows the suite status.</td></tr>
+      <tr><td>17</td><td>Automated backups</td><td><span class="pill pend">PARTIAL</span></td><td>There is no user data to back up. The site source lives in the GitHub repo <span class="mono">DarkFlamerDev/liqward</span> and deploys to Vercel from there; scheduled backup jobs are not set up.</td></tr>
+      <tr><td>18</td><td>OpenTelemetry tracing</td><td><span class="pill pend">PARTIAL</span></td><td>Each request gets a trace id and a structured span in the log above. Exporting to an OpenTelemetry collector needs a tracing endpoint, which does not exist yet; the Vercel proxy endpoints do not collect traces.</td></tr>
+      <tr><td>19</td><td>Integration tests</td><td><span class="pill live">DONE IN PAGE</span></td><td>The test runner above executes assertions in your browser. Contract unit tests are team-run with the contract code: current contract <span class="addr">CDUO24A6HRX6QCGNTJNXA6IP2LYRODLQKK6U565H26NEXTGV6LXM7S44</span> passes cargo test 15/15; the Keeper page shows the suite status.</td></tr>
       <tr><td>20</td><td>Structured logging</td><td><span class="pill live">DONE IN PAGE</span></td><td>JSON log entries with level, event, status and milliseconds — viewable, copyable and downloadable above. In-tab only; nothing is sent anywhere.</td></tr>
-      <tr><td>21</td><td>Responsive layouts</td><td><span class="pill live">DONE IN PAGE</span></td><td>Every page reflows to phone width with no sideways scroll; tables become stacked cards.</td></tr>
+      <tr><td>21</td><td>Responsive layouts</td><td><span class="pill live">DONE IN PAGE</span></td><td>Responsive CSS reflows every page for phone, tablet, laptop and desktop widths and tables become stacked cards; exact per-device overflow measurement is still being completed, so treat this as responsive layout, not a measured guarantee on every device.</td></tr>
       <tr><td>22</td><td>Smooth page transitions</td><td><span class="pill live">DONE IN PAGE</span></td><td>Pages fade/slide in and each page's background crossfades to its own demo; reduced-motion settings are respected.</td></tr>
       <tr><td>23</td><td>Skeleton loaders</td><td><span class="pill live">DONE IN PAGE</span></td><td>Balance, funding and verification results show fixed-height skeleton placeholders while loading.</td></tr>
       <tr><td>24</td><td>Proper empty states</td><td><span class="pill live">DONE IN PAGE</span></td><td>Docs search with no match, an un-run test panel and an empty log each explain what to do next instead of showing a blank box.</td></tr>
       <tr><td>25</td><td>Optimistic UI</td><td><span class="pill live">DONE IN PAGE</span></td><td>Checklist ticks and theme changes apply instantly; a repeat balance lookup shows the cached result immediately while a fresh read runs behind it.</td></tr>
       <tr><td>26</td><td>Prevent layout shifts</td><td><span class="pill live">DONE IN PAGE</span></td><td>Skeletons reserve their final height, the scrollbar gutter is stable, and result areas keep a minimum height while loading.</td></tr>
-      <tr><td>27</td><td>Job queue for heavy work</td><td><span class="pill live">DONE IN PAGE</span></td><td>Bulk verification runs through a bounded queue (3 workers). The keeper itself is an off-chain script; a hosted queue arrives with a backend.</td></tr>
-      <tr><td>28</td><td>Horizontal scaling</td><td><span class="pill sim">N/A · STATIC</span></td><td>One static file scales by being copied by the CDN/host — there are no app servers to scale.</td></tr>
+      <tr><td>27</td><td>Job queue for heavy work</td><td><span class="pill live">DONE IN PAGE</span></td><td>Bulk verification runs through a bounded queue (3 workers). The keeper itself is an off-chain script; a hosted queue would arrive with a fuller backend.</td></tr>
+      <tr><td>28</td><td>Horizontal scaling</td><td><span class="pill sim">N/A · STATIC</span></td><td>One static file scales by being copied by the CDN/host — there are no app servers to scale; the two proxy endpoints are stateless Vercel functions.</td></tr>
       <tr><td>29</td><td>Load balancing</td><td><span class="pill sim">N/A · STATIC</span></td><td>Same reason: the host/CDN distributes the file; Horizon is Stellar's own load-balanced service.</td></tr>
       <tr><td>30</td><td>Circuit breakers</td><td><span class="pill live">DONE IN PAGE</span></td><td>After repeated Horizon failures the auto-poll breaker opens and backs off instead of hammering; your manual actions always attempt a fresh read. State is shown above.</td></tr>
       <tr><td>31</td><td>Idempotency keys</td><td><span class="pill live">DONE IN PAGE</span></td><td>Funding and verification are deduplicated per address/hash while in flight, so a double-tap cannot double-submit; Friendbot itself refuses already-created accounts.</td></tr>
-      <tr><td>32</td><td>Stateless servers</td><td><span class="pill sim">N/A · NO SERVERS</span></td><td>There is no server state at all — everything lives in your tab and resets on reload, by design.</td></tr>
+      <tr><td>32</td><td>Stateless servers</td><td><span class="pill sim">DONE · STATELESS</span></td><td>The page keeps its state in your tab, and the <span class="mono">/api/horizon</span> / <span class="mono">/api/friendbot</span> proxy functions hold no state between requests.</td></tr>
     </table>
   </div>
 </section>
@@ -904,7 +904,7 @@ var CIRCLE_USDC_ISSUER="GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5
 
 /* ---------- platform layer: structured log, traces, latency, cache,
    request merging, circuit breaker, bounded job queue, debounce ----------
-   In-tab only: no server, no storage, nothing leaves the browser. */
+   In-tab only: no storage; network reads go to public testnet endpoints, via the same-origin proxy where deployed. */
 var LOG=[],traceSeq=0;
 function logEvent(level,event,fields){
   var e={t:new Date().toISOString(),level:level,event:event,trace:"tr-"+(++traceSeq)};
@@ -1456,9 +1456,9 @@ var CHECKS=[
  {id:"contract",title:"Verify the Soroban contract and its rescue",desc:"Open the guardian contract on the testnet explorer, then the successful rescue at ledger 6447985: 100 XLM collateral, 30 USDC borrowed, 3.4 USDC repaid from the reserve, reserve 10 to 6.6 USDC, HF 1.197 to 1.350 keeper-attested, cooldown 60s, cargo test 15/15 pass, owner/keeper bound by atomic __constructor with no initialize, owner_repay exit while paused, overpay refund 3.3999938 USDC to the owner (ledger 6447987), debt zero, 100 XLM returned on close (ledger 6447988). Confirm the limits too: authorized keeper only (not permissionless, demo keeper = owner account), health factor keeper-attested, oracle recompute pending.",href:"https://stellar.expert/explorer/testnet/contract/CDUO24A6HRX6QCGNTJNXA6IP2LYRODLQKK6U565H26NEXTGV6LXM7S44",cta:"Verify contract"},
  {id:"sim",title:"Run the crash simulator rescue",desc:"The Dashboard opens at the real rescue moment (XLM $0.42, HF 1.197). Run the simulated rescue and confirm it repays exactly 34.00 USDC and restores HF 1.35; then drag the price and watch the trigger logic.",href:"#/dashboard",cta:"Open simulator"},
  {id:"position",title:"Check the pool and the lookup limit",desc:"On the Position page, open the Blend TestnetV2 pool contract, then read any wallet's balances live. Confirm the stated limit: the lookup reads wallet balances only, not a Blend position or health factor.",href:"#/position",cta:"Open Position"},
- {id:"keeper",title:"Check the keeper rules and limits",desc:"On the Keeper page, change the preview settings and confirm the exact-repay maths — then read the status table: authorized keeper only, no always-on hosted keeper, wallet signing not implemented.",href:"#/keeper",cta:"Open Keeper"},
+ {id:"keeper",title:"Check the keeper rules and limits",desc:"On the Keeper page, change the preview settings and confirm the repay maths — then read the status table: authorized keeper only, no always-on hosted keeper, wallet signing not implemented.",href:"#/keeper",cta:"Open Keeper"},
  {id:"demo",title:"Play the narrated demo",desc:"Five audio scenes, about 59 seconds total, each with a written summary. It describes the earlier assisted rescue; the contract limits are stated on the page.",href:"#/video",cta:"Play demo"},
- {id:"mobile",title:"Mobile, themes, refresh and back",desc:"At phone width (360–390px) nothing scrolls sideways and the menu sits in the top-right corner. Toggle light/dark — both stay readable, default follows your system. Refresh: you stay on the same page. Browser Back returns to the previous page.",href:"#/home",cta:"Check Home"}
+ {id:"mobile",title:"Mobile, themes, refresh and back",desc:"At phone width (360–390px) the layout is responsive and the menu sits in the top-right corner; check for any sideways scroll on your device. Toggle light/dark — both stay readable, default follows your system. Refresh: you stay on the same page. Browser Back returns to the previous page.",href:"#/home",cta:"Check Home"}
 ];
 var checkState={};
 function renderChecks(){
@@ -2017,13 +2017,16 @@ function renderKeeper(){
     return true;
   }
   var repay=300*(1-hf/target);
-  if(repay>reserve+1e-9){
+  var cap=100, spendable=Math.min(reserve,cap);
+  if(repay>spendable+1e-9){
+    var achieved=spendable>=300?"debt cleared":(hf/(1-spendable/300)).toFixed(3);
+    var why=reserve<cap?"the reserve ("+reserve.toFixed(2)+" Blend USDC) is the limit":"the on-chain cap of "+cap.toFixed(2)+" USDC per rescue is the limit";
     out.className="note warn";
-    out.innerHTML="<strong>Trigger fired, but reserve is short.</strong> Exact repay to HF "+target.toFixed(2)+" is <strong>"+repay.toFixed(2)+" USDC</strong>, reserve is "+reserve.toFixed(2)+" Blend USDC. Keeper would repay the full reserve and HF would only reach "+(hf/(1-reserve/300)).toFixed(3)+". Top up the reserve."+liq;
-  }else{
-    out.className="note warn";
-    out.innerHTML="<strong>Keeper fires.</strong> HF "+hf.toFixed(3)+" &lt; trigger "+trigger.toFixed(2)+". Exact repay: <strong>"+repay.toFixed(2)+" Blend USDC</strong> → HF restored to "+target.toFixed(2)+", reserve left "+(reserve-repay).toFixed(2)+" Blend USDC. Verify the exact Blend USDC balance on Horizon before firing."+liq;
+    out.innerHTML="<strong>Trigger fired, but the target is out of reach.</strong> Repay needed for HF "+target.toFixed(2)+" is <strong>"+repay.toFixed(2)+" USDC</strong>, but "+why+". The keeper could repay at most <strong>"+spendable.toFixed(2)+" Blend USDC</strong>, reaching HF <strong>"+achieved+"</strong> — not the "+target.toFixed(2)+" target. "+(reserve<cap?"Top up the reserve.":"A second rescue after the cooldown, or an owner repay, would be needed.")+liq;
+    return false;
   }
+  out.className="note warn";
+  out.innerHTML="<strong>Keeper fires.</strong> HF "+hf.toFixed(3)+" &lt; trigger "+trigger.toFixed(2)+". Repay: <strong>"+repay.toFixed(2)+" Blend USDC</strong> → HF restored to "+target.toFixed(2)+", reserve left "+(reserve-repay).toFixed(2)+" Blend USDC. Verify the Blend USDC balance on Horizon before firing."+liq;
   return true;
 }
 ["kp-trigger","kp-target","kp-reserve","kp-hf"].forEach(function(id){
@@ -2081,12 +2084,12 @@ function verifyTxInner(btn){
         +'Source account: <span class="addr">'+esc(tx.source_account)+'</span>'
         +errLinksHtml(txUrl,explorer)+'</div>';
       propagateVerify(hash,out.innerHTML);
-      if(tx.successful){
-        verifiedRescues[hash]=true;
-        if(verifiedRescues["e507046c79be4a81e6dbc94954d0d5103fb2372a66b45c42ab9d9026ee4f9fd2"]&&
-           verifiedRescues["9a1fdf0c9d26b60ac0315a8a2a91faa8c0c26fa08a2a9dfd5eeae50f82ff3f06"])tick("proof");
-        if(hash==="9a1fdf0c9d26b60ac0315a8a2a91faa8c0c26fa08a2a9dfd5eeae50f82ff3f06")tick("contract");
-      }
+      verifiedRescues[hash]=true;
+      var uniqueHashes={};
+      $$("[data-verify-tx]").forEach(function(b){uniqueHashes[b.getAttribute("data-verify-tx")]=true;});
+      var totalUnique=Object.keys(uniqueHashes).length;
+      var matchedUnique=Object.keys(uniqueHashes).filter(function(h){return verifiedRescues[h];}).length;
+      if(totalUnique>0&&matchedUnique===totalUnique){tick("proof");tick("contract");}
       return true;
     })
     .catch(function(e){
