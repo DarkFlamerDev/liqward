@@ -27,7 +27,9 @@ const base=pathToFileURL(path.resolve(process.argv[2]||'index.html')).href;
  const cards=[...active.querySelectorAll('.card')].filter(el=>el.getBoundingClientRect().height>0).map(el=>({el,...box(el),name:el.querySelector('h2,h3')?.textContent?.trim()||el.textContent.trim().slice(0,40)}));
  const issues=[];const maxW=root.clientWidth;
  if(root.scrollWidth>maxW+2)issues.push(`document overflow ${root.scrollWidth-maxW}px`);
- if(Math.abs(header.l)>2||Math.abs(header.r-maxW)>3)issues.push(`header bounds ${header.l.toFixed(1)}–${header.r.toFixed(1)} / ${maxW}`);
+ // A reserved scrollbar gutter can make the header 15px narrower than root.clientWidth.
+ const body=box(document.body);
+ if(Math.abs(header.l-body.l)>2||Math.abs(header.r-body.r)>3)issues.push(`header bounds ${header.l.toFixed(1)}–${header.r.toFixed(1)} vs body ${body.l.toFixed(1)}–${body.r.toFixed(1)}`);
  for(const c of cards){if(c.w<Math.min(150,maxW*.42))issues.push(`narrow card ${c.name}: ${Math.round(c.w)}px`);if(c.l<-2||c.r>maxW+2)issues.push(`out-of-viewport card ${c.name}`);}
  for(let i=0;i<cards.length;i++)for(let j=i+1;j<cards.length;j++){
  const a=cards[i],b=cards[j];if(a.el.contains(b.el)||b.el.contains(a.el))continue;
