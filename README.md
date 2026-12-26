@@ -81,4 +81,6 @@ Expected exact hash: `f9768e4c2bd0df24522186d23a580858083d83d27f34390a4a4b27fe5d
 
 ## Build provenance
 
-The project uses AI-assisted development and independent review. Attribution: built during Stellar Hacks: Full Orbit (Dec 2026) with AI-assisted development and independent review; third-party Stellar/Blend SDKs and dependencies remain under their own licences. No open-source licence is granted for this repository yet — all rights reserved by the team until a licence file is added. This document does not assert a world-first or an independent external audit.
+## Licence
+
+MIT — see [LICENSE](LICENSE). Copyright (c) 2026 Leon / DarkFlamerDev.
