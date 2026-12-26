@@ -12,7 +12,7 @@ else if(s.indexOf("https://friendbot.stellar.org")===0){u="/api/friendbot"+s.sli
 <!-- Single live version: bump liqward-build (and BUILD_ID in the script + footer stamp) on every deploy.
      Open tabs compare this stamp against the live page and offer a reload when a newer build is live,
      so nobody — user, judge or agent — stays stuck reviewing an old copy. -->
-<meta name="liqward-build" content="2026-12-26.1322-ist">
+<meta name="liqward-build" content="2026-12-26.1325-ist">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta property="og:title" content="LiqWard — Blend Liquidation Guardian on Stellar">
@@ -296,6 +296,39 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
   .masonry>.mcol{flex:none;width:100%}
   .grid.g2{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Layout v4: explicit rows, no masonry columns. Long cards full-width. */
+.masonry{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.masonry>.grid{display:contents}
+.masonry .card,.masonry>.note{margin:0;min-width:0}
+[data-page="keeper"] .card-settings{order:1}
+[data-page="keeper"] .card-why{order:2}
+[data-page="keeper"] .card-build{order:3;grid-column:1/-1}
+[data-page="keeper"] .card-contract{order:1}
+[data-page="keeper"] .card-flow{order:2}
+[data-page="testlab"] .masonry{grid-template-columns:repeat(6,minmax(0,1fr))}
+[data-page="testlab"] .card-step1{order:1;grid-column:span 2}
+[data-page="testlab"] .card-step2{order:2;grid-column:span 2}
+[data-page="testlab"] .card-step3{order:3;grid-column:span 2}
+[data-page="testlab"] .card-step4{order:4;grid-column:1/-1}
+[data-page="testlab"] .card-wallet{order:5;grid-column:span 3}
+[data-page="testlab"] .masonry>.grid>.note{grid-column:span 3}
+[data-page="testlab"] .note-safety1{order:6}
+[data-page="testlab"] .note-safety2{order:7;grid-column:1/-1}
+[data-page="position"] .card-pool{order:1}
+[data-page="position"] .card-lookup{order:2}
+[data-page="position"] .card-guarded{order:3;grid-column:1/-1}
+[data-page="position"] .card-which{order:4;grid-column:1/-1}
+[data-page="dashboard"] .card-sim{order:1;grid-row:span 2}
+[data-page="dashboard"] .masonry .grid.g2s{order:2;margin:0}
+[data-page="dashboard"] .card-how{order:3}
+[data-page="dashboard"] .card-live-lookup{order:4;grid-column:1/-1}
+@media (max-width:1100px){
+  .masonry,[data-page="testlab"] .masonry{grid-template-columns:minmax(0,1fr)}
+  .masonry .card,.masonry>.note,[data-page="testlab"] .masonry .card,[data-page="testlab"] .masonry>.grid>.note{grid-column:1/-1!important;grid-row:auto}
+  .masonry .grid.g2s{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}
+@media (max-width:620px){.masonry .grid.g2s{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -419,7 +452,7 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
   <p class="lede">It opens at the recorded rescue moment — XLM at $0.42, health factor 1.197, exact repay 34.00 USDC. Drag the price and watch the trigger and repay change. <span class="pill sim">SIMPLIFIED DEMO</span> — uses the Blend TestnetV2 reserve factors (XLM collateral factor 0.90, USDC liability factor 0.95) on the recorded 1,000 XLM / 300 USDC position; no funds move here.</p>
 
   <div class="masonry" style="margin-top:20px">
-    <div class="card">
+    <div class="card card-sim">
       <div class="spread"><h3 style="margin:0">Position simulator</h3><span class="pill sim">SIMPLIFIED DEMO</span></div>
       <label class="f" for="sim-price">XLM price — <span class="mono" id="sim-price-val">$0.420</span></label>
       <input type="range" id="sim-price" min="0.30" max="0.65" step="0.001" value="0.42" aria-label="XLM price in dollars">
@@ -442,11 +475,11 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
         <div class="card"><div class="stat-num" id="sim-repay">34.00</div><div class="stat-lbl">Exact repay to reach HF 1.35 (Blend USDC)</div></div>
         <div class="card"><div class="stat-num" id="sim-status">Trigger fired</div><div class="stat-lbl">Keeper status</div></div>
       </div>
-      <div class="card">
+      <div class="card card-how">
         <h3>How the exact repay is calculated</h3>
         <p class="mut small">Blend health factor = (collateral value × <strong>0.90</strong> collateral factor) ÷ (debt ÷ <strong>0.95</strong> liability factor) — the Blend TestnetV2 reserve factors for XLM and USDC. At $0.42: ($420 × 0.90) ÷ (300 ÷ 0.95) = $378 ÷ $315.79 = <strong>HF 1.197</strong>. Repay to target 1.35 = 300 − ($420 × 0.90 × 0.95 ÷ 1.35) = <strong>34.00 USDC</strong>, matching the assisted rescue. Simplified: one collateral, one debt, slider price instead of the oracle, no interest or fees.</p>
       </div>
-      <div class="card">
+      <div class="card card-live-lookup">
         <div class="spread"><h3 style="margin:0">Live account lookup</h3><span class="pill live">LIVE · HORIZON</span></div>
         <p class="mut small" style="margin-top:8px">Paste any Stellar testnet address (starts with G) and read its real wallet balances and trustlines from Horizon. This reads the wallet only — it does not read a Blend supply/borrow position or health factor. After a lookup it refreshes itself every 15 seconds while this page is open. If your browser blocks the live read, the error message gives you the raw Horizon and explorer links instead.</p>
         <label class="f" for="dash-addr">Testnet address</label>
@@ -467,14 +500,14 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
 
   <div class="masonry" style="margin-top:20px">
     <div class="grid" style="gap:12px">
-      <div class="card">
+      <div class="card card-step1">
         <div class="spread"><h3 style="margin:0">1 · Create a testnet account</h3><span class="pill live">IN YOUR BROWSER</span></div>
         <p class="mut small" style="margin-top:8px">Generates a fresh Stellar keypair with the Stellar SDK, right here. Nothing is uploaded.</p>
         <button class="btn primary" id="gen-btn" style="margin-top:14px">Generate account</button>
         <div id="gen-result" style="margin-top:14px"></div>
       </div>
 
-      <div class="card">
+      <div class="card card-step2">
         <div class="spread"><h3 style="margin:0">2 · Fund with test XLM (Friendbot)</h3><span class="pill live">LIVE</span></div>
         <p class="mut small" style="margin-top:8px">Friendbot is Stellar's official testnet faucet and it gives <strong>10,000 test XLM only — no USDC of any kind</strong>. One click funds the account above, or paste any testnet address to fund that instead. If the account already exists on testnet, Friendbot refuses — this page then checks Horizon and shows the balance from Horizon instead of claiming success.</p>
         <label class="f" for="fund-addr">Address to fund</label>
@@ -485,7 +518,7 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
     </div>
 
     <div class="grid" style="gap:12px">
-      <div class="card">
+      <div class="card card-step3">
         <div class="spread"><h3 style="margin:0">3 · Check live balance (Horizon)</h3><span class="pill live">LIVE</span></div>
         <p class="mut small" style="margin-top:8px">Reads the account from <span class="mono">horizon-testnet.stellar.org</span>. After funding, you should see the XLM balance here within seconds. Every USDC trustline is labelled by issuer below, so Blend USDC and Circle USDC can never be confused.</p>
         <label class="f" for="bal-addr">Address to check</label>
@@ -498,7 +531,7 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
       </div>
 
 
-      <div class="card">
+      <div class="card card-step4">
         <div class="spread"><h3 style="margin:0">4 · Exact Blend USDC check — before any repayment</h3><span class="pill live">LIVE · HORIZON</span></div>
         <p class="mut small" style="margin-top:8px"><strong>Mandatory before repayment:</strong> check the exact token, not just the "USDC" code. This reads the address on Horizon and reports the Blend reserve USDC trustline and balance separately from any Circle test USDC.</p>
         <table style="margin-top:12px">
@@ -524,15 +557,15 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
         <div class="note warn" style="margin-top:14px"><strong>Where would Blend test USDC come from?</strong> <a href="https://testnet.blend.capital" target="_blank" rel="noopener" style="font-weight:800">testnet.blend.capital</a> shows a test-assets banner — but faucet success there is <strong>UNTESTED</strong> by us so far. Do not assume it worked: claim there if you try, then come back and run this exact check. Only a confirmed Blend-issuer balance counts. Friendbot cannot help here — it gives XLM only.</div>
       </div>
 
-      <div class="card">
+      <div class="card card-wallet">
         <div class="spread"><h3 style="margin:0">Connect Varial wallet (formerly Freighter)</h3><span class="pill live">READ-ONLY</span></div>
         <p class="mut small" style="margin-top:8px">If you have the Varial (formerly Freighter) browser extension, connect it and LiqWard will read your testnet address and balance. <strong>Read-only:</strong> this page never asks your wallet to sign anything — wallet transaction signing is not implemented in this build. No extension? The account generator above works without one, or paste any address into the checks.</p>
         <button class="btn ghost" id="freighter-btn" style="margin-top:14px">Connect Varial (read-only)</button>
         <div id="freighter-result" style="margin-top:14px"></div>
       </div>
 
-      <div class="note"><strong>How we know it is testnet:</strong> a G-address looks identical on testnet and mainnet — the address alone proves nothing. This page is pinned to testnet by its endpoints (<span class="mono">friendbot.stellar.org</span>, <span class="mono">horizon-testnet.stellar.org</span>) and, for the wallet, by checking its network passphrase (<span class="mono">Test SDF Network ; September 2015</span>) before reading the address — if the passphrase cannot be read or does not match, the connection is blocked. Funding success is only shown after a real testnet receipt — a transaction hash confirmed on Horizon. If a live read is blocked by the network or browser, every error below offers a retry plus the raw Horizon response and explorer links, so you can verify outside this page.</div>
-      <div class="note warn"><strong>Testnet only.</strong> Test XLM has no real value. Never paste a mainnet secret key into any website — including this one. LiqWard never asks for your secret key; the one generated here is shown only to you, only in this tab.</div>
+      <div class="note note-safety1"><strong>How we know it is testnet:</strong> a G-address looks identical on testnet and mainnet — the address alone proves nothing. This page is pinned to testnet by its endpoints (<span class="mono">friendbot.stellar.org</span>, <span class="mono">horizon-testnet.stellar.org</span>) and, for the wallet, by checking its network passphrase (<span class="mono">Test SDF Network ; September 2015</span>) before reading the address — if the passphrase cannot be read or does not match, the connection is blocked. Funding success is only shown after a real testnet receipt — a transaction hash confirmed on Horizon. If a live read is blocked by the network or browser, every error below offers a retry plus the raw Horizon response and explorer links, so you can verify outside this page.</div>
+      <div class="note warn note-safety2"><strong>Testnet only.</strong> Test XLM has no real value. Never paste a mainnet secret key into any website — including this one. LiqWard never asks for your secret key; the one generated here is shown only to you, only in this tab.</div>
     </div>
   </div>
 </section>
@@ -545,7 +578,7 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
 
   <div class="masonry" style="margin-top:20px">
     <div class="grid" style="gap:12px">
-      <div class="card">
+      <div class="card card-pool">
         <div class="spread"><h3 style="margin:0">Blend TestnetV2 pool</h3><span class="pill live">TESTNET</span></div>
         <p class="addr" style="margin-top:12px" id="pool-addr">CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF</p>
         <div class="row" style="margin-top:14px">
@@ -553,7 +586,7 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
           <a class="btn ghost small" href="https://stellar.expert/explorer/testnet/contract/CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF" target="_blank" rel="noopener">View contract on explorer</a>
         </div>
       </div>
-      <div class="card">
+      <div class="card card-guarded">
         <h3>The guarded position (real)</h3>
         <table>
           <tr><th>Item</th><th>Value</th></tr>
@@ -571,7 +604,7 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
         <a class="btn ghost small" href="#/proof" style="margin-top:14px">See transaction proof</a>
       </div>
 
-      <div class="card">
+      <div class="card card-which">
         <div class="spread"><h3 style="margin:0">Which USDC? The exact token</h3><span class="pill pend">CHECK BEFORE REPAYING</span></div>
         <p class="mut small" style="margin-top:8px">The debt and the 34-USDC rescue repay are in <strong>Blend reserve USDC</strong>. Generic Circle test USDC shares the "USDC" code but is a different token and <strong>cannot</strong> repay this position. Friendbot gives XLM only, so it never funds this reserve.</p>
         <table style="margin-top:12px">
@@ -582,7 +615,7 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
         <p class="mut small" style="margin-top:12px">The lookup beside this card labels every trustline by issuer and calls out the exact Blend USDC balance separately. <a href="https://testnet.blend.capital" target="_blank" rel="noopener" style="font-weight:800">testnet.blend.capital</a> has a test-assets banner, but faucet success is <strong>UNTESTED</strong> — verify with the exact check in the <a href="#/testlab" style="font-weight:800">Test Lab</a> before relying on it.</p>
       </div>
     </div>
-    <div class="card">
+    <div class="card card-lookup">
       <div class="spread"><h3 style="margin:0">Look up any testnet account</h3><span class="pill live">LIVE · HORIZON</span></div>
       <p class="mut small" style="margin-top:8px">Wallet balances and trustlines, read live — with the exact Blend USDC balance called out separately from Circle test USDC. This does not read Blend supply, borrow or health factor. Try the account you created in the <a href="#/testlab" style="font-weight:700">Test Lab</a>.</p>
       <label class="f" for="pos-addr">Testnet address</label>
@@ -600,7 +633,7 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
   <p class="lede">The current Soroban guardian contract (refund-fix redeploy, 26 Dec 2026; cargo test 15/15 pass) is deployed on Stellar testnet and has already rescued its own Blend position from its own reserve. Its on-chain config is trigger 1.25, target 1.35, repay cap 100 USDC, cooldown 60s. Owner and keeper were bound atomically by the <span class="mono">__constructor</span> at creation — no separate initialize step — and the owner has an <span class="mono">owner_repay</span> exit path. The settings below are a preview calculator only — changing them here does not change the contract or any running keeper.</p>
 
   <div class="masonry" style="margin-top:20px">
-    <div class="card">
+    <div class="card card-settings">
       <h3>Keeper settings</h3>
       <label class="f" for="kp-trigger">Trigger health factor (fire below)</label>
       <input type="number" id="kp-trigger" value="1.25" step="0.01" min="1.01" max="2">
@@ -614,7 +647,7 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
       <p class="mut small" style="margin-top:12px">Preview maths uses the earlier off-chain position (debt 300 USDC), so repay = 300 × (1 − current HF ÷ target HF). Settings here are a preview in this tab — they do not change the running keeper. Before any real repayment, the exact Blend USDC trustline and balance must be verified on Horizon — Circle test USDC does not count, and Friendbot gives XLM only. Run the check in the <a href="#/testlab" style="font-weight:800">Test Lab, step 4</a>.</p>
     </div>
     <div class="grid" style="gap:12px">
-      <div class="card">
+      <div class="card card-build">
         <h3>Build status</h3>
         <table>
           <tr><th>Piece</th><th>Status</th></tr>
@@ -638,7 +671,7 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
         </table>
         <p class="mut small" style="margin-top:12px">The contract enforces trigger, cap, reserve, cooldown and existing debt on-chain. It does not yet recompute the health factor from the oracle, and no always-on hosted keeper runs in this build.</p>
       </div>
-      <div class="card">
+      <div class="card card-why">
         <h3>Why the repay amount matters</h3>
         <p class="mut small">Repaying too little leaves the position one price move from liquidation. Repaying everything wastes your reserve and kills your position's upside. LiqWard repays the amount calculated for the target health factor, limited by the reserve and the 100 USDC cap — in the assisted rescue that was 34 USDC out of a 300 USDC debt.</p>
         <a class="btn ghost small" href="#/dashboard" style="margin-top:14px">Try the crash simulator</a>
@@ -647,7 +680,7 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
   </div>
 
   <div class="masonry" style="margin-top:4px">
-    <div class="card">
+    <div class="card card-contract">
       <div class="spread"><h3 style="margin:0">Current deployed Soroban guardian contract</h3><span class="pill live">TESTNET · 26 DEC 2026</span></div>
       <p class="addr" style="margin-top:12px" id="keeper-contract-id">CDUO24A6HRX6QCGNTJNXA6IP2LYRODLQKK6U565H26NEXTGV6LXM7S44</p>
       <div class="row" style="margin-top:12px">
@@ -660,7 +693,7 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
       <p class="mut small" style="margin-top:12px"><strong>History — superseded, not current:</strong> previous contracts <span class="addr">CBPM244YCWKQNUP2VHW2IMRNHYGTXZU7K3LPPHMQVXLBTQDO7JX423LZ</span>, <span class="addr">CC77WGQBRAWTAP4MFX36OHCB6ZO3OHZWCY4EHOV5GEHT3XZKOVLGK5IY</span> and <span class="addr">CDWNEV3L3N2MGFUM2SCQ6PDNBI3QZZJA4DMASM7WBAH36XC37URE2JRJ</span> are retired. Their transactions stay on the Proof page, labelled as previous/superseded.</p>
       <div class="note warn" style="margin-top:14px"><strong>Limit:</strong> the health factor is <strong>keeper-attested</strong> today. On-chain oracle recomputation of the health factor is <strong>pending</strong> — until it ships, trust in the keeper's attested health factor remains part of the design.</div>
     </div>
-    <div class="card">
+    <div class="card card-flow">
       <div class="spread"><h3 style="margin:0">The actual contract flow</h3><span class="pill live">RESCUE SUCCESS · LEDGER 6447985</span></div>
       <table style="margin-top:12px">
         <tr><th>Step</th><th>Value</th></tr>
@@ -932,7 +965,7 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
         <a href="https://stellar.expert/explorer/testnet/contract/CDUO24A6HRX6QCGNTJNXA6IP2LYRODLQKK6U565H26NEXTGV6LXM7S44" target="_blank" rel="noopener">Contract</a><a href="https://github.com/DarkFlamerDev/liqward" target="_blank" rel="noopener">GitHub</a><a href="#/testlab">Test Lab</a><a href="#/proof">Proof</a><a href="#/checklist">Checklist</a><a href="#/docs">Docs</a>
       </div>
     </div>
-    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 26 Dec 2026 · 13:22 IST</span></p>
+    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 26 Dec 2026 · 13:25 IST</span></p>
   </div>
 </footer>
 <div class="update-bar" id="update-bar" role="status" hidden>
@@ -2314,7 +2347,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)poll
    tag and the footer stamp). An open tab periodically re-reads the live
    page's stamp; if a newer build is live it offers a reload, so no one
    keeps reviewing an old copy. Fails silently offline / in sandboxes. */
-var BUILD_ID="2026-12-26.1322-ist";
+var BUILD_ID="2026-12-26.1325-ist";
 var updateDismissed=false,updateShown=false,updateInFlight=false;
 function checkForUpdate(){
   if(document.hidden||updateDismissed||updateShown||updateInFlight)return;
@@ -2500,49 +2533,5 @@ if(RM)drawFrame(performance.now());else rafId=requestAnimationFrame(loop);
 })();
 </script>
 
-<script>
-/* Balanced two-column layout: cards distributed greedily by measured height
-   so neither column ends with a large blank area. One column at <=1100px
-   (covers phone desktop-mode widths). Layout only; no logic/data change. */
-(function(){
-  var boxes=[].slice.call(document.querySelectorAll(".masonry"));
-  if(!boxes.length)return;
-  var store=new WeakMap(), busy=false;
-  function itemsOf(m){
-    if(store.has(m))return store.get(m);
-    var items=[].slice.call(m.querySelectorAll(".card,.note,.grid.g2s")).filter(function(el){
-      if(el.classList.contains("card")&&el.closest(".grid.g2s"))return false;
-      if(el.classList.contains("note")&&el.closest(".card"))return false;
-      return true;
-    });
-    store.set(m,items);return items;
-  }
-  function balance(m){
-    var items=itemsOf(m);if(!items.length)return;
-    var page=m.closest(".page");
-    if(page&&!page.classList.contains("on"))return;
-    var single=window.innerWidth<=1100;
-    m.innerHTML="";
-    var cols=[document.createElement("div")];cols[0].className="mcol";
-    if(!single){var c2=document.createElement("div");c2.className="mcol";cols.push(c2);}
-    cols.forEach(function(c){m.appendChild(c);});
-    if(single){items.forEach(function(el){cols[0].appendChild(el);});return;}
-    items.forEach(function(el){cols[0].appendChild(el);});
-    var hs=items.map(function(el){return el.offsetHeight+16;});
-    var totals=[0,0];
-    items.forEach(function(el,i){
-      var t=totals[0]<=totals[1]?0:1;
-      cols[t].appendChild(el);totals[t]+=hs[i];
-    });
-    m.dataset.colDiff=Math.abs(totals[0]-totals[1]);
-  }
-  function run(){if(busy)return;busy=true;requestAnimationFrame(function(){boxes.forEach(balance);busy=false;});}
-  run();
-  window.addEventListener("hashchange",function(){setTimeout(run,30);});
-  var rt=null;window.addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(run,160);});
-  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(run);
-  setTimeout(run,600);
-})();
-</script>
 </body>
 </html>
