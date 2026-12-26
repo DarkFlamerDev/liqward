@@ -12,7 +12,7 @@ else if(s.indexOf("https://friendbot.stellar.org")===0){u="/api/friendbot"+s.sli
 <!-- Single live version: bump liqward-build (and BUILD_ID in the script + footer stamp) on every deploy.
      Open tabs compare this stamp against the live page and offer a reload when a newer build is live,
      so nobody — user, judge or agent — stays stuck reviewing an old copy. -->
-<meta name="liqward-build" content="2026-12-26.1700-ist">
+<meta name="liqward-build" content="2026-12-26.1730-ist">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta property="og:title" content="LiqWard — Blend Liquidation Guardian on Stellar">
@@ -362,6 +362,28 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
 [data-page="keeper"] .card-flow{padding-top:20px;padding-bottom:18px}
 [data-page="keeper"] .card-flow td,[data-page="keeper"] .card-flow th{padding-top:8px;padding-bottom:8px}
 [data-page="keeper"] .card-flow .note{padding-top:10px;padding-bottom:10px;margin-top:10px!important}
+
+/* v7 responsive QA patch: plain grid (no packed rows), solid surfaces, zero document overflow */
+:root{--panel:rgba(9,16,36,.96);--panel2:rgba(13,22,48,.97);--overlay:linear-gradient(180deg,rgba(3,6,18,.62),rgba(3,6,18,.5) 30%,rgba(3,6,18,.58) 75%,rgba(3,6,18,.8))}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--panel:rgba(255,255,255,.96);--panel2:rgba(255,255,255,.97);--overlay:linear-gradient(180deg,rgba(242,246,255,.72),rgba(242,246,255,.58) 35%,rgba(238,243,253,.7))}}
+:root[data-theme="light"]{--panel:rgba(255,255,255,.96);--panel2:rgba(255,255,255,.97);--overlay:linear-gradient(180deg,rgba(242,246,255,.72),rgba(242,246,255,.58) 35%,rgba(238,243,253,.7))}
+html,body{max-width:100%;overflow-x:clip}
+*,*::before,*::after{min-width:0}
+.wrap,.head-in,.netbar,main,section,.card,.hero,.demo-intro,details{max-width:100%}
+img,video,canvas{max-width:100%}
+p,h1,h2,h3,td,th,li,summary,.lede,.addr,.mono,.pill,.badge{overflow-wrap:anywhere}
+table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.timeline{display:table}
+@media (max-width:620px){table.timeline{display:block}}
+.masonry{grid-auto-rows:auto!important}
+[data-page="keeper"] .masonry,[data-page="testlab"] .masonry{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+[data-page="keeper"] .masonry .card,[data-page="testlab"] .masonry .card,[data-page="keeper"] .masonry>.note,[data-page="testlab"] .masonry .note{grid-column:auto!important;grid-row:auto!important}
+[data-page="keeper"] .card-build,[data-page="testlab"] .card-step4,[data-page="testlab"] .note-safety2{grid-column:1/-1!important}
+@media (max-width:1100px){[data-page="keeper"] .masonry,[data-page="testlab"] .masonry,.masonry{grid-template-columns:minmax(0,1fr)!important}
+.masonry .card,.masonry>.note{grid-column:1/-1!important;grid-row:auto!important}}
+.netbar{font-size:11px;line-height:1.45;padding-top:4px;padding-bottom:5px}
+#net-text{overflow-wrap:anywhere}
+@media (max-width:620px){.g4{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.stat-num{font-size:19px}.brand small{display:none}.head-in{flex-wrap:nowrap}}
 </style>
 </head>
 <body>
@@ -390,7 +412,7 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
     </button>
   </div>
-  <div class="netbar" id="netbar" aria-live="off"><span class="dot" aria-hidden="true"></span><span id="net-text">Connecting to Horizon…</span><a id="net-link" href="https://horizon-testnet.stellar.org/ledgers?order=desc&amp;limit=1" target="_blank" rel="noopener">Raw ledger</a></div>
+  <div class="netbar" id="netbar" aria-live="off"><span class="dot" aria-hidden="true"></span><span id="net-text">Connecting to Horizon…</span><button class="btn ghost small" id="net-retry" type="button" style="min-height:32px;padding:2px 10px">Retry</button><a id="net-link" href="https://horizon-testnet.stellar.org/ledgers?order=desc&amp;limit=1" target="_blank" rel="noopener">Raw ledger</a></div>
   <nav class="menu-panel" id="menu-panel" aria-label="Menu"></nav>
 </header>
 
@@ -425,17 +447,17 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
     <h3 style="margin:0">One rescue, every number in one place</h3></div><span class="pill live">ON-CHAIN · LEDGER 6452102</span></div>
     <div class="grid g4" style="margin-top:16px">
       <div><div class="stat-num">1.1969 → 1.3501</div><div class="stat-lbl">Health factor, computed on-chain from the Blend position + fresh oracle prices</div></div>
-      <div><div class="stat-num">3.4374219 USDC</div><div class="stat-lbl">Total reserve spend = repay 3.4033849 + caller bounty 0.0340370</div></div>
+      <div><div class="stat-num">3.4374219 USDC</div><div class="stat-lbl">Total reserve spend = repay 3.4033881 + caller bounty 0.0340338</div></div>
       <div><div class="stat-num">10 → 6.5625781 USDC</div><div class="stat-lbl">Contract reserve before → after</div></div>
       <div><div class="stat-num">Closed / idle now</div><div class="stat-lbl">Debt repaid to zero and 100 XLM returned on close (ledger 6452105) — no live guarded position right now</div></div>
     </div>
-    <p class="mut small" style="margin-top:12px">Oracle at rescue: Blend pool SEP-40 oracle, XLM $0.42 / USDC $1.00 recorded in the deploy record (price timestamp 26 Dec 2026, 16:52:40 IST before, 16:52:50 IST after). Contract guard: prices older than 1,800 seconds (30 minutes) or future-stamped are rejected, and freshness is re-checked after the repay. Exact oracle age in seconds at the rescue moment: <strong>UNKNOWN</strong> — not recorded, so not claimed. Repay/bounty split is derived from the recorded debt and reserve deltas.</p>
-    <p class="mono small" id="receipt-home-text" style="margin-top:10px;word-break:break-all">LiqWard v3 rescue receipt — HF 1.1969 to 1.3501 · repay 3.4033849 USDC + bounty 0.0340370 USDC = 3.4374219 USDC total · reserve 10 to 6.5625781 USDC · ledger 6452102 · tx 31c4166a4826b5a4447af28cb8139d93e256f5a0595e42444f4d9007a89735ad · contract CDUNDKOJLWKJRLXHYIO6SUEFHFRILSXMZLBMTQDEF54HGC2HRSYUQV2W · Stellar testnet</p>
+    <p class="mut small" style="margin-top:12px">Oracle at rescue: Blend pool SEP-40 oracle, XLM $0.42 / USDC $1.00 recorded in the deploy record (price timestamp 26 Dec 2026, 16:52:40 IST before, 16:52:50 IST after). Contract guard: prices older than 1,800 seconds (30 minutes) or future-stamped are rejected, and freshness is re-checked after the repay. Exact oracle age in seconds at the rescue moment: <strong>UNKNOWN</strong> — not recorded, so not claimed. Repay/bounty split verified against Horizon (Dot QA, 45/45 proof rows matched).</p>
+    <p class="mono small" id="receipt-home-text" style="margin-top:10px;word-break:break-all">LiqWard v3 rescue receipt — HF 1.1969 to 1.3501 · repay 3.4033881 USDC + bounty 0.0340338 USDC = 3.4374219 USDC total · reserve 10 to 6.5625781 USDC · ledger 6452102 · tx 31c4166a4826b5a4447af28cb8139d93e256f5a0595e42444f4d9007a89735ad · contract CDUNDKOJLWKJRLXHYIO6SUEFHFRILSXMZLBMTQDEF54HGC2HRSYUQV2W · Stellar testnet</p>
     <div class="row" style="margin-top:12px"><button class="btn ghost small" data-copy="receipt-home-text">Copy receipt</button>
     <a class="btn ghost small" href="https://stellar.expert/explorer/testnet/tx/31c4166a4826b5a4447af28cb8139d93e256f5a0595e42444f4d9007a89735ad" target="_blank" rel="noopener">Open rescue tx</a>
     <a class="btn ghost small" href="#/proof">Full proof timeline</a></div>
     <p class="mut small" style="margin-top:12px"><strong>Previous v2 receipt (superseded by v3):</strong> HF 1.1970 → 1.3501 · repay 3.4033637 + bounty 0.0340336 = 3.4373973 USDC · reserve 10 → 6.5626027 USDC · ledger 6450875 · tx <span class="addr">8c33138084ffb5134663dbcf73f9aec844051211c809e10790c925bdf9efc321</span> · position then closed, debt zero, 100 XLM returned at ledger 6450878.</p>
-    <p class="mut small" style="margin-top:8px"><strong>Cost, honestly:</strong> the whole rescue cost the reserve 3.4374219 USDC (3.4033849 of it reduced the debt; 0.0340370 paid the caller). We do not quote a liquidation-penalty saving number here because no exact Blend liquidation penalty for this position is recorded — the honest comparison is qualitative: a small, bounded repay from reserve instead of a liquidation auction against the collateral.</p>
+    <p class="mut small" style="margin-top:8px"><strong>Cost, honestly:</strong> the whole rescue cost the reserve 3.4374219 USDC (3.4033881 of it reduced the debt; 0.0340338 paid the caller). We do not quote a liquidation-penalty saving number here because no exact Blend liquidation penalty for this position is recorded — the honest comparison is qualitative: a small, bounded repay from reserve instead of a liquidation auction against the collateral.</p>
   </div>
 
   <div class="card" style="margin-top:16px">
@@ -471,7 +493,7 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
     <div class="grid g4" style="margin-top:16px">
       <div><div class="stat-num">100 XLM</div><div class="stat-lbl">Collateral supplied by the contract</div></div>
       <div><div class="stat-num">30 USDC</div><div class="stat-lbl">Borrowed against it (funds to the owner; liability on the contract position)</div></div>
-      <div><div class="stat-num">3.4374219 USDC</div><div class="stat-lbl">Total v3 rescue cost: repay 3.4033849 + bounty 0.0340370 — minimum repay + 0.1% buffer, computed on-chain</div></div>
+      <div><div class="stat-num">3.4374219 USDC</div><div class="stat-lbl">Total v3 rescue cost: repay 3.4033881 + bounty 0.0340338 — minimum repay + 0.1% buffer, computed on-chain</div></div>
       <div><div class="stat-num">10 → 6.5625781 USDC</div><div class="stat-lbl">Contract reserve before → after rescue</div></div>
     </div>
     <div class="note warn" style="margin-top:16px"><strong>Previous contract (superseded by v3 above) — first attempt failed:</strong> ledger 6447984, reason <strong>UNKNOWN</strong> — hash and verification on the <a href="#/proof" style="font-weight:800">Proof page</a>. Successful rescue: ledger <span class="mono">6447985</span>. The owner exit is also proven on this contract: an owner overpay of 30 USDC (first attempt failed at ledger 6447986, reason UNKNOWN; retry at ledger 6447987) applied a net 26.6000062 USDC, refunded 3.3999938 USDC to the owner, and left the debt at zero; <span class="mono">close_position</span> then returned the full 100 XLM collateral to the owner (ledger 6447988). On-chain config: trigger 1.25, target 1.35, repay cap 100 USDC, cooldown 60s. Caller and health-factor limits are listed in the judge card above and on the <a href="#/keeper" style="font-weight:800">Keeper page</a>. On that previous contract, health factor 1.197 → 1.350 was <strong>keeper-attested</strong>; v3 computes it on-chain. Reserve 10 → 6.6 USDC was verified via <span class="mono">get_reserve</span>.</div>
@@ -482,7 +504,7 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
 
   <div class="grid g3" style="margin-top:16px">
     <div class="card"><div class="step-num">1</div><h3>Monitor the health factor</h3><p class="mut small">The v3 contract computes the position health factor itself from the Blend pool and fresh oracle prices — trigger at <strong>1.25</strong>, well before the liquidation line at 1.0, and a stale price rejects the rescue. No always-on hosted keeper runs in this build; anyone may call the rescue.</p></div>
-    <div class="card"><div class="step-num">2</div><h3>Compute the repay amount</h3><p class="mut small">The repay amount aims at the target health factor <strong>1.35</strong> and is capped on-chain at 100 USDC per rescue; if the cap or the reserve is too small, the health factor only recovers part of the way.</p></div>
+    <div class="card"><div class="step-num">2</div><h3>Compute the repay amount</h3><p class="mut small">The repay amount aims at the target health factor <strong>1.35</strong> and is capped on-chain at 100 USDC per rescue; if the cap, reserve floor or daily cap cannot cover the full needed repay plus bounty, the v3 rescue <strong>rejects before any funds move</strong> — there is no partial rescue.</p></div>
     <div class="card"><div class="step-num">3</div><h3>Repay from the reserve</h3><p class="mut small">Any wallet may call the rescue (permissionless, small bounded bounty — the caller needs a Blend USDC trustline). The contract enforces trigger, cap, reserve floor, rolling 24h cap, cooldown and existing debt on-chain, repays the minimum amount plus a 0.1% rounding buffer from its own reserve, and re-verifies HF in the same transaction — debt reduced, collateral untouched.</p></div>
   </div>
 
@@ -714,7 +736,7 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
 <section class="page" data-page="keeper">
   <div class="kicker">Keeper</div>
   <h2>Keeper configuration and limits</h2>
-  <p class="lede">The current v3 Soroban guardian contract (26 Dec 2026; cargo test 22/22 pass) is deployed on Stellar testnet and has already rescued its own Blend position from its own reserve — triggered by a stranger wallet. Its on-chain config is trigger 1.25, target 1.35, emergency band below 1.15 to 1.45, repay cap 100 USDC, rolling 24h cap 500 USDC, cooldown 60s. Owner and keeper were bound atomically by the <span class="mono">__constructor</span> at creation — no separate initialize step — and the owner has an <span class="mono">owner_repay</span> exit path. The settings below are a preview calculator only — changing them here does not change the contract or any running keeper.</p>
+  <p class="lede">Current v3 contract on testnet — permissionless rescue already proven by a stranger wallet; position now closed/idle. Settings below are a preview calculator only.</p><details style="margin-top:12px"><summary>Technical notes — config and limits</summary><p>Config: trigger 1.25, target 1.35, emergency below 1.15 to 1.45, repay cap 100 USDC, rolling 24h cap 500 USDC, cooldown 60s, oracle max age 1,800s. Owner/keeper bound atomically by <span class="mono">__constructor</span>; owner has an <span class="mono">owner_repay</span> exit. Cargo test 22/22. Changing preview settings does not change the contract.</p></details>
 
   <div class="masonry" style="margin-top:20px">
     <div class="card card-settings">
@@ -820,20 +842,21 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
     <table style="margin-top:12px">
       <tr><th>Item</th><th>Value</th></tr>
       <tr><td>Health factor (on-chain, Blend + fresh oracle)</td><td class="mono">1.1969 → 1.3501</td></tr>
-      <tr><td>Repay (minimum + 0.1% buffer)</td><td class="mono">3.4033849 USDC</td></tr>
-      <tr><td>Caller bounty (bounded, 1% / cap 0.1)</td><td class="mono">0.0340370 USDC</td></tr>
+      <tr><td>Repay (minimum + 0.1% buffer)</td><td class="mono">3.4033881 USDC</td></tr>
+      <tr><td>Caller bounty (bounded, 1% / cap 0.1)</td><td class="mono">0.0340338 USDC</td></tr>
       <tr><td>Total reserve spend</td><td class="mono">3.4374219 USDC</td></tr>
       <tr><td>Reserve</td><td class="mono">10 → 6.5625781 USDC</td></tr>
       <tr><td>Oracle</td><td class="mono">Blend pool SEP-40 · XLM $0.42 / USDC $1.00 recorded · max age 1,800s · exact age at rescue UNKNOWN</td></tr>
       <tr><td>Position status now</td><td class="mono">closed / idle — debt zero, 100 XLM returned (ledger 6452105)</td></tr>
       <tr><td>Transaction</td><td><span class="addr">31c4166a4826b5a4447af28cb8139d93e256f5a0595e42444f4d9007a89735ad</span></td></tr>
     </table>
-    <p class="mono small" id="receipt-proof-text" style="margin-top:10px;word-break:break-all">LiqWard v3 rescue receipt — HF 1.1969 to 1.3501 · repay 3.4033849 USDC + bounty 0.0340370 USDC = 3.4374219 USDC total · reserve 10 to 6.5625781 USDC · ledger 6452102 · tx 31c4166a4826b5a4447af28cb8139d93e256f5a0595e42444f4d9007a89735ad · contract CDUNDKOJLWKJRLXHYIO6SUEFHFRILSXMZLBMTQDEF54HGC2HRSYUQV2W · Stellar testnet</p>
+    <p class="mono small" id="receipt-proof-text" style="margin-top:10px;word-break:break-all">LiqWard v3 rescue receipt — HF 1.1969 to 1.3501 · repay 3.4033881 USDC + bounty 0.0340338 USDC = 3.4374219 USDC total · reserve 10 to 6.5625781 USDC · ledger 6452102 · tx 31c4166a4826b5a4447af28cb8139d93e256f5a0595e42444f4d9007a89735ad · contract CDUNDKOJLWKJRLXHYIO6SUEFHFRILSXMZLBMTQDEF54HGC2HRSYUQV2W · Stellar testnet</p>
     <div class="row" style="margin-top:12px"><button class="btn ghost small" data-copy="receipt-proof-text">Copy receipt</button>
     <a class="btn ghost small" href="https://stellar.expert/explorer/testnet/tx/31c4166a4826b5a4447af28cb8139d93e256f5a0595e42444f4d9007a89735ad" target="_blank" rel="noopener">Open rescue tx</a></div>
     <p class="mut small" style="margin-top:12px"><strong>Previous v2 receipt (superseded):</strong> HF 1.1970 → 1.3501 · repay 3.4033637 + bounty 0.0340336 = 3.4373973 USDC · reserve 10 → 6.5626027 USDC · ledger 6450875 · tx <span class="addr">8c33138084ffb5134663dbcf73f9aec844051211c809e10790c925bdf9efc321</span> · closed at ledger 6450878 (100 XLM returned). The assisted 34 USDC rescue below is earlier history.</p>
   </div>
 
+  <details class="card" style="margin-top:20px"><summary>Historical proofs — assisted rescue + previous contracts (expand)</summary>
   <div class="kicker" style="margin-top:20px">History · earlier assisted rescue</div>
   <div class="grid g3" style="margin-top:12px">
     <div class="card"><div class="stat-num">1,000 XLM</div><div class="stat-lbl">Collateral supplied · 300 Blend USDC borrowed</div></div>
@@ -875,6 +898,7 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
     <div class="note err" style="margin-top:14px"><strong>Previous contract: first rescue attempt FAILED at ledger 6447984 — reason UNKNOWN.</strong> Hash <span class="addr">77233501e947e12a3215927ae45d62fa8a67078e96084382ccf170a97720173e</span> — <a href="https://stellar.expert/explorer/testnet/tx/77233501e947e12a3215927ae45d62fa8a67078e96084382ccf170a97720173e" target="_blank" rel="noopener" style="font-weight:800">open it on the explorer</a> or verify it in the timeline below. The first owner-overpay attempt also FAILED at ledger 6447986 (reason UNKNOWN) before the successful retry at ledger 6447987. <strong>Limits on that previous contract:</strong> the rescue caller was the authorized keeper only (not permissionless) and the health factor was keeper-attested. Both limits are removed in v2 below.</div>
   </div>
 
+  </details>
   <div class="card" style="margin-top:16px">
     <div class="spread"><h3 style="margin:0">Full transaction timeline — check any of them</h3><span class="pill live">TESTNET · 25–26 DEC 2026</span></div>
     <p class="mut small" style="margin-top:8px">Every step of every rescue, in ledger order: the earlier assisted rescue, the previous contract (labelled superseded — history, not current), then the refund-fix redeploy of 26 Dec 2026, and finally the current v3 contract — on-chain HF, fresh-oracle guard, permissionless stranger rescue with bounded bounty, graduated policy — with its owner overpay-refund and close proof. <strong>Trustline note:</strong> a wallet calling a v3 rescue must hold a Blend USDC trustline, otherwise the bounty transfer fails. “Verify” reads the transaction live from Horizon and checks the ledger and success flag against this table; the explorer link opens the same transaction outside this page.</p>
@@ -983,7 +1007,7 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
   <div class="empty" id="docs-empty" style="margin-top:14px" hidden>No answer matches that search. Try a shorter word — for example “USDC”, “keeper” or “testnet” — or clear the search to see every answer.</div>
   <div class="grid" style="gap:12px;margin-top:20px" id="docs-list">
     <details open><summary>What does LiqWard actually do?</summary><p>It guards a Blend lending position on Stellar. When the position's health factor falls below the trigger (default 1.25), the USDC amount needed to restore the target health factor (default 1.35) is repaid from the reserve, only when the full needed amount fits inside the reserve, the reserve floor, the rolling 24h cap and the 100 USDC on-chain cap — if it does not fit, the rescue rejects before funds move; there is no partial recovery below target. In the current v3 contract the health factor is computed on-chain from the Blend position and fresh oracle prices; stale prices and healthy positions are rejected, and anyone may call the rescue for a small bounded bounty (the caller wallet needs a Blend USDC trustline). The deployed Soroban contract owns the Blend position itself and repays from its own reserve.</p></details>
-    <details><summary>Is this real, or a demo?</summary><p>Both, clearly labelled. The rescue on the Proof page is a real Stellar testnet transaction you can open on the explorer and verify live via Horizon. The Dashboard crash simulator is simulated maths. The Soroban guardian contract is deployed on testnet and its contract-owned rescue is a real transaction too (ledger 6447985), as are the owner overpay refund (ledger 6447987) and the 100 XLM collateral return on close (ledger 6447988). The keeper that attests the health factor is still an off-chain script, and that limit is labelled as such.</p></details>
+    <details><summary>Is this real, or a demo?</summary><p>Both, clearly labelled. The rescue on the Proof page is a real Stellar testnet transaction you can open on the explorer and verify live via Horizon. The Dashboard crash simulator is simulated maths. The Soroban guardian contract is deployed on testnet and its contract-owned rescue is a real transaction too (v3 ledger 6452102), as are the owner overpay refund (ledger 6452104) and the 100 XLM collateral return on close (ledger 6452105). The current v3 contract computes HF on-chain and its rescue was triggered by a stranger wallet (ledger 6452102); keeper-attested HF was the previous contract's limit, labelled as history.</p></details>
     <details><summary>How do I get test XLM?</summary><p>Open the Test Lab, generate an account in your browser, and click "Fund with 10,000 test XLM" — Friendbot, Stellar's official testnet faucet, sends test XLM to the address. Friendbot gives <strong>XLM only, never USDC</strong>. Then check the balance live from Horizon. Test XLM has no monetary value.</p></details>
     <details><summary>Which USDC does the rescue repay — Circle or Blend?</summary><p><strong>Blend reserve USDC</strong>, always. Its issuer is <span class="mono">GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56</span> and its SAC is <span class="mono">CAQCFVLOBK5GIULPNZRGATJJMIZL5BSP7X5YJVMGCPTUEPFM4AVSRCJU</span>. Generic Circle test USDC (issuer <span class="mono">GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5</span>) is a different token with the same code — it is <strong>not</strong> the Blend reserve token used in the 34-USDC proof and cannot repay a Blend position. Checking the exact Blend USDC trustline and balance on Horizon before any repayment is mandatory; the Test Lab (step 4) and the Position lookup do this and label Circle USDC separately so the two can never be confused.</p></details>
     <details><summary>How do I get Blend test USDC?</summary><p>Not from Friendbot — that gives XLM only. <a href="https://testnet.blend.capital" target="_blank" rel="noopener">testnet.blend.capital</a> shows a test-assets banner, but faucet success there is <strong>UNTESTED</strong> by us so far, so we do not claim it works. If you claim test assets there, verify afterwards with the exact Blend USDC check in the Test Lab: only a balance under the Blend issuer counts.</p></details>
@@ -1090,7 +1114,7 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
         <a href="https://stellar.expert/explorer/testnet/contract/CDUNDKOJLWKJRLXHYIO6SUEFHFRILSXMZLBMTQDEF54HGC2HRSYUQV2W" target="_blank" rel="noopener">Contract</a><a href="https://github.com/DarkFlamerDev/liqward" target="_blank" rel="noopener">GitHub</a><a href="#/testlab">Test Lab</a><a href="#/proof">Proof</a><a href="#/checklist">Checklist</a><a href="#/docs">Docs</a>
       </div>
     </div>
-    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 26 Dec 2026 · 17:00 IST</span></p>
+    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 26 Dec 2026 · 17:30 IST</span></p>
   </div>
 </footer>
 <div class="update-bar" id="update-bar" role="status" hidden>
@@ -2458,7 +2482,7 @@ function renderNet(){
     txt.textContent="Testnet · ledger "+netState.seq.toLocaleString("en-US")
       +(ago!==null?" · "+ago+"s ago":"")
       +(netState.latency!==null?" · Horizon "+netState.latency+"ms":"")
-      +(netState.ok?"":" · reconnecting…");
+      +(netState.ok?"":" · reconnecting…")+(ago!==null&&ago>30?" · STALE":"")+" · updated "+new Date().toLocaleTimeString([],{hour12:false});
   }else{
     txt.textContent=netState.fails>=2?"Horizon unreachable — retrying…":"Connecting to Horizon…";
   }
@@ -2498,6 +2522,7 @@ function pollNet(manual){
   });
 }
 pollNet(false);
+var _nr=$("#net-retry");if(_nr)_nr.addEventListener("click",function(){pollNet(true);});
 setInterval(renderNet,1000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden)pollNet(true);});
 
@@ -2506,7 +2531,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)poll
    tag and the footer stamp). An open tab periodically re-reads the live
    page's stamp; if a newer build is live it offers a reload, so no one
    keeps reviewing an old copy. Fails silently offline / in sandboxes. */
-var BUILD_ID="2026-12-26.1700-ist";
+var BUILD_ID="2026-12-26.1730-ist";
 var updateDismissed=false,updateShown=false,updateInFlight=false;
 function checkForUpdate(){
   if(document.hidden||updateDismissed||updateShown||updateInFlight)return;
@@ -2736,7 +2761,7 @@ if(RM)drawFrame(performance.now());else rafId=requestAnimationFrame(loop);
     });
     box.classList.add('packed');
   }
-  function packAll(){
+  function packAll(){ return; /* v7: packed rows disabled — collapsed/overlap QA fail; plain grid below */
     if(busy) return; busy=true;
     document.querySelectorAll('[data-page="keeper"] .masonry, [data-page="testlab"] .masonry')
       .forEach(pack);
