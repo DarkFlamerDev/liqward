@@ -12,7 +12,7 @@ else if(s.indexOf("https://friendbot.stellar.org")===0){u="/api/friendbot"+s.sli
 <!-- Single live version: bump liqward-build (and BUILD_ID in the script + footer stamp) on every deploy.
      Open tabs compare this stamp against the live page and offer a reload when a newer build is live,
      so nobody — user, judge or agent — stays stuck reviewing an old copy. -->
-<meta name="liqward-build" content="2026-12-27.0136-ist">
+<meta name="liqward-build" content="2026-12-27.0142-ist">
 <script>try{var _t=localStorage.getItem("liqward-theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -2582,18 +2582,21 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
    var spendable=emergency?reserve:reserve-floor;
    var reserveOk=need!==null&&spendable>=need;
    var rollingNum=rolling===null?null:Number(rolling)/1e7;
-   var capRoom=rollingNum===null||need===null?null:Number(cfg.daily_cap)/1e7-rollingNum;
+   var capRoom=rollingNum===null?null:Number(cfg.daily_cap)/1e7-rollingNum;
    var capOk=capRoom!==null&&need!==null&&capRoom>=need;
-   var poolCount=null;
+   /* Index-specific pool cross-check: Blend USDC is reserve index 3, so a
+      debt position must show exactly one positive liability entry, keyed "3";
+      a debt-free position must show zero liability entries. */
+   var poolOk=false;
    try{
      var liab=pos?pos.liabilities:null;
-     if(liab&&typeof liab==="object"){
-       var entries=liab instanceof Map?Array.from(liab.values()):Object.values(liab);
-       var amounts=entries.map(function(v){return BigInt(v);});
-       if(amounts.every(function(v){return v>0n;}))poolCount=amounts.length;
+     if(liab&&typeof liab==="object"&&!Array.isArray(liab)&&debt!==null){
+       var entries=liab instanceof Map?Array.from(liab.entries()):Object.entries(liab);
+       var norm=entries.map(function(e){return [String(e[0]),BigInt(e[1])];});
+       poolOk=debt===0n?norm.length===0
+         :(norm.length===1&&norm[0][0]==="3"&&norm[0][1]>0n);
      }
-   }catch(e){poolCount=null;}
-   var poolOk=debt!==null&&poolCount!==null&&((debt===0n&&poolCount===0)||(debt>0n&&poolCount===1));
+   }catch(e){poolOk=false;}
    document.getElementById("judge-hf").textContent=debt===0n?"No debt":fmt(hf,4);
    document.getElementById("judge-pos").textContent=fmt(hv.collateral_underlying,7)+" XLM / "+fmt(hv.debt_underlying,7)+" USDC";
    document.getElementById("judge-reserve").textContent=fmt(rv,7)+" USDC";
@@ -2615,7 +2618,7 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
    if(lo)lo.textContent="Live oracle: XLM $"+fmt(hv.xlm_price,7)+" · USDC $"+fmt(hv.usdc_price,7)+" · price timestamp "+new Date(Math.min(xTs,uTs)*1000).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})+" IST · age "+(future?"future-stamped":age+"s")+" at ledger "+latest.sequence+".";
    note.textContent="Live read at ledger "+latest.sequence+" · oracle age "+(future?"future-stamped":age+"s")+" · reserve "+fmt(rv,7)+" USDC"
      +(need!==null?" · estimated repay+bounty ~"+need.toFixed(4)+" USDC":"")
-     +(rollingNum!==null?" · rolling 24h spent "+rollingNum.toFixed(4)+" / cap "+(Number(cfg.daily_cap)/1e7)+" USDC":"")
+     +(rollingNum!==null?" · rolling 24h cap remaining "+capRoom.toFixed(4)+" USDC (cap "+(Number(cfg.daily_cap)/1e7)+" − spent "+rollingNum.toFixed(4)+")":" · rolling 24h cap remaining unavailable")
      +" · debt "+fmt(hv.debt_underlying,7)+" USDC · "
      +(ready?"read-only rescue simulation succeeded — rescue(caller) should succeed now.":"do not rely on the opened-at numbers; a gate above blocks rescue right now.");
   }catch(e){st.textContent="LIVE STATE UNVERIFIED";st.className="pill warn";note.textContent="Live judge-contract read failed — opened-at numbers (HF 1.1969, reserve 10 USDC) are historical, not confirmed current. Retry refresh.";}
@@ -2685,15 +2688,19 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
    var age=ledgerClose-Math.min(xTs,uTs),maxAge=cfg?Number(cfg.max_price_age_secs):NaN;
    var isFresh=ledgerFresh&&Number.isFinite(xTs)&&Number.isFinite(uTs)&&xTs>0&&uTs>0&&xTs<=ledgerClose&&uTs<=ledgerClose&&Number.isFinite(maxAge)&&maxAge>=0&&age<=maxAge;
    var hf=hval?Number(hval.hf_scaled):NaN,validHf=Number.isFinite(hf)&&hf>0&&hf!==4294967295;
-   var poolLiabilityCount=null;
+   /* Index-specific: Blend USDC is reserve index 3 — debt means exactly one
+      positive liability entry keyed "3"; no debt means zero entries. */
+   var poolLiabilityDetail=null,poolIndexOk=false;
    try{
     var rawLiabilities=pos&&pos.ok&&pos.value?pos.value.liabilities:null;
     if(rawLiabilities&&typeof rawLiabilities==="object"&&!Array.isArray(rawLiabilities)){
-      var entries=rawLiabilities instanceof Map?Array.from(rawLiabilities.values()):Object.values(rawLiabilities);
-      var amounts=entries.map(v=>BigInt(v));if(amounts.every(v=>v>0n))poolLiabilityCount=amounts.length;
+      var entries=rawLiabilities instanceof Map?Array.from(rawLiabilities.entries()):Object.entries(rawLiabilities);
+      var norm=entries.map(e=>[String(e[0]),BigInt(e[1])]);
+      poolLiabilityDetail=norm.length===0?"0 entries":norm.map(e=>"index "+e[0]+" = "+exact(e[1],7)).join(", ");
+      poolIndexOk=closed?norm.length===0:(norm.length===1&&norm[0][0]==="3"&&norm[0][1]>0n);
     }
-   }catch(e){poolLiabilityCount=null;}
-   var poolDebtConsistent=hval&&poolLiabilityCount!==null&&((closed&&poolLiabilityCount===0)||(!closed&&poolLiabilityCount===1));
+   }catch(e){poolLiabilityDetail=null;poolIndexOk=false;}
+   var poolDebtConsistent=!!hval&&poolLiabilityDetail!==null&&poolIndexOk;
    var complete=good===6&&ledgerFresh&&poolDebtConsistent;
    var status="PARTIAL / UNVERIFIED";
    if(complete&&closed)status="CLOSED / IDLE (NO DEBT)";
@@ -2711,8 +2718,8 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
    add("Current XLM oracle price",hval?"$"+exact(hval.xlm_price,7):"Unavailable");
    add("Oracle age at ledger close",isFresh?String(age)+"s (within configured limit)":Number.isFinite(age)?age+"s — not confirmed fresh":"Unavailable");
    add("Paused",paused&&paused.ok?String(paused.value):"Unavailable");
-   add("Pool liabilities",poolLiabilityCount===null?"Unavailable":poolLiabilityCount+" positive entries");
-   add("Pool / contract cross-check",poolDebtConsistent?"Debt presence agrees (separate reads)":"Mismatch or unavailable — do not rely on health factor");
+   add("Pool liabilities",poolLiabilityDetail===null?"Unavailable":poolLiabilityDetail);
+   add("Pool / contract cross-check",poolDebtConsistent?(closed?"No debt and zero liability entries agree (separate reads)":"Debt and single index-3 (USDC) liability agree (separate reads)"):"Mismatch or unavailable — do not rely on health factor");
    add("Evidence", "Testnet read-only snapshot. No new rescue has been sent.");
   }catch(e){unavailable("Public testnet RPC read failed. No live state confirmed. Retry later.");}
   finally{btn.disabled=false;}
@@ -2783,7 +2790,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)poll
    tag and the footer stamp). An open tab periodically re-reads the live
    page's stamp; if a newer build is live it offers a reload, so no one
    keeps reviewing an old copy. Fails silently offline / in sandboxes. */
-var BUILD_ID="2026-12-27.0136-ist";
+var BUILD_ID="2026-12-27.0142-ist";
 var updateDismissed=false,updateShown=false,updateInFlight=false;
 function checkForUpdate(){
   if(document.hidden||updateDismissed||updateShown||updateInFlight)return;
