@@ -606,3 +606,43 @@ fn diagnostic_wrong_reserve_index_masks_debt() {
     assert_eq!(h.debt_underlying,0);
     assert_eq!(h.hf_scaled,u32::MAX);
 }
+
+// Diagnostic regression: V3 owner_repay computes owner net after sweeping
+// all unsolicited exact-token surplus, so a preexisting donation can
+// cause InvalidAmount and prevent a fully funded owner from exiting.
+// Test-only mock; no external account or real chain transaction.
+#[test]
+fn diagnostic_preexisting_usdc_surplus_blocks_owner_exit() {
+    let (e,vault,_k,owner,usdc,_xlm,_pool,_oracle)=setup();
+    let c=LiqWardKeeperClient::new(&e,&vault);
+    c.deposit_reserve(&owner,&10_0000000);
+    c.open_position(&owner,&100_0000000,&30_0000000);
+    let donor=Address::generate(&e);
+    token::StellarAssetClient::new(&e,&usdc).mint(&donor,&31_0000000);
+    let tok=token::Client::new(&e,&usdc);
+    tok.transfer(&donor,&vault,&31_0000000);
+    assert_eq!(c.get_reserve(),10_0000000);
+    assert_eq!(tok.balance(&vault),41_0000000);
+    let before=tok.balance(&owner);
+    assert!(c.try_owner_repay(&owner,&30_0000000).is_err(), "expected current source defect, owner has funds but exit is blocked");
+    assert!(c.try_owner_repay(&owner,&35_0000000).is_err(), "overpay still blocked");
+    assert_eq!(tok.balance(&owner),before);
+    assert_eq!(c.hf_info().debt_underlying,30_0000000);
+    assert_eq!(tok.balance(&vault),41_0000000);
+    assert!(c.try_close_position(&owner,&100_0000000).is_err());
+}
+#[test]
+fn diagnostic_preexisting_usdc_surplus_changes_repay_event_net() {
+    let (e,vault,_k,owner,usdc,_xlm,_pool,_oracle)=setup();
+    let c=LiqWardKeeperClient::new(&e,&vault);
+    c.deposit_reserve(&owner,&10_0000000);
+    c.open_position(&owner,&100_0000000,&30_0000000);
+    let donor=Address::generate(&e);
+    token::StellarAssetClient::new(&e,&usdc).mint(&donor,&5_0000000);
+    let tok=token::Client::new(&e,&usdc);
+    tok.transfer(&donor,&vault,&5_0000000);
+    assert_eq!(c.owner_repay(&owner,&30_0000000),25_0000000);
+    assert_eq!(c.hf_info().debt_underlying,0);
+    assert_eq!(c.get_reserve(),10_0000000);
+    assert_eq!(tok.balance(&vault),10_0000000);
+}
