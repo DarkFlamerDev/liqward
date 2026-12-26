@@ -1,0 +1,30 @@
+name: Dot judge readiness audit
+on:
+  push:
+    branches: [dot/judge-readiness-audit-dec27]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-audit --no-fund playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node qa/judge-readiness-audit.cjs
+      - name: Inspect actual production demo streams
+        run: |
+          curl -fSL --max-time 90 --max-filesize 150000000 https://liqward.vercel.app/assets/liqward-live-demo.mp4 -o live-demo.mp4
+          ffprobe -v error -show_entries stream=codec_type,codec_name,width,height,duration:format=duration,size -of json live-demo.mp4 > demo-streams.json
+          cat demo-streams.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: judge-readiness-audit
+          path: |
+            judge-readiness-audit.json
+            demo-streams.json
