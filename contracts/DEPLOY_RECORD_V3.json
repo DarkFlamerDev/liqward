@@ -1,0 +1,100 @@
+{
+  "network": "stellar-testnet",
+  "version": "v3-p0-fix",
+  "owner": "GDCM2A3N4RI4LWXHE5IHUQKMFH67RTVPZNSHEEHFO22ALYJM4MIFGLFR",
+  "strangerCaller": "GAI6TGEOPZYWSEI7NW5D7UR7XM2QMLBWMM3N7LYQ4W6XA4ODDKJSWCUK",
+  "pool": "CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF",
+  "usdcSac": "CAQCFVLOBK5GIULPNZRGATJJMIZL5BSP7X5YJVMGCPTUEPFM4AVSRCJU",
+  "xlmSac": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+  "tests": "cargo test --offline --lib 22/22 PASS",
+  "txs": {
+    "uploadWasm": {
+      "hash": "919bc93516246fdb8d7c8eea8ed19f32eff01309eda3352b9b0eb95c2cbdd3bf",
+      "ledger": 6452096,
+      "status": "SUCCESS"
+    },
+    "createContract": {
+      "hash": "7371d99ce2a19ef0e683d57e6c25b7c614db1ffc8f778daff752825a557288ff",
+      "ledger": 6452097,
+      "status": "SUCCESS"
+    },
+    "setConfig": {
+      "hash": "5ae40929bc7fafdbadb94cc597844a48558add195db43ddc6911a72653161d8a",
+      "ledger": 6452098,
+      "status": "SUCCESS"
+    },
+    "depositReserve10": {
+      "hash": "8029e27f58596f50786ed7f62f9bf53d2ec1f973565fecc5be3dc7361a1ec50e",
+      "ledger": 6452099,
+      "status": "SUCCESS"
+    },
+    "openPosition100x30": {
+      "hash": "8579956ba712770f7873d1fbc76d61a2ac4dc1c14263e33e1a5463e13e457fe0",
+      "ledger": 6452100,
+      "status": "SUCCESS"
+    },
+    "strangerUsdcTrustline": {
+      "hash": "4c1760d4e8c98dbff7e657af4b79e29426d71bae243b9ad4c306634e8e108589",
+      "status": "SUCCESS"
+    },
+    "permissionlessRescueByStranger": {
+      "hash": "31c4166a4826b5a4447af28cb8139d93e256f5a0595e42444f4d9007a89735ad",
+      "ledger": 6452102,
+      "status": "SUCCESS"
+    },
+    "ownerRepayOverpay30": {
+      "hash": "836d8f06f96aa269199d26134a742f343775a1107a1b5fb3b0f7ebe64ef4f971",
+      "ledger": 6452103,
+      "status": "FAILED"
+    },
+    "ownerRepayOverpay30Retry": {
+      "hash": "6800ec42dc0d318c8b7752bfdbee760e16a8452e429fcbc75c3524db30da437c",
+      "ledger": 6452104,
+      "status": "SUCCESS"
+    },
+    "closePosition": {
+      "hash": "ae3bfc5a4d4504afec149a8789748b35c54c8726ee1304b9e474318ae9061b25",
+      "ledger": 6452105,
+      "status": "SUCCESS"
+    }
+  },
+  "wasmBytes": 49415,
+  "config": {
+    "triggerHf": 1.25,
+    "targetHf": 1.35,
+    "maxRepayUsdc": 100,
+    "cooldownSecs": 60,
+    "emergencyTriggerHf": 1.15,
+    "emergencyTargetHf": 1.45,
+    "reserveFloorUsdc": 0,
+    "bountyBps": 100,
+    "maxBountyUsdc": 0.1,
+    "maxPriceAgeSecs": 1800,
+    "dailyCapUsdc": 500
+  },
+  "contractId": "CDUNDKOJLWKJRLXHYIO6SUEFHFRILSXMZLBMTQDEF54HGC2HRSYUQV2W",
+  "hfBefore": {
+    "coll_base": "377999998",
+    "collateral_underlying": "999999997",
+    "debt_underlying": "300000001",
+    "hf_scaled": 11969,
+    "liab_base": "315789475",
+    "usdc_price": "10000000",
+    "usdc_price_ts": "1798284160",
+    "xlm_price": "4200000",
+    "xlm_price_ts": "1798284160"
+  },
+  "reserveBefore": "100000000",
+  "hfAfter": {
+    "coll_base": "378000217",
+    "collateral_underlying": "1000000575",
+    "debt_underlying": "265966152",
+    "hf_scaled": 13501,
+    "liab_base": "279964371",
+    "usdc_price": "10000000",
+    "usdc_price_ts": "1798284170",
+    "xlm_price": "4200000",
+    "xlm_price_ts": "1798284170"
+  },
+  "reserveAfter": "65625781"
+}

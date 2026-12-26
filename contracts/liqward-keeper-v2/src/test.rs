@@ -386,3 +386,110 @@ fn zero_debt_owner_repay_rejected_funds_untouched() {
     assert!(c.try_owner_repay(&owner, &1_0000000).is_err());
     assert_eq!(token::Client::new(&e, &usdc).balance(&owner), owner_after);
 }
+
+// ---- Dot P0 regression tests (2026-12-26) ----
+
+#[test]
+fn bounty_cannot_breach_reserve_floor() {
+    // Reserve 10, floor 6.58: spendable 3.42, needed ~3.403, so the
+    // bounty must shrink to <=0.017 and reserve must stay >= floor.
+    // Before the fix bounty was outside the floor check and reserve
+    // fell to ~6.563, below the floor.
+    let (e, vault, _k, owner, usdc, _x, _p, _o) = setup();
+    let c = LiqWardKeeperClient::new(&e, &vault);
+    c.set_config(&owner, &12500, &13500, &100_0000000, &60, &11500, &14500, &6_5800000, &100, &1_000000, &1800, &500_0000000);
+    c.deposit_reserve(&owner, &10_0000000);
+    c.open_position(&owner, &100_0000000, &30_0000000);
+    let stranger = Address::generate(&e);
+    let new_reserve = c.rescue(&stranger);
+    assert!(new_reserve >= 6_5800000, "reserve {} below floor", new_reserve);
+    let bounty = token::Client::new(&e, &usdc).balance(&stranger);
+    assert!(bounty >= 0 && bounty <= 170000, "bounty {} not clamped", bounty);
+    assert!(c.hf_info().hf_scaled >= 13500);
+}
+
+#[test]
+fn bounty_cannot_breach_daily_cap() {
+    // Daily cap 3.42: repay ~3.403 fits, full bounty ~0.034 would
+    // breach; combined repay+bounty must stay <= cap.
+    let (e, vault, _k, owner, usdc, _x, _p, _o) = setup();
+    let c = LiqWardKeeperClient::new(&e, &vault);
+    c.set_config(&owner, &12500, &13500, &100_0000000, &60, &11500, &14500, &0, &100, &1_000000, &1800, &3_4200000);
+    c.deposit_reserve(&owner, &10_0000000);
+    c.open_position(&owner, &100_0000000, &30_0000000);
+    let stranger = Address::generate(&e);
+    let new_reserve = c.rescue(&stranger);
+    let combined = 10_0000000 - new_reserve;
+    assert!(combined <= 3_4200000, "combined {} over cap", combined);
+    assert_eq!(c.rolling_spent_24h(), combined);
+    let bounty = token::Client::new(&e, &usdc).balance(&stranger);
+    assert!(bounty <= 170000, "bounty {} not clamped", bounty);
+}
+
+#[test]
+fn rolling_24h_expires_per_entry_not_bucket() {
+    // Spend at T and T+12h; at T+24h+1s only the first entry expires.
+    // An anchored bucket would reset BOTH to zero.
+    let (e, vault, _k, owner, _u, xlm, _p, oracle) = setup();
+    let c = LiqWardKeeperClient::new(&e, &vault);
+    c.deposit_reserve(&owner, &50_0000000);
+    c.open_position(&owner, &100_0000000, &30_0000000);
+    let r1 = c.rescue(&owner);
+    let spend1 = 50_0000000 - r1;
+    assert_eq!(c.rolling_spent_24h(), spend1);
+    // 12h later, price drop makes HF unhealthy again -> second rescue.
+    e.ledger().set_timestamp(1_800_000_000 + 43_200);
+    MockOracleClient::new(&e, &oracle).set_price(&xlm, &3_800_000, &(1_800_000_000u64 + 43_200));
+    assert!(c.hf_info().hf_scaled < 12500, "hf {}", c.hf_info().hf_scaled);
+    let r2 = c.rescue(&owner);
+    let spend2 = r1 - r2;
+    assert_eq!(c.rolling_spent_24h(), spend1 + spend2);
+    // Just before first entry expires: both still count.
+    e.ledger().set_timestamp(1_800_000_000 + 86_399);
+    assert_eq!(c.rolling_spent_24h(), spend1 + spend2);
+    // After first entry's own 24h: only second remains (rolling).
+    e.ledger().set_timestamp(1_800_000_000 + 86_401);
+    assert_eq!(c.rolling_spent_24h(), spend2);
+    // After second entry expires too: zero.
+    e.ledger().set_timestamp(1_800_000_000 + 43_200 + 86_401);
+    assert_eq!(c.rolling_spent_24h(), 0);
+}
+
+#[test]
+fn future_price_rescue_rejected() {
+    let (e, vault, _k, owner, _u, xlm, _p, oracle) = setup();
+    let c = LiqWardKeeperClient::new(&e, &vault);
+    c.deposit_reserve(&owner, &50_0000000);
+    c.open_position(&owner, &100_0000000, &30_0000000);
+    // Price stamped 1 second in the future must reject.
+    MockOracleClient::new(&e, &oracle).set_price(&xlm, &4_200_000, &(1_800_000_000u64 + 1));
+    assert!(c.try_rescue(&owner).is_err());
+    assert_eq!(c.get_reserve(), 50_0000000);
+    // Exactly now is fresh -> rescue works.
+    MockOracleClient::new(&e, &oracle).set_price(&xlm, &4_200_000, &1_800_000_000u64);
+    c.rescue(&owner);
+    assert!(c.hf_info().hf_scaled >= 13500);
+}
+
+#[test]
+fn capped_partial_rescue_rejected_below_target() {
+    // max_repay 1 USDC < needed ~3.403: rescue must reject outright,
+    // reserve and debt untouched. Before the fix it succeeded with a
+    // partial repay below target.
+    let (e, vault, _k, owner, _u, _x, _p, _o) = setup();
+    let c = LiqWardKeeperClient::new(&e, &vault);
+    c.set_config(&owner, &12500, &13500, &1_0000000, &60, &11500, &14500, &0, &100, &1_000000, &1800, &500_0000000);
+    c.deposit_reserve(&owner, &50_0000000);
+    c.open_position(&owner, &100_0000000, &30_0000000);
+    assert!(c.try_rescue(&owner).is_err());
+    assert_eq!(c.get_reserve(), 50_0000000);
+    assert_eq!(c.hf_info().debt_underlying, 30_0000000);
+    // Reserve too small for full needed also rejects, no partial spend.
+    let (e2, vault2, _k2, owner2, _u2, _x2, _p2, _o2) = setup();
+    let c2 = LiqWardKeeperClient::new(&e2, &vault2);
+    c2.deposit_reserve(&owner2, &2_0000000);
+    c2.open_position(&owner2, &100_0000000, &30_0000000);
+    assert!(c2.try_rescue(&owner2).is_err());
+    assert_eq!(c2.get_reserve(), 2_0000000);
+    assert_eq!(c2.hf_info().debt_underlying, 30_0000000);
+}

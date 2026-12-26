@@ -17,11 +17,14 @@
 //! shares x b_rate/d_rate), real reserve c_factor/l_factor, and fresh
 //! SEP-40 oracle prices (stale/missing price = rescue rejected). The
 //! keeper supplies NO number: rescue(caller) is permissionless, the
-//! contract calculates the exact repay to the band target, verifies
-//! post-repay HF in the same transaction (atomic rollback if the
-//! target is missed), pays the caller a small bounded bounty, and
-//! enforces graduated bands, reserve floor, per-rescue cap, rolling
-//! daily cap and cooldown. Scope: XLM collateral + USDC debt only.
+//! contract calculates the repay to the band target (exact minimum
+//! plus a documented +0.1% rounding buffer), verifies post-repay HF
+//! in the same transaction (atomic rollback if the target is missed
+//! — a capped/partial rescue never succeeds below target), pays the
+//! caller a small bounded bounty, and enforces graduated bands,
+//! reserve floor, per-rescue cap, true rolling trailing-24h cap and
+//! cooldown. Floor and daily cap bind the COMBINED repay+bounty.
+//! Scope: XLM collateral + USDC debt only.
 #![no_std]
 use soroban_sdk::{
     auth::{ContractContext, InvokerContractAuthEntry, SubContractInvocation},
@@ -178,8 +181,7 @@ enum DataKey {
     Paused,
     UsdcReserveIndex, // Blend reserve index of USDC in the pinned pool
     XlmReserveIndex,
-    DayStart,
-    DaySpent,
+    SpendLog, // Vec<(timestamp, combined repay+bounty)> for rolling 24h cap
 }
 
 fn get<T: soroban_sdk::TryFromVal<Env, soroban_sdk::Val> + soroban_sdk::IntoVal<Env, soroban_sdk::Val>>(
@@ -405,6 +407,36 @@ impl LiqWardKeeper {
             usdc_price_ts: usdc_pd.timestamp }
     }
 
+    /// Fresh-oracle guard: a price stamped in the FUTURE is rejected
+    /// just like a stale one (Dot P0). Checked before the repay and
+    /// again on the post-repay HF read.
+    fn check_price_freshness(e: &Env, info: &HfInfo, now: u64, max_age: u64) {
+        if info.xlm_price_ts > now || info.usdc_price_ts > now
+            || now > info.xlm_price_ts.saturating_add(max_age)
+            || now > info.usdc_price_ts.saturating_add(max_age) {
+            panic_with_error!(e, Error::StalePrice);
+        }
+    }
+
+    /// True rolling trailing-24h spend: sum of combined repay+bounty
+    /// entries strictly younger than 24h. Each entry expires on its
+    /// own timestamp — there is no anchored day bucket to reset.
+    fn rolling_spent(e: &Env, now: u64) -> i128 {
+        let log: Vec<(u64, i128)> = get(e, &DataKey::SpendLog).unwrap_or_else(|| Vec::new(e));
+        let mut total: i128 = 0;
+        for (ts, amt) in log.iter() {
+            if ts.saturating_add(86_400) > now {
+                total += amt;
+            }
+        }
+        total
+    }
+
+    /// Combined repay+bounty spent in the trailing 24h (read-only).
+    pub fn rolling_spent_24h(e: Env) -> i128 {
+        Self::rolling_spent(&e, e.ledger().timestamp())
+    }
+
     /// Permissionless verified rescue: ANY caller may trigger, but the
     /// contract itself reads Blend + oracle, rejects stale prices and
     /// healthy positions, calculates the exact repay for the band
@@ -427,11 +459,8 @@ impl LiqWardKeeper {
         if info.debt_underlying <= 0 {
             panic_with_error!(&e, Error::NoDebt);
         }
-        // Fresh-oracle guard: both prices must be recent.
-        if now > info.xlm_price_ts.saturating_add(cfg.max_price_age_secs)
-            || now > info.usdc_price_ts.saturating_add(cfg.max_price_age_secs) {
-            panic_with_error!(&e, Error::StalePrice);
-        }
+        // Fresh-oracle guard: both prices recent AND not future-stamped.
+        Self::check_price_freshness(&e, &info, now, cfg.max_price_age_secs);
         if info.hf_scaled >= cfg.trigger_hf {
             panic_with_error!(&e, Error::HfAboveTrigger);
         }
@@ -449,24 +478,32 @@ impl LiqWardKeeper {
         if info.debt_underlying <= debt_max {
             panic_with_error!(&e, Error::HfAboveTrigger);
         }
+        // Exact minimum repay to the band target, plus a documented
         // +0.1% buffer so ceil-rounding cannot leave HF a tick short.
+        // This is "minimum + buffer", not a bare exact minimum.
         let needed = mul_div_ceil(info.debt_underlying - debt_max, 1001, 1000);
         let reserve: i128 = must(&e, &DataKey::Reserve);
         let spendable = if emergency { reserve } else { reserve - cfg.reserve_floor };
-        let mut repay = needed;
-        if repay > cfg.max_repay { repay = cfg.max_repay; }
-        if repay > spendable { repay = spendable; }
-        if repay > info.debt_underlying { repay = info.debt_underlying; }
-        if repay <= 0 {
+        // Strict target rule (Dot P0): if any cap leaves less than the
+        // full needed repay, the rescue REJECTS before funds move.
+        // A capped partial rescue below target never succeeds.
+        if needed > cfg.max_repay {
+            panic_with_error!(&e, Error::CapExceeded);
+        }
+        if needed > spendable || needed <= 0 {
             panic_with_error!(&e, Error::InsufficientReserve);
         }
-        // Rolling 24h cumulative cap.
-        let day_start: u64 = get(&e, &DataKey::DayStart).unwrap_or(0);
-        let mut day_spent: i128 = get(&e, &DataKey::DaySpent).unwrap_or(0);
-        if now >= day_start.saturating_add(86_400) { day_spent = 0; }
-        if day_spent + repay > cfg.daily_cap {
+        let repay = if needed > info.debt_underlying { info.debt_underlying } else { needed };
+        // True rolling trailing-24h cap on COMBINED repay+bounty.
+        let rolling = Self::rolling_spent(&e, now);
+        if rolling + repay > cfg.daily_cap {
             panic_with_error!(&e, Error::DailyCapExceeded);
         }
+        // Bounty room: whatever is left under BOTH the reserve floor
+        // (via spendable) and the rolling daily cap after the repay.
+        // The bounty shrinks to fit; it can never push the combined
+        // spend past the floor or the cap (Dot P0).
+        let bounty_room = core::cmp::min(spendable - repay, cfg.daily_cap - rolling - repay);
         let me = e.current_contract_address();
         let vault_before = token::Client::new(&e, &usdc).balance(&me);
         let mut requests: Vec<BlendRequest> = vec![&e];
@@ -477,19 +514,20 @@ impl LiqWardKeeper {
         if net_spent < 0 || net_spent > repay {
             panic_with_error!(&e, Error::InvalidAmount);
         }
-        // Postcondition: HF must actually improve, and if we could pay
-        // the full needed amount it must reach the band target —
+        // Postcondition: prices still fresh on the post-repay read,
+        // HF actually improved AND reached the band target —
         // otherwise the whole transaction reverts (atomic rollback).
         let after = Self::compute_hf(&e);
-        if after.hf_scaled <= info.hf_scaled {
+        Self::check_price_freshness(&e, &after, now, cfg.max_price_age_secs);
+        if after.hf_scaled <= info.hf_scaled || after.hf_scaled < target {
             panic_with_error!(&e, Error::HfNotRestored);
         }
-        if repay >= needed && after.hf_scaled < target {
-            panic_with_error!(&e, Error::HfNotRestored);
-        }
-        // Bounded caller bounty from reserve.
+        // Bounded caller bounty from reserve, additionally clamped to
+        // the pre-computed room so combined repay+bounty respects the
+        // reserve floor and the rolling daily cap.
         let mut bounty = mul_div_floor(net_spent, cfg.bounty_bps as i128, 10_000);
         if bounty > cfg.max_bounty { bounty = cfg.max_bounty; }
+        if bounty > bounty_room { bounty = bounty_room; }
         if bounty > reserve - net_spent { bounty = reserve - net_spent; }
         if bounty < 0 { bounty = 0; }
         if bounty > 0 {
@@ -498,10 +536,16 @@ impl LiqWardKeeper {
         let new_reserve = reserve - net_spent - bounty;
         e.storage().instance().set(&DataKey::Reserve, &new_reserve);
         e.storage().instance().set(&DataKey::LastRescue, &now);
-        if now >= day_start.saturating_add(86_400) {
-            e.storage().instance().set(&DataKey::DayStart, &now);
+        // Append combined spend to the rolling log, pruning expired.
+        let old_log: Vec<(u64, i128)> = get(&e, &DataKey::SpendLog).unwrap_or_else(|| Vec::new(&e));
+        let mut log: Vec<(u64, i128)> = Vec::new(&e);
+        for (ts, amt) in old_log.iter() {
+            if ts.saturating_add(86_400) > now {
+                log.push_back((ts, amt));
+            }
         }
-        e.storage().instance().set(&DataKey::DaySpent, &(day_spent + net_spent));
+        log.push_back((now, net_spent + bounty));
+        e.storage().instance().set(&DataKey::SpendLog, &log);
         extend_ttl(&e);
         e.events().publish((symbol_short!("rescue"), caller),
             (info.hf_scaled, after.hf_scaled, net_spent, bounty, new_reserve));
