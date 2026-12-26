@@ -1,0 +1,175 @@
+{
+  "network": "stellar-testnet",
+  "phase": "phase1-isolated-demo-2026-12-27",
+  "owner": "GDCM2A3N4RI4LWXHE5IHUQKMFH67RTVPZNSHEEHFO22ALYJM4MIFGLFR",
+  "strangerCaller": "GBMRCWGDDTO6M6OKAMKN7ZZYSDWEKDLXOT5RGQGMOFBDLRLEHKGLGBGM",
+  "pool": "CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF",
+  "usdcSac": "CAQCFVLOBK5GIULPNZRGATJJMIZL5BSP7X5YJVMGCPTUEPFM4AVSRCJU",
+  "xlmSac": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+  "wasmHash": "f9768e4c2bd0df24522186d23a580858083d83d27f34390a4a4b27fe5de4653f",
+  "historicV3": "CDUNDKOJLWKJRLXHYIO6SUEFHFRILSXMZLBMTQDEF54HGC2HRSYUQV2W",
+  "bindings": {
+    "reserveList": [
+      "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+      "CAZAQB3D7KSLSNOSQKYD2V4JP5V2Y3B4RDJZRLBFCCIXDCTE3WHSY3UE",
+      "CAP5AMC2OHNVREO66DFIN6DHJMPOBAJ2KCDDIMFBR7WWJH5RZBFM3UEI",
+      "CAQCFVLOBK5GIULPNZRGATJJMIZL5BSP7X5YJVMGCPTUEPFM4AVSRCJU"
+    ],
+    "usdcIndex": 3,
+    "xlmIndex": 0
+  },
+  "proofContract": {
+    "txs": {
+      "proofCreate": {
+        "hash": "706255d581db4bfcea359072309b8c4785af500c3edf83f868a8b98ad4ec7d67",
+        "ledger": 6457290,
+        "status": "SUCCESS"
+      },
+      "proofSetConfig": {
+        "hash": "81521332267780b025be3b4d531e561911f13c8f61f7858a20f47ff8f6898ec2",
+        "ledger": 6457291,
+        "status": "SUCCESS"
+      },
+      "proofDepositReserve10": {
+        "hash": "0e941f0bd317f3f2b89bf7a2c12d3f0475791fa48e1f5e56c8908951e9c8e2d1",
+        "ledger": 6457292,
+        "status": "SUCCESS"
+      },
+      "proofOpen100x30": {
+        "hash": "d5817dd5f032316643b62d4922427211d83892fc0cb493f48a87f2cc9e4ab840",
+        "ledger": 6457293,
+        "status": "SUCCESS"
+      },
+      "strangerTrustline": {
+        "hash": "15aff5d41c6efea75d947bc620d18a90bc0f6ece712fc47f646561d0ee65ae6d",
+        "ledger": 6457294,
+        "status": "SUCCESS"
+      },
+      "proofStrangerRescue": {
+        "hash": "491d14bac98cfcc8d4fd803e9823b7e7419767c99b1b7091df066b7d4f0bcb34",
+        "ledger": 6457295,
+        "status": "SUCCESS"
+      },
+      "proofOwnerRepay30": {
+        "hash": "5716ca4b5a7829960cee6010d5e7eb8349d0deee6be278b6d0bbd8149f8c528d",
+        "ledger": 6457296,
+        "status": "FAILED"
+      },
+      "proofOwnerRepayRetry": {
+        "hash": "d16524fd6b775ae5727904909801e59f23ff2a12d5f4dfe4e5bce557d24efc47",
+        "ledger": 6457297,
+        "status": "SUCCESS"
+      },
+      "proofClose100": {
+        "hash": "c08fd7c5d4f9935c2741f2d23052610185a6c165980181021ba84ea5eaff10de",
+        "ledger": 6457298,
+        "status": "SUCCESS"
+      }
+    },
+    "contractId": "CC55LED6TFQBFIC5LXIQUMAPZJRVTEBJQIII7VK43NSJJBW73B2LINWM",
+    "hfAtOpen": {
+      "coll_base": "377999999",
+      "collateral_underlying": "999999998",
+      "debt_underlying": "300000001",
+      "hf_scaled": 11969,
+      "liab_base": "315789475",
+      "usdc_price": "10000000",
+      "usdc_price_ts": "1798310125",
+      "xlm_price": "4200000",
+      "xlm_price_ts": "1798310125"
+    },
+    "reserveAtOpen": "100000000",
+    "poolPositions": {
+      "collateral": {
+        "0": "281140845"
+      },
+      "liabilities": {
+        "3": "270924748"
+      },
+      "supply": {}
+    },
+    "hfAfterRescue": {
+      "coll_base": "378000217",
+      "collateral_underlying": "1000000576",
+      "debt_underlying": "265966153",
+      "hf_scaled": 13501,
+      "liab_base": "279964372",
+      "usdc_price": "10000000",
+      "usdc_price_ts": "1798310135",
+      "xlm_price": "4200000",
+      "xlm_price_ts": "1798310135"
+    },
+    "reserveAfterRescue": "65625780",
+    "hfAfterRepay": {
+      "coll_base": "378000435",
+      "collateral_underlying": "1000001154",
+      "debt_underlying": "0",
+      "hf_scaled": 4294967295,
+      "liab_base": "0",
+      "usdc_price": "10000000",
+      "usdc_price_ts": "1798310145",
+      "xlm_price": "4200000",
+      "xlm_price_ts": "1798310145"
+    },
+    "hfAfterClose": {
+      "coll_base": "544",
+      "collateral_underlying": "1440",
+      "debt_underlying": "0",
+      "hf_scaled": 4294967295,
+      "liab_base": "0",
+      "usdc_price": "10000000",
+      "usdc_price_ts": "1798310150",
+      "xlm_price": "4200000",
+      "xlm_price_ts": "1798310150"
+    },
+    "reserveAfterClose": "65625780"
+  },
+  "judgeContract": {
+    "txs": {
+      "judgeCreate": {
+        "hash": "adecb3f102c09a8c19e9c64e6869ea29d49c4572b523e40606b7869ade9953c9",
+        "ledger": 6457299,
+        "status": "SUCCESS"
+      },
+      "judgeSetConfig": {
+        "hash": "af2655925a46e8b13d4db90224ca14b9b702d38e7f639cad6827c301fab0849f",
+        "ledger": 6457300,
+        "status": "SUCCESS"
+      },
+      "judgeDepositReserve10": {
+        "hash": "a5a9eddd6925ac7ae66ce4f0c82881f355c8b48c64b3a0accd8655736c1ddd3d",
+        "ledger": 6457301,
+        "status": "SUCCESS"
+      },
+      "judgeOpen100x30": {
+        "hash": "a1b7ce1a7fb145a7e9acf4859ccb61ed43e307b5dc61269ebe9373d0ed29d53d",
+        "ledger": 6457302,
+        "status": "SUCCESS"
+      }
+    },
+    "contractId": "CCFV6D3S6GKBO6UUSKM54KOTF6VCKMDWGWQCP2AC23C2JFXEHAO5ZYZD",
+    "hfAtOpen": {
+      "coll_base": "377999998",
+      "collateral_underlying": "999999996",
+      "debt_underlying": "300000001",
+      "hf_scaled": 11969,
+      "liab_base": "315789475",
+      "usdc_price": "10000000",
+      "usdc_price_ts": "1798310170",
+      "xlm_price": "4200000",
+      "xlm_price_ts": "1798310170"
+    },
+    "reserveAtOpen": "100000000",
+    "poolPositions": {
+      "collateral": {
+        "0": "281140113"
+      },
+      "liabilities": {
+        "3": "270924614"
+      },
+      "supply": {}
+    },
+    "note": "Live judge-ready: HF trigger 1.25 se neeche, reserve 10 USDC prefunded. Judge wallet: friendbot XLM + Blend USDC trustline, phir rescue(caller) — USDC kharidna/faucet zaroori nahi, bounty trustline par aayega."
+  },
+  "friendbotStatus": 200
+}

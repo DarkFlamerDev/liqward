@@ -5,7 +5,7 @@
 ## Judge quickstart (no wallet needed)
 
 1. Open [LiqWard](https://liqward.vercel.app/), select **Rescue Proof**, and read the **latest v3 receipt**.
-2. Use **Verify all 45 transactions live** to match the listed ledger numbers and success flags with Horizon's testnet records. Open the rescue and collateral-return transaction links independently.
+2. Use **Verify all 58 transactions live** to match the listed ledger numbers and success flags with Horizon's testnet records. Open the rescue and collateral-return transaction links independently.
 3. Open **Dashboard** to try the simplified historical price/health-factor simulator, select **Read live guardian state** for timestamped real testnet reads, then **Keeper** to preview settings. These controls do not send transactions or change the live contract configuration. **Test Lab** can check public testnet balances; the optional browser-generated account and Friendbot action are testnet only.
 
 ### Current testnet receipt (26 Dec 2026)
@@ -21,7 +21,11 @@
 | Owner close | [ledger 6452105, effects](https://horizon-testnet.stellar.org/transactions/ae3bfc5a4d4504afec149a8789748b35c54c8726ee1304b9e474318ae9061b25/effects?limit=100), 100 XLM returned; current demonstrated position is closed/idle |
 | Code and record | [V3 deployment record](https://github.com/DarkFlamerDev/liqward/blob/dc04aaf7781b5e4a8aa4be339eedbb36c3d727b7/contracts/DEPLOY_RECORD_V3.json), [contract source](https://github.com/DarkFlamerDev/liqward/tree/main/contracts/liqward-keeper-v2) |
 
-The earlier assisted 34-USDC rescue and previous v2 / refund-fix contracts are **historical**. The Proof page labels them separately, including failed attempts whose exact causes are unknown. The Demo page leads with a 60s captioned walkthrough of the recorded v3 testnet proof (not a live trade); historical videos remain archived in the repository, not embedded on the Demo page. A new actual operational screen recording and fresh rescue workflow remain pending.
+The earlier assisted 34-USDC rescue and previous v2 / refund-fix contracts are **historical**. The Proof page labels them separately, including failed attempts whose exact causes are unknown. The Demo page shows one narrated two-minute tour (2:03, voiceover + burned-in captions) built from an actual screen recording of this website being operated — home, guided try, live RPC guardian state (6/6 methods), Proof verification (58/58 Horizon match) and the judge-ready position. No rescue is executed on camera; historical videos remain archived in the repository, not embedded on the Demo page.
+
+### Judge-ready live position (27 Dec 2026)
+
+A fresh isolated demo position is open on testnet for judges to rescue themselves: contract `CCFV6D3S6GKBO6UUSKM54KOTF6VCKMDWGWQCP2AC23C2JFXEHAO5ZYZD`, 100 XLM collateral / 30 USDC debt, HF 1.1969 (below the 1.25 trigger), 10 USDC reserve prefunded. Steps: fresh testnet wallet, Friendbot XLM, Blend USDC trustline (issuer `GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56` — required or the bounty transfer fails), then call `rescue(caller)`. No USDC purchase or faucet claim is needed (faucet claim flow UNTESTED). Rescue is permissionless: the first caller wins, a second call is rejected as healthy by design. Full steps: [`contracts/JUDGE_WALLET_FLOW_2026-12-27.md`](contracts/JUDGE_WALLET_FLOW_2026-12-27.md); all 13 Phase 1 transactions: [`contracts/DEPLOY_RECORD_DEMO_2026-12-27.json`](contracts/DEPLOY_RECORD_DEMO_2026-12-27.json). The Phase 1 proof cycle on a separate contract (stranger rescue ledger 6457295, HF 1.1969 → 1.3501, reserve 10 → 6.5625780 USDC, refund 3.4033818 USDC ledger 6457297 after a failed first attempt at 6457296 with reason UNKNOWN, 100 XLM close ledger 6457298) is in the Proof page timeline.
 
 ### Captured testnet proof
 
