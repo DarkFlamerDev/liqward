@@ -1,0 +1,45 @@
+name: Capture v3 public testnet proof
+on:
+  push:
+    branches: [dot/v3-walkthrough]
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Read public testnet transactions and effects (no writes)
+        run: |
+          set -euo pipefail
+          mkdir -p captured-v3
+          date -u +'%Y-%m-%dT%H:%M:%SZ' > captured-v3/fetched-at-utc.txt
+          for txn in 31c4166a4826b5a4447af28cb8139d93e256f5a0595e42444f4d9007a89735ad 6800ec42dc0d318c8b7752bfdbee760e16a8452e429fcbc75c3524db30da437c ae3bfc5a4d4504afec149a8789748b35c54c8726ee1304b9e474318ae9061b25; do
+            curl -fsS --max-time 20 "https://horizon-testnet.stellar.org/transactions/$txn" -o "captured-v3/$txn.transaction.json"
+            curl -fsS --max-time 20 "https://horizon-testnet.stellar.org/transactions/$txn/effects?limit=100" -o "captured-v3/$txn.effects.json"
+          done
+          python3 - <<'PY'
+          import json, pathlib
+          p=pathlib.Path('captured-v3')
+          print('CAPTURED_AT', (p/'fetched-at-utc.txt').read_text().strip())
+          expected={'31c4166a4826b5a4447af28cb8139d93e256f5a0595e42444f4d9007a89735ad':6452102,'6800ec42dc0d318c8b7752bfdbee760e16a8452e429fcbc75c3524db30da437c':6452104,'ae3bfc5a4d4504afec149a8789748b35c54c8726ee1304b9e474318ae9061b25':6452105}
+          for tx, ledger in expected.items():
+              f=p/f'{tx}.transaction.json'; x=json.loads(f.read_text())
+              assert x.get('successful') is True and x.get('ledger')==ledger and x.get('hash')==tx
+              e=p/f'{tx}.effects.json'
+              effects=json.loads(e.read_text())['_embedded']['records']
+              print('VERIFIED', tx, ledger, len(effects))
+              for path in [f,e]:
+                  print('PUBLIC_JSON',path.name,json.dumps(json.loads(path.read_text()),separators=(',',':')))
+          PY
+          sha256sum captured-v3/* > captured-v3.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: captured-v3-public-proof
+          path: |
+            captured-v3
+            captured-v3.sha256
+          retention-days: 30
