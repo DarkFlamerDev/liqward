@@ -1,0 +1,70 @@
+'use strict';
+const {chromium}=require("playwright");
+const fs=require("node:fs");
+const path=require("node:path");
+const axe=require.resolve("axe-core/axe.min.js");
+const BASE="https://liqward.vercel.app/", sizes=[[360,800],[390,844],[768,1024],[1024,768],[1366,768],[1440,900]];
+const routes=["home","dashboard","testlab","position","keeper","proof","video","checklist","docs","engineering"];
+const results=[], functional=[], versions=new Set(), fatal=[];fs.mkdirSync("live-audit-shots",{recursive:true});
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function report(name,pass,detail){functional.push({name,pass,detail});console.log("FUNCTION "+JSON.stringify({name,pass,detail}));}
+(async()=>{
+const browser=await chromium.launch({headless:true});
+async function secureContext(viewport,theme){const c=await browser.newContext({viewport,colorScheme:theme,reducedMotion:"reduce",permissions:["clipboard-read","clipboard-write"]});await c.route("**/*",async r=>{const q=r.request(),u=q.url();if(/friendbot/i.test(u))return r.abort();if(q.method()!=="GET"&&q.method()!=="HEAD"&&q.method()!=="OPTIONS"){let method;try{method=JSON.parse(q.postData()||"{}").method}catch{}if(!["getHealth","getLatestLedger","getLedgerEntries","getAccount","getNetwork","getTransaction","getTransactions","getEvents","simulateTransaction"].includes(method))return r.abort();}return r.continue()});return c}
+async function matrix([w,h],theme){
+ const ctx=await secureContext({width:w,height:h},theme),page=await ctx.newPage(),errors=[],network=[];
+ page.on("pageerror",e=>errors.push(String(e)));page.on("console",m=>{if(m.type()==="error")errors.push("console: "+m.text())});
+ page.on("response",r=>{if(r.status()>=400&&r.url().startsWith(BASE))network.push(r.status()+" "+r.url().replace(BASE,"/"))});
+ try{
+  await page.goto(BASE+"#/home",{waitUntil:"domcontentloaded",timeout:30000});
+  const initial=await page.locator("meta[name=liqward-build]").getAttribute("content");versions.add(initial);
+  await page.addScriptTag({path:axe});
+  for(const route of routes){const row={w,h,theme,route,issues:[],accessibility:[],incomplete:[],pageErrors:[],network:[]};const e0=errors.length,n0=network.length;
+    try{await page.goto(BASE+"#/"+route,{waitUntil:"domcontentloaded",timeout:15000});
+    await page.locator('[data-page="'+route+'"]').waitFor({state:"visible",timeout:6000});
+    await page.waitForTimeout(180);
+    const data=await page.evaluate(({route,w})=>{
+      const p=document.querySelector('[data-page="'+route+'"]'),r=document.documentElement,rect=e=>e.getBoundingClientRect(),shown=e=>{for(let a=e;a&&a!==p;a=a.parentElement){if(a.tagName==="DETAILS"&&!a.open&&a!==e&&!a.querySelector(":scope>summary")?.contains(e))return false;}return !!e.getClientRects().length&&getComputedStyle(e).visibility!=="hidden"&&e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0};
+      const max=r.clientWidth,local=e=>{for(let q=e.parentElement;q&&q!==p;q=q.parentElement){if(["auto","scroll"].includes(getComputedStyle(q).overflowX)&&rect(q).left>=-2&&rect(q).right<=max+2)return true}return false};
+      const issues=[];if(r.scrollWidth>max+2)issues.push("document overflow "+(r.scrollWidth-max));
+      const b=rect(document.body),header=rect(document.querySelector("header.site"));if(Math.abs(header.left-b.left)>3||Math.abs(header.right-b.right)>3)issues.push("header width mismatch");
+      const out=[...p.querySelectorAll("*")].filter(e=>shown(e)&&!local(e)&&!e.closest("svg")&&(rect(e).left<-2||rect(e).right>max+2));if(out.length)issues.push("overflow elements "+out.slice(0,4).map(e=>e.tagName+"."+String(e.className).slice(0,32)).join(", "));
+      const walker=document.createTreeWalker(p,NodeFilter.SHOW_TEXT);let n,txt=[];while(n=walker.nextNode()){let e=n.parentElement;if(!n.textContent.trim()||!e||!shown(e)||local(e)||e.closest("svg,style,script"))continue;let q=document.createRange();q.selectNodeContents(n);if([...q.getClientRects()].some(x=>x.width&&x.height&&(x.left<-2||x.right>max+2)))txt.push(n.textContent.trim().slice(0,45))}if(txt.length)issues.push("overflow text "+txt.slice(0,3).join(" / "));
+      const cards=[...p.querySelectorAll(".card")].filter(shown);for(let i=0;i<cards.length;i++)for(let j=i+1;j<cards.length;j++){if(cards[i].contains(cards[j])||cards[j].contains(cards[i]))continue;let a=rect(cards[i]),b=rect(cards[j]);if(Math.min(a.right,b.right)-Math.max(a.left,b.left)>3&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>3)issues.push("card overlap")}
+      let gaps=null,m=p.querySelector(".masonry");if(w>1100&&["keeper","testlab"].includes(route)&&m){let b=rect(m),items=[...m.querySelectorAll(":scope>.card,:scope>.note,:scope>.grid>.card,:scope>.grid>.note")].filter(shown).map(rect),cols=[b.left+b.width*.25,b.left+b.width*.75].map(x=>items.filter(c=>c.left<=x&&c.right>=x).sort((a,b)=>a.top-b.top));let ends=cols.map(c=>Math.max(0,...c.map(v=>v.bottom)));gaps={internal:Math.round(Math.max(0,...cols.flatMap(c=>c.slice(1).map((v,i)=>v.top-c[i].bottom)))),end:Math.round(Math.abs(ends[0]-ends[1]))};if(gaps.internal>64||gaps.end>150)issues.push("large column gap "+JSON.stringify(gaps))}
+      const links=[...p.querySelectorAll('a[href^="#/"]')].map(e=>e.getAttribute("href").slice(2));let paths=[...document.querySelectorAll("main [data-page]")].map(e=>e.dataset.page);let bad=links.filter(x=>!paths.includes(x));if(bad.length)issues.push("bad route "+bad.join(", "));
+      let labels=[...p.querySelectorAll("input,select,textarea")].filter(shown).filter(e=>!e.labels?.length&&!e.getAttribute("aria-label")&&!e.getAttribute("aria-labelledby")).map(e=>e.id||e.type);
+      let tiny=[...p.querySelectorAll("button,a.btn")].filter(shown).filter(e=>rect(e).height<24||rect(e).width<24).map(e=>e.id||e.textContent.trim().slice(0,20));
+      return {issues:[...new Set(issues)],labels,tiny,gaps,theme:r.getAttribute("data-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"),title:document.title,stamp:document.querySelector('meta[name=liqward-build]')?.content,videoCount:p.querySelectorAll("video").length};
+    },{route,w});
+    Object.assign(row,data);versions.add(row.stamp);if(row.theme!==theme)row.issues.push("theme mismatch");
+    if(w<=1140){let menu=page.locator("#menu-btn"),panel=page.locator("#menu-panel");await menu.click();if(!await panel.isVisible())row.issues.push("mobile menu fails open");await menu.click();if(await panel.isVisible())row.issues.push("mobile menu fails close")}
+    if(w===390||w===1440){const v=await page.evaluate(async()=>{if(!window.axe)return {violations:[],incomplete:[],missing:true};let a=await axe.run({runOnly:{type:"tag",values:["wcag2a","wcag2aa","wcag21a","wcag21aa"]}});return {violations:a.violations.map(v=>({id:v.id,impact:v.impact,help:v.help,nodes:v.nodes.slice(0,6).map(n=>({target:n.target,summary:n.failureSummary}))})),incomplete:a.incomplete.map(v=>({id:v.id,count:v.nodes.length}))}});row.accessibility=v.violations;row.incomplete=v.incomplete;if(v.missing)row.issues.push("axe unavailable");
+    if((row.issues.length||row.accessibility.length)&&[390,1440].includes(w))await page.screenshot({path:"live-audit-shots/"+w+"-"+theme+"-"+route+".png",fullPage:false}).catch(()=>{});}
+    }catch(e){row.issues.push("audit step error "+String(e).slice(0,220))}
+    row.pageErrors=errors.slice(e0).slice(0,8);row.network=network.slice(n0).slice(0,10);
+    results.push(row);console.log("AUDIT_ROW "+JSON.stringify({w,theme,route,stamp:row.stamp,issues:row.issues,labels:row.labels,tiny:row.tiny,gaps:row.gaps,axe:row.accessibility.map(a=>({id:a.id,nodes:a.nodes.length,example:a.nodes[0]})),pageErrors:row.pageErrors,network:row.network}));}
+ }catch(e){fatal.push({w,theme,error:String(e)})}finally{await ctx.close()}
+}
+const tasks=sizes.flatMap(s=>["light","dark"].map(t=>[s,t]));for(let i=0;i<tasks.length;i+=4)await Promise.all(tasks.slice(i,i+4).map(([s,t])=>matrix(s,t)));
+const ctx=await secureContext({width:390,height:844},"light"),page=await ctx.newPage(),uncaught=[];page.on("pageerror",e=>uncaught.push(String(e)));
+const go=async r=>{await page.goto(BASE+"#/"+r,{waitUntil:"domcontentloaded"});await page.locator('[data-page="'+r+'"]').waitFor({state:"visible"});};
+const step=async(name,fn)=>{try{let d=await fn();report(name,true,d)}catch(e){report(name,false,String(e).slice(0,500))}};
+try{
+ await go("home");versions.add(await page.locator("meta[name=liqward-build]").getAttribute("content"));
+ await step("build ID consistency",async()=>{let x=await page.evaluate(()=>({meta:document.querySelector('meta[name=liqward-build]').content,script:[...document.scripts].map(x=>x.textContent.match(/var BUILD_ID="([^"]+)"/)?.[1]).find(Boolean),footer:document.querySelector("#build-stamp")?.textContent}));if(x.meta!==x.script)throw Error(JSON.stringify(x));return x});
+ await step("actual mobile menu navigation",async()=>{await page.locator("#menu-btn").click();await page.locator("#menu-panel").getByRole("link",{name:"Dashboard",exact:true}).click();await page.locator('[data-page="dashboard"]').waitFor({state:"visible"});if(await page.locator("#menu-panel").isVisible())throw Error("menu stays open after navigation");return page.url()});
+ await step("theme toggle and persistence",async()=>{let old=await page.locator("html").getAttribute("data-theme");await page.locator("#theme-btn").click();let next=await page.locator("html").getAttribute("data-theme");if(old===next||!next)throw Error("theme toggle did not change");await page.reload();if(await page.locator("html").getAttribute("data-theme")!==next)throw Error("theme not retained");return next});
+ await step("guided try navigation and video decode",async()=>{await go("home");const link=page.locator('[data-page="home"] a[href="#/video"]').first();await link.click();await page.locator('[data-page="video"]').waitFor({state:"visible"});if(await page.locator('[data-page="video"] video').count()!==1)throw Error("not exactly one visible video");const vid=page.locator('[data-page="video"] video');await vid.evaluate(v=>v.load());await page.waitForFunction(()=>{const v=document.querySelector('[data-page="video"] video');return v.readyState>=1&&v.duration>0},null,{timeout:30000});return await vid.evaluate(v=>({duration:v.duration,width:v.videoWidth,height:v.videoHeight,src:v.currentSrc}))});
+ await step("historical checklist copy",async()=>{await go("checklist");let t=await page.locator('[data-page="checklist"]').innerText();if(/71 seconds|six-scene narrated/i.test(t))throw Error("stale prior 71-second narrated demo copy");return "no stale narrated copy"});
+ await step("simulator price/reset/rescue",async()=>{await go("dashboard");let old=await page.locator("#sim-price").inputValue();await page.locator("#sim-price").press("ArrowLeft");if(await page.locator("#sim-price").inputValue()===old)throw Error("price not changed");await page.locator("#sim-reset").click();let before=Number(await page.locator("#sim-hf").innerText());await page.locator("#sim-rescue").click();await page.waitForFunction(v=>Number(document.querySelector("#sim-hf").textContent)>v,before,{timeout:5000});return {before,after:await page.locator("#sim-hf").innerText()}});
+ await step("keeper invalid target",async()=>{await go("keeper");await page.locator("#kp-target").fill("0");let t=await page.locator("#kp-result").innerText();if(/repay exactly|keeper fires|HF restored/i.test(t))throw Error("invalid target leads to affirmative preview: "+t);return t});
+ await step("test lab invalid address",async()=>{await go("testlab");await page.locator("#bal-addr").fill("INVALID");await page.locator("#bal-btn").click();let t=await page.locator("#bal-result").innerText();if(!/invalid|enter|valid|address|public key/i.test(t))throw Error(t||"no error message");return t});
+ await step("public wallet lookup",async()=>{await page.locator("#bal-addr").fill("GAI6TGEOPZYWSEI7NW5D7UR7XM2QMLBWMM3N7LYQ4W6XA4ODDKJSWCUK");await page.locator("#bal-btn").click();await page.waitForFunction(()=>document.querySelector("#bal-result")?.innerText.includes("XLM")&&!/loading|checking/i.test(document.querySelector("#bal-result").innerText),null,{timeout:30000});return (await page.locator("#bal-result").innerText()).slice(0,350)});
+ await step("live guardian RPC",async()=>{await go("dashboard");await page.locator("#guardian-rpc-refresh").click();await page.waitForFunction(()=>/RPC methods|no live state confirmed/.test(document.querySelector("#guardian-rpc-time")?.textContent||""),null,{timeout:60000});let s=await page.locator("#guardian-rpc-time").innerText(),status=await page.locator("#guardian-rpc-state").innerText();if(!/6\/6 RPC methods/.test(s))throw Error(s+" "+status);return {time:s,status}});
+ await step("live Verify all transaction proof",async()=>{await go("proof");await page.locator("#verify-all").click();await page.waitForFunction(()=>/\d+\s*\/\s*\d+ match Horizon/.test(document.querySelector("#verify-all-status")?.textContent||""),null,{timeout:65000});let t=await page.locator("#verify-all-status").innerText();let m=t.match(/(\d+)\s*\/\s*(\d+)/);if(!m||m[1]!==m[2])throw Error(t);return t});
+ await step("uncaught JS errors functional flow",async()=>{if(uncaught.length)throw Error(uncaught.join("; "));return "0"});
+}finally{await ctx.close();await browser.close()}
+let summary={versions:[...versions],cases:results.length,geometryFailures:results.filter(x=>x.issues?.length).length,axeCases:results.filter(x=>x.accessibility?.length).length,axeRules:[...new Set(results.flatMap(x=>x.accessibility?.map(y=>y.id)||[]))],unlabelledCases:results.filter(x=>x.labels?.length).length,pageErrorCases:results.filter(x=>x.pageErrors?.length).length,networkCases:results.filter(x=>x.network?.length).length,functional:functional.length,functionalFailed:functional.filter(x=>!x.pass),fatal};
+fs.writeFileSync("live-frontend-audit.json",JSON.stringify({summary,results,functional},null,2));console.log("LIVE_AUDIT_SUMMARY "+JSON.stringify(summary));
+})().catch(e=>{console.error(e);process.exitCode=1});
