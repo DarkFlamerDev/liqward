@@ -1,4 +1,4 @@
-name: Dot judge readiness audit
+name: Dot logo and demo audit
 on:
   push:
     branches: [dot/judge-readiness-audit-dec27]
@@ -7,7 +7,7 @@ permissions:
 jobs:
   audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -15,16 +15,35 @@ jobs:
           node-version: '22'
       - run: npm install --no-save --no-audit --no-fund playwright
       - run: npx playwright install --with-deps chromium
-      - run: node qa/judge-readiness-audit.cjs
-      - name: Inspect actual production demo streams
+      - name: Read-only actual logo geometry
+        run: |
+          node <<'NODE'
+          const {chromium}=require('playwright');const fs=require('fs');
+          (async()=>{let b=await chromium.launch();let rows=[];
+          for(const theme of ['light','dark'])for(const width of [390,1440])for(const reducedMotion of ['reduce','no-preference']){
+          let c=await b.newContext({viewport:{width,height:844},colorScheme:theme,reducedMotion});
+          await c.route('**/*',r=>{const q=r.request();if(/friendbot/i.test(q.url()))return r.abort();if(!['GET','HEAD','OPTIONS'].includes(q.method())){let m;try{m=JSON.parse(q.postData()||'{}').method}catch{}if(!['getAccount','getHealth','getLatestLedger','getLedgerEntries','simulateTransaction'].includes(m))return r.abort()}return r.continue()});
+          let p=await c.newPage();await p.goto('https://liqward.vercel.app/#/home',{waitUntil:'domcontentloaded'});
+          const capture=()=>p.evaluate(()=>{let g=document.querySelector('.logo .ring'),sat=document.querySelector('.logo circle[cx="41.5"]'),arc=g.querySelector('circle[stroke-dasharray]');let a=arc.getScreenCTM(),s=sat.getScreenCTM(),relative=a.inverse().multiply(s);return {groupContainsSatellite:g.contains(sat),relative:[relative.a,relative.b,relative.c,relative.d,relative.e,relative.f],arc:[a.a,a.b,a.c,a.d,a.e,a.f],stamp:document.querySelector('meta[name=liqward-build]').content}});
+          let a=await capture();await p.waitForTimeout(900);let z=await capture();let diff=(x,y)=>Math.max(...x.map((v,i)=>Math.abs(v-y[i])));let delta=diff(a.relative,z.relative),motion=diff(a.arc,z.arc),pass=a.groupContainsSatellite&&z.groupContainsSatellite&&delta<0.00001&&(reducedMotion==='reduce'?motion<0.001:motion>0.001);rows.push({width,theme,reducedMotion,pass,relativeDelta:delta,motion,stamp:a.stamp});await c.close();}
+          await b.close();console.log('LOGO_EFFECTIVE '+JSON.stringify(rows));fs.writeFileSync('logo-effective.json',JSON.stringify(rows,null,2));if(rows.some(x=>!x.pass))process.exitCode=1;
+          })().catch(e=>{console.error(e);process.exitCode=1})
+          NODE
+      - name: Read actual MP4 container track types
+        if: always()
         run: |
           curl -fSL --max-time 90 --max-filesize 150000000 https://liqward.vercel.app/assets/liqward-live-demo.mp4 -o live-demo.mp4
-          ffprobe -v error -show_entries stream=codec_type,codec_name,width,height,duration:format=duration,size -of json live-demo.mp4 > demo-streams.json
-          cat demo-streams.json
+          node <<'NODE'
+          const fs=require('fs');const b=fs.readFileSync('live-demo.mp4');
+          function boxes(start,end){let out=[];for(let p=start;p+8<=end;){let size=b.readUInt32BE(p),type=b.toString('ascii',p+4,p+8),header=8;if(size===1){size=Number(b.readBigUInt64BE(p+8));header=16}if(size===0)size=end-p;if(size<header||p+size>end)break;out.push({type,start:p+header,end:p+size});p+=size}return out}
+          const moov=boxes(0,b.length).find(x=>x.type==='moov');if(!moov)throw Error('moov absent');let tracks=[];
+          for(const tr of boxes(moov.start,moov.end).filter(x=>x.type==='trak')){const mdia=boxes(tr.start,tr.end).find(x=>x.type==='mdia');if(!mdia)continue;const list=boxes(mdia.start,mdia.end),hdlr=list.find(x=>x.type==='hdlr'),mdhd=list.find(x=>x.type==='mdhd');if(!hdlr||!mdhd)continue;let version=b[mdhd.start],scale=version===1?b.readUInt32BE(mdhd.start+20):b.readUInt32BE(mdhd.start+12),duration=version===1?Number(b.readBigUInt64BE(mdhd.start+24)):b.readUInt32BE(mdhd.start+16);tracks.push({handler:b.toString('ascii',hdlr.start+8,hdlr.start+12),duration:duration/scale,timescale:scale});}
+          const result={bytes:b.length,tracks,hasAudio:tracks.some(t=>t.handler==='soun'),hasVideo:tracks.some(t=>t.handler==='vide')};console.log('MP4_TRACKS '+JSON.stringify(result));fs.writeFileSync('demo-streams.json',JSON.stringify(result,null,2));if(!result.hasAudio||!result.hasVideo)process.exitCode=1;
+          NODE
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: judge-readiness-audit
+          name: logo-media-audit
           path: |
-            judge-readiness-audit.json
+            logo-effective.json
             demo-streams.json
