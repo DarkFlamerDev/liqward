@@ -12,7 +12,7 @@ else if(s.indexOf("https://friendbot.stellar.org")===0){u="/api/friendbot"+s.sli
 <!-- Single live version: bump liqward-build (and BUILD_ID in the script + footer stamp) on every deploy.
      Open tabs compare this stamp against the live page and offer a reload when a newer build is live,
      so nobody — user, judge or agent — stays stuck reviewing an old copy. -->
-<meta name="liqward-build" content="2026-12-26.1700-ist">
+<meta name="liqward-build" content="2026-12-26.1655-ist">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta property="og:title" content="LiqWard — Blend Liquidation Guardian on Stellar">
@@ -20,7 +20,7 @@ else if(s.indexOf("https://friendbot.stellar.org")===0){u="/api/friendbot"+s.sli
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='19' fill='none' stroke='%232e7cf6' stroke-width='4' stroke-linecap='round' stroke-dasharray='86 34'/%3E%3Ccircle cx='24' cy='24' r='8.5' fill='none' stroke='%232ee6a8' stroke-width='4'/%3E%3Ccircle cx='24' cy='24' r='2.6' fill='%232ee6a8'/%3E%3Ccircle cx='41.5' cy='13' r='3.4' fill='%232ee6a8'/%3E%3C/svg%3E">
 <title>LiqWard — Blend Liquidation Guardian on Stellar</title>
-<meta name="description" content="LiqWard is a Stellar testnet prototype: a Soroban guardian contract owns a Blend position, computes the health factor itself from the Blend position and fresh oracle prices, and repays from its own reserve before liquidation. Permissionless rescue proven on testnet — verify the contract and every rescue transaction yourself.">
+<meta name="description" content="LiqWard is a Stellar testnet prototype: a Soroban guardian contract owns a Blend position and, which computes the health factor itself from the Blend position and fresh oracle prices, and repays from its own reserve before liquidation. Verify the contract and every rescue transaction yourself.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://horizon-testnet.stellar.org" crossorigin>
@@ -419,29 +419,10 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
     </div>
   </div>
 
-
-  <div class="card" style="margin-top:16px">
-    <div class="spread"><div><div class="kicker" style="margin-bottom:6px">Rescue receipt · latest v3 · permissionless, stranger-triggered</div>
-    <h3 style="margin:0">One rescue, every number in one place</h3></div><span class="pill live">ON-CHAIN · LEDGER 6452102</span></div>
-    <div class="grid g4" style="margin-top:16px">
-      <div><div class="stat-num">1.1969 → 1.3501</div><div class="stat-lbl">Health factor, computed on-chain from the Blend position + fresh oracle prices</div></div>
-      <div><div class="stat-num">3.4374219 USDC</div><div class="stat-lbl">Total reserve spend = repay 3.4033849 + caller bounty 0.0340370</div></div>
-      <div><div class="stat-num">10 → 6.5625781 USDC</div><div class="stat-lbl">Contract reserve before → after</div></div>
-      <div><div class="stat-num">Closed / idle now</div><div class="stat-lbl">Debt repaid to zero and 100 XLM returned on close (ledger 6452105) — no live guarded position right now</div></div>
-    </div>
-    <p class="mut small" style="margin-top:12px">Oracle at rescue: Blend pool SEP-40 oracle, XLM $0.42 / USDC $1.00 recorded in the deploy record (price timestamp 26 Dec 2026, 16:52:40 IST before, 16:52:50 IST after). Contract guard: prices older than 1,800 seconds (30 minutes) or future-stamped are rejected, and freshness is re-checked after the repay. Exact oracle age in seconds at the rescue moment: <strong>UNKNOWN</strong> — not recorded, so not claimed. Repay/bounty split is derived from the recorded debt and reserve deltas.</p>
-    <p class="mono small" id="receipt-home-text" style="margin-top:10px;word-break:break-all">LiqWard v3 rescue receipt — HF 1.1969 to 1.3501 · repay 3.4033849 USDC + bounty 0.0340370 USDC = 3.4374219 USDC total · reserve 10 to 6.5625781 USDC · ledger 6452102 · tx 31c4166a4826b5a4447af28cb8139d93e256f5a0595e42444f4d9007a89735ad · contract CDUNDKOJLWKJRLXHYIO6SUEFHFRILSXMZLBMTQDEF54HGC2HRSYUQV2W · Stellar testnet</p>
-    <div class="row" style="margin-top:12px"><button class="btn ghost small" data-copy="receipt-home-text">Copy receipt</button>
-    <a class="btn ghost small" href="https://stellar.expert/explorer/testnet/tx/31c4166a4826b5a4447af28cb8139d93e256f5a0595e42444f4d9007a89735ad" target="_blank" rel="noopener">Open rescue tx</a>
-    <a class="btn ghost small" href="#/proof">Full proof timeline</a></div>
-    <p class="mut small" style="margin-top:12px"><strong>Previous v2 receipt (superseded by v3):</strong> HF 1.1970 → 1.3501 · repay 3.4033637 + bounty 0.0340336 = 3.4373973 USDC · reserve 10 → 6.5626027 USDC · ledger 6450875 · tx <span class="addr">8c33138084ffb5134663dbcf73f9aec844051211c809e10790c925bdf9efc321</span> · position then closed, debt zero, 100 XLM returned at ledger 6450878.</p>
-    <p class="mut small" style="margin-top:8px"><strong>Cost, honestly:</strong> the whole rescue cost the reserve 3.4374219 USDC (3.4033849 of it reduced the debt; 0.0340370 paid the caller). We do not quote a liquidation-penalty saving number here because no exact Blend liquidation penalty for this position is recorded — the honest comparison is qualitative: a small, bounded repay from reserve instead of a liquidation auction against the collateral.</p>
-  </div>
-
   <div class="card" style="margin-top:16px">
     <div class="spread">
       <div>
-        <div class="kicker" style="margin-bottom:6px">History · earlier assisted rescue · off-chain keeper script · 25 Dec 2026</div>
+        <div class="kicker" style="margin-bottom:6px">Earlier assisted rescue · off-chain keeper script · 25 Dec 2026</div>
         <div class="hf-hero">
           <span class="hf-big" style="color:var(--amber-ink)">1.197</span>
           <span class="arrow">→</span>
@@ -456,7 +437,7 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
   <div class="card" style="margin-top:16px">
     <div class="spread">
       <div>
-        <div class="kicker" style="margin-bottom:6px">Current Soroban guardian contract · v3 · 26 Dec 2026</div>
+        <div class="kicker" style="margin-bottom:6px">Current Soroban guardian contract · v2 · 26 Dec 2026</div>
         <h3 style="margin:0">Contract-owned Blend position, rescued from its own reserve</h3>
       </div>
       <span class="pill live">CURRENT V3 · TESTNET · CARGO 22/22 PASS</span>
@@ -466,16 +447,16 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
     <div class="row" style="margin-top:12px">
       <button class="btn ghost small" data-copy="home-contract-id">Copy contract ID</button>
       <a class="btn ghost small" href="https://stellar.expert/explorer/testnet/contract/CDUNDKOJLWKJRLXHYIO6SUEFHFRILSXMZLBMTQDEF54HGC2HRSYUQV2W" target="_blank" rel="noopener">Verify contract on explorer</a>
-      <a class="btn ghost small" href="https://stellar.expert/explorer/testnet/tx/31c4166a4826b5a4447af28cb8139d93e256f5a0595e42444f4d9007a89735ad" target="_blank" rel="noopener">Open rescue transaction</a>
+      <a class="btn ghost small" href="https://stellar.expert/explorer/testnet/tx/8c33138084ffb5134663dbcf73f9aec844051211c809e10790c925bdf9efc321" target="_blank" rel="noopener">Open rescue transaction</a>
     </div>
     <div class="grid g4" style="margin-top:16px">
       <div><div class="stat-num">100 XLM</div><div class="stat-lbl">Collateral supplied by the contract</div></div>
       <div><div class="stat-num">30 USDC</div><div class="stat-lbl">Borrowed against it (funds to the owner; liability on the contract position)</div></div>
-      <div><div class="stat-num">3.4374219 USDC</div><div class="stat-lbl">Total v3 rescue cost: repay 3.4033849 + bounty 0.0340370 — minimum repay + 0.1% buffer, computed on-chain</div></div>
-      <div><div class="stat-num">10 → 6.5625781 USDC</div><div class="stat-lbl">Contract reserve before → after rescue</div></div>
+      <div><div class="stat-num">~3.403 USDC</div><div class="stat-lbl">~3.403 repay + ~0.034 bounty (total ~3.437) — minimum repay + 0.1% buffer, computed on-chain (v3 rescue)</div></div>
+      <div><div class="stat-num">10 → 6.5626027 USDC</div><div class="stat-lbl">Contract reserve before → after rescue</div></div>
     </div>
-    <div class="note warn" style="margin-top:16px"><strong>Previous contract (superseded by v3 above) — first attempt failed:</strong> ledger 6447984, reason <strong>UNKNOWN</strong> — hash and verification on the <a href="#/proof" style="font-weight:800">Proof page</a>. Successful rescue: ledger <span class="mono">6447985</span>. The owner exit is also proven on this contract: an owner overpay of 30 USDC (first attempt failed at ledger 6447986, reason UNKNOWN; retry at ledger 6447987) applied a net 26.6000062 USDC, refunded 3.3999938 USDC to the owner, and left the debt at zero; <span class="mono">close_position</span> then returned the full 100 XLM collateral to the owner (ledger 6447988). On-chain config: trigger 1.25, target 1.35, repay cap 100 USDC, cooldown 60s. Caller and health-factor limits are listed in the judge card above and on the <a href="#/keeper" style="font-weight:800">Keeper page</a>. On that previous contract, health factor 1.197 → 1.350 was <strong>keeper-attested</strong>; v3 computes it on-chain. Reserve 10 → 6.6 USDC was verified via <span class="mono">get_reserve</span>.</div>
-    <div class="note" style="margin-top:16px"><strong>v3 verified rescue (26 Dec, P0-fix redeploy):</strong> contract <span class="addr">CDUNDKOJLWKJRLXHYIO6SUEFHFRILSXMZLBMTQDEF54HGC2HRSYUQV2W</span> computed HF <strong>1.1969</strong> itself from the Blend position and fresh oracle prices; a <strong>stranger wallet</strong> triggered the permissionless rescue (ledger 6452102), the contract repaid the exact amount plus a small bounded bounty, HF rose to <strong>1.3501</strong>, reserve 10 → 6.5625781 USDC. Owner overpay refund and 100 XLM collateral return also proven on v3 (ledgers 6452104–6452105; first overpay attempt failed at 6452103, reason UNKNOWN). Cargo test 22/22. Source in the repo under <span class="mono">contracts/liqward-keeper-v2</span>.</div>
+    <div class="note warn" style="margin-top:16px"><strong>Previous contract (superseded by v3 above) — first attempt failed:</strong> ledger 6447984, reason <strong>UNKNOWN</strong> — hash and verification on the <a href="#/proof" style="font-weight:800">Proof page</a>. Successful rescue: ledger <span class="mono">6447985</span>. The owner exit is also proven on this contract: an owner overpay of 30 USDC (first attempt failed at ledger 6447986, reason UNKNOWN; retry at ledger 6447987) applied a net 26.6000062 USDC, refunded 3.3999938 USDC to the owner, and left the debt at zero; <span class="mono">close_position</span> then returned the full 100 XLM collateral to the owner (ledger 6447988). On-chain config: trigger 1.25, target 1.35, repay cap 100 USDC, cooldown 60s. Caller and health-factor limits are listed in the judge card above and on the <a href="#/keeper" style="font-weight:800">Keeper page</a>. On that previous contract, health factor 1.197 → 1.350 was <strong>keeper-attested</strong>; v2 computes it on-chain. Reserve 10 → 6.6 USDC was verified via <span class="mono">get_reserve</span>.</div>
+    <div class="note" style="margin-top:16px"><strong>v3 verified rescue (26 Dec, P0-fix redeploy):</strong> contract <span class="addr">CDUNDKOJLWKJRLXHYIO6SUEFHFRILSXMZLBMTQDEF54HGC2HRSYUQV2W</span> computed HF <strong>1.1969</strong> itself from the Blend position and fresh oracle prices; a <strong>stranger wallet</strong> triggered the permissionless rescue (ledger 6452102), the contract repaid the exact amount plus a small bounded bounty, HF rose to <strong>1.3501</strong>, reserve 10 → 6.5625781 USDC. Owner overpay refund and 100 XLM collateral return also proven on v2 (ledgers 6452104–6452105; first overpay attempt failed at 6452103, reason UNKNOWN). Cargo test 22/22. Source in the repo under <span class="mono">contracts/liqward-keeper-v2</span>.</div>
     <div class="note ok" style="margin-top:12px"><strong>P0 fixes from the refund-fix redeploy, carried into v3 (cargo test 22/22 pass):</strong> (1) owner and keeper are bound atomically by the contract <span class="mono">__constructor</span> at creation — there is no separate initialize step and no initialize race; (2) an <span class="mono">owner_repay</span> path lets the owner repay the debt from their own wallet and then withdraw collateral, including while paused; (3) overpay refunds go to the <strong>owner</strong>, not the vault, and the reserve is charged only the net amount actually applied.</div>
     <div class="note ok" style="margin-top:12px"><strong>Policy P0 fixes in v3 (independent QA, cargo test 22/22 pass):</strong> (1) the caller bounty is clamped so <strong>combined repay+bounty</strong> can never breach the reserve floor or the daily cap; (2) the daily cap is a <strong>true rolling trailing-24h</strong> window — each spend expires on its own timestamp, no anchored day bucket; (3) <strong>future-stamped oracle prices are rejected</strong>, and price freshness is re-checked on the post-repay read; (4) if any cap leaves less than the full needed repay, the rescue <strong>rejects before funds move</strong> — a capped partial rescue below target never succeeds. Repay amount is the exact minimum <strong>plus a documented 0.1% rounding buffer</strong>.</div>
   </div>
@@ -489,7 +470,7 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
   <div class="grid g4" style="margin-top:16px">
     <div class="card"><div class="stat-num">1.25</div><div class="stat-lbl">Trigger health factor — keeper fires below this</div></div>
     <div class="card"><div class="stat-num">1.35</div><div class="stat-lbl">Target health factor after rescue</div></div>
-    <div class="card"><div class="stat-num">3.4374219 USDC</div><div class="stat-lbl">Total cost of the latest v3 rescue (repay + bounty); 34 Blend USDC was the earlier assisted rescue, now history</div></div>
+    <div class="card"><div class="stat-num">34 Blend USDC</div><div class="stat-lbl">Exact repay in the earlier off-chain keeper rescue</div></div>
     <div class="card"><div class="stat-num">100 USDC</div><div class="stat-lbl">On-chain repay cap per rescue (contract config)</div></div>
   </div>
 
@@ -503,12 +484,12 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
 <section class="page" data-page="dashboard">
   <div class="kicker">Dashboard</div>
   <h2>Health-factor simulator</h2>
-  <p class="lede">It opens at the recorded assisted-rescue moment — XLM at $0.42 (<strong>recorded price, not live</strong>), health factor 1.197, exact repay 34.00 USDC. Drag the price and watch the trigger and repay change. <span class="pill sim">SIMPLIFIED DEMO</span> — uses the Blend TestnetV2 reserve factors (XLM collateral factor 0.90, USDC liability factor 0.95) on the recorded 1,000 XLM / 300 USDC position; no funds move here.</p>
+  <p class="lede">It opens at the recorded rescue moment — XLM at $0.42, health factor 1.197, exact repay 34.00 USDC. Drag the price and watch the trigger and repay change. <span class="pill sim">SIMPLIFIED DEMO</span> — uses the Blend TestnetV2 reserve factors (XLM collateral factor 0.90, USDC liability factor 0.95) on the recorded 1,000 XLM / 300 USDC position; no funds move here.</p>
 
   <div class="masonry" style="margin-top:20px">
     <div class="card card-sim">
       <div class="spread"><h3 style="margin:0">Position simulator</h3><span class="pill sim">SIMPLIFIED DEMO</span></div>
-      <label class="f" for="sim-price">XLM price (slider — recorded $0.42 start, not a live oracle feed) — <span class="mono" id="sim-price-val">$0.420</span></label>
+      <label class="f" for="sim-price">XLM price — <span class="mono" id="sim-price-val">$0.420</span></label>
       <input type="range" id="sim-price" min="0.30" max="0.65" step="0.001" value="0.42" aria-label="XLM price in dollars">
       <div class="gauge-lbls"><span>$0.30 crash</span><span>$0.42 real rescue</span><span>$0.65 rally</span></div>
       <div style="margin-top:20px">
@@ -534,11 +515,8 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
         <p class="mut small">Blend health factor = (collateral value × <strong>0.90</strong> collateral factor) ÷ (debt ÷ <strong>0.95</strong> liability factor) — the Blend TestnetV2 reserve factors for XLM and USDC. At $0.42: ($420 × 0.90) ÷ (300 ÷ 0.95) = $378 ÷ $315.79 = <strong>HF 1.197</strong>. Repay to target 1.35 = 300 − ($420 × 0.90 × 0.95 ÷ 1.35) = <strong>34.00 USDC</strong>, matching the assisted rescue. Simplified: one collateral, one debt, slider price instead of the oracle, no interest or fees.</p>
       </div>
       <div class="card card-risk">
-        <div class="spread"><h3 style="margin:0">What a rescue would do — preview</h3><span class="pill sim">SIMULATED · APPROXIMATION</span></div>
-        <p class="mut small" style="margin-top:8px">Liquidation price, distance to liquidation, reserve runway and crash scenarios, derived from the simulator above with the same health-factor formula — one collateral, one debt, slider price instead of the oracle, no interest or fees, so treat every number here as an approximation, not a Blend quote. <strong>Oracle transparency:</strong> the real v3 contract reads the Blend pool SEP-40 oracle and rejects prices older than 1,800 seconds (30 minutes) or future-stamped; this dashboard does <strong>not</strong> read that oracle — the $0.42 start is the recorded rescue price, and the “computed … local” time under each number is only when your browser last recalculated the simulation, not an oracle timestamp. Set your own simulated reserve budget below to see your runway; it is <strong>not a live contract balance</strong>. Running the simulated rescue spends from it and Reset restores 100.</p>
-        <label class="f" for="sim-budget">Your simulated reserve budget (USDC)</label>
-        <input type="number" id="sim-budget" value="100" step="1" min="0" max="1000000">
-        <p class="mut small" style="margin-top:6px">Runway = your budget ÷ exact repay at the slider price, rounded down. <span class="pill sim">SIMULATED</span></p>
+        <div class="spread"><h3 style="margin:0">Risk numbers — liquidation distance &amp; reserve runway</h3><span class="pill sim">SIMULATED · APPROXIMATION</span></div>
+        <p class="mut small" style="margin-top:8px">Derived live from the simulator above with the same health-factor formula — one collateral, one debt, slider price instead of the oracle, no interest or fees, so treat every number here as an approximation, not a Blend quote. The reserve budget is a simulated 100 USDC (the on-chain per-rescue cap), <strong>not a live contract balance</strong>; running the simulated rescue spends from it and Reset restores it.</p>
         <div class="risk-grid">
           <div>
             <div class="stat-num" id="risk-liq">$0.351</div>
@@ -657,8 +635,8 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
 <!-- ============ POSITION ============ -->
 <section class="page" data-page="position">
   <div class="kicker">Position</div>
-  <h2>The Blend pool and the recorded positions — all closed now.</h2>
-  <p class="lede">Both rescues happened on the Blend TestnetV2 pool, and every guarded position shown here has since been closed (debt zero, collateral returned) — there is no live guarded position right now. Below is the real pool contract and the recorded position from the assisted rescue — plus a live wallet lookup for any address. Limit: the lookup reads wallet balances from Horizon; it does not read a Blend supply/borrow position or health factor from the pool contract.</p>
+  <h2>The Blend pool and the recorded positions.</h2>
+  <p class="lede">Both rescues happened on the Blend TestnetV2 pool. Below is the real pool contract and the recorded position from the assisted rescue — plus a live wallet lookup for any address. Limit: the lookup reads wallet balances from Horizon; it does not read a Blend supply/borrow position or health factor from the pool contract.</p>
 
   <div class="masonry" style="margin-top:20px">
     <div class="grid" style="gap:12px">
@@ -671,7 +649,7 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
         </div>
       </div>
       <div class="card card-guarded">
-        <h3>The guarded position (recorded — closed, history)</h3>
+        <h3>The guarded position (real)</h3>
         <table>
           <tr><th>Item</th><th>Value</th></tr>
           <tr><td>Account</td><td><span class="addr">GDCM2A3N4RI4LWXHE5IHUQKMFH67RTVPZNSHEEHFO22ALYJM4MIFGLFR</span></td></tr>
@@ -684,7 +662,7 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
           <tr><td>Health factor after</td><td class="mono">1.350002</td></tr>
           <tr><td>Debt after rescue</td><td class="mono">266.0001 Blend USDC</td></tr>
         </table>
-        <p class="mut small" style="margin-top:12px">The v3 contract-owned position — now closed/idle: debt zero, 100 XLM returned at ledger 6452105 (contract <span class="addr">CDUNDKOJLWKJRLXHYIO6SUEFHFRILSXMZLBMTQDEF54HGC2HRSYUQV2W</span>, 26 Dec 2026, cargo test 22/22 pass; 100 XLM collateral, 30 USDC borrowed, HF computed on-chain 1.1969 → 1.3501, reserve 10 → 6.5625781 USDC, owner overpay excess refunded, debt zero, 100 XLM collateral returned on close) is on the <a href="#/keeper" style="font-weight:800">Keeper page</a>, with every transaction on the Proof page.</p>
+        <p class="mut small" style="margin-top:12px">The current v3 contract-owned position (contract <span class="addr">CDUNDKOJLWKJRLXHYIO6SUEFHFRILSXMZLBMTQDEF54HGC2HRSYUQV2W</span>, 26 Dec 2026, cargo test 22/22 pass; 100 XLM collateral, 30 USDC borrowed, HF computed on-chain 1.1969 → 1.3501, reserve 10 → 6.5625781 USDC, owner overpay excess refunded, debt zero, 100 XLM collateral returned on close) is on the <a href="#/keeper" style="font-weight:800">Keeper page</a>, with every transaction on the Proof page.</p>
         <a class="btn ghost small" href="#/proof" style="margin-top:14px">See transaction proof</a>
       </div>
 
@@ -738,11 +716,11 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
           <tr><td>Soroban guardian contract</td><td><span class="pill live">DEPLOYED · TESTNET</span></td></tr>
           <tr><td>Contract-owned Blend position + rescue</td><td><span class="pill live">DONE · ON-CHAIN</span></td></tr>
           <tr><td>Earlier off-chain keeper rescue</td><td><span class="pill live">DONE · ON-CHAIN</span></td></tr>
-          <tr><td>Rescue caller (previous contracts, history)</td><td><span class="pill pend">AUTHORIZED KEEPER ONLY · SUPERSEDED BY V3</span></td></tr>
+          <tr><td>Rescue caller</td><td><span class="pill bad">AUTHORIZED KEEPER ONLY · NOT PERMISSIONLESS</span></td></tr>
           <tr><td>Keeper key in this demo</td><td><span class="pill pend">SAME ACCOUNT AS OWNER / DEPLOYER</span></td></tr>
-          <tr><td>Keeper process</td><td><span class="pill pend">NO ALWAYS-ON HOSTED KEEPER · ANYONE MAY CALL V3 RESCUE</span></td></tr>
+          <tr><td>Keeper process (attests health factor)</td><td><span class="pill pend">OFF-CHAIN SCRIPT · NO ALWAYS-ON HOSTED KEEPER</span></td></tr>
           <tr><td>Vault ownership</td><td><span class="pill pend">SINGLE OWNER</span></td></tr>
-          <tr><td>Contract unit tests (v3)</td><td><span class="pill live">22 / 22 PASS · CARGO · TEAM-RUN</span></td></tr>
+          <tr><td>Contract unit tests</td><td><span class="pill live">15 / 15 PASS · CARGO · TEAM-RUN</span></td></tr>
           <tr><td>P0 fix: owner/keeper binding</td><td><span class="pill live">ATOMIC __CONSTRUCTOR · NO INITIALIZE RACE</span></td></tr>
           <tr><td>P0 fix: owner exit</td><td><span class="pill live">OWNER_REPAY · WORKS WHILE PAUSED</span></td></tr>
           <tr><td>P0 fix: overpay refund</td><td><span class="pill live">REFUND TO OWNER · RESERVE CHARGED NET ONLY</span></td></tr>
@@ -773,7 +751,7 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
       <p class="mut small">Blend requires the position owner's authorization. That means a guardian <strong>cannot autonomously repay an external borrower's Blend position</strong> — there is no way around that authorization at rescue time. So LiqWard's design is a <strong>contract-owned Blend position</strong>: the contract supplies the collateral, borrows, holds the reserve, and repays from that reserve when the trigger fires. No external borrower signature is needed in the rescue moment, because the contract is the position owner.</p>
       <p class="mut small" style="margin-top:12px"><strong>What the refund-fix redeploy changed:</strong> (1) owner and keeper are bound in the same transaction that creates the contract, via the atomic <span class="mono">__constructor</span> — the old separate initialize step, and the race to claim it, are gone; (2) <span class="mono">owner_repay</span> lets the owner repay the debt from their own wallet and then withdraw collateral, even while the contract is paused, so collateral cannot stay trapped behind debt; (3) an overpay excess is refunded to the <strong>owner</strong> instead of being trapped in the vault, a zero-debt repay is rejected before funds move, and the rescue reserve is charged only the net amount actually applied. Cargo test on v3: <strong>22/22 pass</strong> (healthy reject, stale-price reject, emergency band, stranger caller + bounty, cooldown, pause, refund, exit).</p>
       <p class="mut small" style="margin-top:12px"><strong>History — superseded, not current:</strong> previous contracts <span class="addr">CC2O4PDACBPCVJEYM5EBCLFSK53GL3GOMJGA5L22TQ265XXP4THXGJXN</span> (v2 Top-4, superseded by v3 P0-fix), <span class="addr">CDUO24A6HRX6QCGNTJNXA6IP2LYRODLQKK6U565H26NEXTGV6LXM7S44</span> (refund-fix redeploy, keeper-attested HF), <span class="addr">CBPM244YCWKQNUP2VHW2IMRNHYGTXZU7K3LPPHMQVXLBTQDO7JX423LZ</span>, <span class="addr">CC77WGQBRAWTAP4MFX36OHCB6ZO3OHZWCY4EHOV5GEHT3XZKOVLGK5IY</span> and <span class="addr">CDWNEV3L3N2MGFUM2SCQ6PDNBI3QZZJA4DMASM7WBAH36XC37URE2JRJ</span> are retired. Their transactions stay on the Proof page, labelled as previous/superseded.</p>
-      <div class="note warn" style="margin-top:14px"><strong>v3 upgrade:</strong> the health factor is now <strong>computed by the contract itself</strong> from the real Blend position and fresh oracle prices (stale price = rescue rejected). The keeper supplies no number. Proof below.</div>
+      <div class="note warn" style="margin-top:14px"><strong>v2 upgrade:</strong> the health factor is now <strong>computed by the contract itself</strong> from the real Blend position and fresh oracle prices (stale price = rescue rejected). The keeper supplies no number. Proof below.</div>
     </div>
     <div class="card card-flow">
       <div class="spread"><h3 style="margin:0">The actual contract flow</h3><span class="pill live">V3 RESCUE SUCCESS · LEDGER 6452102</span></div>
@@ -783,12 +761,10 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
         <tr><td>Borrowed</td><td class="mono">30 USDC</td></tr>
         <tr><td>Contract reserve</td><td class="mono">10 USDC</td></tr>
         <tr><td>Rescue repay from reserve (v3, minimum + 0.1% buffer computed on-chain)</td><td class="mono">~3.403 repay + ~0.034 bounty (total ~3.437; bounty 1%, cap 0.1 USDC, clamped so combined spend respects floor + rolling cap)</td></tr>
-        <tr><td>Debt after rescue (v3)</td><td class="mono">26.5966152 USDC (then repaid to zero on owner exit)</td></tr>
-        <tr><td>Reserve after rescue (v3)</td><td class="mono">6.5625781 USDC (10 → 6.5625781)</td></tr>
+        <tr><td>Debt after rescue (v3)</td><td class="mono">26.5966459 USDC</td></tr>
+        <tr><td>Reserve after rescue (v3)</td><td class="mono">6.5626027 USDC (10 → 6.5626027)</td></tr>
         <tr><td>On-chain config (v3)</td><td class="mono">trigger 1.25 → target 1.35 · emergency &lt;1.15 → 1.45 · cap 100 USDC · rolling 24h cap 500 USDC · cooldown 60s</td></tr>
-        <tr><td>Health factor (v3, computed on-chain from Blend + fresh oracle)</td><td class="mono">1.1969 → 1.3501</td></tr>
-        <tr><td>Oracle guard (v3)</td><td class="mono">Blend pool SEP-40 oracle · max price age 1,800s (30 min) · future-stamped rejected · re-checked after repay</td></tr>
-        <tr><td>Position status now</td><td class="mono">closed / idle — debt zero, 100 XLM returned (ledger 6452105)</td></tr>
+        <tr><td>Health factor (v2, computed on-chain from Blend + fresh oracle)</td><td class="mono">1.1970 → 1.3501</td></tr>
         <tr><td>Owner/keeper binding</td><td class="mono">atomic __constructor at creation · no initialize</td></tr>
         <tr><td>Owner exit</td><td class="mono">owner_repay from owner wallet, then withdraw collateral · works while paused</td></tr>
         <tr><td>Owner overpay proof (v3)</td><td class="mono">paid 30 USDC · excess refunded to owner · debt zero (ledger 6452104; first attempt failed 6452103, reason UNKNOWN)</td></tr>
@@ -797,9 +773,9 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
         <tr><td>Rescue caller (v3)</td><td class="mono">permissionless — proven by a stranger wallet (ledger 6452102); caller needs a Blend USDC trustline for the bounty</td></tr>
       </table>
       <p class="mut small" style="margin-top:12px">Successful rescue transaction:</p>
-      <p class="addr" style="margin-top:6px">31c4166a4826b5a4447af28cb8139d93e256f5a0595e42444f4d9007a89735ad</p>
+      <p class="addr" style="margin-top:6px">8c33138084ffb5134663dbcf73f9aec844051211c809e10790c925bdf9efc321</p>
       <div class="row" style="margin-top:12px">
-        <a class="btn ghost small" href="https://stellar.expert/explorer/testnet/tx/31c4166a4826b5a4447af28cb8139d93e256f5a0595e42444f4d9007a89735ad" target="_blank" rel="noopener">Open rescue tx on explorer</a>
+        <a class="btn ghost small" href="https://stellar.expert/explorer/testnet/tx/9a1fdf0c9d26b60ac0315a8a2a91faa8c0c26fa08a2a9dfd5eeae50f82ff3f06" target="_blank" rel="noopener">Open rescue tx on explorer</a>
         <a class="btn ghost small" href="#/proof">Verify live via Horizon</a>
       </div>
       <div class="note err" style="margin-top:14px"><strong>Previous contract: first rescue attempt FAILED</strong> at ledger 6447984 (<a href="https://stellar.expert/explorer/testnet/tx/77233501e947e12a3215927ae45d62fa8a67078e96084382ccf170a97720173e" target="_blank" rel="noopener" style="font-weight:800">open the failed transaction</a>). The reason is <strong>UNKNOWN</strong>. It is part of the record — the successful rescue on that contract was the later attempt at ledger 6447985, and its first owner-overpay attempt also failed (ledger 6447986, reason UNKNOWN) before the successful retry at ledger 6447987. On v2, the first open-position attempt failed at ledger 6450866 and the first owner-overpay attempt failed at ledger 6450876; on v3 the first owner-overpay attempt failed at ledger 6452103 before the successful retry — all reasons UNKNOWN, all in the Proof timeline.</div>
@@ -813,29 +789,7 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
   <h2>Rescue transactions and verification</h2>
   <p class="lede">On Stellar testnet, a Blend position slid toward liquidation and the LiqWard keeper pulled it back — first in an assisted off-chain rescue, then in a contract-owned position, then on 26 Dec 2026 in the refund-fix redeploy, and finally in the current v3 contract (cargo test 22/22 pass), where the contract computes the health factor itself from the Blend position and fresh oracle prices and a stranger wallet triggered the permissionless rescue — including owner overpay-refund and collateral-return proof on both contracts. Open every transaction, or verify them live from Horizon right here. Failed first attempts are included, not hidden, and superseded contracts are labelled as history.</p>
 
-
-  <div class="card" style="margin-top:20px">
-    <div class="spread"><div><div class="kicker" style="margin-bottom:6px">Rescue receipt · latest v3</div>
-    <h3 style="margin:0">HF 1.1969 → 1.3501 · total cost 3.4374219 USDC</h3></div><span class="pill live">LEDGER 6452102</span></div>
-    <table style="margin-top:12px">
-      <tr><th>Item</th><th>Value</th></tr>
-      <tr><td>Health factor (on-chain, Blend + fresh oracle)</td><td class="mono">1.1969 → 1.3501</td></tr>
-      <tr><td>Repay (minimum + 0.1% buffer)</td><td class="mono">3.4033849 USDC</td></tr>
-      <tr><td>Caller bounty (bounded, 1% / cap 0.1)</td><td class="mono">0.0340370 USDC</td></tr>
-      <tr><td>Total reserve spend</td><td class="mono">3.4374219 USDC</td></tr>
-      <tr><td>Reserve</td><td class="mono">10 → 6.5625781 USDC</td></tr>
-      <tr><td>Oracle</td><td class="mono">Blend pool SEP-40 · XLM $0.42 / USDC $1.00 recorded · max age 1,800s · exact age at rescue UNKNOWN</td></tr>
-      <tr><td>Position status now</td><td class="mono">closed / idle — debt zero, 100 XLM returned (ledger 6452105)</td></tr>
-      <tr><td>Transaction</td><td><span class="addr">31c4166a4826b5a4447af28cb8139d93e256f5a0595e42444f4d9007a89735ad</span></td></tr>
-    </table>
-    <p class="mono small" id="receipt-proof-text" style="margin-top:10px;word-break:break-all">LiqWard v3 rescue receipt — HF 1.1969 to 1.3501 · repay 3.4033849 USDC + bounty 0.0340370 USDC = 3.4374219 USDC total · reserve 10 to 6.5625781 USDC · ledger 6452102 · tx 31c4166a4826b5a4447af28cb8139d93e256f5a0595e42444f4d9007a89735ad · contract CDUNDKOJLWKJRLXHYIO6SUEFHFRILSXMZLBMTQDEF54HGC2HRSYUQV2W · Stellar testnet</p>
-    <div class="row" style="margin-top:12px"><button class="btn ghost small" data-copy="receipt-proof-text">Copy receipt</button>
-    <a class="btn ghost small" href="https://stellar.expert/explorer/testnet/tx/31c4166a4826b5a4447af28cb8139d93e256f5a0595e42444f4d9007a89735ad" target="_blank" rel="noopener">Open rescue tx</a></div>
-    <p class="mut small" style="margin-top:12px"><strong>Previous v2 receipt (superseded):</strong> HF 1.1970 → 1.3501 · repay 3.4033637 + bounty 0.0340336 = 3.4373973 USDC · reserve 10 → 6.5626027 USDC · ledger 6450875 · tx <span class="addr">8c33138084ffb5134663dbcf73f9aec844051211c809e10790c925bdf9efc321</span> · closed at ledger 6450878 (100 XLM returned). The assisted 34 USDC rescue below is earlier history.</p>
-  </div>
-
-  <div class="kicker" style="margin-top:20px">History · earlier assisted rescue</div>
-  <div class="grid g3" style="margin-top:12px">
+  <div class="grid g3" style="margin-top:20px">
     <div class="card"><div class="stat-num">1,000 XLM</div><div class="stat-lbl">Collateral supplied · 300 Blend USDC borrowed</div></div>
     <div class="card"><div class="stat-num" style="color:var(--amber-ink)">1.197</div><div class="stat-lbl">Health factor fell below the 1.25 trigger — keeper fired</div></div>
     <div class="card"><div class="stat-num grad">1.350002</div><div class="stat-lbl">HF restored after repaying 34 Blend USDC · debt 266.0001 Blend USDC</div></div>
@@ -914,7 +868,7 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
       <tr><td>Previous v2 contract (superseded by v3 P0-fix): deposit 10 USDC reserve<br><span class="addr">52254cfb6f9a1750c5627a1694c28d6422d8adcbeeedddf5d26500809df6f389</span></td><td class="mono">6450865</td><td><span class="pill live">SUCCESS</span></td><td><button class="btn ghost small" data-verify-tx="52254cfb6f9a1750c5627a1694c28d6422d8adcbeeedddf5d26500809df6f389" data-expect-ledger="6450865" data-expect-success="true">Verify</button> <a class="btn ghost small" href="https://stellar.expert/explorer/testnet/tx/52254cfb6f9a1750c5627a1694c28d6422d8adcbeeedddf5d26500809df6f389" target="_blank" rel="noopener">Explorer</a><div class="tx-result" style="margin-top:8px"></div></td></tr>
       <tr><td>Previous v2 contract (superseded by v3 P0-fix): open position — first attempt<br><span class="addr">2171b9f19a116d67bf961134909eba3a1d6d9c0d37d741c4cce78b35ae5475a2</span></td><td class="mono">6450866</td><td><span class="pill bad">FAILED · REASON UNKNOWN</span></td><td><button class="btn ghost small" data-verify-tx="2171b9f19a116d67bf961134909eba3a1d6d9c0d37d741c4cce78b35ae5475a2" data-expect-ledger="6450866" data-expect-success="false">Verify</button> <a class="btn ghost small" href="https://stellar.expert/explorer/testnet/tx/2171b9f19a116d67bf961134909eba3a1d6d9c0d37d741c4cce78b35ae5475a2" target="_blank" rel="noopener">Explorer</a><div class="tx-result" style="margin-top:8px"></div></td></tr>
       <tr><td>Previous v2 contract (superseded by v3 P0-fix): open position retry — 100 XLM collateral, borrow 30 USDC<br><span class="addr">ff9f8c2a4c8955198673d998323da276a527b1cab00a92f9181b182cbebd90ba</span></td><td class="mono">6450869</td><td><span class="pill live">SUCCESS</span></td><td><button class="btn ghost small" data-verify-tx="ff9f8c2a4c8955198673d998323da276a527b1cab00a92f9181b182cbebd90ba" data-expect-ledger="6450869" data-expect-success="true">Verify</button> <a class="btn ghost small" href="https://stellar.expert/explorer/testnet/tx/ff9f8c2a4c8955198673d998323da276a527b1cab00a92f9181b182cbebd90ba" target="_blank" rel="noopener">Explorer</a><div class="tx-result" style="margin-top:8px"></div></td></tr>
-      <tr><td>Previous v2 contract (superseded by v3 P0-fix): PERMISSIONLESS rescue by stranger wallet — contract computed HF 1.1970 on-chain, minimum repay + 0.1% buffer + bounded bounty, HF 1.3501, reserve 10 → 6.5626027 USDC<br><span class="addr">8c33138084ffb5134663dbcf73f9aec844051211c809e10790c925bdf9efc321</span></td><td class="mono">6450875</td><td><span class="pill live">SUCCESS</span></td><td><button class="btn ghost small" data-verify-tx="8c33138084ffb5134663dbcf73f9aec844051211c809e10790c925bdf9efc321" data-expect-ledger="6450875" data-expect-success="true">Verify</button> <a class="btn ghost small" href="https://stellar.expert/explorer/testnet/tx/8c33138084ffb5134663dbcf73f9aec844051211c809e10790c925bdf9efc321" target="_blank" rel="noopener">Explorer</a><div class="tx-result" style="margin-top:8px"></div></td></tr>
+      <tr><td>Previous v2 contract (superseded by v3 P0-fix): PERMISSIONLESS rescue by stranger wallet — contract computed HF 1.1970 on-chain, minimum repay + 0.1% buffer + bounded bounty, HF 1.3501, reserve 10 → 6.5625781 USDC<br><span class="addr">8c33138084ffb5134663dbcf73f9aec844051211c809e10790c925bdf9efc321</span></td><td class="mono">6450875</td><td><span class="pill live">SUCCESS</span></td><td><button class="btn ghost small" data-verify-tx="8c33138084ffb5134663dbcf73f9aec844051211c809e10790c925bdf9efc321" data-expect-ledger="6450875" data-expect-success="true">Verify</button> <a class="btn ghost small" href="https://stellar.expert/explorer/testnet/tx/8c33138084ffb5134663dbcf73f9aec844051211c809e10790c925bdf9efc321" target="_blank" rel="noopener">Explorer</a><div class="tx-result" style="margin-top:8px"></div></td></tr>
       <tr><td>Previous v2 contract (superseded by v3 P0-fix): owner overpay 30 USDC — first attempt<br><span class="addr">bade495041f91ccfc61f1c1e8d6042b3324877b2518f4c5b45add2cac3174d36</span></td><td class="mono">6450876</td><td><span class="pill bad">FAILED · REASON UNKNOWN</span></td><td><button class="btn ghost small" data-verify-tx="bade495041f91ccfc61f1c1e8d6042b3324877b2518f4c5b45add2cac3174d36" data-expect-ledger="6450876" data-expect-success="false">Verify</button> <a class="btn ghost small" href="https://stellar.expert/explorer/testnet/tx/bade495041f91ccfc61f1c1e8d6042b3324877b2518f4c5b45add2cac3174d36" target="_blank" rel="noopener">Explorer</a><div class="tx-result" style="margin-top:8px"></div></td></tr>
       <tr><td>Previous v2 contract (superseded by v3 P0-fix): owner overpay retry — excess refunded to owner, debt zero<br><span class="addr">55a32243293e18f0da5e21fe8ae23b4bcbf33d28d3e8ffde14f056db88a4970b</span></td><td class="mono">6450877</td><td><span class="pill live">SUCCESS</span></td><td><button class="btn ghost small" data-verify-tx="55a32243293e18f0da5e21fe8ae23b4bcbf33d28d3e8ffde14f056db88a4970b" data-expect-ledger="6450877" data-expect-success="true">Verify</button> <a class="btn ghost small" href="https://stellar.expert/explorer/testnet/tx/55a32243293e18f0da5e21fe8ae23b4bcbf33d28d3e8ffde14f056db88a4970b" target="_blank" rel="noopener">Explorer</a><div class="tx-result" style="margin-top:8px"></div></td></tr>
       <tr><td>Previous v2 contract (superseded by v3 P0-fix): close_position — 100 XLM collateral returned to owner<br><span class="addr">73a85d95a18b6d057796d3ca96917fa8a6ee17568e7a2d7149c044901db83846</span></td><td class="mono">6450878</td><td><span class="pill live">SUCCESS</span></td><td><button class="btn ghost small" data-verify-tx="73a85d95a18b6d057796d3ca96917fa8a6ee17568e7a2d7149c044901db83846" data-expect-ledger="6450878" data-expect-success="true">Verify</button> <a class="btn ghost small" href="https://stellar.expert/explorer/testnet/tx/73a85d95a18b6d057796d3ca96917fa8a6ee17568e7a2d7149c044901db83846" target="_blank" rel="noopener">Explorer</a><div class="tx-result" style="margin-top:8px"></div></td></tr>
@@ -937,7 +891,7 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
   <div class="demo-intro">
   <div class="kicker">Demo Video</div>
   <h2>Watch a rescue, start to finish.</h2>
-  <p class="lede">A narrated demo video in six scenes (about 71 seconds) showing the previous guardian workflow (refund-fix contract; a v3 video is being prepared): a contract-owned position of 100 XLM collateral and 30 USDC borrowed at health factor 1.197, the keeper rescue of 3.4 USDC from reserve, both failed attempts disclosed, the owner overpay refund of 3.3999938 USDC, and the 100 XLM collateral returned on close. Contract CDUO24A6HRX6QCGNTJNXA6IP2LYRODLQKK6U565H26NEXTGV6LXM7S44 on Stellar testnet, cargo test 15/15 pass. In that workflow the health factor was keeper-attested; the current v3 contract computes it on-chain and allows a permissionless rescue — see the Proof page. Autonomous repayment of an external borrower remains impossible under Blend authorization. An earlier assisted rescue is history only.</p>
+  <p class="lede">A narrated demo video in six scenes (about 71 seconds) showing the previous guardian workflow (refund-fix contract; a v3 video is being prepared): a contract-owned position of 100 XLM collateral and 30 USDC borrowed at health factor 1.197, the keeper rescue of 3.4 USDC from reserve, both failed attempts disclosed, the owner overpay refund of 3.3999938 USDC, and the 100 XLM collateral returned on close. Contract CDUO24A6HRX6QCGNTJNXA6IP2LYRODLQKK6U565H26NEXTGV6LXM7S44 on Stellar testnet, cargo test 15/15 pass. In that workflow the health factor was keeper-attested; the current v2 contract computes it on-chain and allows a permissionless rescue — see the Proof page. and autonomous repayment of an external borrower remains impossible under Blend authorization. An earlier assisted rescue is history only.</p>
   </div>
   <div class="card" style="margin-top:20px;padding:14px">
     <video controls preload="metadata" playsinline poster="assets/demo-poster.png" style="width:100%;height:auto;display:block;border-radius:14px;background:#0f172a" aria-label="LiqWard demo video — a Blend position rescued before liquidation">
@@ -993,11 +947,11 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
     <details><summary>Where is the Soroban contract, and what did it actually do?</summary><p>The current v3 guardian contract is deployed on Stellar testnet at <span class="mono">CDUNDKOJLWKJRLXHYIO6SUEFHFRILSXMZLBMTQDEF54HGC2HRSYUQV2W</span> (cargo test 22/22; permissionless stranger rescue at ledger 6452102, HF 1.1969 → 1.3501 computed on-chain, reserve 10 → 6.5625781 USDC; owner overpay refund ledger 6452104; 100 XLM returned ledger 6452105). The previous contract <span class="mono">CDUO24A6HRX6QCGNTJNXA6IP2LYRODLQKK6U565H26NEXTGV6LXM7S44</span> is superseded history — open it on the explorer from the Home or Keeper page. Its actual flow: the contract supplied <strong>100 XLM</strong> collateral, borrowed <strong>30 USDC</strong>, and held a <strong>10 USDC</strong> reserve. In the rescue it repaid <strong>3.4 USDC from that reserve</strong>, leaving the reserve at <strong>6.6 USDC</strong> (verified via <span class="mono">get_reserve</span>) and the debt at 26.6 USDC. On that previous contract, health factor 1.197 → 1.350 was <strong>keeper-attested</strong>. Its successful rescue transaction is <span class="mono">9a1fdf0c9d26b60ac0315a8a2a91faa8c0c26fa08a2a9dfd5eeae50f82ff3f06</span> at ledger 6447985. The owner then overpaid 30 USDC (net applied 26.6000062 USDC, refund 3.3999938 USDC to the owner, debt zero, ledger 6447987) and <span class="mono">close_position</span> returned the full 100 XLM collateral (ledger 6447988). Verify any of them live via Horizon on the Proof page.</p></details>
     <details><summary>What changed in the 26 Dec 2026 refund-fix redeploy?</summary><p>Three P0 fixes went live in the refund-fix contract (<span class="mono">CDUO24A6HRX6QCGNTJNXA6IP2LYRODLQKK6U565H26NEXTGV6LXM7S44</span>, cargo test <strong>15/15 pass</strong>), now superseded by v3 (<span class="mono">CDUNDKOJLWKJRLXHYIO6SUEFHFRILSXMZLBMTQDEF54HGC2HRSYUQV2W</span>, cargo test <strong>22/22 pass</strong>: on-chain HF + fresh-oracle guard, permissionless keeper with bounded bounty, graduated rescue policy). (1) Owner and keeper are bound atomically by the <span class="mono">__constructor</span> in the creation transaction (ledger 6447980) — there is no separate initialize function, so the initialize race is gone. (2) A new <span class="mono">owner_repay</span> path lets the owner repay the debt from their own wallet and then withdraw collateral, including while paused. (3) Overpay refunds go to the owner, not the vault, and the reserve is charged only the net amount applied — proven on-chain by the 3.3999938 USDC refund at ledger 6447987 and the 100 XLM return at ledger 6447988. Config is trigger 1.25, target 1.35, cap 100 USDC, cooldown 60s. <strong>History, superseded and not current:</strong> previous contracts <span class="mono">CBPM244YCWKQNUP2VHW2IMRNHYGTXZU7K3LPPHMQVXLBTQDO7JX423LZ</span>, <span class="mono">CC77WGQBRAWTAP4MFX36OHCB6ZO3OHZWCY4EHOV5GEHT3XZKOVLGK5IY</span> and <span class="mono">CDWNEV3L3N2MGFUM2SCQ6PDNBI3QZZJA4DMASM7WBAH36XC37URE2JRJ</span>.</p></details>
     <details><summary>Why does the contract own the position instead of guarding my wallet's position?</summary><p>Because of Blend authorization: Blend requires the position owner's authorization, so a guardian <strong>cannot autonomously repay an external borrower's position</strong>. No keeper or contract can sign that repayment for someone else's position at rescue time. LiqWard's answer is a <strong>contract-owned Blend position</strong> — the contract is the position owner, holds the reserve, and can repay from it the moment the trigger fires.</p></details>
-    <details><summary>Did the contract rescue work first try? What are its limits?</summary><p>No — the first contract rescue attempt <strong>FAILED</strong>, and the reason is <strong>UNKNOWN</strong>. The successful rescue at ledger 6447985 was a later attempt, and the first owner-overpay attempt failed too (ledger 6447986, reason UNKNOWN) before its successful retry at ledger 6447987. That was the previous contract, where the health factor was <strong>keeper-attested</strong>. The current v3 contract recomputes HF on-chain from the Blend position and fresh oracle prices, rejects stale prices, and its rescue was triggered by a stranger wallet (ledger 6452102); its first owner-overpay attempt also failed (ledger 6452103, reason UNKNOWN) before the successful retry.</p></details>
+    <details><summary>Did the contract rescue work first try? What are its limits?</summary><p>No — the first contract rescue attempt <strong>FAILED</strong>, and the reason is <strong>UNKNOWN</strong>. The successful rescue at ledger 6447985 was a later attempt, and the first owner-overpay attempt failed too (ledger 6447986, reason UNKNOWN) before its successful retry at ledger 6447987. That was the previous contract, where the health factor was <strong>keeper-attested</strong>. The current v2 contract recomputes HF on-chain from the Blend position and fresh oracle prices, rejects stale prices, and its rescue was triggered by a stranger wallet (ledger 6452102); its first open-position and first owner-overpay attempts also failed (ledgers 6450866 and 6450876, reason UNKNOWN).</p></details>
     <details><summary>Is the rescue permissionless? Who can call it?</summary><p>Yes, in the current v3 contract. Anyone may call the rescue when the on-chain health factor is below the trigger; the contract computes HF itself from the Blend position and fresh oracle prices, rejects stale prices and healthy positions, repays the exact amount from the reserve, pays the caller a small bounded bounty, and re-verifies HF in the same transaction. This was proven by a stranger wallet at ledger 6452102 (HF 1.1970 → 1.3501, reserve 10 → 6.5625781 USDC). <strong>Trustline note:</strong> the calling wallet must hold a Blend USDC trustline, otherwise the bounty transfer fails. Only the owner controls config and the <span class="mono">owner_repay</span> exit. (The previous contract was authorized-keeper-only with a keeper-attested HF; that is superseded history.)</p></details>
-    <details><summary>Is a keeper running all the time?</summary><p>No. There is no always-on hosted keeper in this build. The v3 rescue is permissionless — a stranger wallet triggered the recorded v3 rescue, and the contract computed the health factor itself. Continuous monitoring / alerts are future work (not built), and this page will say so until it exists.</p></details>
+    <details><summary>Is a keeper running all the time?</summary><p>No. There is no always-on hosted keeper in this build. The keeper is an off-chain script the team runs; it computed the health factor and triggered both recorded rescues. Continuous monitoring is future work, and this page will say so until it exists.</p></details>
     <details><summary>Does this web app sign transactions with my wallet?</summary><p>No. Wallet connection here is <strong>read-only</strong> — it reads your Varial (formerly Freighter) address after checking the wallet is on testnet, and never asks the wallet to sign. Transaction signing in the web app is not implemented in this build. The only transactions this page can start are the Friendbot funding request and read-only Horizon lookups.</p></details>
-    <details><summary>What is not built yet?</summary><p>An always-on hosted keeper (the v3 rescue is permissionless, so any wallet with a Blend USDC trustline can call it), a separate production keeper key, wallet transaction signing in this web app, mainnet deployment, and multi-position support. The current v3 Soroban contract is deployed on testnet (26 Dec 2026, cargo test 22/22 pass), its permissionless rescue is done, and the owner exit is proven on-chain (overpay refund to the owner, debt zero, 100 XLM returned on close); those remaining pieces are pending — this page will say so until they are done.</p></details>
+    <details><summary>What is not built yet?</summary><p>An always-on hosted keeper (the v3 rescue is permissionless, so any wallet with a Blend USDC trustline can call it), a separate production keeper key, wallet transaction signing in this web app, mainnet deployment, and multi-position support. The current v2 Soroban contract is deployed on testnet (26 Dec 2026, cargo test 22/22 pass), its permissionless rescue is done, and the owner exit is proven on-chain (overpay refund to the owner, debt zero, 100 XLM returned on close); those remaining pieces are pending — this page will say so until they are done.</p></details>
   </div>
   <div class="card" style="margin-top:16px">
     <div class="spread">
@@ -1023,7 +977,7 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
   <div class="grid g2" style="margin-top:16px;align-items:start">
     <div class="card">
       <div class="spread"><h3 style="margin:0">In-page integration tests</h3><span class="pill live">RUNS HERE</span></div>
-      <p class="mut small" style="margin-top:8px">Assertions against this page's own logic: rescue maths (HF 1.197, exact repay 34.00), address validation, HTML escaping, cache expiry, debounce, pagination, percentile maths and the job-queue concurrency cap. Contract unit tests live with the contract code, not in this page: the current v3 contract (<span class="addr">CDUNDKOJLWKJRLXHYIO6SUEFHFRILSXMZLBMTQDEF54HGC2HRSYUQV2W</span>, 26 Dec 2026) passes <strong>cargo test 22/22</strong> — see the Keeper page.</p>
+      <p class="mut small" style="margin-top:8px">Assertions against this page's own logic: rescue maths (HF 1.197, exact repay 34.00), address validation, HTML escaping, cache expiry, debounce, pagination, percentile maths and the job-queue concurrency cap. Contract unit tests live with the contract code, not in this page: the current v2 contract (<span class="addr">CDUNDKOJLWKJRLXHYIO6SUEFHFRILSXMZLBMTQDEF54HGC2HRSYUQV2W</span>, 26 Dec 2026) passes <strong>cargo test 22/22</strong> — see the Keeper page.</p>
       <button class="btn primary" id="eng-test-btn" style="margin-top:14px">Run tests</button>
       <div id="eng-test-out" style="margin-top:14px"><div class="empty">Not run yet in this tab. Tap “Run tests” — results appear here, pass or fail, with counts.</div></div>
     </div>
@@ -1062,7 +1016,7 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
       <tr><td>16</td><td>API timeouts</td><td><span class="pill live">DONE IN PAGE</span></td><td>Every network call has a hard timeout (Horizon/Friendbot 12s, ledger poll 8s, wallet calls 6–60s by step) and fails with a retry path instead of hanging.</td></tr>
       <tr><td>17</td><td>Automated backups</td><td><span class="pill pend">PARTIAL</span></td><td>There is no user data to back up. The site source lives in the GitHub repo <span class="mono">DarkFlamerDev/liqward</span> and deploys to Vercel from there; scheduled backup jobs are not set up.</td></tr>
       <tr><td>18</td><td>OpenTelemetry tracing</td><td><span class="pill pend">PARTIAL</span></td><td>Each request gets a trace id and a structured span in the log above. Exporting to an OpenTelemetry collector needs a tracing endpoint, which does not exist yet; the Vercel proxy endpoints do not collect traces.</td></tr>
-      <tr><td>19</td><td>Integration tests</td><td><span class="pill live">DONE IN PAGE</span></td><td>The test runner above executes assertions in your browser. Contract unit tests are team-run with the contract code: current v3 contract <span class="addr">CDUNDKOJLWKJRLXHYIO6SUEFHFRILSXMZLBMTQDEF54HGC2HRSYUQV2W</span> passes cargo test 22/22; the Keeper page shows the suite status.</td></tr>
+      <tr><td>19</td><td>Integration tests</td><td><span class="pill live">DONE IN PAGE</span></td><td>The test runner above executes assertions in your browser. Contract unit tests are team-run with the contract code: current v2 contract <span class="addr">CDUNDKOJLWKJRLXHYIO6SUEFHFRILSXMZLBMTQDEF54HGC2HRSYUQV2W</span> passes cargo test 22/22; the Keeper page shows the suite status.</td></tr>
       <tr><td>20</td><td>Structured logging</td><td><span class="pill live">DONE IN PAGE</span></td><td>JSON log entries with level, event, status and milliseconds — viewable, copyable and downloadable above. In-tab only; nothing is sent anywhere.</td></tr>
       <tr><td>21</td><td>Responsive layouts</td><td><span class="pill live">DONE IN PAGE</span></td><td>Responsive CSS reflows every page for phone, tablet, laptop and desktop widths and tables become stacked cards; exact per-device overflow measurement is still being completed, so treat this as responsive layout, not a measured guarantee on every device.</td></tr>
       <tr><td>22</td><td>Smooth page transitions</td><td><span class="pill live">DONE IN PAGE</span></td><td>Pages fade/slide in and each page's background crossfades to its own demo; reduced-motion settings are respected.</td></tr>
@@ -1090,7 +1044,7 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
         <a href="https://stellar.expert/explorer/testnet/contract/CDUNDKOJLWKJRLXHYIO6SUEFHFRILSXMZLBMTQDEF54HGC2HRSYUQV2W" target="_blank" rel="noopener">Contract</a><a href="https://github.com/DarkFlamerDev/liqward" target="_blank" rel="noopener">GitHub</a><a href="#/testlab">Test Lab</a><a href="#/proof">Proof</a><a href="#/checklist">Checklist</a><a href="#/docs">Docs</a>
       </div>
     </div>
-    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 26 Dec 2026 · 17:00 IST</span></p>
+    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 26 Dec 2026 · 16:55 IST</span></p>
   </div>
 </footer>
 <div class="update-bar" id="update-bar" role="status" hidden>
@@ -1662,11 +1616,11 @@ var CHECKS=[
  {id:"balance",title:"Read the live balance from Horizon",desc:"See the funded XLM balance read from horizon-testnet.stellar.org. If the live read is blocked, use the raw Horizon and explorer links in the error message.",href:"#/testlab",cta:"Check balance"},
  {id:"blendusdc",title:"Run the exact Blend USDC balance check",desc:"In Test Lab step 4, check an address against the exact Blend USDC issuer before any repayment. Confirm generic Circle test USDC is labelled NOT Blend and never counts toward the repay amount.",href:"#/testlab",cta:"Run exact check"},
  {id:"proof",title:"Verify every rescue — failed attempts included",desc:"On the Proof page, verify the assisted rescue (34 USDC) and the current contract rescue live via Horizon, and check the full timeline: every first attempt FAILED with hashes and ledgers shown, reasons UNKNOWN, and the previous contract labelled superseded.",href:"#/proof",cta:"Open proof"},
- {id:"contract",title:"Verify the Soroban contract and its rescue",desc:"Open the guardian contract on the testnet explorer, then the permissionless stranger rescue at ledger 6452102: 100 XLM collateral, 30 USDC borrowed, exact repay plus bounded bounty from the reserve, reserve 10 to 6.5625781 USDC, HF 1.1969 to 1.3501 computed on-chain from the Blend position and fresh oracle prices (max price age 1800s), graduated policy (emergency below 1.15 to 1.45), cooldown 60s, cargo test 22/22 pass, owner_repay exit while paused, overpay excess refunded to the owner (ledger 6452104), debt zero, 100 XLM returned on close (ledger 6452105), position closed/idle now. Confirm the limits too: contract-owned position only (Blend auth), caller wallet needs a Blend USDC trustline for the bounty, testnet only.",href:"https://stellar.expert/explorer/testnet/contract/CDUNDKOJLWKJRLXHYIO6SUEFHFRILSXMZLBMTQDEF54HGC2HRSYUQV2W",cta:"Verify contract"},
- {id:"sim",title:"Run the crash simulator rescue",desc:"The Dashboard opens at the recorded assisted-rescue moment (XLM $0.42 recorded, not live; HF 1.197). Run the simulated rescue and confirm it repays exactly 34.00 USDC and restores HF 1.35; then set your own reserve budget in the What-a-rescue-would-do preview and check the runway.",href:"#/dashboard",cta:"Open simulator"},
+ {id:"contract",title:"Verify the Soroban contract and its rescue",desc:"Open the guardian contract on the testnet explorer, then the permissionless stranger rescue at ledger 6452102: 100 XLM collateral, 30 USDC borrowed, exact repay plus bounded bounty from the reserve, reserve 10 to 6.5626027 USDC, HF 1.1970 to 1.3501 computed on-chain from the Blend position and fresh oracle prices, graduated policy (emergency below 1.15 to 1.45), cooldown 60s, cargo test 22/22 pass, owner_repay exit while paused, overpay excess refunded to the owner (ledger 6450877), debt zero, 100 XLM returned on close (ledger 6450878). Confirm the limits too: contract-owned position only (Blend auth), caller wallet needs a Blend USDC trustline for the bounty, testnet only.",href:"https://stellar.expert/explorer/testnet/contract/CDUNDKOJLWKJRLXHYIO6SUEFHFRILSXMZLBMTQDEF54HGC2HRSYUQV2W",cta:"Verify contract"},
+ {id:"sim",title:"Run the crash simulator rescue",desc:"The Dashboard opens at the real rescue moment (XLM $0.42, HF 1.197). Run the simulated rescue and confirm it repays exactly 34.00 USDC and restores HF 1.35; then drag the price and watch the trigger logic.",href:"#/dashboard",cta:"Open simulator"},
  {id:"position",title:"Check the pool and the lookup limit",desc:"On the Position page, open the Blend TestnetV2 pool contract, then read any wallet's balances live. Confirm the stated limit: the lookup reads wallet balances only, not a Blend position or health factor.",href:"#/position",cta:"Open Position"},
  {id:"keeper",title:"Check the keeper rules and limits",desc:"On the Keeper page, change the preview settings and confirm the repay maths — then read the status table: permissionless rescue with bounded bounty, no always-on hosted keeper, wallet signing not implemented.",href:"#/keeper",cta:"Open Keeper"},
- {id:"demo",title:"Watch the demo video",desc:"Six-scene narrated video, about 71 seconds, with captions. It shows the previous guardian workflow (refund-fix contract, keeper-attested HF) and states that limit on the page; the current v3 proof is on the Proof page.",href:"#/video",cta:"Watch demo"},
+ {id:"demo",title:"Play the narrated demo",desc:"Five audio scenes, about 59 seconds total, each with a written summary. It describes the earlier assisted rescue; the contract limits are stated on the page.",href:"#/video",cta:"Play demo"},
  {id:"mobile",title:"Mobile, themes, refresh and back",desc:"At phone width (360–390px) the layout is responsive and the menu sits in the top-right corner; check for any sideways scroll on your device. Toggle light/dark — both stay readable, default follows your system. Refresh: you stay on the same page. Browser Back returns to the previous page.",href:"#/home",cta:"Check Home"}
 ];
 var checkState={};
@@ -1936,11 +1890,11 @@ function renderSim(){
   if(repay>0){
     var runway=Math.floor(sim.reserve/repay);
     $("#risk-runway").textContent=runway+(runway===1?" rescue":" rescues");
-    $("#risk-runway-note").textContent="Your simulated reserve budget "+sim.reserve.toFixed(2)+" USDC \u00f7 exact repay "+repay.toFixed(2)+" USDC at this price, rounded down."
+    $("#risk-runway-note").textContent="Simulated reserve budget "+sim.reserve.toFixed(2)+" USDC \u00f7 exact repay "+repay.toFixed(2)+" USDC at this price, rounded down."
       +(runway===0?" Budget is below one full repay here.":"");
   }else{
     $("#risk-runway").textContent="n/a";
-    $("#risk-runway-note").textContent="No repay needed at this price (HF at or above target), so no rescue count applies. Your simulated reserve budget: "+sim.reserve.toFixed(2)+" USDC.";
+    $("#risk-runway-note").textContent="No repay needed at this price (HF at or above target), so no rescue count applies. Simulated reserve budget: "+sim.reserve.toFixed(2)+" USDC.";
   }
   [10,20,30].forEach(function(drop){
     var sp=price*(1-drop/100),shf=simHF(sp);
@@ -1978,16 +1932,12 @@ $("#sim-rescue").addEventListener("click",function(){
   var price=parseFloat($("#sim-price").value);
   var repay=simRepay(price);
   if(repay<=0)return;
-  sim.debt=Math.max(0,sim.debt-repay);sim.reserve=Math.max(0,sim.reserve-repay);$("#sim-budget").value=sim.reserve.toFixed(2);sim.rescued=true;
+  sim.debt=Math.max(0,sim.debt-repay);sim.reserve=Math.max(0,sim.reserve-repay);sim.rescued=true;
   renderSim();tick("sim");
   toast("Simulated rescue: repaid "+repay.toFixed(2)+" USDC · HF restored to "+simHF(price).toFixed(3));
 });
 $("#sim-reset").addEventListener("click",function(){
-  sim.debt=300;sim.reserve=100;sim.rescued=false;$("#sim-price").value=0.42;$("#sim-budget").value=100;renderSim();toast("Simulator reset — recorded rescue moment: XLM $0.42 (recorded, not live), HF 1.197");
-});
-$("#sim-budget").addEventListener("input",function(){
-  var b=parseFloat(this.value);
-  if(isFinite(b)&&b>=0&&b<=1000000){sim.reserve=b;renderSim();}
+  sim.debt=300;sim.reserve=100;sim.rescued=false;$("#sim-price").value=0.42;renderSim();toast("Simulator reset — real rescue moment: XLM $0.42, HF 1.197");
 });
 renderSim();
 $("#dash-lookup").addEventListener("click",function(){lookupAccount($("#dash-addr").value,$("#dash-result"),null,this);});
@@ -2506,7 +2456,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)poll
    tag and the footer stamp). An open tab periodically re-reads the live
    page's stamp; if a newer build is live it offers a reload, so no one
    keeps reviewing an old copy. Fails silently offline / in sandboxes. */
-var BUILD_ID="2026-12-26.1700-ist";
+var BUILD_ID="2026-12-26.1655-ist";
 var updateDismissed=false,updateShown=false,updateInFlight=false;
 function checkForUpdate(){
   if(document.hidden||updateDismissed||updateShown||updateInFlight)return;
