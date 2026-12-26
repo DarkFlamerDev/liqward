@@ -30,6 +30,14 @@ const base=pathToFileURL(path.resolve(process.argv[2]||'index.html')).href;
  // A reserved scrollbar gutter can make the header 15px narrower than root.clientWidth.
  const body=box(document.body);
  if(Math.abs(header.l-body.l)>2||Math.abs(header.r-body.r)>3)issues.push(`header bounds ${header.l.toFixed(1)}–${header.r.toFixed(1)} vs body ${body.l.toFixed(1)}–${body.r.toFixed(1)}`);
+ // Check descendant geometry, even if the page uses overflow-x:clip.
+ const withinLocalScroller=el=>{for(let p=el.parentElement;p&&p!==active;p=p.parentElement){const x=getComputedStyle(p).overflowX;const b=box(p);if((x==='auto'||x==='scroll')&&b.l>=-2&&b.r<=maxW+2)return true;}return false};
+ const escapes=el=>{const b=box(el);return b.w>0&&b.h>0&&(b.l<-2||b.r>maxW+2)};
+ const out=[...active.querySelectorAll('*')].filter(el=>!withinLocalScroller(el)&&!el.closest('svg')&&escapes(el));
+ if(out.length)issues.push('uncontained content outside viewport: '+out.slice(0,3).map(el=>el.tagName+'.'+String(el.className).slice(0,25)).join(', '));
+ const tw=document.createTreeWalker(active,NodeFilter.SHOW_TEXT);let tn;const textOverflow=[];
+ while(tn=tw.nextNode()){const p=tn.parentElement;if(!tn.textContent.trim()||!p||withinLocalScroller(p)||p.closest('svg,script,style')||!p.getClientRects().length||getComputedStyle(p).visibility==='hidden')continue;const rg=document.createRange();rg.selectNodeContents(tn);if([...rg.getClientRects()].some(r=>r.width>0&&r.height>0&&(r.left<-2||r.right>maxW+2)))textOverflow.push(tn.textContent.trim().slice(0,40));}
+ if(textOverflow.length)issues.push('text outside viewport: '+textOverflow.slice(0,3).join(' / '));
  for(const c of cards){if(c.w<Math.min(150,maxW*.42))issues.push(`narrow card ${c.name}: ${Math.round(c.w)}px`);if(c.l<-2||c.r>maxW+2)issues.push(`out-of-viewport card ${c.name}`);}
  for(let i=0;i<cards.length;i++)for(let j=i+1;j<cards.length;j++){
  const a=cards[i],b=cards[j];if(a.el.contains(b.el)||b.el.contains(a.el))continue;
