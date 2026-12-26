@@ -583,6 +583,13 @@ details:not([open])>*:not(summary){display:none!important}
   <p class="lede">It opens at the recorded assisted-rescue moment — XLM at $0.42 (<strong>recorded price, not live</strong>), health factor 1.197, exact repay 34.00 USDC. Drag the price and watch the trigger and repay change. <span class="pill sim">SIMPLIFIED DEMO</span> — uses the Blend TestnetV2 reserve factors (XLM collateral factor 0.90, USDC liability factor 0.95) on the recorded 1,000 XLM / 300 USDC position; no funds move here.</p>
   </div>
 
+  <div class="card" id="guardian-live-card" style="margin-top:16px">
+    <div class="spread"><h3 style="margin:0">Guardian live state · Stellar testnet</h3><span class="pill sim" id="guardian-rpc-state">NOT READ</span></div>
+    <p class="mut small" style="margin:8px 0">Actual read-only Soroban RPC calls to the recorded v3 guardian, independent of the simulator. No wallet, signature or transaction submission. Refresh for current values.</p>
+    <button class="btn primary small" id="guardian-rpc-refresh" type="button">Read live guardian state</button>
+    <p class="mono small" id="guardian-rpc-time" style="margin-top:12px;overflow-wrap:anywhere" role="status">Not yet checked.</p>
+    <div id="guardian-rpc-values" class="note" style="margin-top:12px">Current state not yet read.</div>
+  </div>
   <div class="masonry" style="margin-top:20px">
     <div class="card card-sim">
       <div class="spread"><h3 style="margin:0">Position simulator</h3><span class="pill sim">SIMPLIFIED DEMO</span></div>
@@ -2458,6 +2465,59 @@ if(verifyAllBtn)verifyAllBtn.addEventListener("click",function(){
 /* Legacy demo audio UI removed; historical assets retained. */
 $("#theme-btn").addEventListener("click",function(){if(RM)drawFrame(performance.now());});
 if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)drawFrame(performance.now());});
+
+/* Independent read-only live Guardian RPC panel. No signing or writes. */
+(function(){
+ var btn=document.getElementById("guardian-rpc-refresh"),state=document.getElementById("guardian-rpc-state"),time=document.getElementById("guardian-rpc-time"),values=document.getElementById("guardian-rpc-values");
+ if(!btn||!state||!time||!values)return;
+ var contractId="CDUNDKOJLWKJRLXHYIO6SUEFHFRILSXMZLBMTQDEF54HGC2HRSYUQV2W";
+ var owner="GDCM2A3N4RI4LWXHE5IHUQKMFH67RTVPZNSHEEHFO22ALYJM4MIFGLFR";
+ var pool="CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF";
+ function exact(v,places){if(v===undefined||v===null)return "Unavailable";try{var b=BigInt(v),neg=b<0n,scale=10n**BigInt(places);if(neg)b=-b;var whole=b/scale,frac=String(b%scale).padStart(places,"0").replace(/0+$/,"");return (neg?"-":"")+whole.toString()+(frac?"."+frac:"");}catch(e){return "Unavailable";}}
+ function add(label,val){var row=document.createElement("div");row.style.cssText="padding:7px 0;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line)";var name=document.createElement("span"),v=document.createElement("strong");name.textContent=label;v.textContent=val;v.style.overflowWrap="anywhere";row.append(name,v);values.append(row);}
+ function unavailable(message){state.className="pill warn";state.textContent="UNAVAILABLE";time.textContent=new Date().toISOString()+" · no live state confirmed";values.textContent=message;}
+ async function refresh(){
+  btn.disabled=true;values.textContent="Reading actual testnet contract state…";state.textContent="CHECKING";state.className="pill sim";
+  try{
+   if(!await ensureSdk())throw new Error("Stellar SDK unavailable");
+   var S=window.StellarSdk;
+   if(!S.rpc||!S.rpc.Server)throw new Error("Soroban RPC SDK unavailable");
+   var rpc=new S.rpc.Server("https://soroban-testnet.stellar.org",{allowHttp:false}),src=await rpc.getAccount(owner),latest=await rpc.getLatestLedger();
+   var jobs=[["hf_info",contractId,[]],["get_reserve",contractId,[]],["get_config",contractId,[]],["rolling_spent_24h",contractId,[]],["is_paused",contractId,[]],["get_positions",pool,[S.Address.fromString(contractId).toScVal()]]];
+   var result={};
+   await Promise.all(jobs.map(async function(j){try{var a=new S.Account(owner,src.sequenceNumber()),tx=new S.TransactionBuilder(a,{networkPassphrase:S.Networks.TESTNET,fee:"100"}).addOperation(new S.Contract(j[1]).call.apply(new S.Contract(j[1]),[j[0]].concat(j[2]))).setTimeout(30).build();var resp=await rpc.simulateTransaction(tx);if(!S.rpc.Api.isSimulationSuccess(resp)||!resp.result||!resp.result.retval)throw Error(resp.error||"No return value");result[j[0]]={ok:true,ledger:resp.latestLedger,value:S.scValToNative(resp.result.retval)};}catch(e){result[j[0]]={ok:false,error:String(e.message||e)};}}));
+   var h=result.hf_info,conf=result.get_config,paused=result.is_paused,rv=result.get_reserve,spent=result.rolling_spent_24h,pos=result.get_positions;values.textContent="";
+   var good=Object.values(result).filter(function(x){return x.ok}).length;
+   if(!good){unavailable("All public RPC reads failed. No verified live data; try again later.");return;}
+   var hval=h&&h.ok?h.value:null,cfg=conf&&conf.ok?conf.value:null,closed=hval&&String(hval.debt_underlying)==="0";
+   var pausedTrue=paused&&paused.ok&&paused.value===true;
+   var minTs=hval?Math.min(Number(hval.xlm_price_ts),Number(hval.usdc_price_ts)):NaN,age=Number(latest.closeTime)-minTs;
+   var ledgerLag=Number.isFinite(age)&&age>=0?age:null;
+   var isFresh=cfg&&ledgerLag!==null&&Number.isFinite(Number(cfg.max_price_age_secs))&&age<=Number(cfg.max_price_age_secs);
+   var hf=hval?Number(hval.hf_scaled):NaN,validHf=Number.isFinite(hf)&&hf!==4294967295;
+   var status="PARTIAL / UNVERIFIED";
+   if(closed)status="CLOSED / IDLE (NO DEBT)";
+   else if(pausedTrue)status="PAUSED";
+   else if(hval&&cfg&&isFresh&&validHf&&paused&&paused.ok)status=hf<Number(cfg.trigger_hf)?"AT RISK":"ABOVE TRIGGER";
+   state.textContent=status;state.className="pill "+(status==="ABOVE TRIGGER"||closed?"sim":status==="AT RISK"||pausedTrue?"warn":"sim");
+   var ls=Object.values(result).filter(x=>x.ok&&x.ledger).map(x=>x.ledger);
+   time.textContent=new Date().toISOString()+" · "+good+"/6 RPC methods · observed ledger "+(ls.length?Math.min.apply(null,ls)+"–"+Math.max.apply(null,ls):latest.sequence)+" · separate reads, not atomic";
+   add("Health factor",closed?"N/A — no debt":validHf?exact(hf,4):"Unavailable");
+   add("Underlying debt",hval?exact(hval.debt_underlying,7)+" Blend USDC":"Unavailable");
+   add("Underlying collateral",hval?exact(hval.collateral_underlying,7)+" XLM":"Unavailable");
+   add("Reserve",rv&&rv.ok?exact(rv.value,7)+" Blend USDC":"Unavailable");
+   add("Rolling 24h spend",spent&&spent.ok?exact(spent.value,7)+" USDC":"Unavailable");
+   add("Trigger / target",cfg?exact(cfg.trigger_hf,4)+" / "+exact(cfg.target_hf,4):"Unavailable");
+   add("Current XLM oracle price",hval?"$"+exact(hval.xlm_price,7):"Unavailable");
+   add("Oracle age at ledger close",isFresh?String(age)+"s (within configured limit)":Number.isFinite(age)?age+"s — not confirmed fresh":"Unavailable");
+   add("Paused",paused&&paused.ok?String(paused.value):"Unavailable");
+   add("Pool liabilities",pos&&pos.ok?Object.keys(pos.value.liabilities||{}).length+" entries":"Unavailable");
+   add("Evidence", "Testnet read-only snapshot. No new rescue has been sent.");
+  }catch(e){unavailable("Public testnet RPC read failed. No live state confirmed. Retry later.");}
+  finally{btn.disabled=false;}
+ }
+ btn.addEventListener("click",refresh);
+})();
 
 /* ---------- live network status (Horizon, every 6s) ---------- */
 var netState={seq:null,closedAt:null,latency:null,ok:false,fails:0};
