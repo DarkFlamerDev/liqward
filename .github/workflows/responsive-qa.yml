@@ -1,0 +1,24 @@
+name: Responsive QA (offline layout)
+on:
+  push:
+    branches: ["dot/responsive-qa"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  layout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Install browser testing dependencies
+        run: |
+          npm install --prefix /tmp/liqward-qa --no-save --ignore-scripts playwright@1.62.1
+          /tmp/liqward-qa/node_modules/.bin/playwright install --with-deps chromium --only-shell
+      - name: Audit 120 offline route/theme/viewport combinations
+        env:
+          NODE_PATH: /tmp/liqward-qa/node_modules
+        run: node qa/responsive-audit.cjs index.html
