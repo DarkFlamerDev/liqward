@@ -493,3 +493,116 @@ fn capped_partial_rescue_rejected_below_target() {
     assert_eq!(c2.get_reserve(), 2_0000000);
     assert_eq!(c2.hf_info().debt_underlying, 30_0000000);
 }
+
+
+// Independent negative-path regression cases; test-only, no deployed code changes.
+#[test]
+fn wrong_asset_balance_does_not_fund_blend_reserve() {
+    let (e, vault, _k, owner, usdc, _x, _p, _o) = setup();
+    let c = LiqWardKeeperClient::new(&e,&vault);
+    let fake_admin=Address::generate(&e);
+    let fake=e.register_stellar_asset_contract_v2(fake_admin).address();
+    token::StellarAssetClient::new(&e,&fake).mint(&owner,&50_0000000);
+    let sink=Address::generate(&e);
+    let correct=token::Client::new(&e,&usdc);
+    let bal=correct.balance(&owner);
+    correct.transfer(&owner,&sink,&bal);
+    assert_eq!(correct.balance(&owner),0);
+    assert!(c.try_deposit_reserve(&owner,&10_0000000).is_err());
+    assert_eq!(c.get_reserve(),0);
+    token::Client::new(&e,&fake).transfer(&owner,&vault,&10_0000000);
+    assert_eq!(token::Client::new(&e,&fake).balance(&vault),10_0000000);
+    assert_eq!(correct.balance(&vault),0);
+    assert_eq!(c.get_reserve(),0);
+}
+
+#[test]
+fn duplicate_rescue_has_no_second_bounty_or_debit_even_after_cooldown() {
+    let (e,vault,_k,owner,usdc,_x,_p,_o)=setup();
+    let c=LiqWardKeeperClient::new(&e,&vault);
+    c.deposit_reserve(&owner,&50_0000000);
+    c.open_position(&owner,&100_0000000,&30_0000000);
+    let caller=Address::generate(&e);
+    c.rescue(&caller);
+    let tok=token::Client::new(&e,&usdc);
+    let r=c.get_reserve();
+    let debt=c.hf_info().debt_underlying;
+    let b=tok.balance(&caller);
+    let spend=c.rolling_spent_24h();
+    assert!(c.try_rescue(&caller).is_err());
+    e.ledger().set_timestamp(1_800_000_061);
+    assert!(c.try_rescue(&caller).is_err());
+    assert_eq!(c.get_reserve(),r);
+    assert_eq!(c.hf_info().debt_underlying,debt);
+    assert_eq!(tok.balance(&caller),b);
+    assert_eq!(tok.balance(&vault),r);
+    assert_eq!(c.rolling_spent_24h(),spend);
+}
+
+#[test]
+fn owner_can_exit_when_paused_and_stranger_cannot_close() {
+    let (e,vault,_k,owner,usdc,xlm,_p,_o)=setup();
+    let c=LiqWardKeeperClient::new(&e,&vault);
+    c.deposit_reserve(&owner,&10_0000000);
+    c.open_position(&owner,&100_0000000,&30_0000000);
+    c.set_paused(&owner,&true);
+    assert!(c.is_paused());
+    assert_eq!(c.owner_repay(&owner,&30_0000000),30_0000000);
+    let stranger=Address::generate(&e);
+    let before=token::Client::new(&e,&xlm).balance(&owner);
+    assert!(c.try_close_position(&stranger,&100_0000000).is_err());
+    assert_eq!(token::Client::new(&e,&xlm).balance(&stranger),0);
+    c.close_position(&owner,&100_0000000);
+    assert_eq!(token::Client::new(&e,&xlm).balance(&owner),before+100_0000000);
+    assert_eq!(c.get_reserve(),10_0000000);
+    assert_eq!(token::Client::new(&e,&usdc).balance(&vault),10_0000000);
+}
+
+#[test]
+fn rolling_budget_smaller_than_required_repay_reverts_all_effects() {
+    let (e,vault,_k,owner,usdc,_x,_p,_o)=setup();
+    let c=LiqWardKeeperClient::new(&e,&vault);
+    c.set_config(&owner,&12500,&13500,&100_0000000,&60,&11500,&14500,&0,&100,&1_000000,&1800,&1_0000000);
+    c.deposit_reserve(&owner,&10_0000000);
+    c.open_position(&owner,&100_0000000,&30_0000000);
+    let caller=Address::generate(&e);
+    let tok=token::Client::new(&e,&usdc);
+    assert!(c.try_rescue(&caller).is_err());
+    assert_eq!(c.hf_info().debt_underlying,30_0000000);
+    assert_eq!(c.get_reserve(),10_0000000);
+    assert_eq!(tok.balance(&vault),10_0000000);
+    assert_eq!(tok.balance(&caller),0);
+    assert_eq!(c.rolling_spent_24h(),0);
+}
+
+#[test]
+fn usdc_future_timestamp_independently_rejects() {
+    let (e,vault,_k,owner,usdc,_x,_p,oracle)=setup();
+    let c=LiqWardKeeperClient::new(&e,&vault);
+    c.deposit_reserve(&owner,&10_0000000);
+    c.open_position(&owner,&100_0000000,&30_0000000);
+    MockOracleClient::new(&e,&oracle).set_price(&usdc,&10_000_000,&1_800_000_001u64);
+    let caller=Address::generate(&e);
+    assert!(c.try_rescue(&caller).is_err());
+    assert_eq!(c.get_reserve(),10_0000000);
+    assert_eq!(c.hf_info().debt_underlying,30_0000000);
+    assert_eq!(token::Client::new(&e,&usdc).balance(&caller),0);
+    assert_eq!(c.rolling_spent_24h(),0);
+}
+
+// Diagnostic intentionally demonstrates V3's deployment-configuration limitation,
+// NOT a passing security guarantee. A misconfigured USDC index can mask pool debt.
+// The mock shares pool accounting across positions, so do not open any other position.
+#[test]
+fn diagnostic_wrong_reserve_index_masks_debt() {
+    let (e,_vault,keeper,owner,usdc,xlm,pool,_oracle)=setup();
+    let bad=e.register(LiqWardKeeper,(owner.clone(),keeper,pool.clone(),usdc.clone(),xlm,99u32,0u32));
+    let c=LiqWardKeeperClient::new(&e,&bad);
+    c.set_config(&owner,&12500,&13500,&100_0000000,&60,&11500,&14500,&0,&100,&1_000000,&1800,&500_0000000);
+    c.open_position(&owner,&100_0000000,&30_0000000);
+    let p=MockPoolClient::new(&e,&pool).get_positions(&bad);
+    assert_eq!(p.liabilities.get(3u32).unwrap(),30_0000000);
+    let h=c.hf_info();
+    assert_eq!(h.debt_underlying,0);
+    assert_eq!(h.hf_scaled,u32::MAX);
+}
