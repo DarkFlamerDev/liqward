@@ -1,4 +1,4 @@
-name: Dot Phase 1 proof audit
+name: Dot Phase 1 judge state audit
 on:
   push:
     branches: [dot/phase1-proof-audit-dec27]
@@ -13,9 +13,32 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node qa/phase1-proof-audit.cjs
+      - run: npm install --no-audit --no-fund --ignore-scripts --no-save @stellar/stellar-sdk@13.3.0
+      - name: Read-only judge RPC (no signing/submission)
+        run: |
+          node <<'NODE'
+          const S=require('@stellar/stellar-sdk');
+          const record=require('./contracts/DEPLOY_RECORD_DEMO_2026-12-27.json');
+          const rpc=new S.rpc.Server('https://soroban-testnet.stellar.org',{allowHttp:false});
+          const fs=require('node:fs');
+          const json=o=>JSON.stringify(o,(_,v)=>typeof v==='bigint'?v.toString():v,2);
+          (async()=>{
+            const owner=record.owner, id=record.judgeContract.contractId, src=await rpc.getAccount(owner), latest=await rpc.getLatestLedger();
+            const calls=[['hf_info',id,[]],['get_reserve',id,[]],['get_config',id,[]],['rolling_spent_24h',id,[]],['is_paused',id,[]],['get_positions',record.pool,[S.Address.fromString(id).toScVal()]]];
+            const results={};
+            for(const [method,target,args] of calls){try{
+              const tx=new S.TransactionBuilder(new S.Account(owner,src.sequenceNumber()),{networkPassphrase:S.Networks.TESTNET,fee:'100'}).addOperation(new S.Contract(target).call(method,...args)).setTimeout(30).build();
+              const r=await rpc.simulateTransaction(tx);
+              if(!S.rpc.Api.isSimulationSuccess(r)||!r.result?.retval)throw Error(r.error||'no return value');
+              results[method]={ok:true,ledger:r.latestLedger,value:S.scValToNative(r.result.retval)};
+            }catch(e){results[method]={ok:false,error:String(e)}}}
+            const h=results.hf_info?.value,c=results.get_config?.value,now=Math.floor(Date.now()/1000),close=Number(latest.closeTime),age=close-Math.min(Number(h?.xlm_price_ts),Number(h?.usdc_price_ts));
+            const snapshot={id,latest,observedAt:new Date().toISOString(),ledgerAge:now-close,oracleAge:age,oracleFresh:Number(h?.xlm_price_ts)<=close&&Number(h?.usdc_price_ts)<=close&&age>=0&&age<=Number(c?.max_price_age_secs),methodsMatched:Object.values(results).filter(x=>x.ok).length,results};
+            console.log('JUDGE_RPC '+json(snapshot));fs.writeFileSync('phase1-judge-state.json',json(snapshot));if(snapshot.methodsMatched!==6)process.exitCode=1;
+          })().catch(e=>{console.error(e);process.exitCode=1})
+          NODE
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: phase1-proof-audit
-          path: phase1-audit.json
+          name: phase1-judge-rpc
+          path: phase1-judge-state.json
