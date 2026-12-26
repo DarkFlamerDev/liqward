@@ -477,6 +477,21 @@ details:not([open])>*:not(summary){display:none!important}
 
 
   <div class="card" style="margin-top:16px">
+    <div class="kicker" style="margin-bottom:6px">No wallet needed · 60-second guided try</div>
+    <h3 style="margin:0">Judge it in one minute</h3>
+    <div class="grid g3" style="margin-top:12px">
+      <div><div class="step-num">1</div><h3>Simulate <span class="pill sim">SIMULATED</span></h3><p class="mut small">Drag the XLM price in the <a href="#/dashboard" style="font-weight:800">Dashboard</a> and watch HF, liquidation price and reserve runway move. No wallet, no funds.</p></div>
+      <div><div class="step-num">2</div><h3>Verify live proof <span class="pill live">ON-CHAIN</span></h3><p class="mut small">Open the <a href="#/proof" style="font-weight:800">Proof page</a> and verify all 45 transactions against Horizon yourself, failed attempts included.</p></div>
+      <div><div class="step-num">3</div><h3>Read the receipt <span class="pill live">ON-CHAIN</span></h3><p class="mut small">The v3 receipt below has every number in one place — copy it, open the tx, check it. Then watch the <a href="#/demo" style="font-weight:800">60s v3 video</a>.</p></div>
+    </div>
+    <div class="grid g3" style="margin-top:16px">
+      <div class="note ok" style="margin:0"><strong>Oracle freshness guard.</strong> The contract reads the Blend pool SEP-40 oracle and <strong>rejects prices older than 1,800 seconds (30 minutes) or future-stamped</strong>, then re-checks freshness after the repay. Recorded rescue price: XLM $0.42 (26 Dec 2026, 16:52:40 IST). Exact oracle age at the rescue moment: <strong>UNKNOWN</strong> — not recorded, so not claimed. Live oracle age on this page: <strong>UNKNOWN</strong> — the dashboard does not read the oracle; enforcement is on-chain in the contract, where it cannot be faked by a web page.</div>
+      <div class="note" style="margin:0"><strong>Risk runway <span class="pill sim">SIMULATED</span>.</strong> At the recorded $0.42: liquidation price <strong>$0.351</strong>, a further <strong>16.5%</strong> fall to liquidation, and the reserve covers rescues by count, not days — set your own budget in the <a href="#/dashboard" style="font-weight:800">Dashboard runway panel</a>. Approximation with the same HF formula, labelled simulated with its compute time.</div>
+      <div class="note" style="margin:0"><strong>Bounded cost.</strong> Latest v3 rescue total <strong>3.4374219 USDC</strong> = repay 3.4033881 + bounty 0.0340338, reserve 10 → 6.5625781 USDC. Per-rescue cap, reserve floor, rolling 24h cap and cooldown are enforced on-chain; a rescue that cannot fully reach target rejects before funds move.</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
     <div class="spread"><div><div class="kicker" style="margin-bottom:6px">Rescue receipt · latest v3 · permissionless, stranger-triggered</div>
     <h3 style="margin:0">One rescue, every number in one place</h3></div><span class="pill live">ON-CHAIN · LEDGER 6452102</span></div>
     <div class="grid g4" style="margin-top:16px">
@@ -590,7 +605,7 @@ details:not([open])>*:not(summary){display:none!important}
         <p class="mut small">Blend health factor = (collateral value × <strong>0.90</strong> collateral factor) ÷ (debt ÷ <strong>0.95</strong> liability factor) — the Blend TestnetV2 reserve factors for XLM and USDC. At $0.42: ($420 × 0.90) ÷ (300 ÷ 0.95) = $378 ÷ $315.79 = <strong>HF 1.197</strong>. Repay to target 1.35 = 300 − ($420 × 0.90 × 0.95 ÷ 1.35) = <strong>34.00 USDC</strong>, matching the assisted rescue. Simplified: one collateral, one debt, slider price instead of the oracle, no interest or fees.</p>
       </div>
       <div class="card card-risk">
-        <div class="spread"><h3 style="margin:0">What a rescue would do — preview</h3><span class="pill sim">SIMULATED · APPROXIMATION</span></div>
+        <div class="spread"><h3 style="margin:0">Risk runway — what a rescue would do</h3><span class="pill sim">SIMULATED · APPROXIMATION</span></div>
         <p class="mut small" style="margin-top:8px">Liquidation price, distance to liquidation, reserve runway and crash scenarios, derived from the simulator above with the same health-factor formula — one collateral, one debt, slider price instead of the oracle, no interest or fees, so treat every number here as an approximation, not a Blend quote. <strong>Oracle transparency:</strong> the real v3 contract reads the Blend pool SEP-40 oracle and rejects prices older than 1,800 seconds (30 minutes) or future-stamped; this dashboard does <strong>not</strong> read that oracle — the $0.42 start is the recorded rescue price, and the “computed … local” time under each number is only when your browser last recalculated the simulation, not an oracle timestamp. Set your own simulated reserve budget below to see your runway; it is <strong>not a live contract balance</strong>. Running the simulated rescue spends from it and Reset restores 100.</p>
         <label class="f" for="sim-budget">Your simulated reserve budget (USDC)</label>
         <input type="number" id="sim-budget" value="100" step="1" min="0" max="1000000">
@@ -1156,7 +1171,7 @@ details:not([open])>*:not(summary){display:none!important}
         <a href="https://stellar.expert/explorer/testnet/contract/CDUNDKOJLWKJRLXHYIO6SUEFHFRILSXMZLBMTQDEF54HGC2HRSYUQV2W" target="_blank" rel="noopener">Contract</a><a href="https://github.com/DarkFlamerDev/liqward" target="_blank" rel="noopener">GitHub</a><a href="#/testlab">Test Lab</a><a href="#/proof">Proof</a><a href="#/checklist">Checklist</a><a href="#/docs">Docs</a>
       </div>
     </div>
-    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 26 Dec 2026 · 19:55 IST</span></p>
+    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 26 Dec 2026 · 20:05 IST</span></p>
   </div>
 </footer>
 <div class="update-bar" id="update-bar" role="status" hidden>
