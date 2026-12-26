@@ -723,7 +723,7 @@ details:not([open])>*:not(summary){display:none!important}
 
       <div class="card card-step4">
         <div class="spread"><h3 style="margin:0">4 · Exact Blend USDC check — before any repayment</h3><span class="pill live">LIVE · HORIZON</span></div>
-        <p class="mut small" style="margin-top:8px"><strong>Mandatory before repayment:</strong> check the exact token, not just the "USDC" code. This reads the address on Horizon and reports the Blend reserve USDC trustline and balance separately from any Circle test USDC.</p>
+        <p class="mut small" style="margin-top:8px"><strong>Before a manual repayment</strong> (not needed to call rescue — the reserve pays): check the exact token, not just the "USDC" code. This reads the address on Horizon and reports the Blend reserve USDC trustline and balance separately from any Circle test USDC.</p>
         <table style="margin-top:12px">
           <tr><th>Token</th><th>Issuer / contract</th><th>Repay?</th></tr>
           <tr><td><strong>Blend reserve USDC</strong><br><span class="mut small">the token in the 34-USDC proof</span></td>
@@ -740,8 +740,9 @@ details:not([open])>*:not(summary){display:none!important}
         </div>
         <label class="f" for="blend-addr">Address to check</label>
         <input type="text" id="blend-addr" placeholder="G..." autocomplete="off" spellcheck="false">
-        <label class="f" for="blend-amount">Repay amount needed (Blend USDC)</label>
-        <input type="number" id="blend-amount" value="34" step="0.0000001" min="0">
+        <label class="f" for="blend-amount">Amount to check against (Blend USDC) — default 3.4033882 is the recorded judge-position rescue repay</label>
+        <input type="number" id="blend-amount" value="3.4033882" step="0.0000001" min="0">
+        <p class="mut small" style="margin-top:6px"><strong>Who needs this check?</strong> Not the rescue caller — calling <strong>rescue(caller)</strong> needs <strong>no USDC at all</strong>; the contract reserve pays the repay and the bounty lands on your trustline. This balance check is only for (a) confirming your Blend USDC trustline exists before rescuing, and (b) an owner planning a manual repay. A FAIL here does not block a permissionless rescue.</p>
         <button class="btn primary" id="blend-check-btn" style="margin-top:12px">Check exact Blend USDC balance</button>
         <div id="blend-result" style="margin-top:14px"></div>
         <div class="note warn" style="margin-top:14px"><strong>Where would Blend test USDC come from?</strong> <a href="https://testnet.blend.capital" target="_blank" rel="noopener" style="font-weight:800">testnet.blend.capital</a> shows a test-assets banner — but faucet success there is <strong>UNTESTED</strong> by us so far. Do not assume it worked: claim there if you try, then come back and run this exact check. Only a confirmed Blend-issuer balance counts. Friendbot cannot help here — it gives XLM only.</div>
@@ -764,8 +765,8 @@ details:not([open])>*:not(summary){display:none!important}
 <section class="page" data-page="position">
   <div class="page-intro card">
   <div class="kicker">Position</div>
-  <h2>The Blend pool and the recorded positions — all closed now.</h2>
-  <p class="lede">Both rescues happened on the Blend TestnetV2 pool, and every guarded position shown here has since been closed (debt zero, collateral returned) — there is no live guarded position right now. Below is the real pool contract and the recorded position from the assisted rescue — plus a live wallet lookup for any address. Limit: the lookup reads wallet balances from Horizon; it does not read a Blend supply/borrow position or health factor from the pool contract.</p>
+  <h2>The Blend pool, recorded positions, and the live judge position.</h2>
+  <p class="lede">The recorded rescues happened on the Blend TestnetV2 pool and those positions are closed (debt zero, collateral returned). Separately, a fresh judge-ready position is live now (contract CCFV6D3S6GKBO6UUSKM54KOTF6VCKMDWGWQCP2AC23C2JFXEHAO5ZYZD, HF 1.1969) — see the home page card to rescue it yourself. Below is the real pool contract and the recorded position from the assisted rescue — plus a live wallet lookup for any address. Limit: the lookup reads wallet balances from Horizon; it does not read a Blend supply/borrow position or health factor from the pool contract.</p>
   </div>
 
   <div class="masonry" style="margin-top:20px">
@@ -2564,7 +2565,7 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
 })();
 
 /* ---------- live network status (Horizon, every 6s) ---------- */
-var netState={seq:null,closedAt:null,latency:null,ok:false,fails:0};
+var netState={seq:null,closedAt:null,latency:null,ok:false,fails:0,updatedAt:null};
 function renderNet(){
   var bar=$("#netbar"),txt=$("#net-text");
   if(!bar||!txt)return;
@@ -2572,10 +2573,12 @@ function renderNet(){
   bar.classList.toggle("bad",!netState.ok&&netState.fails>=2);
   if(netState.seq){
     var ago=netState.closedAt?Math.max(0,Math.round((Date.now()-netState.closedAt)/1000)):null;
-    txt.textContent="Testnet · ledger "+netState.seq.toLocaleString("en-US")
-      +(ago!==null?" · "+ago+"s ago":"")
+    txt.textContent="Testnet · last confirmed ledger "+netState.seq.toLocaleString("en-US")
+      +(ago!==null?" · closed "+ago+"s ago":"")
       +(netState.latency!==null?" · Horizon "+netState.latency+"ms":"")
-      +(netState.ok?"":" · reconnecting…")+(ago!==null&&ago>30?" · STALE":"")+" · updated "+new Date().toLocaleTimeString([],{hour12:false});
+      +(netState.ok?"":" · reconnecting, showing last confirmed state")
+      +(ago!==null&&ago>30?" · STALE (no newer ledger confirmed yet)":"")
+      +(netState.updatedAt?" · last successful check "+new Date(netState.updatedAt).toLocaleTimeString([],{hour12:false}):"");
   }else{
     txt.textContent=netState.fails>=2?"Horizon unreachable — retrying…":"Connecting to Horizon…";
   }
@@ -2605,7 +2608,7 @@ function pollNet(manual){
     netState.latency=Math.round(performance.now()-t0);
     recordLatency(netState.latency);
     breakerNote(true);
-    netState.ok=true;netState.fails=0;netInFlight=false;renderNet();
+    netState.ok=true;netState.fails=0;netState.updatedAt=Date.now();netInFlight=false;renderNet();
     scheduleNet(6000);
   }).catch(function(){
     if(timer)clearTimeout(timer);
