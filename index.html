@@ -2496,7 +2496,16 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
    var age=ledgerClose-Math.min(xTs,uTs),maxAge=cfg?Number(cfg.max_price_age_secs):NaN;
    var isFresh=ledgerFresh&&Number.isFinite(xTs)&&Number.isFinite(uTs)&&xTs>0&&uTs>0&&xTs<=ledgerClose&&uTs<=ledgerClose&&Number.isFinite(maxAge)&&maxAge>=0&&age<=maxAge;
    var hf=hval?Number(hval.hf_scaled):NaN,validHf=Number.isFinite(hf)&&hf>0&&hf!==4294967295;
-   var complete=good===6&&ledgerFresh;
+   var poolLiabilityCount=null;
+   try{
+    var rawLiabilities=pos&&pos.ok&&pos.value?pos.value.liabilities:null;
+    if(rawLiabilities&&typeof rawLiabilities==="object"&&!Array.isArray(rawLiabilities)){
+      var entries=rawLiabilities instanceof Map?Array.from(rawLiabilities.values()):Object.values(rawLiabilities);
+      var amounts=entries.map(v=>BigInt(v));if(amounts.every(v=>v>=0n))poolLiabilityCount=amounts.filter(v=>v>0n).length;
+    }
+   }catch(e){poolLiabilityCount=null;}
+   var poolDebtConsistent=hval&&poolLiabilityCount!==null&&((closed&&poolLiabilityCount===0)||(!closed&&poolLiabilityCount===1));
+   var complete=good===6&&ledgerFresh&&poolDebtConsistent;
    var status="PARTIAL / UNVERIFIED";
    if(complete&&closed)status="CLOSED / IDLE (NO DEBT)";
    else if(complete&&pausedTrue)status="PAUSED";
@@ -2504,8 +2513,8 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
    state.textContent=status;state.className="pill "+(status==="ABOVE TRIGGER"||status==="CLOSED / IDLE (NO DEBT)"?"sim":"warn");
    var ls=Object.values(result).filter(x=>x.ok&&x.ledger).map(x=>x.ledger);
    time.textContent=new Date().toISOString()+" · "+good+"/6 RPC methods · observed ledger "+(ls.length?Math.min.apply(null,ls)+"–"+Math.max.apply(null,ls):latest.sequence)+" · "+(ledgerFresh?"ledger age "+wallAge+"s":"STALE/UNVERIFIED LEDGER")+" · separate reads, not atomic";
-   add("Health factor",closed?"N/A — no debt":validHf?exact(hf,4):"Unavailable");
-   add("Underlying debt",hval?exact(hval.debt_underlying,7)+" Blend USDC":"Unavailable");
+   add("Health factor",!poolDebtConsistent?"Unverified — pool liability cross-check":closed?"N/A — no debt":validHf?exact(hf,4):"Unavailable");
+   add("Underlying debt",hval?exact(hval.debt_underlying,7)+" Blend USDC"+(poolDebtConsistent?"":" (contract reports; unverified)"):"Unavailable");
    add("Underlying collateral",hval?exact(hval.collateral_underlying,7)+" XLM":"Unavailable");
    add("Reserve",rv&&rv.ok?exact(rv.value,7)+" Blend USDC":"Unavailable");
    add("Rolling 24h spend",spent&&spent.ok?exact(spent.value,7)+" USDC":"Unavailable");
@@ -2513,7 +2522,8 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
    add("Current XLM oracle price",hval?"$"+exact(hval.xlm_price,7):"Unavailable");
    add("Oracle age at ledger close",isFresh?String(age)+"s (within configured limit)":Number.isFinite(age)?age+"s — not confirmed fresh":"Unavailable");
    add("Paused",paused&&paused.ok?String(paused.value):"Unavailable");
-   add("Pool liabilities",pos&&pos.ok?Object.keys(pos.value.liabilities||{}).length+" entries":"Unavailable");
+   add("Pool liabilities",poolLiabilityCount===null?"Unavailable":poolLiabilityCount+" positive entries");
+   add("Pool / contract cross-check",poolDebtConsistent?"Debt presence agrees (separate reads)":"Mismatch or unavailable — do not rely on health factor");
    add("Evidence", "Testnet read-only snapshot. No new rescue has been sent.");
   }catch(e){unavailable("Public testnet RPC read failed. No live state confirmed. Retry later.");}
   finally{btn.disabled=false;}
