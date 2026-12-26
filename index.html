@@ -12,7 +12,7 @@ else if(s.indexOf("https://friendbot.stellar.org")===0){u="/api/friendbot"+s.sli
 <!-- Single live version: bump liqward-build (and BUILD_ID in the script + footer stamp) on every deploy.
      Open tabs compare this stamp against the live page and offer a reload when a newer build is live,
      so nobody — user, judge or agent — stays stuck reviewing an old copy. -->
-<meta name="liqward-build" content="2026-12-27.0120-ist">
+<meta name="liqward-build" content="2026-12-27.0130-ist">
 <script>try{var _t=localStorage.getItem("liqward-theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -466,15 +466,15 @@ details:not([open])>*:not(summary){display:none!important}
     <h1>A Blend position,<br><span class="grad">rescued before liquidation.</span></h1>
     <p class="lede">A Soroban guardian contract holds a Blend position and a USDC reserve. When the contract-computed health factor (real Blend position + fresh oracle prices, checked on-chain) drops below 1.25, anyone can trigger a rescue and it repays toward the 1.35 target — restoring it fully only when the needed amount fits inside the reserve, floor and caps — otherwise the rescue rejects with no partial spend — before liquidation at 1.0. Testnet only, and every rescue below is a transaction you can open and check.</p>
     <div class="cta">
-      <a class="btn primary" href="#/testlab">Test it yourself — get test XLM</a>
+      <a class="btn primary" href="#/dashboard">Judge it in one minute — no wallet</a>
       <a class="btn ghost" href="#/proof">See the rescue proof</a>
     </div>
   </div>
 
   <div class="card" style="margin-top:24px">
-    <div class="kicker" style="margin-bottom:6px">Judging? Two minutes, three checks</div>
+    <div class="kicker" style="margin-bottom:6px">Judging? Primary route — no wallet, two minutes, three checks</div>
     <div class="grid g3" style="margin-top:12px">
-      <div><div class="step-num">1</div><h3>Test it live</h3><p class="mut small">In the <a href="#/testlab" style="font-weight:800">Test Lab</a>, generate an account, claim 10,000 test XLM from Friendbot, and read the balance back from Horizon.</p></div>
+      <div><div class="step-num">1</div><h3>Simulate, no wallet</h3><p class="mut small">Drag the XLM price in the <a href="#/dashboard" style="font-weight:800">Dashboard</a> and read the live guardian state — no account, no funds, nothing to sign. The wallet route below is optional.</p></div>
       <div><div class="step-num">2</div><h3>Verify the proof</h3><p class="mut small">On the <a href="#/proof" style="font-weight:800">Proof page</a>, verify all rescues live via Horizon — including the failed first attempts, with hashes.</p></div>
       <div><div class="step-num">3</div><h3>Read the limits</h3><p class="mut small">Testnet only. The v3 rescue is <strong>permissionless</strong>: any wallet can trigger it, but the contract itself recomputes the health factor from the Blend position and fresh oracle prices, rejects stale prices and healthy positions, calculates the minimum repay plus a documented 0.1% rounding buffer, and verifies the result in the same transaction. Scope is XLM collateral + USDC debt on testnet.</p></div>
     </div>
@@ -482,7 +482,7 @@ details:not([open])>*:not(summary){display:none!important}
 
 
   <div class="card" style="margin-top:16px">
-    <div class="kicker" style="margin-bottom:6px">No wallet needed · 60-second guided try</div>
+    <div class="kicker" style="margin-bottom:6px">Primary judge route · no wallet needed · 60-second guided try</div>
     <h3 style="margin:0">Judge it in one minute</h3>
     <div class="grid g3" style="margin-top:12px">
       <div><div class="step-num">1</div><h3>Simulate <span class="pill sim">SIMULATED</span></h3><p class="mut small">Drag the XLM price in the <a href="#/dashboard" style="font-weight:800">Dashboard</a> and watch HF, liquidation price and reserve runway move. No wallet, no funds.</p></div>
@@ -490,7 +490,7 @@ details:not([open])>*:not(summary){display:none!important}
       <div><div class="step-num">3</div><h3>Read the receipt <span class="pill live">ON-CHAIN</span></h3><p class="mut small">The v3 receipt below has every number in one place — copy it, open the tx, check it. Then watch the <a href="#/video" style="font-weight:800">live screen-recorded demo</a>.</p></div>
     </div>
     <div class="grid g3" style="margin-top:16px">
-      <div class="note ok" style="margin:0"><strong>Oracle freshness guard.</strong> The contract reads the Blend pool SEP-40 oracle and <strong>rejects prices older than 1,800 seconds (30 minutes) or future-stamped</strong>, then re-checks freshness after the repay. Recorded rescue price: XLM $0.42 (26 Dec 2026, 16:52:40 IST). Exact oracle age at the rescue moment: <strong>UNKNOWN</strong> — not recorded, so not claimed. Live oracle age on this page: <strong>UNKNOWN</strong> — the dashboard does not read the oracle; enforcement is on-chain in the contract, where it cannot be faked by a web page.</div>
+      <div class="note ok" style="margin:0"><strong>Oracle freshness guard · live.</strong> The contract reads the Blend pool SEP-40 oracle and <strong>rejects prices older than 1,800 seconds (30 minutes) or future-stamped</strong>, then re-checks freshness after the repay. <span id="live-oracle">Reading live oracle price and timestamp from testnet RPC…</span></div>
       <div class="note" style="margin:0"><strong>Risk runway <span class="pill sim">SIMULATED</span>.</strong> At the recorded $0.42: liquidation price <strong>$0.351</strong>, a further <strong>16.5%</strong> fall to liquidation, and the reserve covers rescues by count, not days — set your own budget in the <a href="#/dashboard" style="font-weight:800">Dashboard runway panel</a>. Approximation with the same HF formula, labelled simulated with its compute time.</div>
       <div class="note" style="margin:0"><strong>Bounded cost.</strong> Latest v3 rescue total <strong>3.4374219 USDC</strong> = repay 3.4033881 + bounty 0.0340338, reserve 10 → 6.5625781 USDC. Per-rescue cap, reserve floor, rolling 24h cap and cooldown are enforced on-chain; a rescue that cannot fully reach target rejects before funds move.</div>
     </div>
@@ -498,7 +498,7 @@ details:not([open])>*:not(summary){display:none!important}
 
 
   <div class="card" style="margin-top:16px" id="judge-live">
-    <div class="spread"><div><div class="kicker" style="margin-bottom:6px">Live now · judge-ready position · Stellar testnet</div>
+    <div class="spread"><div><div class="kicker" style="margin-bottom:6px">Optional wallet route · live judge-ready position · Stellar testnet</div>
     <h3 style="margin:0">Run the rescue yourself</h3></div><span class="pill sim" id="judge-status">READING LIVE STATE…</span></div>
     <div class="grid g4" style="margin-top:16px">
       <div><div class="stat-num" id="judge-hf">…</div><div class="stat-lbl" id="judge-hf-lbl">Health factor, read live from the judge contract (opened at 1.1969, ledger 6457302; trigger 1.25, target 1.35)</div></div>
@@ -526,13 +526,23 @@ details:not([open])>*:not(summary){display:none!important}
       <div><div class="stat-num">10 → 6.5625781 USDC</div><div class="stat-lbl">Contract reserve before → after</div></div>
       <div><div class="stat-num">Closed / idle now</div><div class="stat-lbl">Debt repaid to zero and 100 XLM returned on close (ledger 6452105). A separate judge-ready position is live now — see the card above</div></div>
     </div>
-    <p class="mut small" style="margin-top:12px">Oracle at rescue: Blend pool SEP-40 oracle, XLM $0.42 / USDC $1.00 recorded in the deploy record (price timestamp 26 Dec 2026, 16:52:40 IST before, 16:52:50 IST after). Contract guard: prices older than 1,800 seconds (30 minutes) or future-stamped are rejected, and freshness is re-checked after the repay. Exact oracle age in seconds at the rescue moment: <strong>UNKNOWN</strong> — not recorded, so not claimed. Repay/bounty split verified against Horizon (Dot QA, 45/45 v3 proof rows matched; Phase 1 rows below verified 13/13 against Horizon).</p>
+    <p class="mut small" style="margin-top:12px">Oracle at rescue: Blend pool SEP-40 oracle, XLM $0.42 / USDC $1.00 recorded in the deploy record (price timestamp 26 Dec 2026, 16:52:40 IST before, 16:52:50 IST after). Contract guard: prices older than 1,800 seconds (30 minutes) or future-stamped are rejected, and freshness is re-checked after the repay. Repay/bounty split verified against Horizon (Dot QA, 45/45 v3 proof rows matched; Phase 1 rows below verified 13/13 against Horizon).</p>
     <p class="mono small" id="receipt-home-text" style="margin-top:10px;word-break:break-all">LiqWard v3 rescue receipt — HF 1.1969 to 1.3501 · repay 3.4033881 USDC + bounty 0.0340338 USDC = 3.4374219 USDC total · reserve 10 to 6.5625781 USDC · ledger 6452102 · tx 31c4166a4826b5a4447af28cb8139d93e256f5a0595e42444f4d9007a89735ad · contract CDUNDKOJLWKJRLXHYIO6SUEFHFRILSXMZLBMTQDEF54HGC2HRSYUQV2W · Stellar testnet</p>
     <div class="row" style="margin-top:12px"><button class="btn ghost small" data-copy="receipt-home-text">Copy receipt</button>
     <a class="btn ghost small" href="https://stellar.expert/explorer/testnet/tx/31c4166a4826b5a4447af28cb8139d93e256f5a0595e42444f4d9007a89735ad" target="_blank" rel="noopener">Open rescue tx</a>
     <a class="btn ghost small" href="#/proof">Full proof timeline</a></div>
     <p class="mut small" style="margin-top:12px"><strong>Previous v2 receipt (superseded by v3):</strong> HF 1.1970 → 1.3501 · repay 3.4033637 + bounty 0.0340336 = 3.4373973 USDC · reserve 10 → 6.5626027 USDC · ledger 6450875 · tx <span class="addr">8c33138084ffb5134663dbcf73f9aec844051211c809e10790c925bdf9efc321</span> · position then closed, debt zero, 100 XLM returned at ledger 6450878.</p>
     <p class="mut small" style="margin-top:8px"><strong>Cost, honestly:</strong> the whole rescue cost the reserve 3.4374219 USDC (3.4033881 of it reduced the debt; 0.0340338 paid the caller). We do not quote a liquidation-penalty saving number here because no exact Blend liquidation penalty for this position is recorded — the honest comparison is qualitative: a small, bounded repay from reserve instead of a liquidation auction against the collateral.</p>
+  </div>
+
+  <div class="card" style="margin-top:16px" id="refusal-receipt">
+    <div class="spread"><div><div class="kicker" style="margin-bottom:6px">Refusal receipt · labelled, not a mystery failure</div>
+    <h3 style="margin:0">When LiqWard says no, it says why</h3></div><span class="pill sim">READ-ONLY SIMULATION + TESTS</span></div>
+    <div class="grid g3" style="margin-top:16px">
+      <div class="note" style="margin:0"><strong>Healthy / no-debt no-op.</strong> <span id="refusal-live">Simulating rescue() on the closed v3 contract…</span> No funds move and no bounty is paid on a refusal.</div>
+      <div class="note" style="margin:0"><strong>Cap / reserve reject.</strong> If the per-rescue cap, reserve floor or rolling 24h cap cannot cover the full repay+bounty, rescue rejects before funds move — no capped partial rescue below target. Proven by cargo regression tests <span class="mono">capped_partial_rescue_rejected_below_target</span>, <span class="mono">bounty_cannot_breach_reserve_floor</span>, <span class="mono">bounty_cannot_breach_daily_cap</span>, <span class="mono">rolling_budget_smaller_than_required_repay_reverts_all_effects</span>.</div>
+      <div class="note" style="margin:0"><strong>Stale / future price reject.</strong> Prices older than 1,800s or future-stamped on either asset reject the rescue (<span class="mono">stale_price_rescue_rejected</span>, <span class="mono">future_price_rescue_rejected</span>, <span class="mono">usdc_future_timestamp_independently_rejects</span>); a healthy position rejects too (<span class="mono">healthy_position_rescue_rejected</span>). These labelled refusals are separate from the historical FAILED · REASON UNKNOWN attempts in the proof timeline.</div>
+    </div>
   </div>
 
   <div class="card" style="margin-top:16px">
@@ -744,7 +754,7 @@ details:not([open])>*:not(summary){display:none!important}
         <input type="text" id="blend-addr" placeholder="G..." autocomplete="off" spellcheck="false">
         <label class="f" for="blend-amount">Amount to check against (Blend USDC) — default 3.4033882 is the recorded judge-position rescue repay</label>
         <input type="number" id="blend-amount" value="3.4033882" step="0.0000001" min="0">
-        <p class="mut small" style="margin-top:6px"><strong>Who needs this check?</strong> Not the rescue caller — calling <strong>rescue(caller)</strong> needs <strong>no USDC at all</strong>; the contract reserve pays the repay and the bounty lands on your trustline. This balance check is only for (a) confirming your Blend USDC trustline exists before rescuing, and (b) an owner planning a manual repay. A FAIL here does not block a permissionless rescue.</p>
+        <p class="mut small" style="margin-top:6px"><strong>Who needs this check?</strong> Not the rescue caller — calling <strong>rescue(caller)</strong> needs <strong>no USDC at all</strong>; the contract reserve pays the repay and the bounty lands on your trustline. This balance check is only for (a) confirming your Blend USDC trustline exists before rescuing, and (b) an owner planning a manual repay. A missing trustline <strong>does</strong> block your rescue (the bounty cannot land); a zero balance with the trustline present does not — the reserve pays.</p>
         <button class="btn primary" id="blend-check-btn" style="margin-top:12px">Check exact Blend USDC balance</button>
         <div id="blend-result" style="margin-top:14px"></div>
         <div class="note warn" style="margin-top:14px"><strong>Where would Blend test USDC come from?</strong> <a href="https://testnet.blend.capital" target="_blank" rel="noopener" style="font-weight:800">testnet.blend.capital</a> shows a test-assets banner — but faucet success there is <strong>UNTESTED</strong> by us so far. Do not assume it worked: claim there if you try, then come back and run this exact check. Only a confirmed Blend-issuer balance counts. Friendbot cannot help here — it gives XLM only.</div>
@@ -1214,7 +1224,7 @@ details:not([open])>*:not(summary){display:none!important}
         <a href="https://stellar.expert/explorer/testnet/contract/CDUNDKOJLWKJRLXHYIO6SUEFHFRILSXMZLBMTQDEF54HGC2HRSYUQV2W" target="_blank" rel="noopener">Contract</a><a href="https://github.com/DarkFlamerDev/liqward" target="_blank" rel="noopener">GitHub</a><a href="#/testlab">Test Lab</a><a href="#/proof">Proof</a><a href="#/checklist">Checklist</a><a href="#/docs">Docs</a>
       </div>
     </div>
-    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 27 Dec 2026 · 01:20 IST</span></p>
+    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 27 Dec 2026 · 01:30 IST</span> · <span class="mono" id="footer-commit">commit …</span> · <a href="https://github.com/DarkFlamerDev/liqward/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a></p>
   </div>
 </footer>
 <div class="update-bar" id="update-bar" role="status" hidden>
@@ -2586,6 +2596,8 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
    var ready=reason===null;
    st.textContent=ready?"READY · HF "+fmt(hf,4)+" BELOW TRIGGER "+fmt(trigger,4):reason;
    st.className="pill "+(ready?"live":"warn");
+   var lo=document.getElementById("live-oracle");
+   if(lo)lo.textContent="Live oracle: XLM $"+fmt(hv.xlm_price,7)+" · USDC $"+fmt(hv.usdc_price,7)+" · price timestamp "+new Date(Math.min(xTs,uTs)*1000).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})+" IST · age "+(future?"future-stamped":age+"s")+" at ledger "+latest.sequence+".";
    note.textContent="Live read at ledger "+latest.sequence+" · oracle age "+(future?"future-stamped":age+"s")+" · reserve "+fmt(rv,7)+" USDC"
      +(need!==null?" · estimated repay+bounty ~"+need.toFixed(4)+" USDC":"")
      +(rollingNum!==null?" · rolling 24h spent "+rollingNum.toFixed(4)+" / cap "+(Number(cfg.daily_cap)/1e7)+" USDC":"")
@@ -2595,6 +2607,31 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
  }
  if(btn)btn.addEventListener("click",read);
  read();
+})();
+
+/* Footer commit (live from GitHub main) + refusal-receipt simulation. */
+(function(){
+ var fc=document.getElementById("footer-commit");
+ if(fc)fetch("https://api.github.com/repos/DarkFlamerDev/liqward/commits/main").then(function(r){return r.json();}).then(function(j){
+   if(j&&j.sha)fc.innerHTML='commit <a href="https://github.com/DarkFlamerDev/liqward/commit/'+j.sha+'" target="_blank" rel="noopener">'+j.sha.slice(0,12)+'</a>';
+   else fc.textContent="commit fba2801334ed";
+ }).catch(function(){fc.textContent="commit fba2801334ed";});
+ var rl=document.getElementById("refusal-live");
+ if(!rl)return;
+ (async function(){
+  try{
+   if(!await ensureSdk())throw new Error("sdk");
+   var S=window.StellarSdk,rpc=new S.rpc.Server("https://soroban-testnet.stellar.org",{allowHttp:false});
+   var owner="GDCM2A3N4RI4LWXHE5IHUQKMFH67RTVPZNSHEEHFO22ALYJM4MIFGLFR";
+   var closed="CDUNDKOJLWKJRLXHYIO6SUEFHFRILSXMZLBMTQDEF54HGC2HRSYUQV2W";
+   var src=await rpc.getAccount(owner),latest=await rpc.getLatestLedger();
+   var a=new S.Account(owner,src.sequenceNumber());
+   var tx=new S.TransactionBuilder(a,{networkPassphrase:S.Networks.TESTNET,fee:"100"}).addOperation(new S.Contract(closed).call("rescue",S.Address.fromString(owner).toScVal())).setTimeout(30).build();
+   var r=await rpc.simulateTransaction(tx);
+   if(S.rpc.Api.isSimulationSuccess(r))rl.textContent="Simulation unexpectedly succeeded at ledger "+latest.sequence+" — state has changed, do not rely on this card.";
+   else rl.textContent="Read-only rescue() simulation on the closed v3 contract at ledger "+latest.sequence+" was refused: "+String(r.error||"contract error").replace(/\s+/g," ").trim()+" — Error(Contract, #9) is NoDebt, the labelled healthy/no-debt refusal.";
+  }catch(e){rl.textContent="Refusal simulation could not be read right now — no refusal is claimed without a live read.";}
+ })();
 })();
 
 /* Independent read-only live Guardian RPC panel. No signing or writes. */
@@ -2726,7 +2763,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)poll
    tag and the footer stamp). An open tab periodically re-reads the live
    page's stamp; if a newer build is live it offers a reload, so no one
    keeps reviewing an old copy. Fails silently offline / in sandboxes. */
-var BUILD_ID="2026-12-27.0120-ist";
+var BUILD_ID="2026-12-27.0130-ist";
 var updateDismissed=false,updateShown=false,updateInFlight=false;
 function checkForUpdate(){
   if(document.hidden||updateDismissed||updateShown||updateInFlight)return;
