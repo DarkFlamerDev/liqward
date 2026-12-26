@@ -1,0 +1,36 @@
+name: V3 deployed Wasm provenance (read only)
+on:
+  push:
+    branches: ["dot/build-provenance"]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Pin compiler and targets
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal --target wasm32v1-none,wasm32-unknown-unknown
+          rustc +1.100.1 --version
+          cargo +1.100.1 --version
+      - name: Build locked source on each supported Wasm target
+        working-directory: contracts/liqward-keeper-v2
+        run: |
+          cargo +1.100.1 build --locked --release --target wasm32v1-none
+          cargo +1.100.1 test --locked
+          cargo +1.100.1 build --locked --release --target wasm32-unknown-unknown || echo "Legacy target unsupported; compare first target only"
+          find target -name liqward_keeper.wasm -type f -print -exec sha256sum {} \;
+      - name: Compare with historical on-chain upload and current instance
+        run: |
+          npm install --prefix /tmp/liqward-provenance --no-save --ignore-scripts @stellar/stellar-sdk@13.3.0
+          NODE_PATH=/tmp/liqward-provenance/node_modules node qa/verify-v3-build.cjs contracts/liqward-keeper-v2/target/wasm32v1-none/release/liqward_keeper.wasm contracts/liqward-keeper-v2/target/wasm32-unknown-unknown/release/liqward_keeper.wasm
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v3-wasm-comparison
+          path: provenance/
+          retention-days: 14
