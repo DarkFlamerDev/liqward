@@ -12,7 +12,7 @@ else if(s.indexOf("https://friendbot.stellar.org")===0){u="/api/friendbot"+s.sli
 <!-- Single live version: bump liqward-build (and BUILD_ID in the script + footer stamp) on every deploy.
      Open tabs compare this stamp against the live page and offer a reload when a newer build is live,
      so nobody — user, judge or agent — stays stuck reviewing an old copy. -->
-<meta name="liqward-build" content="2026-12-26.1325-ist">
+<meta name="liqward-build" content="2026-12-26.1332-ist">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta property="og:title" content="LiqWard — Blend Liquidation Guardian on Stellar">
@@ -329,6 +329,18 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
   .masonry .grid.g2s{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 }
 @media (max-width:620px){.masonry .grid.g2s{grid-template-columns:minmax(0,1fr)}}
+
+/* v4.1 row height balancing via column ratios */
+.masonry:has(.card-settings){grid-template-columns:minmax(0,1.35fr) minmax(0,.85fr)}
+.masonry:has(.card-sim){grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}
+.masonry:has(.card-pool){grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
+[data-page="testlab"] .masonry{grid-template-columns:repeat(12,minmax(0,1fr))}
+[data-page="testlab"] .card-step1{grid-column:span 3}
+[data-page="testlab"] .card-step2{grid-column:span 5}
+[data-page="testlab"] .card-step3{grid-column:span 4}
+[data-page="testlab"] .card-wallet{grid-column:span 6}
+[data-page="testlab"] .note-safety1{grid-column:span 6}
+@media (max-width:1100px){.masonry:has(.card-settings),.masonry:has(.card-sim),.masonry:has(.card-pool),[data-page="testlab"] .masonry{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -965,7 +977,7 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
         <a href="https://stellar.expert/explorer/testnet/contract/CDUO24A6HRX6QCGNTJNXA6IP2LYRODLQKK6U565H26NEXTGV6LXM7S44" target="_blank" rel="noopener">Contract</a><a href="https://github.com/DarkFlamerDev/liqward" target="_blank" rel="noopener">GitHub</a><a href="#/testlab">Test Lab</a><a href="#/proof">Proof</a><a href="#/checklist">Checklist</a><a href="#/docs">Docs</a>
       </div>
     </div>
-    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 26 Dec 2026 · 13:25 IST</span></p>
+    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 26 Dec 2026 · 13:32 IST</span></p>
   </div>
 </footer>
 <div class="update-bar" id="update-bar" role="status" hidden>
@@ -2347,7 +2359,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)poll
    tag and the footer stamp). An open tab periodically re-reads the live
    page's stamp; if a newer build is live it offers a reload, so no one
    keeps reviewing an old copy. Fails silently offline / in sandboxes. */
-var BUILD_ID="2026-12-26.1325-ist";
+var BUILD_ID="2026-12-26.1332-ist";
 var updateDismissed=false,updateShown=false,updateInFlight=false;
 function checkForUpdate(){
   if(document.hidden||updateDismissed||updateShown||updateInFlight)return;
