@@ -12,7 +12,7 @@ else if(s.indexOf("https://friendbot.stellar.org")===0){u="/api/friendbot"+s.sli
 <!-- Single live version: bump liqward-build (and BUILD_ID in the script + footer stamp) on every deploy.
      Open tabs compare this stamp against the live page and offer a reload when a newer build is live,
      so nobody — user, judge or agent — stays stuck reviewing an old copy. -->
-<meta name="liqward-build" content="2026-12-26.1220-ist">
+<meta name="liqward-build" content="2026-12-26.1238-ist">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta property="og:title" content="LiqWard — Blend Liquidation Guardian on Stellar">
@@ -248,22 +248,33 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
   .card,.hero,.demo-intro{box-shadow:none;backdrop-filter:none}
 }
 
-/* Design P1 fix 26 Dec: Keeper/Position/Test Lab balance + readable text + clearer backdrop */
-:root{--canvas-op:.9;--canvas-filter:saturate(1.05) brightness(1.02) contrast(1.04)}
-[data-page="keeper"],[data-page="position"],[data-page="testlab"]{padding-top:clamp(16px,3vw,28px);padding-bottom:40px}
-[data-page="keeper"] .lede,[data-page="position"] .lede,[data-page="testlab"] .lede{max-width:760px}
-[data-page="keeper"]>.grid,[data-page="position"]>.grid,[data-page="testlab"]>.grid{align-items:stretch!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
-[data-page="keeper"]>.grid>.grid,[data-page="position"]>.grid>.grid,[data-page="testlab"]>.grid>.grid{display:flex;flex-direction:column;gap:16px;min-width:0}
-[data-page="keeper"]>.grid>.grid>.card,[data-page="position"]>.grid>.grid>.card,[data-page="testlab"]>.grid>.grid>.card{flex:1}
-[data-page="keeper"]>.grid>.card,[data-page="position"]>.grid>.card,[data-page="testlab"]>.grid>.card{min-width:0}
-[data-page="keeper"] .card,[data-page="position"] .card,[data-page="testlab"] .card{padding:clamp(18px,2.4vw,26px)}
-[data-page="keeper"] h3,[data-page="position"] h3,[data-page="testlab"] h3{font-size:16.5px;line-height:1.35}
-[data-page="keeper"] .small,[data-page="position"] .small,[data-page="testlab"] .small{font-size:14px;line-height:1.68}
-[data-page="keeper"] .note,[data-page="position"] .note,[data-page="testlab"] .note{font-size:13.5px;line-height:1.65;padding:14px 16px}
-[data-page="keeper"] table,[data-page="position"] table,[data-page="testlab"] table{font-size:14px}
-[data-page="keeper"] td,[data-page="position"] td,[data-page="testlab"] td{padding-top:9px;padding-bottom:9px}
-@media (max-width:860px){[data-page="keeper"]>.grid,[data-page="position"]>.grid,[data-page="testlab"]>.grid{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:620px){[data-page="keeper"] table,[data-page="position"] table,[data-page="testlab"] table{font-size:13px}}
+/* Layout fix 26 Dec v2: cards keep content height (masonry), no stretch filler; stronger backdrop */
+:root{--canvas-op:1;--canvas-filter:saturate(1.35) brightness(1.06) contrast(1.12);
+  --overlay:linear-gradient(180deg,rgba(3,6,18,.42),rgba(3,6,18,.24) 30%,rgba(3,6,18,.32) 75%,rgba(3,6,18,.62));
+  --panel:rgba(9,16,36,.84)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){
+  --canvas-op:1;--canvas-filter:saturate(1.45) brightness(.99) contrast(1.18);
+  --overlay:linear-gradient(180deg,rgba(242,246,255,.34),rgba(242,246,255,.16) 35%,rgba(238,243,253,.36));
+  --panel:rgba(255,255,255,.9)}}
+:root[data-theme="light"]{
+  --canvas-op:1;--canvas-filter:saturate(1.45) brightness(.99) contrast(1.18);
+  --overlay:linear-gradient(180deg,rgba(242,246,255,.34),rgba(242,246,255,.16) 35%,rgba(238,243,253,.36));
+  --panel:rgba(255,255,255,.9)}
+[data-page="keeper"],[data-page="position"],[data-page="testlab"],[data-page="dashboard"]{padding-top:clamp(16px,3vw,28px);padding-bottom:40px}
+[data-page="keeper"] .lede,[data-page="position"] .lede,[data-page="testlab"] .lede,[data-page="dashboard"] .lede{max-width:760px}
+/* masonry: outer wrappers dissolve, each card is its own column item at natural height */
+.masonry{display:block;column-count:2;column-gap:16px}
+.masonry>.grid{display:contents}
+.masonry .card,.masonry>.note{break-inside:avoid;-webkit-column-break-inside:avoid;margin:0 0 16px;min-width:0}
+.masonry .grid.g2s{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;break-inside:avoid;margin:0 0 16px}
+.masonry .grid.g2s .card{margin:0}
+[data-page="keeper"] .card,[data-page="position"] .card,[data-page="testlab"] .card,[data-page="dashboard"] .card{padding:clamp(18px,2.4vw,26px)}
+[data-page="keeper"] h3,[data-page="position"] h3,[data-page="testlab"] h3,[data-page="dashboard"] h3{font-size:16.5px;line-height:1.35}
+[data-page="keeper"] .small,[data-page="position"] .small,[data-page="testlab"] .small,[data-page="dashboard"] .small{font-size:14px;line-height:1.68}
+[data-page="keeper"] .note,[data-page="position"] .note,[data-page="testlab"] .note,[data-page="dashboard"] .note{font-size:13.5px;line-height:1.65;padding:14px 16px}
+[data-page="keeper"] table,[data-page="position"] table,[data-page="testlab"] table,[data-page="dashboard"] table{font-size:14px}
+@media (max-width:860px){.masonry{column-count:1}}
+@media (max-width:620px){[data-page="keeper"] table,[data-page="position"] table,[data-page="testlab"] table,[data-page="dashboard"] table{font-size:13px}}
 </style>
 </head>
 <body>
@@ -386,7 +397,7 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
   <h2>Health-factor simulator</h2>
   <p class="lede">It opens at the recorded rescue moment — XLM at $0.42, health factor 1.197, exact repay 34.00 USDC. Drag the price and watch the trigger and repay change. <span class="pill sim">SIMPLIFIED DEMO</span> — uses the Blend TestnetV2 reserve factors (XLM collateral factor 0.90, USDC liability factor 0.95) on the recorded 1,000 XLM / 300 USDC position; no funds move here.</p>
 
-  <div class="grid g2" style="margin-top:20px;align-items:start">
+  <div class="masonry" style="margin-top:20px">
     <div class="card">
       <div class="spread"><h3 style="margin:0">Position simulator</h3><span class="pill sim">SIMPLIFIED DEMO</span></div>
       <label class="f" for="sim-price">XLM price — <span class="mono" id="sim-price-val">$0.420</span></label>
@@ -433,7 +444,7 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
   <p class="lede">The actions on this page run against the Stellar testnet from your browser. Keys are generated locally — your secret key never leaves this tab and is never sent to any server.</p>
   <div class="note warn" style="margin-top:20px"><strong>Funding correction — read this first.</strong> Friendbot gives <strong>test XLM only, never USDC</strong>. And generic <strong>Circle test USDC is NOT the Blend reserve USDC</strong> used in the 34-USDC rescue proof — same "USDC" code, different issuer, different token. A Circle USDC balance cannot repay a Blend position. Before any repayment, the exact Blend USDC trustline and balance must be checked (step 4 below).</div>
 
-  <div class="grid g2" style="margin-top:20px;align-items:start">
+  <div class="masonry" style="margin-top:20px">
     <div class="grid" style="gap:12px">
       <div class="card">
         <div class="spread"><h3 style="margin:0">1 · Create a testnet account</h3><span class="pill live">IN YOUR BROWSER</span></div>
@@ -511,7 +522,7 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
   <h2>The Blend pool and the recorded positions.</h2>
   <p class="lede">Both rescues happened on the Blend TestnetV2 pool. Below is the real pool contract and the recorded position from the assisted rescue — plus a live wallet lookup for any address. Limit: the lookup reads wallet balances from Horizon; it does not read a Blend supply/borrow position or health factor from the pool contract.</p>
 
-  <div class="grid g2" style="margin-top:20px;align-items:start">
+  <div class="masonry" style="margin-top:20px">
     <div class="grid" style="gap:12px">
       <div class="card">
         <div class="spread"><h3 style="margin:0">Blend TestnetV2 pool</h3><span class="pill live">TESTNET</span></div>
@@ -567,7 +578,7 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
   <h2>Keeper configuration and limits</h2>
   <p class="lede">The current Soroban guardian contract (refund-fix redeploy, 26 Dec 2026; cargo test 15/15 pass) is deployed on Stellar testnet and has already rescued its own Blend position from its own reserve. Its on-chain config is trigger 1.25, target 1.35, repay cap 100 USDC, cooldown 60s. Owner and keeper were bound atomically by the <span class="mono">__constructor</span> at creation — no separate initialize step — and the owner has an <span class="mono">owner_repay</span> exit path. The settings below are a preview calculator only — changing them here does not change the contract or any running keeper.</p>
 
-  <div class="grid g2" style="margin-top:20px;align-items:start">
+  <div class="masonry" style="margin-top:20px">
     <div class="card">
       <h3>Keeper settings</h3>
       <label class="f" for="kp-trigger">Trigger health factor (fire below)</label>
@@ -614,7 +625,7 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
     </div>
   </div>
 
-  <div class="grid g2" style="margin-top:16px;align-items:start">
+  <div class="masonry" style="margin-top:4px">
     <div class="card">
       <div class="spread"><h3 style="margin:0">Current deployed Soroban guardian contract</h3><span class="pill live">TESTNET · 26 DEC 2026</span></div>
       <p class="addr" style="margin-top:12px" id="keeper-contract-id">CDUO24A6HRX6QCGNTJNXA6IP2LYRODLQKK6U565H26NEXTGV6LXM7S44</p>
@@ -900,7 +911,7 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
         <a href="https://stellar.expert/explorer/testnet/contract/CDUO24A6HRX6QCGNTJNXA6IP2LYRODLQKK6U565H26NEXTGV6LXM7S44" target="_blank" rel="noopener">Contract</a><a href="https://github.com/DarkFlamerDev/liqward" target="_blank" rel="noopener">GitHub</a><a href="#/testlab">Test Lab</a><a href="#/proof">Proof</a><a href="#/checklist">Checklist</a><a href="#/docs">Docs</a>
       </div>
     </div>
-    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 26 Dec 2026 · 12:20 IST</span></p>
+    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 26 Dec 2026 · 12:38 IST</span></p>
   </div>
 </footer>
 <div class="update-bar" id="update-bar" role="status" hidden>
@@ -2282,7 +2293,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)poll
    tag and the footer stamp). An open tab periodically re-reads the live
    page's stamp; if a newer build is live it offers a reload, so no one
    keeps reviewing an old copy. Fails silently offline / in sandboxes. */
-var BUILD_ID="2026-12-26.1220-ist";
+var BUILD_ID="2026-12-26.1238-ist";
 var updateDismissed=false,updateShown=false,updateInFlight=false;
 function checkForUpdate(){
   if(document.hidden||updateDismissed||updateShown||updateInFlight)return;
