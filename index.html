@@ -12,7 +12,7 @@ else if(s.indexOf("https://friendbot.stellar.org")===0){u="/api/friendbot"+s.sli
 <!-- Single live version: bump liqward-build (and BUILD_ID in the script + footer stamp) on every deploy.
      Open tabs compare this stamp against the live page and offer a reload when a newer build is live,
      so nobody — user, judge or agent — stays stuck reviewing an old copy. -->
-<meta name="liqward-build" content="2026-12-27.0030-ist">
+<meta name="liqward-build" content="2026-12-27.0120-ist">
 <script>try{var _t=localStorage.getItem("liqward-theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -688,7 +688,7 @@ details:not([open])>*:not(summary){display:none!important}
   <h2>Testnet account and balance checks</h2>
   <p class="lede">The actions on this page run against the Stellar testnet from your browser. Keys are generated locally — your secret key never leaves this tab and is never sent to any server.</p>
   </div>
-  <div class="note warn" style="margin-top:20px"><strong>Funding correction — read this first.</strong> Friendbot gives <strong>test XLM only, never USDC</strong>. And generic <strong>Circle test USDC is NOT the Blend reserve USDC</strong> used in the 34-USDC rescue proof — same "USDC" code, different issuer, different token. A Circle USDC balance cannot repay a Blend position. Before any repayment, the exact Blend USDC trustline and balance must be checked (step 4 below).</div>
+  <div class="note ok" style="margin-top:20px"><strong>Calling rescue needs no USDC</strong> — the contract reserve pays the repay and your bounty; you only need test XLM for fees and a Blend USDC trustline so the bounty can land. Friendbot gives test XLM only. Note: Circle test USDC is a different token from Blend USDC (step 4 checks the exact one).</div>
 
   <div class="masonry" style="margin-top:20px">
     <div class="grid" style="gap:12px">
@@ -728,7 +728,7 @@ details:not([open])>*:not(summary){display:none!important}
         <p class="mut small" style="margin-top:8px"><strong>Before a manual repayment</strong> (not needed to call rescue — the reserve pays): check the exact token, not just the "USDC" code. This reads the address on Horizon and reports the Blend reserve USDC trustline and balance separately from any Circle test USDC.</p>
         <table style="margin-top:12px">
           <tr><th>Token</th><th>Issuer / contract</th><th>Repay?</th></tr>
-          <tr><td><strong>Blend reserve USDC</strong><br><span class="mut small">the token in the 34-USDC proof</span></td>
+          <tr><td><strong>Blend reserve USDC</strong><br><span class="mut small">the token the reserve repays with</span></td>
               <td><span class="addr" id="blend-issuer">GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56</span><br><span class="mut small">USDC SAC:</span> <span class="addr" id="blend-sac">CAQCFVLOBK5GIULPNZRGATJJMIZL5BSP7X5YJVMGCPTUEPFM4AVSRCJU</span></td>
               <td><span class="pill live">YES · EXACT</span></td></tr>
           <tr><td><strong>Circle test USDC</strong><br><span class="mut small">generic test USDC</span></td>
@@ -1107,7 +1107,7 @@ details:not([open])>*:not(summary){display:none!important}
     <details open><summary>What does LiqWard actually do?</summary><p>It guards a Blend lending position on Stellar. When the position's health factor falls below the trigger (default 1.25), the USDC amount needed to restore the target health factor (default 1.35) is repaid from the reserve, only when the full needed amount fits inside the reserve, the reserve floor, the rolling 24h cap and the 100 USDC on-chain cap — if it does not fit, the rescue rejects before funds move; there is no partial recovery below target. In the current v3 contract the health factor is computed on-chain from the Blend position and fresh oracle prices; stale prices and healthy positions are rejected, and anyone may call the rescue for a small bounded bounty (the caller wallet needs a Blend USDC trustline). The deployed Soroban contract owns the Blend position itself and repays from its own reserve.</p></details>
     <details><summary>Is this real, or a demo?</summary><p>Both, clearly labelled. The rescue on the Proof page is a real Stellar testnet transaction you can open on the explorer and verify live via Horizon. The Dashboard crash simulator is simulated maths. The Soroban guardian contract is deployed on testnet and its contract-owned rescue is a real transaction too (v3 ledger 6452102), as are the owner overpay refund (ledger 6452104) and the 100 XLM collateral return on close (ledger 6452105). The current v3 contract computes HF on-chain and its rescue was triggered by a stranger wallet (ledger 6452102); keeper-attested HF was the previous contract's limit, labelled as history.</p></details>
     <details><summary>How do I get test XLM?</summary><p>Open the Test Lab, generate an account in your browser, and click "Fund with 10,000 test XLM" — Friendbot, Stellar's official testnet faucet, sends test XLM to the address. Friendbot gives <strong>XLM only, never USDC</strong>. Then check the balance live from Horizon. Test XLM has no monetary value.</p></details>
-    <details><summary>Which USDC does the rescue repay — Circle or Blend?</summary><p><strong>Blend reserve USDC</strong>, always. Its issuer is <span class="mono">GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56</span> and its SAC is <span class="mono">CAQCFVLOBK5GIULPNZRGATJJMIZL5BSP7X5YJVMGCPTUEPFM4AVSRCJU</span>. Generic Circle test USDC (issuer <span class="mono">GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5</span>) is a different token with the same code — it is <strong>not</strong> the Blend reserve token used in the 34-USDC proof and cannot repay a Blend position. Checking the exact Blend USDC trustline and balance on Horizon before any repayment is mandatory; the Test Lab (step 4) and the Position lookup do this and label Circle USDC separately so the two can never be confused.</p></details>
+    <details><summary>Which USDC does the rescue repay — Circle or Blend?</summary><p><strong>Blend reserve USDC</strong>, always. Its issuer is <span class="mono">GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56</span> and its SAC is <span class="mono">CAQCFVLOBK5GIULPNZRGATJJMIZL5BSP7X5YJVMGCPTUEPFM4AVSRCJU</span>. Generic Circle test USDC (issuer <span class="mono">GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5</span>) is a different token with the same code — it is <strong>not</strong> the Blend reserve token used in the 34-USDC proof and cannot repay a Blend position. Calling rescue needs no USDC — the reserve pays; the caller only needs the Blend USDC trustline so the bounty can land. Before a manual repayment, check the exact Blend USDC balance on Horizon; the Test Lab (step 4) and the Position lookup do this and label Circle USDC separately.</p></details>
     <details><summary>How do I get Blend test USDC?</summary><p>Not from Friendbot — that gives XLM only. <a href="https://testnet.blend.capital" target="_blank" rel="noopener">testnet.blend.capital</a> shows a test-assets banner, but faucet success there is <strong>UNTESTED</strong> by us so far, so we do not claim it works. If you claim test assets there, verify afterwards with the exact Blend USDC check in the Test Lab: only a balance under the Blend issuer counts.</p></details>
     <details><summary>Does LiqWard ever see my secret key?</summary><p>No. Accounts generated in the Test Lab are created locally with the Stellar SDK and shown only to you. This site has no account server and stores no keys; public testnet requests to Friendbot and Horizon go through same-origin Vercel proxy endpoints (<span class="mono">/api/horizon</span>, <span class="mono">/api/friendbot</span>) or directly to those public services. Never paste a mainnet secret key into any website.</p></details>
     <details><summary>Why repay exactly, instead of everything?</summary><p>Your reserve is finite and your position has upside if price recovers. Repaying only what is needed restores safety with a smaller spend when the reserve and cap allow it — 34 USDC in the assisted rescue, against a 300 USDC debt — leaving reserve for the next dip.</p></details>
@@ -1214,7 +1214,7 @@ details:not([open])>*:not(summary){display:none!important}
         <a href="https://stellar.expert/explorer/testnet/contract/CDUNDKOJLWKJRLXHYIO6SUEFHFRILSXMZLBMTQDEF54HGC2HRSYUQV2W" target="_blank" rel="noopener">Contract</a><a href="https://github.com/DarkFlamerDev/liqward" target="_blank" rel="noopener">GitHub</a><a href="#/testlab">Test Lab</a><a href="#/proof">Proof</a><a href="#/checklist">Checklist</a><a href="#/docs">Docs</a>
       </div>
     </div>
-    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 27 Dec 2026 · 00:30 IST</span></p>
+    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 27 Dec 2026 · 01:20 IST</span></p>
   </div>
 </footer>
 <div class="update-bar" id="update-bar" role="status" hidden>
@@ -1942,8 +1942,10 @@ function balancesHtml(data,addr,cached,page){
   });
   var slice=pageSlice(all,page||1,BAL_PAGE_SIZE);
   var verdict=blend
-    ? '<div class="note ok" style="margin-top:10px"><strong>Exact Blend USDC:</strong> trustline present, balance <span class="mono">'+esc(blend.balance)+'</span> (issuer <span class="addr">'+BLEND_USDC_ISSUER+'</span>). This is the only USDC that can repay a Blend position — re-check it immediately before any repayment.</div>'
-    : '<div class="note warn" style="margin-top:10px"><strong>Exact Blend USDC:</strong> no trustline for the Blend issuer (<span class="addr">'+BLEND_USDC_ISSUER+'</span>) on this account, so its Blend USDC balance is <span class="mono">0</span> and it cannot repay a Blend position yet.</div>';
+    ? (parseFloat(blend.balance)===0
+      ? '<div class="note warn" style="margin-top:10px"><strong>Exact Blend USDC:</strong> trustline present, balance <span class="mono">0</span> — this account can receive Blend USDC (a rescue bounty can land), but holds none for a manual repay. Calling rescue needs no USDC; the reserve pays.</div>'
+      : '<div class="note ok" style="margin-top:10px"><strong>Exact Blend USDC:</strong> trustline present, balance <span class="mono">'+esc(blend.balance)+'</span> (issuer <span class="addr">'+BLEND_USDC_ISSUER+'</span>). This is the only USDC that can repay a Blend position — re-check it immediately before any manual repayment.</div>')
+    : '<div class="note warn" style="margin-top:10px"><strong>Exact Blend USDC:</strong> no trustline for the Blend issuer (<span class="addr">'+BLEND_USDC_ISSUER+'</span>) on this account — add it before calling rescue, or the bounty transfer fails.</div>';
   if(circle)verdict+='<div class="note err" style="margin-top:10px"><strong>Circle test USDC is not Blend USDC.</strong> This account holds <span class="mono">'+esc(circle.balance)+'</span> Circle test USDC (issuer <span class="addr">'+CIRCLE_USDC_ISSUER+'</span>). It does not count toward a Blend repayment, whatever the amount.</div>';
   var banner=cached
     ? '<div class="note warn"><strong>Cached read shown instantly</strong> · sequence '+esc(data.sequence)+' · refreshing from Horizon now…</div>'
@@ -2264,7 +2266,7 @@ $("#blend-check-btn").addEventListener("click",function(){
   var addr=normalizeAddr($("#blend-addr").value),out=$("#blend-result"),btn=this;
   var need=parseFloat($("#blend-amount").value);
   if(!validAddr(addr)){out.innerHTML='<div class="note err">Enter a valid testnet address first (56 characters, starting with G) — or generate one in step 1.</div>';return;}
-  if(!isFinite(need)||need<=0||need>1e9){out.innerHTML='<div class="note err">Enter the repay amount needed, in Blend USDC (for the rescue proof it was 34).</div>';return;}
+  if(!isFinite(need)||need<=0||need>1e9){out.innerHTML='<div class="note err">Enter the amount to check against, in Blend USDC (default is the recorded judge-position rescue repay).</div>';return;}
   btn.disabled=true;
   out.innerHTML=loadingHtml("Checking the exact Blend USDC trustline and balance on Horizon…");
   var blendUrl=HORIZON+"/accounts/"+encodeURIComponent(addr);
@@ -2282,9 +2284,11 @@ $("#blend-check-btn").addEventListener("click",function(){
       var bal=blend?parseFloat(blend.balance):0;
       var html="";
       if(!blend){
-        html+='<div class="note err"><strong>FAIL — no exact Blend USDC.</strong> This account has no trustline for Blend reserve USDC (issuer <span class="addr">'+BLEND_USDC_ISSUER+'</span>, SAC <span class="addr">'+BLEND_USDC_SAC+'</span>), so its repayable balance is <span class="mono">0</span> against <span class="mono">'+need+'</span> needed. Do not attempt repayment from this account.</div>';
+        html+='<div class="note err"><strong>FAIL — no exact Blend USDC.</strong> This account has no trustline for Blend reserve USDC (issuer <span class="addr">'+BLEND_USDC_ISSUER+'</span>, SAC <span class="addr">'+BLEND_USDC_SAC+'</span>), so it holds no Blend USDC and a rescue bounty could not land on it — add the trustline before calling rescue. A manual repay of <span class="mono">'+need+'</span> is also not covered.</div>';
+      }else if(bal===0){
+        html+='<div class="note warn"><strong>Trustline present, balance zero.</strong> This account can receive Blend USDC (so a rescue bounty can land), but it holds none — a manual repay of <span class="mono">'+need+'</span> is not covered. Calling rescue(caller) does not need this balance; the reserve pays.</div>';
       }else if(bal<need-1e-7){
-        html+='<div class="note warn"><strong>FAIL — exact token, not enough of it.</strong> Blend USDC trustline present with balance <span class="mono">'+esc(blend.balance)+'</span>, but <span class="mono">'+need+'</span> is needed — short by <span class="mono">'+(need-bal).toFixed(7)+'</span>. Do not attempt repayment until the exact Blend USDC balance covers it.</div>';
+        html+='<div class="note warn"><strong>FAIL — exact token, not enough of it.</strong> Blend USDC trustline present with balance <span class="mono">'+esc(blend.balance)+'</span>, but <span class="mono">'+need+'</span> is needed — short by <span class="mono">'+(need-bal).toFixed(7)+'</span>. Do not attempt a manual repayment until the exact Blend USDC balance covers it. Calling rescue(caller) does not need this balance.</div>';
       }else{
         html+='<div class="note ok"><strong>PASS — exact Blend USDC confirmed.</strong> Balance <span class="mono">'+esc(blend.balance)+'</span> under the Blend issuer (<span class="addr">'+BLEND_USDC_ISSUER+'</span>) covers the <span class="mono">'+need+'</span> repay, with <span class="mono">'+(bal-need).toFixed(7)+'</span> to spare. Re-check immediately before repaying — balances move.</div>';
       }
@@ -2501,31 +2505,92 @@ $("#theme-btn").addEventListener("click",function(){if(RM)drawFrame(performance.
 if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)drawFrame(performance.now());});
 
 
-/* Judge-ready instance live read: real HF/reserve/debt, ready label only when fresh + below trigger + debt present. */
+/* Judge-ready instance live read: READY only when every on-chain gate passes —
+   both oracle timestamps fresh and not future-stamped, reserve covers repay+bounty,
+   rolling 24h cap has room, cooldown over, pool liability agrees, and a read-only
+   rescue(caller) simulation succeeds. Any blocked case shows NOT READY with the reason. */
 (function(){
  var cid="CCFV6D3S6GKBO6UUSKM54KOTF6VCKMDWGWQCP2AC23C2JFXEHAO5ZYZD";
+ var pool="CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF";
  var owner="GDCM2A3N4RI4LWXHE5IHUQKMFH67RTVPZNSHEEHFO22ALYJM4MIFGLFR";
  var st=document.getElementById("judge-status"),note=document.getElementById("judge-live-note"),btn=document.getElementById("judge-refresh");
  if(!st||!note)return;
  function fmt(v,p){try{var b=BigInt(v),s=10n**BigInt(p),w=b/s,f=String(b%s).padStart(p,"0").replace(/0+$/,"");return w.toString()+(f?"."+f:"");}catch(e){return "Unavailable";}}
+ function big(v){try{return BigInt(v);}catch(e){return null;}}
  async function read(){
   st.textContent="READING LIVE STATE…";st.className="pill sim";
   try{
    if(!await ensureSdk())throw new Error("sdk");
    var S=window.StellarSdk,rpc=new S.rpc.Server("https://soroban-testnet.stellar.org",{allowHttp:false});
    var src=await rpc.getAccount(owner),latest=await rpc.getLatestLedger();
-   async function call(m){var a=new S.Account(owner,src.sequenceNumber());var tx=new S.TransactionBuilder(a,{networkPassphrase:S.Networks.TESTNET,fee:"100"}).addOperation(new S.Contract(cid).call(m)).setTimeout(30).build();var r=await rpc.simulateTransaction(tx);if(!S.rpc.Api.isSimulationSuccess(r)||!r.result||!r.result.retval)throw new Error(m);return S.scValToNative(r.result.retval);}
-   var hv=await call("hf_info"),rv=await call("get_reserve"),cfg=await call("get_config"),paused=await call("is_paused");
-   var close=Number(latest.closeTime),age=close-Math.min(Number(hv.xlm_price_ts),Number(hv.usdc_price_ts));
-   var fresh=age>=0&&age<=Number(cfg.max_price_age_secs)&&(Math.floor(Date.now()/1000)-close)<=60;
-   var hf=Number(hv.hf_scaled),debt=String(hv.debt_underlying),trigger=Number(cfg.trigger_hf);
-   document.getElementById("judge-hf").textContent=debt==="0"?"No debt":fmt(hf,4);
+   async function call(contract,m,args){
+    var a=new S.Account(owner,src.sequenceNumber());
+    var tx=new S.TransactionBuilder(a,{networkPassphrase:S.Networks.TESTNET,fee:"100"}).addOperation(new S.Contract(contract).call.apply(new S.Contract(contract),[m].concat(args||[]))).setTimeout(30).build();
+    var r=await rpc.simulateTransaction(tx);
+    if(!S.rpc.Api.isSimulationSuccess(r)||!r.result||!r.result.retval)throw new Error(m+":"+(r.error||"simulation failed"));
+    return S.scValToNative(r.result.retval);
+   }
+   var jobs=await Promise.allSettled([
+    call(cid,"hf_info"),call(cid,"get_reserve"),call(cid,"get_config"),
+    call(cid,"is_paused"),call(cid,"rolling_spent_24h"),
+    call(pool,"get_positions",[S.Address.fromString(cid).toScVal()]),
+    call(cid,"rescue",[S.Address.fromString(owner).toScVal()])
+   ]);
+   function val(i){return jobs[i].status==="fulfilled"?jobs[i].value:null;}
+   var hv=val(0),rv=val(1),cfg=val(2),paused=val(3),rolling=val(4),pos=val(5),simOk=jobs[6].status==="fulfilled";
+   var simErr=simOk?"":String(jobs[6].reason&&jobs[6].reason.message||jobs[6].reason||"");
+   if(!hv||rv===null||!cfg)throw new Error("core reads failed");
+   var close=Number(latest.closeTime),wallAge=Math.floor(Date.now()/1000)-close;
+   var xTs=Number(hv.xlm_price_ts),uTs=Number(hv.usdc_price_ts),maxAge=Number(cfg.max_price_age_secs);
+   var future=xTs>close||uTs>close;
+   var age=close-Math.min(xTs,uTs);
+   var fresh=!future&&xTs>0&&uTs>0&&age>=0&&age<=maxAge&&wallAge>=-5&&wallAge<=60;
+   var hf=Number(hv.hf_scaled),debt=big(hv.debt_underlying),trigger=Number(cfg.trigger_hf);
+   var emergency=hf<Number(cfg.emergency_trigger_hf);
+   var target=emergency?Number(cfg.emergency_target_hf):Number(cfg.target_hf);
+   /* Estimated repay to target (+0.1% buffer) and bounty, mirroring the contract. */
+   var need=null;
+   if(debt!==null&&debt>0n&&hf>0&&target>hf){
+     var repayEst=Number(debt)/1e7*(1-hf/target)*1.001;
+     var bountyEst=Math.min(repayEst*Number(cfg.bounty_bps)/10000,Number(cfg.max_bounty)/1e7);
+     need=repayEst+bountyEst;
+   }
+   var reserve=Number(rv)/1e7,floor=Number(cfg.reserve_floor)/1e7;
+   var spendable=emergency?reserve:reserve-floor;
+   var reserveOk=need!==null&&spendable>=need;
+   var rollingNum=rolling===null?null:Number(rolling)/1e7;
+   var capRoom=rollingNum===null||need===null?null:Number(cfg.daily_cap)/1e7-rollingNum;
+   var capOk=capRoom!==null&&need!==null&&capRoom>=need;
+   var poolCount=null;
+   try{
+     var liab=pos?pos.liabilities:null;
+     if(liab&&typeof liab==="object"){
+       var entries=liab instanceof Map?Array.from(liab.values()):Object.values(liab);
+       poolCount=entries.map(function(v){return BigInt(v);}).filter(function(v){return v>0n;}).length;
+     }
+   }catch(e){poolCount=null;}
+   var poolOk=debt!==null&&poolCount!==null&&((debt===0n&&poolCount===0)||(debt>0n&&poolCount===1));
+   document.getElementById("judge-hf").textContent=debt===0n?"No debt":fmt(hf,4);
    document.getElementById("judge-pos").textContent=fmt(hv.collateral_underlying,7)+" XLM / "+fmt(hv.debt_underlying,7)+" USDC";
    document.getElementById("judge-reserve").textContent=fmt(rv,7)+" USDC";
-   var ready=fresh&&debt!=="0"&&hf<trigger&&paused!==true;
-   st.textContent=ready?"READY · HF "+fmt(hf,4)+" BELOW TRIGGER "+fmt(trigger,4):(debt==="0"?"CLOSED / NO DEBT — NOT READY":paused===true?"PAUSED — NOT READY":!fresh?"STALE PRICE — NOT READY":"HEALTHY — NOT READY");
+   var reason=null;
+   if(debt===0n)reason="CLOSED / NO DEBT — NOT READY";
+   else if(paused===true)reason="PAUSED — NOT READY";
+   else if(future)reason="FUTURE-STAMPED ORACLE PRICE — NOT READY";
+   else if(!fresh)reason="STALE PRICE — NOT READY";
+   else if(hf>=trigger)reason="HEALTHY — NOT READY";
+   else if(!poolOk)reason="POOL CROSS-CHECK FAILED — NOT READY";
+   else if(!reserveOk)reason="INSUFFICIENT RESERVE — NOT READY";
+   else if(!capOk)reason="ROLLING 24H CAP FULL — NOT READY";
+   else if(!simOk)reason=/CooldownActive|Error\(Contract, #8\)|#8\b/.test(simErr)?"COOLDOWN ACTIVE — NOT READY":"RESCUE SIMULATION BLOCKED — NOT READY";
+   var ready=reason===null;
+   st.textContent=ready?"READY · HF "+fmt(hf,4)+" BELOW TRIGGER "+fmt(trigger,4):reason;
    st.className="pill "+(ready?"live":"warn");
-   note.textContent="Live read at ledger "+latest.sequence+" · oracle age "+age+"s · reserve "+fmt(rv,7)+" USDC · debt "+fmt(hv.debt_underlying,7)+" USDC · "+(ready?"rescue(caller) should succeed now.":"do not rely on the opened-at numbers; state has changed or is unverified.");
+   note.textContent="Live read at ledger "+latest.sequence+" · oracle age "+(future?"future-stamped":age+"s")+" · reserve "+fmt(rv,7)+" USDC"
+     +(need!==null?" · estimated repay+bounty ~"+need.toFixed(4)+" USDC":"")
+     +(rollingNum!==null?" · rolling 24h spent "+rollingNum.toFixed(4)+" / cap "+(Number(cfg.daily_cap)/1e7)+" USDC":"")
+     +" · debt "+fmt(hv.debt_underlying,7)+" USDC · "
+     +(ready?"read-only rescue simulation succeeded — rescue(caller) should succeed now.":"do not rely on the opened-at numbers; a gate above blocks rescue right now.");
   }catch(e){st.textContent="LIVE STATE UNVERIFIED";st.className="pill warn";note.textContent="Live judge-contract read failed — opened-at numbers (HF 1.1969, reserve 10 USDC) are historical, not confirmed current. Retry refresh.";}
  }
  if(btn)btn.addEventListener("click",read);
@@ -2661,7 +2726,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)poll
    tag and the footer stamp). An open tab periodically re-reads the live
    page's stamp; if a newer build is live it offers a reload, so no one
    keeps reviewing an old copy. Fails silently offline / in sandboxes. */
-var BUILD_ID="2026-12-27.0030-ist";
+var BUILD_ID="2026-12-27.0120-ist";
 var updateDismissed=false,updateShown=false,updateInFlight=false;
 function checkForUpdate(){
   if(document.hidden||updateDismissed||updateShown||updateInFlight)return;
