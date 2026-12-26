@@ -1,0 +1,39 @@
+name: Live site walkthrough capture (read-only)
+on:
+  push:
+    branches: ["dot/live-demo-capture"]
+    paths: ["qa/live-demo-trigger.txt"]
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Install browser and media dependencies
+        run: |
+          npm install --prefix /tmp/liqward-qa --no-save --ignore-scripts playwright@1.62.1
+          /tmp/liqward-qa/node_modules/.bin/playwright install --with-deps chromium --only-shell
+          command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+      - name: Record actual deployed browser interactions
+        env:
+          NODE_PATH: /tmp/liqward-qa/node_modules
+        run: node qa/live-demo-capture.cjs
+      - name: Convert recorded frames to MP4 and validate
+        run: |
+          ffmpeg -v error -i capture/live-demo.webm -c:v libx264 -preset fast -crf 23 -pix_fmt yuv420p -movflags +faststart -an capture/live-demo.mp4
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height -of json capture/live-demo.mp4
+          ffmpeg -v error -i capture/live-demo.mp4 -f null -
+          sha256sum capture/live-demo.mp4
+          cat capture/observations.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: liqward-live-screen-recording
+          path: |
+            capture/live-demo.mp4
+            capture/observations.json
+          retention-days: 7
