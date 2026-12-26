@@ -1,0 +1,24 @@
+name: Current V3 read-only RPC dashboard snapshot
+on:
+  push:
+    branches: ["dot/rpc-snapshot"]
+permissions:
+  contents: read
+jobs:
+  rpc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Read publicly available guardian values through unsigned simulation
+        run: |
+          npm install --prefix /tmp/liqward-rpc --no-save --ignore-scripts @stellar/stellar-sdk@13.3.0
+          NODE_PATH=/tmp/liqward-rpc/node_modules node qa/current-v3-rpc.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: current-v3-rpc-snapshot
+          path: rpc-snapshot/current-v3.json
+          retention-days: 14
