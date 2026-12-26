@@ -6,7 +6,7 @@
 
 1. Open [LiqWard](https://liqward.vercel.app/), select **Rescue Proof**, and read the **latest v3 receipt**.
 2. Use **Verify all 45 transactions live** to match the listed ledger numbers and success flags with Horizon's testnet records. Open the rescue and collateral-return transaction links independently.
-3. Open **Dashboard** to try the simplified historical price/health-factor simulator, then **Keeper** to preview settings. These controls do not send transactions or change the live contract configuration. **Test Lab** can check public testnet balances; the optional browser-generated account and Friendbot action are testnet only.
+3. Open **Dashboard** to try the simplified historical price/health-factor simulator, select **Read live guardian state** for timestamped real testnet reads, then **Keeper** to preview settings. These controls do not send transactions or change the live contract configuration. **Test Lab** can check public testnet balances; the optional browser-generated account and Friendbot action are testnet only.
 
 ### Current testnet receipt (26 Dec 2026)
 
@@ -21,7 +21,7 @@
 | Owner close | [ledger 6452105, effects](https://horizon-testnet.stellar.org/transactions/ae3bfc5a4d4504afec149a8789748b35c54c8726ee1304b9e474318ae9061b25/effects?limit=100), 100 XLM returned; current demonstrated position is closed/idle |
 | Code and record | [V3 deployment record](https://github.com/DarkFlamerDev/liqward/blob/dc04aaf7781b5e4a8aa4be339eedbb36c3d727b7/contracts/DEPLOY_RECORD_V3.json), [contract source](https://github.com/DarkFlamerDev/liqward/tree/main/contracts/liqward-keeper-v2) |
 
-The earlier assisted 34-USDC rescue and previous v2 / refund-fix contracts are **historical**. The Proof page labels them separately, including failed attempts whose exact causes are unknown. The Demo page leads with a 60s captioned walkthrough of the recorded v3 testnet proof (not a live trade); the earlier narrated video of the previous workflow is kept below it as history.
+The earlier assisted 34-USDC rescue and previous v2 / refund-fix contracts are **historical**. The Proof page labels them separately, including failed attempts whose exact causes are unknown. The Demo page leads with a 60s captioned walkthrough of the recorded v3 testnet proof (not a live trade); historical videos remain archived in the repository, not embedded on the Demo page. A new actual operational screen recording and fresh rescue workflow remain pending.
 
 ### Captured testnet proof
 
@@ -50,7 +50,23 @@ cd contracts/liqward-keeper-v2
 cargo test --locked
 ```
 
-Rust 2021, Soroban SDK 25.0.0 (see Cargo.toml). Independent GitHub Actions run 51948222598 returned **22/22 passed, 0 failed** using Rust/Cargo 1.100.1 (26 Dec 2026). A separate independent layout audit is not a substitute for contract tests or a reproducible match of deployed WASM. Build and deployment exercises should remain on Testnet only.
+The original V3 build used Rust 1.101.0 and Soroban SDK 25.3.2 resolved in Cargo.lock. Original tests: **22/22 passed**; expanded [independent test run](https://github.com/DarkFlamerDev/liqward/actions/runs/51973833530): **27 functional/security tests passed plus one diagnostic** (28/28 executions). The diagnostic demonstrates that an incorrectly configured reserve index can mask debt; it is not a safety guarantee. Current testnet V3 bindings were independently [checked against the constructor, live storage and reserve records](https://github.com/DarkFlamerDev/liqward/actions/runs/51974015216). Validate these bindings before opening any new demo position. Build and deployment exercises should remain on Testnet only.
+
+### Reproduce the deployed V3 WASM
+
+[Independent build proof](proof/v3-reproducible-build-2026-12-26.json) includes exact source commit, public upload transaction, artifact and live instance hash. From the pinned original source, run:
+
+```sh
+git checkout dc04aaf7781b5e4a8aa4be339eedbb36c3d727b7
+cd contracts/liqward-keeper-v2
+rustup toolchain install 1.101.0 --profile minimal
+rustup target add wasm32v1-none --toolchain 1.101.0
+export RUSTFLAGS="--remap-path-prefix=$HOME/.cargo=/home/hatch/.cargo"
+cargo +1.101.0 build --locked --release --target wasm32v1-none
+sha256sum target/wasm32v1-none/release/liqward_keeper.wasm
+```
+
+Expected exact hash: `f9768e4c2bd0df24522186d23a580858083d83d27f34390a4a4b27fe5de4653f` (49,415 bytes). The normal compiler path remap reproduces the original dependency path metadata; no bytecode edits. [Run 51967546563](https://github.com/DarkFlamerDev/liqward/actions/runs/51967546563) verified whole-WASM equality with the successful Horizon upload and current contract instance at ledger 6454995. This is not a SEP-55 attestation or an external security audit.
 
 ## Architecture and limits
 
