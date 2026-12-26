@@ -755,10 +755,11 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
       <track kind="captions" src="assets/liqward-demo.vtt" srclang="en" label="English" default>
       Your browser cannot play this video. <a href="assets/liqward-demo.mp4">Download the demo video (MP4)</a> instead.
     </video>
-    <p style="margin:12px 4px 2px">Six scenes: the position at risk (100 XLM, 30 USDC, HF 1.197), the keeper rescue (3.4 USDC, reserve 10 to 6.6, HF 1.350 keeper-attested), failures disclosed (both FAILED tries, cause unknown), owner exit and refund (3.3999938 USDC back, 100 XLM returned), proof you can re-check live, and the limits stated. Captions are on the video; the earlier audio walkthrough below describes the assisted rescue.</p>
+    <p style="margin:12px 4px 2px">Six scenes: the position at risk (100 XLM, 30 USDC, HF 1.197), the keeper rescue (3.4 USDC, reserve 10 to 6.6, HF 1.350 keeper-attested), failures disclosed (both FAILED tries, cause unknown), owner exit and refund (3.3999938 USDC back, 100 XLM returned), proof you can re-check live, and the limits stated. Captions are on the video (CC); the earlier audio walkthrough is collapsed below as historical assisted demo.</p>
   </div>
-  <div class="card" style="margin-top:20px">
-    <div class="spread">
+  <details class="card" style="margin-top:20px">
+    <summary style="cursor:pointer;font-weight:700">Historical assisted demo — earlier audio walkthrough (25 Dec 2026, history only)</summary>
+    <div class="spread" style="margin-top:14px">
       <h3 style="margin:0" id="scene-title">1 · The problem</h3>
       <span class="badge"><span class="dot"></span><span id="scene-state">Ready</span></span>
     </div>
@@ -766,7 +767,7 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
     <div class="play-times"><span id="scene-elapsed">0:00</span><span id="scene-total">0:12</span></div>
     <div class="grid" style="gap:10px;margin-top:18px" id="scene-list"></div>
     <audio id="demo-audio" preload="none"></audio>
-  </div>
+  </details>
 </section>
 
 <!-- ============ CHECKLIST ============ -->
