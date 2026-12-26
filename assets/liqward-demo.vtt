@@ -1,0 +1,26 @@
+WEBVTT - LiqWard demo captions
+
+1
+00:00:00.000 --> 00:00:12.375
+This is LiqWard, a liquidation guardian for Blend on Stellar testnet. Its Soroban contract holds its own position: 100 XLM of collateral, and 30 USDC borrowed. The health factor sits at 1.197, below the 1.25 trigger.
+
+2
+00:00:12.375 --> 00:00:24.483
+When the trigger is crossed, the authorized keeper repays 3.4 USDC from the contract reserve. The reserve falls from 10 to 6.6 USDC, and the health factor returns to 1.350. That health factor is keeper-attested, and we say so plainly.
+
+3
+00:00:24.483 --> 00:00:36.495
+Not every attempt worked, and the proof page shows that. The first rescue transaction failed, and the retry succeeded. Later, the first owner repayment attempt also failed before its retry succeeded. Both failures are disclosed, and their cause is still unknown.
+
+4
+00:00:36.495 --> 00:00:48.991
+Exiting works too. The owner deliberately overpaid the remaining debt, and 3.3999938 USDC was refunded to the owner, not stuck in the vault. With the debt at zero, closing returned the full 100 XLM.
+
+5
+00:00:48.991 --> 00:00:59.402
+Every step is on Stellar testnet, under the contract shown on screen, with 15 of 15 contract tests passing. On the Rescue Proof page, one button re-checks every transaction live against Horizon, successes and failures alike.
+
+6
+00:00:59.402 --> 00:01:11.316
+The limits are stated, not hidden: an authorized keeper, a keeper-attested health factor, and a contract-owned position, because Blend does not allow repaying someone else's debt. An earlier assisted rescue is history. This contract workflow is the product.
+

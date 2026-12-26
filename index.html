@@ -730,14 +730,15 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
   <div class="demo-intro">
   <div class="kicker">Demo Video</div>
   <h2>Watch a rescue, start to finish.</h2>
-  <p class="lede">A narrated demo video in five scenes (about 62 seconds) — the problem, the trigger, the exact repay, back to safety, and the on-chain rescue. Note: this walkthrough describes the earlier assisted off-chain rescue. The current Soroban contract (CDUO24A6HRX6QCGNTJNXA6IP2LYRODLQKK6U565H26NEXTGV6LXM7S44, refund-fix redeploy 26 Dec 2026, cargo test 15/15 pass) holds a contract-owned position; autonomous repayment of an external borrower remains impossible under Blend authorization, and the health factor is keeper-attested with oracle recompute pending.</p>
+  <p class="lede">A narrated demo video in six scenes (about 71 seconds) showing the current guardian workflow: a contract-owned position of 100 XLM collateral and 30 USDC borrowed at health factor 1.197, the keeper rescue of 3.4 USDC from reserve, both failed attempts disclosed, the owner overpay refund of 3.3999938 USDC, and the 100 XLM collateral returned on close. Contract CDUO24A6HRX6QCGNTJNXA6IP2LYRODLQKK6U565H26NEXTGV6LXM7S44 on Stellar testnet, cargo test 15/15 pass. The health factor is keeper-attested with oracle recompute pending, and autonomous repayment of an external borrower remains impossible under Blend authorization. An earlier assisted rescue is history only.</p>
   </div>
   <div class="card" style="margin-top:20px;padding:14px">
     <video controls preload="metadata" playsinline poster="assets/demo-poster.png" style="width:100%;height:auto;display:block;border-radius:14px;background:#0f172a" aria-label="LiqWard demo video — a Blend position rescued before liquidation">
       <source src="assets/liqward-demo.mp4" type="video/mp4">
+      <track kind="captions" src="assets/liqward-demo.vtt" srclang="en" label="English" default>
       Your browser cannot play this video. <a href="assets/liqward-demo.mp4">Download the demo video (MP4)</a> instead.
     </video>
-    <p style="margin:12px 4px 2px">Five scenes: the problem (1,000 XLM collateral, 300 USDC borrowed, HF 1.197), the trigger (HF 1.25), the exact repay (34 USDC), back to safety (HF 1.350), and the on-chain rescue on Stellar testnet. Prefer audio only? The scene-by-scene narration is below.</p>
+    <p style="margin:12px 4px 2px">Six scenes: the position at risk (100 XLM, 30 USDC, HF 1.197), the keeper rescue (3.4 USDC, reserve 10 to 6.6, HF 1.350 keeper-attested), failures disclosed (both FAILED tries, cause unknown), owner exit and refund (3.3999938 USDC back, 100 XLM returned), proof you can re-check live, and the limits stated. Captions are on the video; the earlier audio walkthrough below describes the assisted rescue.</p>
   </div>
   <div class="card" style="margin-top:20px">
     <div class="spread">
