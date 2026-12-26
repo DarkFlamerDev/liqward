@@ -12,7 +12,7 @@ else if(s.indexOf("https://friendbot.stellar.org")===0){u="/api/friendbot"+s.sli
 <!-- Single live version: bump liqward-build (and BUILD_ID in the script + footer stamp) on every deploy.
      Open tabs compare this stamp against the live page and offer a reload when a newer build is live,
      so nobody — user, judge or agent — stays stuck reviewing an old copy. -->
-<meta name="liqward-build" content="2026-12-26.1730-ist">
+<meta name="liqward-build" content="2026-12-26.1955-ist">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta property="og:title" content="LiqWard — Blend Liquidation Guardian on Stellar">
@@ -384,6 +384,7 @@ table.timeline{display:table}
 .netbar{font-size:11px;line-height:1.45;padding-top:4px;padding-bottom:5px}
 #net-text{overflow-wrap:anywhere}
 @media (max-width:620px){.g4{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.stat-num{font-size:19px}.brand small{display:none}.head-in{flex-wrap:nowrap}}
+details:not([open])>*:not(summary){display:none!important}
 
 /* Dot candidate: desktop layout without ragged grid holes.
    Keep source order on mobile; full-span long tables and semantic step cards. */
@@ -416,7 +417,6 @@ table.timeline{display:table}
  [data-page="proof"] table.timeline td:nth-child(2),[data-page="proof"] table.timeline th:nth-child(2){width:90px;white-space:nowrap}
  [data-page="proof"] table.timeline td:nth-child(3),[data-page="proof"] table.timeline th:nth-child(3){width:140px}
  [data-page="proof"] table.timeline td:nth-child(4),[data-page="proof"] table.timeline th:nth-child(4){width:185px}
-}
 
 </style>
 </head>
@@ -995,9 +995,17 @@ table.timeline{display:table}
   <div class="demo-intro">
   <div class="kicker">Demo Video</div>
   <h2>Watch a rescue, start to finish.</h2>
-  <p class="lede">A narrated demo video in six scenes (about 71 seconds) showing the previous guardian workflow (refund-fix contract; a v3 video is being prepared): a contract-owned position of 100 XLM collateral and 30 USDC borrowed at health factor 1.197, the keeper rescue of 3.4 USDC from reserve, both failed attempts disclosed, the owner overpay refund of 3.3999938 USDC, and the 100 XLM collateral returned on close. Contract CDUO24A6HRX6QCGNTJNXA6IP2LYRODLQKK6U565H26NEXTGV6LXM7S44 on Stellar testnet, cargo test 15/15 pass. In that workflow the health factor was keeper-attested; the current v3 contract computes it on-chain and allows a permissionless rescue — see the Proof page. Autonomous repayment of an external borrower remains impossible under Blend authorization. An earlier assisted rescue is history only.</p>
+  <p class="lede">First: a 60s captioned walkthrough of recorded v3 testnet proof, not a live trade — the current contract CDUNDKOJLWKJRLXHYIO6SUEFHFRILSXMZLBMTQDEF54HGC2HRSYUQV2W computing health factor on-chain (1.1969 to 1.3501), a permissionless stranger rescue (3.4033881 USDC repay + 0.0340338 bounty, reserve 10 to 6.5625781), owner refund and 100 XLM returned on close. Below it, the earlier narrated video of the previous workflow is kept as history.</p>
   </div>
   <div class="card" style="margin-top:20px;padding:14px">
+    <video controls preload="metadata" playsinline poster="assets/liqward-v3-walkthrough-poster.png" style="width:100%;height:auto;display:block;border-radius:14px;background:#0f172a" aria-label="LiqWard v3 walkthrough — recorded testnet proof">
+      <source src="assets/liqward-v3-walkthrough.mp4" type="video/mp4">
+      Your browser cannot play this video. <a href="assets/liqward-v3-walkthrough.mp4">Download the v3 walkthrough (MP4)</a> instead.
+    </video>
+    <p style="margin:12px 4px 2px"><strong>60s captioned walkthrough of recorded v3 testnet proof, not a live trade.</strong> Silent, captions on screen. Every number matches the Proof page receipt (ledgers 6452102 / 6452104 / 6452105); re-check them live there.</p>
+  </div>
+  <div class="card" style="margin-top:20px;padding:14px">
+    <p style="margin:2px 4px 10px"><strong>Historical:</strong> earlier narrated video of the previous workflow (keeper-attested HF), kept for history.</p>
     <video controls preload="metadata" playsinline poster="assets/demo-poster.png" style="width:100%;height:auto;display:block;border-radius:14px;background:#0f172a" aria-label="LiqWard demo video — a Blend position rescued before liquidation">
       <source src="assets/liqward-demo.mp4" type="video/mp4">
       <track kind="captions" src="assets/liqward-demo.vtt" srclang="en" label="English" default>
@@ -1148,7 +1156,7 @@ table.timeline{display:table}
         <a href="https://stellar.expert/explorer/testnet/contract/CDUNDKOJLWKJRLXHYIO6SUEFHFRILSXMZLBMTQDEF54HGC2HRSYUQV2W" target="_blank" rel="noopener">Contract</a><a href="https://github.com/DarkFlamerDev/liqward" target="_blank" rel="noopener">GitHub</a><a href="#/testlab">Test Lab</a><a href="#/proof">Proof</a><a href="#/checklist">Checklist</a><a href="#/docs">Docs</a>
       </div>
     </div>
-    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 26 Dec 2026 · 17:30 IST</span></p>
+    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 26 Dec 2026 · 19:55 IST</span></p>
   </div>
 </footer>
 <div class="update-bar" id="update-bar" role="status" hidden>
@@ -2565,7 +2573,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)poll
    tag and the footer stamp). An open tab periodically re-reads the live
    page's stamp; if a newer build is live it offers a reload, so no one
    keeps reviewing an old copy. Fails silently offline / in sandboxes. */
-var BUILD_ID="2026-12-26.1730-ist";
+var BUILD_ID="2026-12-26.1955-ist";
 var updateDismissed=false,updateShown=false,updateInFlight=false;
 function checkForUpdate(){
   if(document.hidden||updateDismissed||updateShown||updateInFlight)return;
