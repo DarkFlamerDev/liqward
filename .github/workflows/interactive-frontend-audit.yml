@@ -1,0 +1,42 @@
+name: Live interactive frontend audit
+on:
+  push:
+    branches: ["dot/interactive-audit-dec27"]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Install pinned Playwright
+        run: |
+          npm install --prefix /tmp/liqward-audit --no-save --ignore-scripts playwright@1.62.1
+          /tmp/liqward-audit/node_modules/.bin/playwright install --with-deps chromium --only-shell
+      - name: Read-only actual browser controls
+        env:
+          NODE_PATH: /tmp/liqward-audit/node_modules
+        run: |
+          node <<'NODE'
+          const {chromium}=require("playwright"),fs=require("fs");
+          const results=[],base="https://liqward.vercel.app/";
+          (async()=>{const b=await chromium.launch(),c=await b.newContext({viewport:{width:390,height:844},colorScheme:"light",reducedMotion:"no-preference",permissions:["clipboard-read","clipboard-write"]});await c.route("**/*",r=>{let q=r.request(),method=q.method();if(/friendbot/i.test(q.url())||!["GET","HEAD","OPTIONS"].includes(method))return r.abort();return r.continue()});let p=await c.newPage(),errs=[];p.on("pageerror",e=>errs.push(String(e)));const go=async name=>{await p.goto(base+"#/"+name,{waitUntil:"domcontentloaded"});await p.locator('[data-page="'+name+'"]').waitFor({state:"visible"})};const check=async(name,f)=>{try{let detail=await f();results.push({name,pass:true,detail})}catch(e){results.push({name,pass:false,detail:String(e)})}console.log("INTERACTION "+JSON.stringify(results.at(-1)))};
+          try{await go("home");console.log("BUILD "+await p.locator("meta[name=liqward-build]").getAttribute("content"));
+          await check("logo composition remains static under motion",async()=>{const sample=()=>p.locator("svg.logo").evaluate(x=>({ring:getComputedStyle(x.querySelector(".ring")).transform,satellite:getComputedStyle(x.querySelector('circle[cx="41.5"]')).transform}));const a=await sample();await p.waitForTimeout(900);const z=await sample();if(a.ring!==z.ring&&a.satellite===z.satellite)throw Error("outer arc moves independently "+JSON.stringify({a,z}));return {a,z}});
+          await check("copy contract ID clipboard",async()=>{let txt=(await p.locator("#home-contract-id").innerText()).trim();await p.locator('[data-copy="home-contract-id"]').click();let actual=await p.evaluate(()=>navigator.clipboard.readText());if(actual!==txt)throw Error("clipboard does not match visible contract ID");return actual});
+          await check("mobile route change stops video playback",async()=>{await go("video");const v=p.locator('[data-page="video"] video').first();await v.evaluate(async e=>{e.muted=true;await e.play()});await p.waitForTimeout(500);const before=await v.evaluate(e=>({paused:e.paused,t:e.currentTime}));if(before.paused)throw Error("video did not start");await p.locator("#menu-btn").click();await p.locator("#menu-panel").getByRole("link",{name:"Dashboard",exact:true}).click();await p.locator('[data-page="dashboard"]').waitFor({state:"visible"});await p.waitForTimeout(700);const after=await v.evaluate(e=>({paused:e.paused,t:e.currentTime}));if(!after.paused&&after.t>before.t)throw Error("hidden video keeps playing "+JSON.stringify({before,after}));return {before,after}});
+          await check("FAQ search match and empty state",async()=>{await go("docs");let d=p.locator("#docs-search"),empty=p.locator("#docs-empty");await d.fill("USDC");await p.waitForTimeout(450);const shown=await p.locator("#docs-list details:visible").count();if(!shown||await empty.isVisible())throw Error("search failed");await d.fill("zzzz--empty--99999");await p.waitForTimeout(450);if(!await empty.isVisible())throw Error("empty state hidden");await d.fill("");await p.waitForTimeout(450);return {shown,restored:await p.locator("#docs-list details:visible").count()}});
+          await check("checklist toggle",async()=>{await go("checklist");let c=p.locator('[data-check]').first(),before=await c.getAttribute("aria-pressed");await c.click();let after=await p.locator('[data-check]').first().getAttribute("aria-pressed");if(before===after)throw Error("toggle unchanged");return {before,after}});
+          await check("browser back route",async()=>{await go("home");await p.locator("#menu-btn").click();await p.locator("#menu-panel").getByRole("link",{name:"Position",exact:true}).click();await p.locator('[data-page="position"]').waitFor({state:"visible"});await p.goBack();await p.locator('[data-page="home"]').waitFor({state:"visible"});return p.url()});
+          await check("zero uncaught exceptions",async()=>{if(errs.length)throw Error(errs.join("; "));return 0});
+          }finally{await c.close();await b.close()}fs.writeFileSync("interactive-frontend-results.json",JSON.stringify(results,null,2));console.log("INTERACTIVE_SUMMARY "+JSON.stringify({total:results.length,pass:results.filter(x=>x.pass).length,fail:results.filter(x=>!x.pass)}));})().catch(e=>{console.error(e);process.exitCode=1});
+          NODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: interactive-frontend-results
+          path: interactive-frontend-results.json
