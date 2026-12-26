@@ -1,0 +1,67 @@
+name: Judge clean checkout smoke
+on:
+  push:
+    branches: [dot/judge-quickstart]
+permissions:
+  contents: read
+jobs:
+  quickstart:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Prepare shipped assets
+        run: |
+          set -euo pipefail
+          for f in assets/*.b64; do base64 -d "$f" > "${f%.b64}"; done
+          cat assets/liqward-demo.mp4.b64.part* | base64 -d > assets/liqward-demo.mp4
+          test -s assets/liqward-demo.mp4
+          file assets/liqward-demo.mp4
+      - name: Verify no-login local command and testnet read
+        env:
+          CI: '1'
+          VERCEL_TELEMETRY_DISABLED: '1'
+        run: |
+          set -euo pipefail
+          version=$(npm view vercel version)
+          echo "Vercel CLI version: $version"
+          npx --yes "vercel@$version" --version
+          npx --yes "vercel@$version" dev --local --listen 127.0.0.1:3000 > /tmp/liqward-local.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; cat /tmp/liqward-local.log' EXIT
+          for i in $(seq 1 45); do
+            if curl -fsS --max-time 3 http://127.0.0.1:3000/ -o /tmp/liqward-home.html; then break; fi
+            if ! kill -0 "$pid" 2>/dev/null; then exit 1; fi
+            sleep 2
+          done
+          grep -q LiqWard /tmp/liqward-home.html
+          echo 'HOME_OK'
+          curl -fsS --max-time 15 -r 0-127 http://127.0.0.1:3000/assets/liqward-demo.mp4 -o /tmp/liqward-video-head
+          test -s /tmp/liqward-video-head
+          node -e "const b=require('fs').readFileSync('/tmp/liqward-video-head');if(!b.includes(Buffer.from('ftyp')))throw Error('not MP4')"
+          echo 'MP4_OK'
+          test "$(curl -sS -o /tmp/horizon-invalid.json -w '%{http_code}' 'http://127.0.0.1:3000/api/horizon?path=/invalid')" = 400
+          grep -q 'path not allowed' /tmp/horizon-invalid.json
+          test "$(curl -sS -o /tmp/friendbot-invalid.json -w '%{http_code}' 'http://127.0.0.1:3000/api/friendbot?addr=invalid')" = 400
+          grep -q 'bad addr' /tmp/friendbot-invalid.json
+          echo 'API_LOCAL_VALIDATION_OK (no faucet request)'
+          curl -fsS --max-time 25 'http://127.0.0.1:3000/api/horizon?path=/ledgers&order=desc&limit=1' -o /tmp/liqward-ledger.json
+          node -e "const d=JSON.parse(require('fs').readFileSync('/tmp/liqward-ledger.json'));const r=d._embedded?.records?.[0];if(!r?.sequence)throw Error('missing ledger');console.log('LIVE_TESTNET_LEDGER',r.sequence)"
+  contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Independent contract test
+        working-directory: contracts/liqward-keeper-v2
+        run: |
+          rustc --version
+          cargo --version
+          cargo test --locked
