@@ -819,7 +819,7 @@ details:not([open])>*:not(summary){display:none!important}
       <label class="f" for="kp-hf">Current health factor to test</label>
       <input type="number" id="kp-hf" value="1.197" step="0.001" min="0.5" max="3">
       <div id="kp-result" class="note" style="margin-top:18px"></div>
-      <p class="mut small" style="margin-top:12px">Preview maths uses the earlier off-chain position (debt 300 USDC), so repay = 300 × (1 − current HF ÷ target HF). Settings here are a preview in this tab — they do not change the running keeper. Before any real repayment, the exact Blend USDC trustline and balance must be verified on Horizon — Circle test USDC does not count, and Friendbot gives XLM only. Run the check in the <a href="#/testlab" style="font-weight:800">Test Lab, step 4</a>.</p>
+      <p class="mut small" style="margin-top:12px">Preview maths uses the earlier off-chain position (debt 300 USDC), so repay = 300 × (1 − current HF ÷ target HF). This historical simplified calculator does not model V3 emergency band, +0.1% buffer, bounty, oracle freshness, cooldown or rolling budget. Settings are a preview only, not a transaction or contract config change. Before any real repayment, the exact Blend USDC trustline and balance must be verified on Horizon — Circle test USDC does not count, and Friendbot gives XLM only. Run the check in the <a href="#/testlab" style="font-weight:800">Test Lab, step 4</a>.</p>
     </div>
     <div class="grid" style="gap:12px">
       <div class="card card-build">
@@ -2351,14 +2351,13 @@ function renderKeeper(){
   var repay=300*(1-hf/target);
   var cap=100, spendable=Math.min(reserve,cap);
   if(repay>spendable+1e-9){
-    var achieved=spendable>=300?"debt cleared":(hf/(1-spendable/300)).toFixed(3);
     var why=reserve<cap?"the reserve ("+reserve.toFixed(2)+" Blend USDC) is the limit":"the on-chain cap of "+cap.toFixed(2)+" USDC per rescue is the limit";
-    out.className="note warn";
-    out.innerHTML="<strong>Trigger fired, but the target is out of reach.</strong> Repay needed for HF "+target.toFixed(2)+" is <strong>"+repay.toFixed(2)+" USDC</strong>, but "+why+". The keeper could repay at most <strong>"+spendable.toFixed(2)+" Blend USDC</strong>, reaching HF <strong>"+achieved+"</strong> — not the "+target.toFixed(2)+" target. "+(reserve<cap?"Top up the reserve.":"A second rescue after the cooldown, or an owner repay, would be needed.")+liq;
+    out.className="note err";
+    out.innerHTML="<strong>Illustrative preview: target out of reach.</strong> The simplified minimum to reach HF "+target.toFixed(2)+" is <strong>"+repay.toFixed(2)+" USDC</strong>, but "+why+". V3 rejects before funds move when the full required repay exceeds its cap or available reserve; it does not perform a partial rescue. "+(reserve<cap?"Check the correct testnet reserve.":"A separate owner repayment may be needed.")+liq;
     return false;
   }
   out.className="note warn";
-  out.innerHTML="<strong>Keeper fires.</strong> HF "+hf.toFixed(3)+" &lt; trigger "+trigger.toFixed(2)+". Repay: <strong>"+repay.toFixed(2)+" Blend USDC</strong> → HF restored to "+target.toFixed(2)+", reserve left "+(reserve-repay).toFixed(2)+" Blend USDC. Verify the Blend USDC balance on Horizon before firing."+liq;
+  out.innerHTML="<strong>Illustrative preview.</strong> HF "+hf.toFixed(3)+" &lt; trigger "+trigger.toFixed(2)+". Simplified minimum repay: <strong>"+repay.toFixed(2)+" Blend USDC</strong> toward HF "+target.toFixed(2)+", before buffer and bounty. V3 validates actual oracle, emergency band, reserve, cap, cooldown and post-repay HF; no transaction sent."+liq;
   return true;
 }
 ["kp-trigger","kp-target","kp-reserve","kp-hf"].forEach(function(id){
