@@ -1,0 +1,45 @@
+{
+  "title": "LiqWard V3 independent reproducible build evidence",
+  "capturedAtUTC": "2026-12-26T15:23:55Z",
+  "network": "stellar-testnet",
+  "sourceCommit": "dc04aaf7781b5e4a8aa4be339eedbb36c3d727b7",
+  "workflowCommit": "664f3c28dbf5157843db60d144fabd1995918c7d",
+  "auditRun": "https://github.com/DarkFlamerDev/liqward/actions/runs/51967546563",
+  "artifact": "https://github.com/DarkFlamerDev/liqward/actions/runs/51967546563/artifacts/17919359123",
+  "toolchain": {
+    "rust": "1.101.0",
+    "sorobanSdk": "25.3.2 (Cargo.lock)",
+    "target": "wasm32v1-none",
+    "commands": [
+      "export RUSTFLAGS=\"--remap-path-prefix=$HOME/.cargo=/home/hatch/.cargo\"",
+      "cargo +1.101.0 build --locked --release --target wasm32v1-none",
+      "cargo +1.101.0 test --locked"
+    ],
+    "note": "Original public Wasm includes Cargo dependency source paths. Standard compiler path remapping reproduces the original path without editing bytecode."
+  },
+  "tests": {
+    "passed": 22,
+    "failed": 0
+  },
+  "contractId": "CDUNDKOJLWKJRLXHYIO6SUEFHFRILSXMZLBMTQDEF54HGC2HRSYUQV2W",
+  "upload": {
+    "txHash": "919bc93516246fdb8d7c8eea8ed19f32eff01309eda3352b9b0eb95c2cbdd3bf",
+    "ledger": 6452096,
+    "length": 49415,
+    "sha256": "f9768e4c2bd0df24522186d23a580858083d83d27f34390a4a4b27fe5de4653f"
+  },
+  "currentInstance": {
+    "latestLedger": 6454995,
+    "wasmHash": "f9768e4c2bd0df24522186d23a580858083d83d27f34390a4a4b27fe5de4653f",
+    "matchesUpload": true
+  },
+  "rebuild": {
+    "path": "contracts/liqward-keeper-v2/target/wasm32v1-none/release/liqward_keeper.wasm",
+    "bytes": 49415,
+    "sha256": "f9768e4c2bd0df24522186d23a580858083d83d27f34390a4a4b27fe5de4653f",
+    "matchesHistoricalUpload": true
+  },
+  "allNonCustomSectionsEqual": true,
+  "wholeWasmHashIdentical": true,
+  "scope": "Byte-for-byte match of source build, public successful upload, and current testnet contract instance; not a claim of external security audit or safety. Current instance verified at reported ledger. No on-chain write performed."
+}
