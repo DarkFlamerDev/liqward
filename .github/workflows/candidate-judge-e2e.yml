@@ -1,0 +1,81 @@
+name: Candidate full judge walkthrough (read-only)
+on:
+  push:
+    branches: ["dot/integration-e2e-dec26"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  judge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Verify exact candidate HTML and prepare local build
+        run: |
+          test "$(git hash-object index.html)" = f01122109d042f2966ebb718abccbb81f6f41a25
+          for f in assets/*.b64; do base64 -d "$f" > "${f%.b64}"; done
+          cat assets/liqward-demo.mp4.b64.part* | base64 -d > assets/liqward-demo.mp4
+          npm install --prefix /tmp/liqward-e2e --no-save --ignore-scripts playwright@1.62.1 @stellar/stellar-sdk@13.3.0 vercel@69.10.0
+          /tmp/liqward-e2e/node_modules/.bin/playwright install --with-deps chromium --only-shell
+          /tmp/liqward-e2e/node_modules/.bin/vercel dev --local --listen 127.0.0.1:3000 >/tmp/liqward-vercel.log 2>&1 &
+          for i in $(seq 1 40); do if curl -fsS http://127.0.0.1:3000/ >/tmp/liqward-served.html; then break; fi; sleep 2; done
+          grep -F '2026-12-26.2215-ist-candidate' /tmp/liqward-served.html
+      - name: Actual judge app operation against public Testnet (no signing or faucet)
+        env:
+          NODE_PATH: /tmp/liqward-e2e/node_modules
+        run: |
+          node <<'NODE'
+          const {chromium}=require("playwright"),assert=require("node:assert/strict");
+          (async()=>{
+            const browser=await chromium.launch({headless:true}), page=await browser.newPage({viewport:{width:1440,height:900}});
+            const errors=[],results={};
+            page.on("pageerror",e=>errors.push(String(e)));
+            await page.route(/stellar-sdk@13\.3\.0\/dist\/stellar-sdk\.min\.js/,r=>r.fulfill({path:"/tmp/liqward-e2e/node_modules/@stellar/stellar-sdk/dist/stellar-sdk.min.js",contentType:"text/javascript"}));
+            await page.route(/\/api\/friendbot(?:\?|$)/,r=>{throw Error("Faucet unexpectedly requested")});
+            const checkpoint=(name,value)=>{results[name]=value;console.log("JUDGE_E2E "+name+" "+JSON.stringify(value))};
+            try{
+              const response=await page.goto("http://127.0.0.1:3000/#/home",{waitUntil:"domcontentloaded",timeout:30000});assert(response.ok());
+              assert.equal(await page.locator("meta[name=liqward-build]").getAttribute("content"),"2026-12-26.2215-ist-candidate");
+              await page.locator("#netbar.ok").waitFor({state:"visible",timeout:30000});
+              checkpoint("network",await page.locator("#net-text").innerText());
+              await page.getByRole("link",{name:"60s v3 video",exact:true}).click();
+              await page.waitForURL("**/#/video");
+              assert.equal(await page.locator('section[data-page="video"] video').count(),1);
+              // The original recorded proof clip is interim, not a live operation recording.
+              const clip=page.locator('section[data-page="video"] video');
+              await clip.scrollIntoViewIfNeeded();
+              await page.waitForFunction(()=>{const v=document.querySelector('section[data-page="video"] video');return v&&Number.isFinite(v.duration)&&v.duration>0},null,{timeout:20000});
+              const duration=await clip.evaluate(v=>v.duration); assert(duration>=59&&duration<62);
+              checkpoint("demo",{route:page.url(),videoCount:1,duration,interim:"historical recorded proof only"});
+              await page.locator("#main-nav").getByRole("link",{name:"Dashboard",exact:true}).click();
+              await page.locator("#guardian-rpc-refresh").click();
+              await page.waitForFunction(()=>/6\/6 RPC methods/.test(document.querySelector("#guardian-rpc-time")?.textContent||""),null,{timeout:60000});
+              assert.match(await page.locator("#guardian-rpc-state").innerText(),/CLOSED \/ IDLE/);
+              checkpoint("live_guardian",{status:await page.locator("#guardian-rpc-time").innerText(),data:await page.locator("#guardian-rpc-values").innerText()});
+              const beforePrice=await page.locator("#sim-price").inputValue();await page.locator("#sim-price").press("ArrowLeft");assert.notEqual(await page.locator("#sim-price").inputValue(),beforePrice);
+              await page.locator("#sim-reset").click();const before=Number(await page.locator("#sim-hf").innerText());
+              await page.locator("#sim-rescue").click();await page.waitForFunction(v=>Number(document.querySelector("#sim-hf").textContent)>v,before,{timeout:5000});
+              checkpoint("historical_simulation",{before,after:Number(await page.locator("#sim-hf").innerText()),label:"simulated; no chain transaction"});
+              await page.locator("#main-nav").getByRole("link",{name:"Rescue Proof",exact:true}).click();
+              await page.locator("#verify-all").click();
+              await page.waitForFunction(()=>/\d+\s*\/\s*45 match Horizon/.test(document.querySelector("#verify-all-status")?.textContent||""),null,{timeout:90000});
+              const proof=await page.locator("#verify-all-status").innerText();checkpoint("proof",proof);assert.match(proof,/45\s*\/\s*45 match Horizon/);
+              assert.match(await page.locator("#receipt-proof-text").innerText(),/6452102/);
+              const actualLink=await page.getByRole("link",{name:"Open rescue tx",exact:true}).getAttribute("href");
+              assert(actualLink.includes("31c4166a4826b5a4447af28cb8139d93e256f5a0595e42444f4d9007a89735ad"));
+              await page.locator("#main-nav").getByRole("link",{name:"Test Lab",exact:true}).click();
+              await page.locator("#bal-addr").fill("GAI6TGEOPZYWSEI7NW5D7UR7XM2QMLBWMM3N7LYQ4W6XA4ODDKJSWCUK");await page.locator("#bal-btn").click();
+              await page.waitForFunction(()=>{const s=document.querySelector("#bal-result")?.innerText||"";return /XLM/.test(s)&&!/loading|checking/i.test(s)},null,{timeout:30000});
+              const account=await page.locator("#bal-result").innerText();checkpoint("public_testnet_balance",account);assert.match(account,/XLM/);
+              assert.deepEqual(errors,[]);checkpoint("console_errors",errors);
+              console.log("JUDGE_FLOW_PASS");
+            }finally{await browser.close()}
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          NODE
+      - name: Server log (failure diagnostics)
+        if: failure()
+        run: tail -80 /tmp/liqward-vercel.log || true
