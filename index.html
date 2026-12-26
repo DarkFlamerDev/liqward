@@ -12,7 +12,7 @@ else if(s.indexOf("https://friendbot.stellar.org")===0){u="/api/friendbot"+s.sli
 <!-- Single live version: bump liqward-build (and BUILD_ID in the script + footer stamp) on every deploy.
      Open tabs compare this stamp against the live page and offer a reload when a newer build is live,
      so nobody — user, judge or agent — stays stuck reviewing an old copy. -->
-<meta name="liqward-build" content="2026-12-26.1112-ist">
+<meta name="liqward-build" content="2026-12-26.1220-ist">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta property="og:title" content="LiqWard — Blend Liquidation Guardian on Stellar">
@@ -247,6 +247,23 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
   body{background:#fff;color:#000;padding-bottom:0}
   .card,.hero,.demo-intro{box-shadow:none;backdrop-filter:none}
 }
+
+/* Design P1 fix 26 Dec: Keeper/Position/Test Lab balance + readable text + clearer backdrop */
+:root{--canvas-op:.9;--canvas-filter:saturate(1.05) brightness(1.02) contrast(1.04)}
+[data-page="keeper"],[data-page="position"],[data-page="testlab"]{padding-top:clamp(16px,3vw,28px);padding-bottom:40px}
+[data-page="keeper"] .lede,[data-page="position"] .lede,[data-page="testlab"] .lede{max-width:760px}
+[data-page="keeper"]>.grid,[data-page="position"]>.grid,[data-page="testlab"]>.grid{align-items:stretch!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+[data-page="keeper"]>.grid>.grid,[data-page="position"]>.grid>.grid,[data-page="testlab"]>.grid>.grid{display:flex;flex-direction:column;gap:16px;min-width:0}
+[data-page="keeper"]>.grid>.grid>.card,[data-page="position"]>.grid>.grid>.card,[data-page="testlab"]>.grid>.grid>.card{flex:1}
+[data-page="keeper"]>.grid>.card,[data-page="position"]>.grid>.card,[data-page="testlab"]>.grid>.card{min-width:0}
+[data-page="keeper"] .card,[data-page="position"] .card,[data-page="testlab"] .card{padding:clamp(18px,2.4vw,26px)}
+[data-page="keeper"] h3,[data-page="position"] h3,[data-page="testlab"] h3{font-size:16.5px;line-height:1.35}
+[data-page="keeper"] .small,[data-page="position"] .small,[data-page="testlab"] .small{font-size:14px;line-height:1.68}
+[data-page="keeper"] .note,[data-page="position"] .note,[data-page="testlab"] .note{font-size:13.5px;line-height:1.65;padding:14px 16px}
+[data-page="keeper"] table,[data-page="position"] table,[data-page="testlab"] table{font-size:14px}
+[data-page="keeper"] td,[data-page="position"] td,[data-page="testlab"] td{padding-top:9px;padding-bottom:9px}
+@media (max-width:860px){[data-page="keeper"]>.grid,[data-page="position"]>.grid,[data-page="testlab"]>.grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:620px){[data-page="keeper"] table,[data-page="position"] table,[data-page="testlab"] table{font-size:13px}}
 </style>
 </head>
 <body>
@@ -882,7 +899,7 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
         <a href="https://stellar.expert/explorer/testnet/contract/CDUO24A6HRX6QCGNTJNXA6IP2LYRODLQKK6U565H26NEXTGV6LXM7S44" target="_blank" rel="noopener">Contract</a><a href="https://github.com/DarkFlamerDev/liqward" target="_blank" rel="noopener">GitHub</a><a href="#/testlab">Test Lab</a><a href="#/proof">Proof</a><a href="#/checklist">Checklist</a><a href="#/docs">Docs</a>
       </div>
     </div>
-    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 26 Dec 2026 · 11:12 IST</span></p>
+    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 26 Dec 2026 · 12:20 IST</span></p>
   </div>
 </footer>
 <div class="update-bar" id="update-bar" role="status" hidden>
@@ -2264,7 +2281,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)poll
    tag and the footer stamp). An open tab periodically re-reads the live
    page's stamp; if a newer build is live it offers a reload, so no one
    keeps reviewing an old copy. Fails silently offline / in sandboxes. */
-var BUILD_ID="2026-12-26.1112-ist";
+var BUILD_ID="2026-12-26.1220-ist";
 var updateDismissed=false,updateShown=false,updateInFlight=false;
 function checkForUpdate(){
   if(document.hidden||updateDismissed||updateShown||updateInFlight)return;
