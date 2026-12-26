@@ -1,0 +1,107 @@
+{
+  "network": "stellar-testnet",
+  "version": "v2-top4",
+  "owner": "GDCM2A3N4RI4LWXHE5IHUQKMFH67RTVPZNSHEEHFO22ALYJM4MIFGLFR",
+  "strangerCaller": "GCCFLARWF5ERPNAX7QN3MON2M6PUY45GMS5WASOYOP32UOXUCBJ7FCHI",
+  "pool": "CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF",
+  "usdcSac": "CAQCFVLOBK5GIULPNZRGATJJMIZL5BSP7X5YJVMGCPTUEPFM4AVSRCJU",
+  "xlmSac": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+  "tests": "cargo test --offline --lib 17/17 PASS",
+  "txs": {
+    "uploadWasm": {
+      "hash": "c07583a339759f55aa6effdc039c42bf4d708a03b8994e5bbefe74089806a980",
+      "ledger": 6450862,
+      "status": "SUCCESS"
+    },
+    "createContract": {
+      "hash": "de0aede2d25e404cb64f0e8874e7b0654beb39521c060e38d4c73ba6271891fa",
+      "ledger": 6450863,
+      "status": "SUCCESS"
+    },
+    "setConfig": {
+      "hash": "56d1f8e1b0f95ab813b3c8852a58b9c68eec785779ac2d1ae5e813dd9c25e8fb",
+      "ledger": 6450864,
+      "status": "SUCCESS"
+    },
+    "depositReserve10": {
+      "hash": "52254cfb6f9a1750c5627a1694c28d6422d8adcbeeedddf5d26500809df6f389",
+      "ledger": 6450865,
+      "status": "SUCCESS"
+    },
+    "openPositionFirstTry": {
+      "hash": "2171b9f19a116d67bf961134909eba3a1d6d9c0d37d741c4cce78b35ae5475a2",
+      "ledger": 6450866,
+      "status": "FAILED",
+      "note": "first-try FAILED, wajah UNKNOWN (known pattern)"
+    },
+    "openPositionRetry": {
+      "hash": "ff9f8c2a4c8955198673d998323da276a527b1cab00a92f9181b182cbebd90ba",
+      "ledger": 6450869,
+      "status": "SUCCESS"
+    },
+    "strangerUsdcTrustline": {
+      "hash": "3d1d698d0ca9cb755bf33e7e403c5cacfb4d993625b77fb09f37518011cd0628",
+      "status": "SUCCESS"
+    },
+    "permissionlessRescueByStranger": {
+      "hash": "8c33138084ffb5134663dbcf73f9aec844051211c809e10790c925bdf9efc321",
+      "ledger": 6450875,
+      "status": "SUCCESS"
+    },
+    "ownerRepayOverpay30": {
+      "hash": "bade495041f91ccfc61f1c1e8d6042b3324877b2518f4c5b45add2cac3174d36",
+      "ledger": 6450876,
+      "status": "FAILED"
+    },
+    "ownerRepayOverpay30Retry": {
+      "hash": "55a32243293e18f0da5e21fe8ae23b4bcbf33d28d3e8ffde14f056db88a4970b",
+      "ledger": 6450877,
+      "status": "SUCCESS"
+    },
+    "closePosition": {
+      "hash": "73a85d95a18b6d057796d3ca96917fa8a6ee17568e7a2d7149c044901db83846",
+      "ledger": 6450878,
+      "status": "SUCCESS"
+    }
+  },
+  "contractId": "CC2O4PDACBPCVJEYM5EBCLFSK53GL3GOMJGA5L22TQ265XXP4THXGJXN",
+  "hfBefore": {
+    "coll_base": "378000436",
+    "collateral_underlying": "1000001155",
+    "debt_underlying": "300000064",
+    "hf_scaled": 11970,
+    "liab_base": "315789542",
+    "usdc_price": "10000000",
+    "usdc_price_ts": "1798278025",
+    "xlm_price": "4200000",
+    "xlm_price_ts": "1798278025"
+  },
+  "reserveBefore": "100000000",
+  "hfAfter": {
+    "coll_base": "378000654",
+    "collateral_underlying": "1000001732",
+    "debt_underlying": "265966459",
+    "hf_scaled": 13501,
+    "liab_base": "279964694",
+    "usdc_price": "10000000",
+    "usdc_price_ts": "1798278035",
+    "xlm_price": "4200000",
+    "xlm_price_ts": "1798278035"
+  },
+  "reserveAfter": "65626027",
+  "wasmBytes": 47411,
+  "config": {
+    "triggerHf": 1.25,
+    "targetHf": 1.35,
+    "maxRepayUsdc": 100,
+    "cooldownSecs": 60,
+    "emergencyTriggerHf": 1.15,
+    "emergencyTargetHf": 1.45,
+    "reserveFloorUsdc": 0,
+    "bountyBps": 100,
+    "maxBountyUsdc": 0.1,
+    "maxPriceAgeSecs": 1800,
+    "dailyCapUsdc": 500
+  },
+  "proofSummary": "Permissionless verified rescue by stranger wallet: contract computed HF 1.1970 from Blend position + fresh oracle, exact repay, HF 1.3501 after, reserve 10 -> 6.5626027 USDC (repay+bounty), owner overpay refund retry SUCCESS, close returned collateral."
+}
