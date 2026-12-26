@@ -12,7 +12,7 @@ else if(s.indexOf("https://friendbot.stellar.org")===0){u="/api/friendbot"+s.sli
 <!-- Single live version: bump liqward-build (and BUILD_ID in the script + footer stamp) on every deploy.
      Open tabs compare this stamp against the live page and offer a reload when a newer build is live,
      so nobody — user, judge or agent — stays stuck reviewing an old copy. -->
-<meta name="liqward-build" content="2026-12-27.0142-ist">
+<meta name="liqward-build" content="2026-12-27.0200-ist">
 <script>try{var _t=localStorage.getItem("liqward-theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -174,6 +174,15 @@ footer a{color:var(--ink);font-weight:700;display:inline-flex;align-items:center
 /* home */
 .hero{text-align:left;padding:clamp(20px,3.4vw,34px);margin-top:clamp(2px,1vw,10px);background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .hero .cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);gap:clamp(18px,3vw,36px);align-items:center}
+.hero-visual{position:relative;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:color-mix(in srgb,var(--panel) 55%,transparent);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);box-shadow:var(--shadow);min-height:320px}
+.hero-visual canvas{display:block;width:100%;height:230px}
+.hero-glass{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:14px}
+.hero-glass .g{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:color-mix(in srgb,var(--panel) 62%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.hero-glass .g b{display:block;font-size:19px;line-height:1.15}
+.hero-glass .g span{font-size:11.5px;color:var(--mut);line-height:1.35;display:block;margin-top:3px}
+.hero-visual .hv-cap{padding:0 14px 14px;font-size:12.5px;color:var(--mut);line-height:1.5}
+@media(max-width:900px){.hero-grid{grid-template-columns:1fr}.hero-visual{min-height:0}}
 .hf-hero{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-top:6px}
 .hf-big{font-size:clamp(40px,8vw,64px);font-weight:800;letter-spacing:-.03em;line-height:1}
 .arrow{font-size:clamp(22px,4vw,32px);color:var(--mint-ink);font-weight:800}
@@ -463,17 +472,30 @@ details:not([open])>*:not(summary){display:none!important}
 <!-- ============ HOME ============ -->
 <section class="page" data-page="home">
   <div class="hero">
+   <div class="hero-grid">
+    <div>
     <div class="row" style="margin-bottom:14px">
       <span class="badge"><span class="dot"></span>Stellar Testnet · Real transactions</span>
       <span class="badge"><span class="dot"></span>Soroban contract deployed · Testnet</span>
     </div>
     <h1>A Blend position,<br><span class="grad">rescued before liquidation.</span></h1>
-    <p class="lede">A Soroban guardian contract holds a Blend position and a USDC reserve. When the contract-computed health factor (real Blend position + fresh oracle prices, checked on-chain) drops below 1.25, anyone can trigger a rescue and it repays toward the 1.35 target — restoring it fully only when the needed amount fits inside the reserve, floor and caps — otherwise the rescue rejects with no partial spend — before liquidation at 1.0. Testnet only, and every rescue below is a transaction you can open and check.</p>
+    <p class="lede">A Soroban guardian contract holds a Blend position and a USDC reserve. When the contract-computed health factor (real Blend position + fresh oracle prices, checked on-chain) drops below 1.25, anyone can trigger a rescue and it repays toward the 1.35 target — restoring it fully only when the needed amount fits inside the reserve, floor and caps — otherwise the rescue rejects with no partial spend — before liquidation at 1.0. Testnet only, and every rescue below is a transaction you can open and check. <strong>No always-on keeper is running</strong> — the rescue is permissionless: anyone may call <span class="mono">rescue(caller)</span> when HF is below trigger, and the contract itself checks every gate on-chain.</p>
     <div class="cta">
       <a class="btn primary pulse" href="#/dashboard">2-minute no-wallet route</a>
       <a class="btn primary pulse" href="#/video">▶ Demo Video (2:02)</a>
       <a class="btn ghost" href="#/proof">See the rescue proof</a>
     </div>
+    </div>
+    <div class="hero-visual" aria-label="Live-style visual: health factor gauge, trigger and target">
+      <canvas id="hero-canvas" width="640" height="460" aria-hidden="true"></canvas>
+      <div class="hero-glass">
+        <div class="g"><b>1.25</b><span>Trigger HF — rescue callable below this</span></div>
+        <div class="g"><b>1.35</b><span>Target HF after repay</span></div>
+        <div class="g"><b>58 / 58</b><span>Proof transactions verifiable on Horizon</span></div>
+      </div>
+      <p class="hv-cap">Visual only — the live judge position, its HF and reserve are read from testnet RPC in the card below. No keeper process is running; any wallet may trigger the rescue.</p>
+    </div>
+   </div>
   </div>
 
   <div class="card" style="margin-top:24px">
@@ -487,8 +509,8 @@ details:not([open])>*:not(summary){display:none!important}
 
 
   <div class="card" style="margin-top:16px">
-    <div class="kicker" style="margin-bottom:6px">Primary judge route · no wallet needed · 60-second guided try</div>
-    <h3 style="margin:0">Judge it in one minute</h3>
+    <div class="kicker" style="margin-bottom:6px">Primary judge route · no wallet needed · two-minute guided try</div>
+    <h3 style="margin:0">Judge it in two minutes</h3>
     <div class="grid g3" style="margin-top:12px">
       <div><div class="step-num">1</div><h3>Simulate <span class="pill sim">SIMULATED</span></h3><p class="mut small">Drag the XLM price in the <a href="#/dashboard" style="font-weight:800">Dashboard</a> and watch HF, liquidation price and reserve runway move. No wallet, no funds.</p></div>
       <div><div class="step-num">2</div><h3>Verify live proof <span class="pill live">ON-CHAIN</span></h3><p class="mut small">Open the <a href="#/proof" style="font-weight:800">Proof page</a> and verify all 58 transactions against Horizon yourself, failed attempts included.</p></div>
@@ -497,7 +519,7 @@ details:not([open])>*:not(summary){display:none!important}
     <div class="grid g3" style="margin-top:16px">
       <div class="note ok" style="margin:0"><strong>Oracle freshness guard · live.</strong> The contract reads the Blend pool SEP-40 oracle and <strong>rejects prices older than 1,800 seconds (30 minutes) or future-stamped</strong>, then re-checks freshness after the repay. <span id="live-oracle">Reading live oracle price and timestamp from testnet RPC…</span></div>
       <div class="note" style="margin:0"><strong>Risk runway <span class="pill sim">SIMULATED</span>.</strong> At the recorded $0.42: liquidation price <strong>$0.351</strong>, a further <strong>16.5%</strong> fall to liquidation, and the reserve covers rescues by count, not days — set your own budget in the <a href="#/dashboard" style="font-weight:800">Dashboard runway panel</a>. Approximation with the same HF formula, labelled simulated with its compute time.</div>
-      <div class="note" style="margin:0"><strong>Bounded cost.</strong> Latest v3 rescue total <strong>3.4374219 USDC</strong> = repay 3.4033881 + bounty 0.0340338, reserve 10 → 6.5625781 USDC. Per-rescue cap, reserve floor, rolling 24h cap and cooldown are enforced on-chain; a rescue that cannot fully reach target rejects before funds move.</div>
+      <div class="note" style="margin:0"><strong>Bounded cost.</strong> Recorded v3 proof rescue total <strong>3.4374219 USDC</strong> = repay 3.4033881 + bounty 0.0340338, reserve 10 → 6.5625781 USDC. Per-rescue cap, reserve floor, rolling 24h cap and cooldown are enforced on-chain; a rescue that cannot fully reach target rejects before funds move.</div>
     </div>
   </div>
 
@@ -523,7 +545,7 @@ details:not([open])>*:not(summary){display:none!important}
   </div>
 
   <div class="card" style="margin-top:16px">
-    <div class="spread"><div><div class="kicker" style="margin-bottom:6px">Rescue receipt · latest v3 · permissionless, stranger-triggered</div>
+    <div class="spread"><div><div class="kicker" style="margin-bottom:6px">Rescue receipt · v3 proof contract (closed) · permissionless, stranger-triggered</div>
     <h3 style="margin:0">One rescue, every number in one place</h3></div><span class="pill live">ON-CHAIN · LEDGER 6452102</span></div>
     <div class="grid g4" style="margin-top:16px">
       <div><div class="stat-num">1.1969 → 1.3501</div><div class="stat-lbl">Health factor, computed on-chain from the Blend position + fresh oracle prices</div></div>
@@ -568,10 +590,10 @@ details:not([open])>*:not(summary){display:none!important}
   <div class="card" style="margin-top:16px">
     <div class="spread">
       <div>
-        <div class="kicker" style="margin-bottom:6px">Current Soroban guardian contract · v3 · 26 Dec 2026</div>
+        <div class="kicker" style="margin-bottom:6px">v3 proof contract (closed) · historical proof · 26 Dec 2026</div>
         <h3 style="margin:0">Contract-owned Blend position, rescued from its own reserve</h3>
       </div>
-      <span class="pill live">CURRENT V3 · TESTNET · CARGO 22/22 PASS</span>
+      <span class="pill sim">V3 PROOF · CLOSED · TESTNET · CARGO 22/22 PASS</span>
     </div>
     <p class="mut small" style="margin-top:10px;max-width:760px">The contract itself owns the Blend position. That design is deliberate: Blend authorization means a guardian <strong>cannot autonomously repay an external borrower's position</strong>, so LiqWard holds the position in the contract and repays from the contract's own reserve instead.</p>
     <p class="addr" style="margin-top:12px" id="home-contract-id">CDUNDKOJLWKJRLXHYIO6SUEFHFRILSXMZLBMTQDEF54HGC2HRSYUQV2W</p>
@@ -599,9 +621,9 @@ details:not([open])>*:not(summary){display:none!important}
   </div>
 
   <div class="grid g4" style="margin-top:16px">
-    <div class="card"><div class="stat-num">1.25</div><div class="stat-lbl">Trigger health factor — keeper fires below this</div></div>
+    <div class="card"><div class="stat-num">1.25</div><div class="stat-lbl">Trigger health factor — rescue callable below this</div></div>
     <div class="card"><div class="stat-num">1.35</div><div class="stat-lbl">Target health factor after rescue</div></div>
-    <div class="card"><div class="stat-num">3.4374219 USDC</div><div class="stat-lbl">Total cost of the latest v3 rescue (repay + bounty); 34 Blend USDC was the earlier assisted rescue, now history</div></div>
+    <div class="card"><div class="stat-num">3.4374219 USDC</div><div class="stat-lbl">Total cost of the recorded v3 proof rescue (repay + bounty); 34 Blend USDC was the earlier assisted rescue, now history</div></div>
     <div class="card"><div class="stat-num">100 USDC</div><div class="stat-lbl">On-chain repay cap per rescue (contract config)</div></div>
   </div>
 
@@ -616,12 +638,12 @@ details:not([open])>*:not(summary){display:none!important}
   <div class="page-intro card">
   <div class="kicker">Dashboard</div>
   <h2>Health-factor simulator</h2>
-  <p class="lede">It opens at the recorded assisted-rescue moment — XLM at $0.42 (<strong>recorded price, not live</strong>), health factor 1.197, exact repay 34.00 USDC. Drag the price and watch the trigger and repay change. <span class="pill sim">SIMPLIFIED DEMO</span> — uses the Blend TestnetV2 reserve factors (XLM collateral factor 0.90, USDC liability factor 0.95) on the recorded 1,000 XLM / 300 USDC position; no funds move here.</p>
+  <p class="lede">It opens at the recorded assisted-rescue moment — XLM at $0.42 (<strong>recorded price, not live</strong>), health factor 1.197, exact repay 34.00 USDC. Drag the price and watch the trigger and repay change. <span class="pill sim">SIMPLIFIED DEMO</span> — uses the Blend TestnetV2 reserve factors (XLM collateral factor 0.90, USDC liability factor 0.95) on the recorded 1,000 XLM / 300 USDC position; no funds move here. <strong>Scale note:</strong> the simulator is 10× the live judge position (1,000 XLM / 300 USDC / 100 reserve vs 100 / 30 / 10) so the numbers are easy to read — the HF maths is identical.</p>
   </div>
 
   <div class="card" id="guardian-live-card" style="margin-top:16px">
-    <div class="spread"><h3 style="margin:0">Guardian live state · Stellar testnet</h3><span class="pill sim" id="guardian-rpc-state">NOT READ</span></div>
-    <p class="mut small" style="margin:8px 0">Actual read-only Soroban RPC calls to the recorded v3 guardian, independent of the simulator. No wallet, signature or transaction submission. Refresh for current values.</p>
+    <div class="spread"><h3 style="margin:0">Closed v3 proof contract · live read (historical)</h3><span class="pill sim" id="guardian-rpc-state">NOT READ</span></div>
+    <p class="mut small" style="margin:8px 0">Actual read-only Soroban RPC calls to the <strong>closed</strong> v3 proof contract — historical, not the live judge position on the Home page, so expect CLOSED / IDLE here. Independent of the simulator. No wallet, signature or transaction submission. Refresh for current values.</p>
     <button class="btn primary small" id="guardian-rpc-refresh" type="button">Read live guardian state</button>
     <p class="mono small" id="guardian-rpc-time" style="margin-top:12px;overflow-wrap:anywhere" role="status">Not yet checked.</p>
     <div id="guardian-rpc-values" class="note" style="margin-top:12px">Current state not yet read.</div>
@@ -875,7 +897,7 @@ details:not([open])>*:not(summary){display:none!important}
           <tr><td>P0 fix: owner exit</td><td><span class="pill live">OWNER_REPAY · WORKS WHILE PAUSED</span></td></tr>
           <tr><td>P0 fix: overpay refund</td><td><span class="pill live">REFUND TO OWNER · RESERVE CHARGED NET ONLY</span></td></tr>
           <tr><td>Owner exit proof (this contract)</td><td><span class="pill live">OVERPAY REFUND + 100 XLM RETURNED · ON-CHAIN</span></td></tr>
-          <tr><td>Wallet signing in this web app</td><td><span class="pill bad">NOT IMPLEMENTED · READ-ONLY</span></td></tr>
+          <tr><td>Wallet in this web app</td><td><span class="pill pend">READ-ONLY CONNECT ONLY · SIGNING NOT IMPLEMENTED</span></td></tr>
           <tr><td>Health factor source (v3)</td><td><span class="pill live">COMPUTED ON-CHAIN · BLEND POSITION + FRESH ORACLE</span></td></tr>
           <tr><td>Stale / missing oracle price</td><td><span class="pill live">RESCUE REJECTED ON-CHAIN</span></td></tr>
           <tr><td>Rescue caller (v3)</td><td><span class="pill live">PERMISSIONLESS · SMALL BOUNDED BOUNTY</span></td></tr>
@@ -891,11 +913,12 @@ details:not([open])>*:not(summary){display:none!important}
       </div>
     </div>
     <div class="card card-contract">
-      <div class="spread"><h3 style="margin:0">Current deployed Soroban guardian contract</h3><span class="pill live">TESTNET · 26 DEC 2026</span></div>
-      <p class="addr" style="margin-top:12px" id="keeper-contract-id">CDUNDKOJLWKJRLXHYIO6SUEFHFRILSXMZLBMTQDEF54HGC2HRSYUQV2W</p>
+      <div class="spread"><h3 style="margin:0">Current live judge contract</h3><span class="pill live">LIVE · TESTNET · POSITION OPEN</span></div>
+      <p class="addr" style="margin-top:12px" id="keeper-contract-id">CCFV6D3S6GKBO6UUSKM54KOTF6VCKMDWGWQCP2AC23C2JFXEHAO5ZYZD</p>
+      <p class="mut small" style="margin-top:8px">This is the open judge-ready position (100 XLM / 30 USDC / 10 USDC reserve) read live on the Home page. The v3 proof contract <span class="addr">CDUNDKOJLWKJRLXHYIO6SUEFHFRILSXMZLBMTQDEF54HGC2HRSYUQV2W</span> below is closed historical proof, not the current position.</p>
       <div class="row" style="margin-top:12px">
         <button class="btn ghost small" data-copy="keeper-contract-id">Copy contract ID</button>
-        <a class="btn ghost small" href="https://stellar.expert/explorer/testnet/contract/CDUNDKOJLWKJRLXHYIO6SUEFHFRILSXMZLBMTQDEF54HGC2HRSYUQV2W" target="_blank" rel="noopener">Verify contract on explorer</a>
+        <a class="btn ghost small" href="https://stellar.expert/explorer/testnet/contract/CCFV6D3S6GKBO6UUSKM54KOTF6VCKMDWGWQCP2AC23C2JFXEHAO5ZYZD" target="_blank" rel="noopener">Verify judge contract on explorer</a>
       </div>
       <h3 style="margin-top:18px">Why the contract owns the position</h3>
       <p class="mut small">Blend requires the position owner's authorization. That means a guardian <strong>cannot autonomously repay an external borrower's Blend position</strong> — there is no way around that authorization at rescue time. So LiqWard's design is a <strong>contract-owned Blend position</strong>: the contract supplies the collateral, borrows, holds the reserve, and repays from that reserve when the trigger fires. No external borrower signature is needed in the rescue moment, because the contract is the position owner.</p>
@@ -940,12 +963,12 @@ details:not([open])>*:not(summary){display:none!important}
   <div class="page-intro card">
   <div class="kicker">Rescue Proof</div>
   <h2>Rescue transactions and verification</h2>
-  <p class="lede">On Stellar testnet, a Blend position slid toward liquidation and the LiqWard keeper pulled it back — first in an assisted off-chain rescue, then in a contract-owned position, then on 26 Dec 2026 in the refund-fix redeploy, and finally in the v3 proof contract (closed) (cargo test 22/22 pass), where the contract computes the health factor itself from the Blend position and fresh oracle prices and a stranger wallet triggered the permissionless rescue — including owner overpay-refund and collateral-return proof on both contracts. Open every transaction, or verify them live from Horizon right here. Failed first attempts are included, not hidden, and superseded contracts are labelled as history.</p>
+  <p class="lede">On Stellar testnet, a Blend position slid toward liquidation and the LiqWard keeper pulled it back — first in an assisted off-chain rescue, then in a contract-owned position, then on 26 Dec 2026 in the refund-fix redeploy, then in the v3 proof contract (closed, cargo test 22/22 pass), and now a live judge-ready position is open, where the contract computes the health factor itself from the Blend position and fresh oracle prices and a stranger wallet triggered the permissionless rescue — including owner overpay-refund and collateral-return proof on both contracts. Open every transaction, or verify them live from Horizon right here. Failed first attempts are included, not hidden, and superseded contracts are labelled as history.</p>
   </div>
 
 
   <div class="card" style="margin-top:20px">
-    <div class="spread"><div><div class="kicker" style="margin-bottom:6px">Rescue receipt · latest v3</div>
+    <div class="spread"><div><div class="kicker" style="margin-bottom:6px">Rescue receipt · v3 proof contract (closed)</div>
     <h3 style="margin:0">HF 1.1969 → 1.3501 · total cost 3.4374219 USDC</h3></div><span class="pill live">LEDGER 6452102</span></div>
     <table style="margin-top:12px">
       <tr><th>Item</th><th>Value</th></tr>
@@ -1009,7 +1032,7 @@ details:not([open])>*:not(summary){display:none!important}
   </details>
   <div class="card" style="margin-top:16px">
     <div class="spread"><h3 style="margin:0">Full transaction timeline — check any of them</h3><span class="pill live">TESTNET · 25–26 DEC 2026</span></div>
-    <p class="mut small" style="margin-top:8px">Every step of every rescue, in ledger order: the earlier assisted rescue, the previous contract (labelled superseded — history, not current), then the refund-fix redeploy of 26 Dec 2026, and finally the v3 proof contract (closed) — on-chain HF, fresh-oracle guard, permissionless stranger rescue with bounded bounty, graduated policy — with its owner overpay-refund and close proof. <strong>Trustline note:</strong> a wallet calling a v3 rescue must hold a Blend USDC trustline, otherwise the bounty transfer fails. “Verify” reads the transaction live from Horizon and checks the ledger and success flag against this table; the explorer link opens the same transaction outside this page.</p>
+    <p class="mut small" style="margin-top:8px">Every step of every rescue, in ledger order: the earlier assisted rescue, the previous contract (labelled superseded — history, not current), then the refund-fix redeploy of 26 Dec 2026, then the v3 proof contract (closed) — on-chain HF, fresh-oracle guard, permissionless stranger rescue with bounded bounty, graduated policy — with its owner overpay-refund and close proof. <strong>Trustline note:</strong> a wallet calling a v3 rescue must hold a Blend USDC trustline, otherwise the bounty transfer fails. “Verify” reads the transaction live from Horizon and checks the ledger and success flag against this table; the explorer link opens the same transaction outside this page.</p>
     <div class="row" style="margin-top:12px"><button class="btn primary small" id="verify-all">Verify all 58 transactions live</button><span class="mut small mono" id="verify-all-status" role="status"></span></div>
     <table class="timeline" style="margin-top:12px">
       <tr><th>Step</th><th>Ledger</th><th>Result</th><th>Check</th></tr>
@@ -1194,7 +1217,7 @@ details:not([open])>*:not(summary){display:none!important}
       <tr><td>8</td><td>API keys on the server</td><td><span class="pill live">DONE IN PAGE</span></td><td>There are no API keys anywhere in this app — Horizon and Friendbot are public testnet endpoints. A generated secret key never leaves your tab.</td></tr>
       <tr><td>9</td><td>Rate limiting</td><td><span class="pill live">DONE IN PAGE</span></td><td>Client-side: verify-all runs at most 3 requests at once, retries back off with jitter, the ledger poll backs off when Horizon fails, and duplicate submits are blocked. Server-side limits belong to Horizon itself.</td></tr>
       <tr><td>10</td><td>Argon2id password hashing</td><td><span class="pill sim">N/A · NO PASSWORDS</span></td><td>There are no accounts or passwords to hash. If a backend with logins is ever added, Argon2id is the requirement then.</td></tr>
-      <tr><td>11</td><td>Secure cookies</td><td><span class="pill sim">N/A · NO COOKIES</span></td><td>This page sets no cookies and stores nothing between visits.</td></tr>
+      <tr><td>11</td><td>Secure cookies</td><td><span class="pill sim">N/A · NO COOKIES</span></td><td>This page sets no cookies. It stores only UI settings between visits — theme and checklist progress in localStorage, and the generated public address (never the secret) in sessionStorage. No keys, seeds or auth secrets are ever stored.</td></tr>
       <tr><td>12</td><td>Prevent SQL injection</td><td><span class="pill sim">N/A · NO SQL</span></td><td>No database exists. The equivalent input risks are handled: addresses are validated (checksum included), URL parts are encoded, and everything rendered from the network is HTML-escaped.</td></tr>
       <tr><td>13</td><td>RBAC</td><td><span class="pill live">ON-CHAIN</span></td><td>Roles live in the contract and are bound atomically by its <span class="mono">__constructor</span> at creation (no separate initialize): anyone may call the v2 rescue when on-chain HF is below trigger (bounded bounty), only the owner controls config and can use <span class="mono">owner_repay</span> to exit, including while paused. This web app is read-only for everyone. Demo limit: keeper and owner are the same account today.</td></tr>
       <tr><td>14</td><td>Automated rollbacks</td><td><span class="pill pend">DEPLOY LEVEL</span></td><td>Every build carries a version stamp and open tabs offer a reload when a newer build is live. The site deploys from the GitHub repo <span class="mono">DarkFlamerDev/liqward</span> to Vercel production (live at liqward-rkwok777s-projects.vercel.app), so a previous deployment can be promoted again from Vercel; automated rollback on a failed health check is not set up.</td></tr>
@@ -1745,7 +1768,7 @@ function setMenu(open){
   menuBtn.setAttribute("aria-expanded",open?"true":"false");
   menuBtn.setAttribute("aria-label",open?"Close menu":"Open menu");
 }
-document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("[data-nav]");if(a){$$("[data-nav]").forEach(function(x){x.classList.toggle("active",x.getAttribute("data-nav")===a.getAttribute("data-nav"));});}});
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href^="#/"]');if(!a)return;var id=(a.getAttribute("href")||"").replace(/^#\/?/,"").split("?")[0].split("/")[0].toLowerCase();if(!id)return;$$("[data-nav]").forEach(function(x){var on=x.getAttribute("data-nav")===id;x.classList.toggle("active",on);if(on)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current");});});
 menuBtn.addEventListener("click",function(){setMenu(!menuPanel.classList.contains("open"));});
 document.addEventListener("click",function(e){
   if(menuPanel.classList.contains("open")&&!menuPanel.contains(e.target)&&!menuBtn.contains(e.target))setMenu(false);
@@ -1807,11 +1830,13 @@ var CHECKS=[
  {id:"contract",title:"Verify the Soroban contract and its rescue",desc:"Current live judge contract CCFV6D3S6GKBO6UUSKM54KOTF6VCKMDWGWQCP2AC23C2JFXEHAO5ZYZD (home page card). Historical v3 proof contract: open the guardian contract on the testnet explorer, then the permissionless stranger rescue at ledger 6452102: 100 XLM collateral, 30 USDC borrowed, exact repay plus bounded bounty from the reserve, reserve 10 to 6.5625781 USDC, HF 1.1969 to 1.3501 computed on-chain from the Blend position and fresh oracle prices (max price age 1800s), graduated policy (emergency below 1.15 to 1.45), cooldown 60s, cargo test 22/22 pass, owner_repay exit while paused, overpay excess refunded to the owner (ledger 6452104), debt zero, 100 XLM returned on close (ledger 6452105), position closed/idle now. Confirm the limits too: contract-owned position only (Blend auth), caller wallet needs a Blend USDC trustline for the bounty, testnet only.",href:"https://stellar.expert/explorer/testnet/contract/CDUNDKOJLWKJRLXHYIO6SUEFHFRILSXMZLBMTQDEF54HGC2HRSYUQV2W",cta:"Verify contract"},
  {id:"sim",title:"Run the crash simulator rescue",desc:"The Dashboard opens at the recorded assisted-rescue moment (XLM $0.42 recorded, not live; HF 1.197). Run the simulated rescue and confirm it repays exactly 34.00 USDC and restores HF 1.35; then set your own reserve budget in the What-a-rescue-would-do preview and check the runway.",href:"#/dashboard",cta:"Open simulator"},
  {id:"position",title:"Check the pool and the lookup limit",desc:"On the Position page, open the Blend TestnetV2 pool contract, then read any wallet's balances live. Confirm the stated limit: the lookup reads wallet balances only, not a Blend position or health factor.",href:"#/position",cta:"Open Position"},
- {id:"keeper",title:"Check the keeper rules and limits",desc:"On the Keeper page, change the preview settings and confirm the repay maths — then read the status table: permissionless rescue with bounded bounty, no always-on hosted keeper, wallet signing not implemented.",href:"#/keeper",cta:"Open Keeper"},
+ {id:"keeper",title:"Check the keeper rules and limits",desc:"On the Keeper page, change the preview settings and confirm the repay maths — then read the status table: permissionless rescue with bounded bounty, no always-on hosted keeper, wallet connect read-only with signing not implemented.",href:"#/keeper",cta:"Open Keeper"},
  {id:"demo",title:"Watch the demo video",desc:"Actual screen recording of this website being operated: home, guided try, live RPC guardian state, proof verification, judge-ready position. No rescue executed on camera.",href:"#/video",cta:"Watch demo"},
  {id:"mobile",title:"Mobile, themes, refresh and back",desc:"At phone width (360–390px) the layout is responsive and the menu sits in the top-right corner; check for any sideways scroll on your device. Toggle light/dark — both stay readable, default follows your system. Refresh: you stay on the same page. Browser Back returns to the previous page.",href:"#/home",cta:"Check Home"}
 ];
-var checkState={}; /* id -> 'auto' (verified, locked) | 'manual' */
+var checkState={}; /* id -> 'auto' (verified, locked) | 'manual' — UI progress only, persisted in localStorage; never any secret */
+try{var _cs=JSON.parse(localStorage.getItem("liqward-checklist")||"{}");CHECKS.forEach(function(c){if(_cs[c.id]==="auto"||_cs[c.id]==="manual")checkState[c.id]=_cs[c.id];});}catch(e){}
+function saveChecks(){try{localStorage.setItem("liqward-checklist",JSON.stringify(checkState));}catch(e){}}
 function renderChecks(){
   var ae=document.activeElement,focusId=ae&&ae.getAttribute?ae.getAttribute("data-check"):null;
   $("#check-list").innerHTML=CHECKS.map(function(c){
@@ -1823,11 +1848,11 @@ function renderChecks(){
   var n=CHECKS.filter(function(c){return checkState[c.id]}).length;
   $("#check-score").textContent=n+" / "+CHECKS.length;
   $$("[data-check]").forEach(function(b){b.addEventListener("click",function(){
-    var id=b.getAttribute("data-check");if(checkState[id]==="auto"){toast("That step was verified automatically and stays ticked");return;}if(checkState[id])delete checkState[id];else checkState[id]="manual";renderChecks();
+    var id=b.getAttribute("data-check");if(checkState[id]==="auto"){toast("That step was verified automatically and stays ticked");return;}if(checkState[id])delete checkState[id];else checkState[id]="manual";saveChecks();renderChecks();
   });});
   if(focusId){var nb=$('[data-check="'+focusId+'"]');if(nb)nb.focus({preventScroll:true});}
 }
-function tick(id){if(checkState[id]!=="auto"){checkState[id]="auto";renderChecks();toast("Checklist step verified ✓");}}
+function tick(id){if(checkState[id]!=="auto"){checkState[id]="auto";saveChecks();renderChecks();toast("Checklist step verified ✓");}}
 renderChecks();
 
 /* ---------- copy helpers ---------- */
@@ -2072,10 +2097,10 @@ function renderSim(){
   var liqPrice=sim.debt/(sim.lf*sim.coll*sim.cf); /* HF=1 solved for price */
   var fallPct=(price-liqPrice)/price*100;
   $("#risk-liq").textContent="$"+liqPrice.toFixed(3);
-  $("#risk-fall").textContent=fallPct.toFixed(1)+"%";
+  $("#risk-fall").textContent=fallPct>0?fallPct.toFixed(1)+"%":"Already below";
   $("#risk-fall").style.color=fallPct<=0?"var(--red-ink)":fallPct<10?"var(--amber-ink)":"var(--mint-ink)";
   $("#risk-fall-note").textContent=fallPct<=0
-    ? "Slider price is already at or below the liquidation price."
+    ? "Slider price is already "+Math.abs(fallPct).toFixed(1)+"% below the liquidation price — it would need to rise "+((liqPrice-price)/price*100).toFixed(1)+"% to get back above it."
     : "From the slider price down to the liquidation price.";
   if(repay>0){
     var runway=Math.floor(sim.reserve/repay);
@@ -2101,16 +2126,16 @@ function renderSim(){
   var v=$("#sim-verdict"),btn=$("#sim-rescue");
   if(hf<1){
     $("#sim-status").textContent="Liquidation zone";
-    v.className="note err";v.innerHTML="<strong>Below 1.0 — liquidation territory.</strong> In a real Blend position this is where a liquidation auction can start, so a rescue here would be too late. The keeper trigger at 1.25 exists to act long before this point. Raise the price or reset to try again.";
+    v.className="note err";v.innerHTML="<strong>Below 1.0 — liquidation territory.</strong> In a real Blend position this is where a liquidation auction can start, so a rescue here would be too late. The 1.25 trigger exists so rescue can be called long before this point. Raise the price or reset to try again.";
     btn.disabled=true;btn.textContent="Too late in this simulation — raise the price or reset";
   }else if(hf<sim.trigger){
     $("#sim-status").textContent="Trigger fired";
-    v.className="note warn";v.innerHTML="<strong>HF "+hf.toFixed(3)+" is below the 1.25 trigger.</strong> The keeper fires now and repays exactly <strong>"+repay.toFixed(2)+" USDC</strong> to restore HF "+sim.target.toFixed(2)+". (At HF 1.197 this gives 34.00 USDC — the real rescue repay.)";
-    btn.disabled=false;btn.textContent="Run keeper rescue — repay "+repay.toFixed(2)+" USDC (simulated)";
+    v.className="note warn";v.innerHTML="<strong>HF "+hf.toFixed(3)+" is below the 1.25 trigger.</strong> Anyone may call rescue() now; it repays exactly <strong>"+repay.toFixed(2)+" USDC</strong> to restore HF "+sim.target.toFixed(2)+". (At HF 1.197 this gives 34.00 USDC — the real rescue repay.)";
+    btn.disabled=false;btn.textContent="Run simulated rescue — repay "+repay.toFixed(2)+" USDC (simulated)";
   }else if(hf<sim.target){
     $("#sim-status").textContent="Watching closely";
-    v.className="note";v.innerHTML="<strong>Above the 1.25 trigger, below the 1.35 target.</strong> The keeper does not fire yet — it waits. If the price slips further and HF crosses 1.25, it repays the exact amount to reach 1.35.";
-    btn.disabled=true;btn.textContent="Keeper waiting — HF is above the trigger";
+    v.className="note";v.innerHTML="<strong>Above the 1.25 trigger, below the 1.35 target.</strong> Rescue is not callable yet — the contract would reject it as healthy. If the price slips further and HF crosses 1.25, anyone may call rescue() and it repays the exact amount to reach 1.35.";
+    btn.disabled=true;btn.textContent="Rescue not callable yet — HF is above the trigger";
   }else{
     $("#sim-status").textContent=sim.rescued?"Rescued — safe":"Safe";
     v.className="note ok";v.innerHTML="<strong>HF "+hf.toFixed(3)+" — position is safe.</strong> Drag the price down to crash it and watch the trigger fire at 1.25.";
@@ -2565,9 +2590,11 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
    if(!hv||rv===null||!cfg)throw new Error("core reads failed");
    var close=Number(latest.closeTime),wallAge=Math.floor(Date.now()/1000)-close;
    var xTs=Number(hv.xlm_price_ts),uTs=Number(hv.usdc_price_ts),maxAge=Number(cfg.max_price_age_secs);
-   var future=xTs>close||uTs>close;
+   var skew=Math.max(xTs,uTs)-close; /* oracle ts ahead of ledger close */
+   var future=skew>90; /* hard future-stamp: always NOT READY */
+   var softFuture=skew>0&&skew<=90; /* minute-boundary clock skew: only READY if the rescue simulation itself succeeds below */
    var age=close-Math.min(xTs,uTs);
-   var fresh=!future&&xTs>0&&uTs>0&&age>=0&&age<=maxAge&&wallAge>=-5&&wallAge<=60;
+   var fresh=!future&&xTs>0&&uTs>0&&age<=maxAge&&wallAge>=-5&&wallAge<=60;
    var hf=Number(hv.hf_scaled),debt=big(hv.debt_underlying),trigger=Number(cfg.trigger_hf);
    var emergency=hf<Number(cfg.emergency_trigger_hf);
    var target=emergency?Number(cfg.emergency_target_hf):Number(cfg.target_hf);
@@ -2604,7 +2631,7 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
    if(debt===0n)reason="CLOSED / NO DEBT — NOT READY";
    else if(paused===null)reason="PAUSED STATE UNVERIFIED — NOT READY";
    else if(paused===true)reason="PAUSED — NOT READY";
-   else if(future)reason="FUTURE-STAMPED ORACLE PRICE — NOT READY";
+   else if(future||(softFuture&&!simOk))reason="FUTURE-STAMPED ORACLE PRICE — NOT READY";
    else if(!fresh)reason="STALE PRICE — NOT READY";
    else if(hf>=trigger)reason="HEALTHY — NOT READY";
    else if(!poolOk)reason="POOL CROSS-CHECK FAILED — NOT READY";
@@ -2615,8 +2642,8 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
    st.textContent=ready?"READY · HF "+fmt(hf,4)+" BELOW TRIGGER "+fmt(trigger,4):reason;
    st.className="pill "+(ready?"live":"warn");
    var lo=document.getElementById("live-oracle");
-   if(lo)lo.textContent="Live oracle: XLM $"+fmt(hv.xlm_price,7)+" · USDC $"+fmt(hv.usdc_price,7)+" · price timestamp "+new Date(Math.min(xTs,uTs)*1000).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})+" IST · age "+(future?"future-stamped":age+"s")+" at ledger "+latest.sequence+".";
-   note.textContent="Live read at ledger "+latest.sequence+" · oracle age "+(future?"future-stamped":age+"s")+" · reserve "+fmt(rv,7)+" USDC"
+   if(lo)lo.textContent="Live oracle: XLM $"+fmt(hv.xlm_price,7)+" · USDC $"+fmt(hv.usdc_price,7)+" · price timestamp "+new Date(Math.min(xTs,uTs)*1000).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})+" IST · age "+(future?"future-stamped":softFuture?skew+"s ahead of ledger close (clock skew)":age+"s")+" at ledger "+latest.sequence+".";
+   note.textContent="Live read at ledger "+latest.sequence+" · oracle age "+(future?"future-stamped":softFuture?skew+"s ahead of ledger close (clock skew; simulation is the deciding check)":age+"s")+" · reserve "+fmt(rv,7)+" USDC"
      +(need!==null?" · estimated repay+bounty ~"+need.toFixed(4)+" USDC":"")
      +(rollingNum!==null?" · rolling 24h cap remaining "+capRoom.toFixed(4)+" USDC (cap "+(Number(cfg.daily_cap)/1e7)+" − spent "+rollingNum.toFixed(4)+")":" · rolling 24h cap remaining unavailable")
      +" · debt "+fmt(hv.debt_underlying,7)+" USDC · "
@@ -2790,7 +2817,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)poll
    tag and the footer stamp). An open tab periodically re-reads the live
    page's stamp; if a newer build is live it offers a reload, so no one
    keeps reviewing an old copy. Fails silently offline / in sandboxes. */
-var BUILD_ID="2026-12-27.0142-ist";
+var BUILD_ID="2026-12-27.0200-ist";
 var updateDismissed=false,updateShown=false,updateInFlight=false;
 function checkForUpdate(){
   if(document.hidden||updateDismissed||updateShown||updateInFlight)return;
@@ -3047,6 +3074,55 @@ if(RM)drawFrame(performance.now());else rafId=requestAnimationFrame(loop);
       .forEach(function(box){ items(box).forEach(function(el){ ro.observe(el); }); });
   }
   packAll();
+})();
+</script>
+
+<script>
+/* Hero Canvas 2D: particle network + HF gauge (trigger 1.25 / target 1.35).
+   Decorative only; respects prefers-reduced-motion and pauses off-page. */
+(function(){
+ var cv=document.getElementById("hero-canvas");if(!cv||!cv.getContext)return;
+ var ctx=cv.getContext("2d"),RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+ var W=0,H=0,pts=[],raf=null,t0=performance.now();
+ function size(){var r=cv.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);
+   W=Math.max(280,r.width);H=230;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);
+   var n=Math.max(26,Math.min(64,Math.floor(W/11)));pts=[];
+   for(var i=0;i<n;i++)pts.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35,r:1+Math.random()*1.8});}
+ function col(name,fb){try{return getComputedStyle(document.documentElement).getPropertyValue(name).trim()||fb;}catch(e){return fb;}}
+ function draw(now){
+   var ink=col("--ink","#e8f2ff"),mint=col("--mint","#2ee6a8"),amber=col("--amber","#ffb454"),mut=col("--mut","#8aa");
+   ctx.clearRect(0,0,W,H);
+   var i,j,p,q;
+   for(i=0;i<pts.length;i++){p=pts[i];
+     if(!RM){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;}
+     for(j=i+1;j<pts.length;j++){q=pts[j];var dx=p.x-q.x,dy=p.y-q.y,d2=dx*dx+dy*dy;
+       if(d2<110*110){ctx.strokeStyle=mint;ctx.globalAlpha=.16*(1-d2/12100);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();}}
+     ctx.globalAlpha=.75;ctx.fillStyle=mint;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.283);ctx.fill();}
+   ctx.globalAlpha=1;
+   /* HF gauge: scale 0.8..1.8, needle sweeps 1.197 -> 1.35 and back */
+   var gx=28,gw=W-56,gy=H-52;
+   function x(hf){return gx+gw*(hf-0.8)/1.0;}
+   ctx.lineWidth=10;ctx.lineCap="round";
+   ctx.strokeStyle=amber;ctx.globalAlpha=.85;ctx.beginPath();ctx.moveTo(x(0.8),gy);ctx.lineTo(x(1.25),gy);ctx.stroke();
+   ctx.strokeStyle=mint;ctx.beginPath();ctx.moveTo(x(1.25),gy);ctx.lineTo(x(1.8),gy);ctx.stroke();
+   ctx.globalAlpha=1;ctx.lineWidth=2;ctx.strokeStyle=ink;
+   [1.0,1.25,1.35].forEach(function(hf){ctx.beginPath();ctx.moveTo(x(hf),gy-12);ctx.lineTo(x(hf),gy+12);ctx.stroke();});
+   ctx.fillStyle=mut;ctx.font="11px system-ui,sans-serif";ctx.textAlign="center";
+   ctx.fillText("liquidation 1.0",x(1.0),gy+30);ctx.fillText("trigger 1.25",x(1.25),gy-20);ctx.fillText("target 1.35",x(1.35),gy+30);
+   var ph=RM?1:((now-t0)%5200)/5200,sw=ph<.5?ph*2:(1-ph)*2;
+   var hf=1.197+(1.35-1.197)*sw;
+   ctx.fillStyle=ink;ctx.beginPath();ctx.arc(x(hf),gy,7,0,6.283);ctx.fill();
+   ctx.font="bold 15px system-ui,sans-serif";ctx.fillText("HF "+hf.toFixed(3),x(hf),gy-24);
+ }
+ function loop(now){draw(now);
+   var home=document.querySelector('[data-page="home"]');
+   if(!RM&&home&&home.classList.contains("on")&&!document.hidden)raf=requestAnimationFrame(loop);else raf=null;}
+ function start(){if(raf===null)raf=requestAnimationFrame(loop);}
+ size();draw(performance.now());if(!RM)start();
+ window.addEventListener("resize",function(){size();draw(performance.now());});
+ window.addEventListener("hashchange",function(){if(!RM)start();});
+ document.addEventListener("visibilitychange",function(){if(!document.hidden&&!RM)start();});
+ var tb=document.getElementById("theme-btn");if(tb)tb.addEventListener("click",function(){setTimeout(function(){draw(performance.now());},60);});
 })();
 </script>
 </body>
