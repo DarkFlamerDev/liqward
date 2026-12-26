@@ -499,14 +499,16 @@ details:not([open])>*:not(summary){display:none!important}
 
   <div class="card" style="margin-top:16px" id="judge-live">
     <div class="spread"><div><div class="kicker" style="margin-bottom:6px">Live now · judge-ready position · Stellar testnet</div>
-    <h3 style="margin:0">Run the rescue yourself — it is waiting below trigger</h3></div><span class="pill live">HF 1.1969 · TRIGGER 1.25</span></div>
+    <h3 style="margin:0">Run the rescue yourself</h3></div><span class="pill sim" id="judge-status">READING LIVE STATE…</span></div>
     <div class="grid g4" style="margin-top:16px">
-      <div><div class="stat-num">1.1969</div><div class="stat-lbl">Health factor at open (ledger 6457302), below the 1.25 trigger; target 1.35</div></div>
-      <div><div class="stat-num">100 XLM / 30 USDC</div><div class="stat-lbl">Collateral / Blend debt in the contract-owned position</div></div>
-      <div><div class="stat-num">10 USDC</div><div class="stat-lbl">Rescue reserve prefunded inside the contract — you buy nothing</div></div>
+      <div><div class="stat-num" id="judge-hf">…</div><div class="stat-lbl" id="judge-hf-lbl">Health factor, read live from the judge contract (opened at 1.1969, ledger 6457302; trigger 1.25, target 1.35)</div></div>
+      <div><div class="stat-num" id="judge-pos">…</div><div class="stat-lbl">Collateral / Blend debt, read live (opened 100 XLM / 30 USDC)</div></div>
+      <div><div class="stat-num" id="judge-reserve">…</div><div class="stat-lbl">Rescue reserve inside the contract, read live — you buy nothing</div></div>
       <div><div class="stat-num">~0.034 USDC</div><div class="stat-lbl">Caller bounty (1% of repay, cap 0.1 USDC) paid to whoever rescues</div></div>
     </div>
     <p class="mono small" style="margin-top:12px;word-break:break-all">Judge contract: CCFV6D3S6GKBO6UUSKM54KOTF6VCKMDWGWQCP2AC23C2JFXEHAO5ZYZD</p>
+    <p class="mono small" id="judge-live-note" role="status" style="margin-top:8px">Reading live judge-contract state from testnet RPC…</p>
+    <button class="btn ghost small" id="judge-refresh" type="button" style="margin-top:8px">Refresh live state</button>
     <div class="grid g3" style="margin-top:12px">
       <div><div class="step-num">1</div><h3>Testnet wallet + Friendbot</h3><p class="mut small">Use a fresh testnet-only wallet (never a mainnet seed). Claim test XLM for fees from <a href="https://friendbot.stellar.org" target="_blank" rel="noopener" style="font-weight:800">Friendbot</a> — verified working.</p></div>
       <div><div class="step-num">2</div><h3>Add the Blend USDC trustline</h3><p class="mut small">Asset <strong>USDC</strong>, issuer <span class="addr">GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56</span>. The trustline is required or the bounty transfer fails. No USDC purchase or faucet claim is needed — the reserve is prefunded. (Blend faucet claim flow: UNTESTED, and not needed here.)</p></div>
@@ -2497,6 +2499,38 @@ if(verifyAllBtn)verifyAllBtn.addEventListener("click",function(){
 /* Legacy demo audio UI removed; historical assets retained. */
 $("#theme-btn").addEventListener("click",function(){if(RM)drawFrame(performance.now());});
 if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)drawFrame(performance.now());});
+
+
+/* Judge-ready instance live read: real HF/reserve/debt, ready label only when fresh + below trigger + debt present. */
+(function(){
+ var cid="CCFV6D3S6GKBO6UUSKM54KOTF6VCKMDWGWQCP2AC23C2JFXEHAO5ZYZD";
+ var owner="GDCM2A3N4RI4LWXHE5IHUQKMFH67RTVPZNSHEEHFO22ALYJM4MIFGLFR";
+ var st=document.getElementById("judge-status"),note=document.getElementById("judge-live-note"),btn=document.getElementById("judge-refresh");
+ if(!st||!note)return;
+ function fmt(v,p){try{var b=BigInt(v),s=10n**BigInt(p),w=b/s,f=String(b%s).padStart(p,"0").replace(/0+$/,"");return w.toString()+(f?"."+f:"");}catch(e){return "Unavailable";}}
+ async function read(){
+  st.textContent="READING LIVE STATE…";st.className="pill sim";
+  try{
+   if(!await ensureSdk())throw new Error("sdk");
+   var S=window.StellarSdk,rpc=new S.rpc.Server("https://soroban-testnet.stellar.org",{allowHttp:false});
+   var src=await rpc.getAccount(owner),latest=await rpc.getLatestLedger();
+   async function call(m){var a=new S.Account(owner,src.sequenceNumber());var tx=new S.TransactionBuilder(a,{networkPassphrase:S.Networks.TESTNET,fee:"100"}).addOperation(new S.Contract(cid).call(m)).setTimeout(30).build();var r=await rpc.simulateTransaction(tx);if(!S.rpc.Api.isSimulationSuccess(r)||!r.result||!r.result.retval)throw new Error(m);return S.scValToNative(r.result.retval);}
+   var hv=await call("hf_info"),rv=await call("get_reserve"),cfg=await call("get_config"),paused=await call("is_paused");
+   var close=Number(latest.closeTime),age=close-Math.min(Number(hv.xlm_price_ts),Number(hv.usdc_price_ts));
+   var fresh=age>=0&&age<=Number(cfg.max_price_age_secs)&&(Math.floor(Date.now()/1000)-close)<=60;
+   var hf=Number(hv.hf_scaled),debt=String(hv.debt_underlying),trigger=Number(cfg.trigger_hf);
+   document.getElementById("judge-hf").textContent=debt==="0"?"No debt":fmt(hf,4);
+   document.getElementById("judge-pos").textContent=fmt(hv.collateral_underlying,7)+" XLM / "+fmt(hv.debt_underlying,7)+" USDC";
+   document.getElementById("judge-reserve").textContent=fmt(rv,7)+" USDC";
+   var ready=fresh&&debt!=="0"&&hf<trigger&&paused!==true;
+   st.textContent=ready?"READY · HF "+fmt(hf,4)+" BELOW TRIGGER "+fmt(trigger,4):(debt==="0"?"CLOSED / NO DEBT — NOT READY":paused===true?"PAUSED — NOT READY":!fresh?"STALE PRICE — NOT READY":"HEALTHY — NOT READY");
+   st.className="pill "+(ready?"live":"warn");
+   note.textContent="Live read at ledger "+latest.sequence+" · oracle age "+age+"s · reserve "+fmt(rv,7)+" USDC · debt "+fmt(hv.debt_underlying,7)+" USDC · "+(ready?"rescue(caller) should succeed now.":"do not rely on the opened-at numbers; state has changed or is unverified.");
+  }catch(e){st.textContent="LIVE STATE UNVERIFIED";st.className="pill warn";note.textContent="Live judge-contract read failed — opened-at numbers (HF 1.1969, reserve 10 USDC) are historical, not confirmed current. Retry refresh.";}
+ }
+ if(btn)btn.addEventListener("click",read);
+ read();
+})();
 
 /* Independent read-only live Guardian RPC panel. No signing or writes. */
 (function(){
