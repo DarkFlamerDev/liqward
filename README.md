@@ -25,7 +25,7 @@ The earlier assisted 34-USDC rescue and previous v2 / refund-fix contracts are *
 
 ## How to run from a clean checkout
 
-The public live link is the no-setup judging path. The following local command is **a candidate until the independent clean-checkout workflow confirms it**, and must not be represented as tested yet.
+The public live link is the no-setup judging path. The following local path was verified from a clean checkout in [GitHub Actions run 51948222598](https://github.com/DarkFlamerDev/liqward/actions/runs/51948222598) on 26 Dec 2026, using Node.js 24 and Vercel CLI 69.10.0: home HTML and MP4 header served successfully; both API validation checks passed; a live public Horizon testnet ledger (6452944) was retrieved. No faucet request, wallet signature, or deployment was made.
 
 Requirements: Git, Node.js 24, npm, Linux/macOS shell with GNU-compatible `base64 -d` (Linux recommended). Internet access is needed for npm/CDN and public Stellar testnet queries. No private keys or team credentials required for the read-only demo.
 
@@ -34,7 +34,7 @@ git clone https://github.com/DarkFlamerDev/liqward.git
 cd liqward
 for f in assets/*.b64; do base64 -d "$f" > "${f%.b64}"; done
 cat assets/liqward-demo.mp4.b64.part* | base64 -d > assets/liqward-demo.mp4
-npx --yes vercel@latest dev --local --listen 127.0.0.1:3000
+npx --yes vercel@69.10.0 dev --local --listen 127.0.0.1:3000
 ```
 
 Open http://127.0.0.1:3000. This reproduces the asset preparation in `vercel.json` and uses Vercel's [unlinked local development mode](https://vercel.com/docs/cli/dev#local) for the two public Testnet API proxy routes. A bare static file server does not supply those routes.
@@ -46,7 +46,7 @@ cd contracts/liqward-keeper-v2
 cargo test --locked
 ```
 
-Rust 2021, Soroban SDK 25.0.0 (see Cargo.toml). The team reported 22/22 current v3 unit tests. A separate independent layout audit is not a substitute for contract tests or a reproducible match of deployed WASM. Build and deployment exercises should remain on Testnet only.
+Rust 2021, Soroban SDK 25.0.0 (see Cargo.toml). Independent GitHub Actions run 51948222598 returned **22/22 passed, 0 failed** using Rust/Cargo 1.100.1 (26 Dec 2026). A separate independent layout audit is not a substitute for contract tests or a reproducible match of deployed WASM. Build and deployment exercises should remain on Testnet only.
 
 ## Architecture and limits
 
