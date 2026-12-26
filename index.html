@@ -341,6 +341,17 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
 [data-page="testlab"] .card-wallet{grid-column:span 6}
 [data-page="testlab"] .note-safety1{grid-column:span 6}
 @media (max-width:1100px){.masonry:has(.card-settings),.masonry:has(.card-sim),.masonry:has(.card-pool),[data-page="testlab"] .masonry{grid-template-columns:minmax(0,1fr)}}
+
+/* v5 packed layout: cards take only their real height, no row gaps (Keeper/Test Lab) */
+[data-page="keeper"] .masonry,[data-page="testlab"] .masonry{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-auto-flow:dense;align-items:start}
+[data-page="keeper"] .masonry.packed,[data-page="testlab"] .masonry.packed{grid-auto-rows:8px}
+[data-page="keeper"] .masonry .card,[data-page="testlab"] .masonry .card,
+[data-page="keeper"] .masonry>.note,[data-page="testlab"] .masonry .note-safety1,
+[data-page="testlab"] .masonry .note-safety2{grid-column:auto!important;min-width:0}
+[data-page="keeper"] td,[data-page="testlab"] td{overflow-wrap:anywhere}
+@media (max-width:1100px){
+  [data-page="keeper"] .masonry,[data-page="testlab"] .masonry{grid-template-columns:minmax(0,1fr)!important}
+}
 </style>
 </head>
 <body>
@@ -689,9 +700,6 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
         <a class="btn ghost small" href="#/dashboard" style="margin-top:14px">Try the crash simulator</a>
       </div>
     </div>
-  </div>
-
-  <div class="masonry" style="margin-top:4px">
     <div class="card card-contract">
       <div class="spread"><h3 style="margin:0">Current deployed Soroban guardian contract</h3><span class="pill live">TESTNET · 26 DEC 2026</span></div>
       <p class="addr" style="margin-top:12px" id="keeper-contract-id">CDUO24A6HRX6QCGNTJNXA6IP2LYRODLQKK6U565H26NEXTGV6LXM7S44</p>
@@ -977,7 +985,7 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
         <a href="https://stellar.expert/explorer/testnet/contract/CDUO24A6HRX6QCGNTJNXA6IP2LYRODLQKK6U565H26NEXTGV6LXM7S44" target="_blank" rel="noopener">Contract</a><a href="https://github.com/DarkFlamerDev/liqward" target="_blank" rel="noopener">GitHub</a><a href="#/testlab">Test Lab</a><a href="#/proof">Proof</a><a href="#/checklist">Checklist</a><a href="#/docs">Docs</a>
       </div>
     </div>
-    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 26 Dec 2026 · 13:32 IST</span></p>
+    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 26 Dec 2026 · 13:40 IST</span></p>
   </div>
 </footer>
 <div class="update-bar" id="update-bar" role="status" hidden>
@@ -2545,5 +2553,53 @@ if(RM)drawFrame(performance.now());else rafId=requestAnimationFrame(loop);
 })();
 </script>
 
+
+<script>
+/* Packed layout: measure each card's real height and span exactly that many
+   8px grid rows, so no empty row gap is left under a shorter card. */
+(function(){
+  var ROW=8,GAP=16,busy=false;
+  function items(box){
+    return Array.prototype.slice.call(box.querySelectorAll(
+      ':scope > .card, :scope > .note, :scope > .grid > .card, :scope > .grid > .note'));
+  }
+  function pack(box){
+    var els=items(box); if(!els.length) return;
+    box.classList.remove('packed');
+    els.forEach(function(el){ el.style.gridRowEnd=''; });
+    var hs=els.map(function(el){ return el.offsetHeight; });
+    els.forEach(function(el,i){
+      el.style.gridRowEnd='span '+Math.max(1,Math.ceil((hs[i]+GAP)/(ROW+GAP)));
+    });
+    box.classList.add('packed');
+  }
+  function packAll(){
+    if(busy) return; busy=true;
+    document.querySelectorAll('[data-page="keeper"] .masonry, [data-page="testlab"] .masonry')
+      .forEach(pack);
+    busy=false;
+  }
+  var t=null;
+  function soon(){ clearTimeout(t); t=setTimeout(packAll,60); }
+  window.addEventListener('resize',soon);
+  window.addEventListener('load',packAll);
+  document.addEventListener('DOMContentLoaded',packAll);
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(packAll);
+  /* Repack when card content grows/shrinks (results, balances, details). */
+  if(window.ResizeObserver){
+    var ro=new ResizeObserver(function(entries){
+      for(var i=0;i<entries.length;i++){
+        var el=entries[i].target, span=parseInt((el.style.gridRowEnd||'').replace('span ',''),10);
+        if(!span) continue;
+        var need=Math.ceil((el.offsetHeight+GAP)/(ROW+GAP));
+        if(Math.abs(need-span)>1){ soon(); return; }
+      }
+    });
+    document.querySelectorAll('[data-page="keeper"] .masonry, [data-page="testlab"] .masonry')
+      .forEach(function(box){ items(box).forEach(function(el){ ro.observe(el); }); });
+  }
+  packAll();
+})();
+</script>
 </body>
 </html>
