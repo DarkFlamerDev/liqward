@@ -728,9 +728,16 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
 <!-- ============ VIDEO ============ -->
 <section class="page" data-page="video">
   <div class="demo-intro">
-  <div class="kicker">Narrated Demo</div>
-  <h2>Listen to a rescue, start to finish.</h2>
-  <p class="lede">A narrated audio walkthrough in five scenes (about 59 seconds in total) — the problem, the trigger, the exact repay, back to safety, and the real on-chain rescue. There is no video file; each scene below is the audio with a written summary. Tap a scene to play it; scenes advance automatically, and tapping the playing scene pauses it. Note: this walkthrough describes the earlier assisted off-chain rescue. The current Soroban contract (CDUO24A6HRX6QCGNTJNXA6IP2LYRODLQKK6U565H26NEXTGV6LXM7S44, refund-fix redeploy 26 Dec 2026, cargo test 15/15 pass) holds a contract-owned position; autonomous repayment of an external borrower remains impossible under Blend authorization, and the health factor is keeper-attested with oracle recompute pending.</p>
+  <div class="kicker">Demo Video</div>
+  <h2>Watch a rescue, start to finish.</h2>
+  <p class="lede">A narrated demo video in five scenes (about 62 seconds) — the problem, the trigger, the exact repay, back to safety, and the real on-chain rescue. Note: this walkthrough describes the earlier assisted off-chain rescue. The current Soroban contract (CDUO24A6HRX6QCGNTJNXA6IP2LYRODLQKK6U565H26NEXTGV6LXM7S44, refund-fix redeploy 26 Dec 2026, cargo test 15/15 pass) holds a contract-owned position; autonomous repayment of an external borrower remains impossible under Blend authorization, and the health factor is keeper-attested with oracle recompute pending.</p>
+  </div>
+  <div class="card" style="margin-top:20px;padding:14px">
+    <video controls preload="metadata" playsinline poster="assets/demo-poster.png" style="width:100%;height:auto;display:block;border-radius:14px;background:#0f172a" aria-label="LiqWard demo video — a Blend position rescued before liquidation">
+      <source src="assets/liqward-demo.mp4" type="video/mp4">
+      Your browser cannot play this video. <a href="assets/liqward-demo.mp4">Download the demo video (MP4)</a> instead.
+    </video>
+    <p style="margin:12px 4px 2px">Five scenes: the problem (1,000 XLM collateral, 300 USDC borrowed, HF 1.197), the trigger (HF 1.25), the exact repay (34 USDC), back to safety (HF 1.350), and the real on-chain rescue on Stellar testnet. Prefer audio only? The scene-by-scene narration is below.</p>
   </div>
   <div class="card" style="margin-top:20px">
     <div class="spread">
@@ -1375,7 +1382,7 @@ var PAGES=[
  {id:"position",label:"Position",bg:6,title:"Position — LiqWard"},
  {id:"keeper",label:"Keeper",bg:8,title:"Keeper — LiqWard"},
  {id:"proof",label:"Rescue Proof",bg:1,title:"Rescue Proof — LiqWard"},
- {id:"video",label:"Demo",bg:9,title:"Narrated Demo — LiqWard"},
+ {id:"video",label:"Demo",bg:9,title:"Demo Video — LiqWard"},
  {id:"checklist",label:"Judge Checklist",bg:5,title:"Judge Checklist — LiqWard"},
  {id:"docs",label:"Docs / FAQ",bg:7,title:"Docs / FAQ — LiqWard"},
  {id:"engineering",label:"Engineering",bg:4,title:"Engineering — LiqWard"}
