@@ -12,7 +12,7 @@ else if(s.indexOf("https://friendbot.stellar.org")===0){u="/api/friendbot"+s.sli
 <!-- Single live version: bump liqward-build (and BUILD_ID in the script + footer stamp) on every deploy.
      Open tabs compare this stamp against the live page and offer a reload when a newer build is live,
      so nobody — user, judge or agent — stays stuck reviewing an old copy. -->
-<meta name="liqward-build" content="2026-12-27.0835-ist">
+<meta name="liqward-build" content="2026-12-27.0855-ist">
 <script>try{var _t=localStorage.getItem("liqward-theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -187,14 +187,14 @@ footer a{color:var(--ink);font-weight:700;display:inline-flex;align-items:center
    (390x844) — compress hero spacing/type and pair the CTAs side by side.
    Tap targets stay >=44px; desktop layout untouched. */
 @media(max-width:620px){
-  .page{padding-top:10px}
-  .hero{padding:12px 16px 16px}
-  .hero .row{margin-bottom:6px!important}
-  .hero .badge{font-size:10.5px;padding:5px 9px}
+  .page{padding-top:6px}
+  .hero{padding:10px 16px 16px}
+  .hero .row{margin-bottom:4px!important}
+  .hero .badge{font-size:10.5px;padding:4px 9px}
   .hero .badge:nth-child(2){display:none}
-  .hero h1{font-size:25px;line-height:1.08}
-  .hero .lede{font-size:13px;line-height:1.4;margin-top:7px}
-  .hero .cta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .hero h1{font-size:24px;line-height:1.05}
+  .hero .lede{font-size:12.8px;line-height:1.38;margin-top:6px}
+  .hero .cta{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}
   .hero .cta .btn{flex:none;min-height:44px;padding:6px 10px;font-size:13px;text-align:center}
   .hero .cta .btn.ghost{grid-column:1/-1;min-height:44px}
   .hero-visual canvas{height:170px}
@@ -435,7 +435,8 @@ details:not([open])>*:not(summary){display:none!important}
  [data-page="keeper"] .masonry .card>p{max-width:90ch}
  [data-page="testlab"] .masonry{grid-template-columns:repeat(3,minmax(0,1fr))!important;align-items:stretch}
  [data-page="testlab"] .masonry .card-step1,[data-page="testlab"] .masonry .card-step2,[data-page="testlab"] .masonry .card-step3{grid-column:span 1!important;align-self:stretch}
- [data-page="testlab"] .masonry .card-step4,[data-page="testlab"] .masonry .card-wallet,[data-page="testlab"] .masonry .note-safety1,[data-page="testlab"] .masonry .note-safety2{grid-column:1/-1!important}
+ [data-page="testlab"] .masonry .card-step4,[data-page="testlab"] .masonry .card-rescue,[data-page="testlab"] .masonry .card-wallet,[data-page="testlab"] .masonry .note-safety1,[data-page="testlab"] .masonry .note-safety2{grid-column:1/-1!important}
+ [data-page="testlab"] .masonry .card-rescue{order:5}
  [data-page="keeper"] table,[data-page="testlab"] table,[data-page="proof"] table{display:table;table-layout:fixed;width:100%}
  [data-page="keeper"] table th:first-child{width:38%}
  [data-page="testlab"] .card-step4 table th:first-child{width:23%}
@@ -4105,7 +4106,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)poll
    tag and the footer stamp). An open tab periodically re-reads the live
    page's stamp; if a newer build is live it offers a reload, so no one
    keeps reviewing an old copy. Fails silently offline / in sandboxes. */
-var BUILD_ID="2026-12-27.0835-ist";
+var BUILD_ID="2026-12-27.0855-ist";
 var updateDismissed=false,updateShown=false,updateInFlight=false;
 function checkForUpdate(){
   if(document.hidden||updateDismissed||updateShown||updateInFlight)return;
