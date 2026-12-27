@@ -1,0 +1,111 @@
+{
+  "network": "stellar-testnet",
+  "phase": "judge-fixture-v2-fixed-wasm-2026-12-27",
+  "owner": "GDCM2A3N4RI4LWXHE5IHUQKMFH67RTVPZNSHEEHFO22ALYJM4MIFGLFR",
+  "simCaller": "GD2GPJBQK42SASWDQZGEUGBHU4I5APONN3RQVPLEOJWP2JOX7MQZTY3A",
+  "pool": "CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF",
+  "usdcSac": "CAQCFVLOBK5GIULPNZRGATJJMIZL5BSP7X5YJVMGCPTUEPFM4AVSRCJU",
+  "xlmSac": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+  "wasmBytes": 49620,
+  "wasmSha256": "3fb50df2162c85dbfd8f8e06d2259ba5bd084f57d301971a9a5b3e5065368016",
+  "wasmUploadTx": "cefc183f7ac8b8d850aa1a0541b89dff824512128a5be307bc3184df3ec48fca",
+  "oldJudgeFixtureHistorical": "CCFV6D3S6GKBO6UUSKM54KOTF6VCKMDWGWQCP2AC23C2JFXEHAO5ZYZD",
+  "config": {
+    "triggerBps": 12500,
+    "targetBps": 13500,
+    "capStroops": "1000000000",
+    "cooldownSec": 60,
+    "emergencyTriggerBps": 11500,
+    "emergencyTargetBps": 14500,
+    "reserveFloorStroops": "0",
+    "bountyBps": 100,
+    "bountyCapStroops": "1000000",
+    "oracleMaxAgeSec": 1800,
+    "rollingCapStroops": "50000000000"
+  },
+  "position": {
+    "collateralXlm": "100",
+    "debtUsdc": "30",
+    "reserveUsdc": "10"
+  },
+  "bindings": {
+    "reserveList": [
+      "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+      "CAZAQB3D7KSLSNOSQKYD2V4JP5V2Y3B4RDJZRLBFCCIXDCTE3WHSY3UE",
+      "CAP5AMC2OHNVREO66DFIN6DHJMPOBAJ2KCDDIMFBR7WWJH5RZBFM3UEI",
+      "CAQCFVLOBK5GIULPNZRGATJJMIZL5BSP7X5YJVMGCPTUEPFM4AVSRCJU"
+    ],
+    "usdcIndex": 3,
+    "xlmIndex": 0
+  },
+  "txs": {
+    "judgeV2Create": {
+      "hash": "b729c793e6d7a5899828ad044142b6cb18e5d019b05379e5f244831b6f0284b3",
+      "ledger": 6464019,
+      "status": "SUCCESS"
+    },
+    "judgeV2SetConfig": {
+      "hash": "174a8dcb93d93bcc98b8b527eb64f613403587329b0eadf505a8493153643520",
+      "ledger": 6464020,
+      "status": "SUCCESS"
+    },
+    "judgeV2DepositReserve10": {
+      "hash": "58f8074f2820a1183032fe9e074ab45ef0cb0753db560cf670938fd5d3d04381",
+      "ledger": 6464021,
+      "status": "SUCCESS"
+    },
+    "judgeV2Open100x30": {
+      "hash": "93a5f63a234599c51c11e138088f7095a3ad1a163967790f971b97ff901a6201",
+      "ledger": 6464022,
+      "status": "SUCCESS"
+    },
+    "simCallerTrustline": {
+      "hash": "a3bcd27fb5a53dc42de322b70ac88a0a74a1df4c2eab3f50c6c02dcc5f1d768c",
+      "ledger": 6464025,
+      "status": "SUCCESS"
+    }
+  },
+  "oldJudgeHfReadOnly": {
+    "ledger": 6464018,
+    "hf": {
+      "coll_base": "378734230",
+      "collateral_underlying": "1001942408",
+      "debt_underlying": "300112841",
+      "hf_scaled": 11988,
+      "liab_base": "315908254",
+      "usdc_price": "10000000",
+      "usdc_price_ts": "1798343750",
+      "xlm_price": "4200000",
+      "xlm_price_ts": "1798343750"
+    },
+    "reserve": "100000000"
+  },
+  "contractId": "CAPONT3FALOEOOZRZJUUTBXOYGOE33BFDNXVLGOTNCZI5SLQVD2W472R",
+  "hfAtOpen": {
+    "ledger": 6464022,
+    "coll_base": "377999999",
+    "collateral_underlying": "999999998",
+    "debt_underlying": "300000001",
+    "hf_scaled": 11969,
+    "liab_base": "315789475",
+    "usdc_price": "10000000",
+    "usdc_price_ts": "1798343770",
+    "xlm_price": "4200000",
+    "xlm_price_ts": "1798343770"
+  },
+  "reserveAtOpen": "100000000",
+  "vaultUsdcAtOpen": "100000000",
+  "oracleAgeSecAtCheck": {
+    "xlm": 1,
+    "usdc": 1,
+    "checkedAtUtc": "2026-12-27T03:56:11.002Z"
+  },
+  "friendbotStatus": 200,
+  "rescueSimulation": {
+    "ok": true,
+    "ledger": 6464025,
+    "returnValue": "65625838",
+    "minResourceFee": "43398"
+  },
+  "note": "Judge fixture v2 live on fixed WASM: HF trigger 1.25 se neeche, reserve 10 USDC prefunded, rescue judge ke liye bacha hai (simulation only, submit nahi hua). Purana fixture CCFV6D3S6GKBO6UUSKM54KOTF6VCKMDWGWQCP2AC23C2JFXEHAO5ZYZD historical, untouched."
+}
