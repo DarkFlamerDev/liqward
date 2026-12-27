@@ -12,7 +12,7 @@ else if(s.indexOf("https://friendbot.stellar.org")===0){u="/api/friendbot"+s.sli
 <!-- Single live version: bump liqward-build (and BUILD_ID in the script + footer stamp) on every deploy.
      Open tabs compare this stamp against the live page and offer a reload when a newer build is live,
      so nobody — user, judge or agent — stays stuck reviewing an old copy. -->
-<meta name="liqward-build" content="2026-12-27.0930-ist">
+<meta name="liqward-build" content="2026-12-27.0958-ist">
 <script>try{var _t=localStorage.getItem("liqward-theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -409,6 +409,7 @@ table.timeline{display:table}
 .masonry .card,.masonry>.note{grid-column:1/-1!important;grid-row:auto!important}}
 .netbar{font-size:11px;line-height:1.45;padding-top:4px;padding-bottom:5px}
 #net-text{overflow-wrap:anywhere}
+@media (max-width:1100px){#net-judge{display:none}}
 @media (max-width:620px){.g4{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.stat-num{font-size:19px}.brand small{display:none}.head-in{flex-wrap:nowrap}}
 details:not([open])>*:not(summary){display:none!important}
 
@@ -481,7 +482,7 @@ details:not([open])>*:not(summary){display:none!important}
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
     </button>
   </div>
-  <div class="netbar" id="netbar" aria-live="off"><span class="dot" aria-hidden="true"></span><span id="net-text">Connecting to Horizon…</span> <button class="btn ghost small" id="net-retry" type="button" style="min-height:32px;padding:2px 10px">Retry</button> <a id="net-link" href="https://horizon-testnet.stellar.org/ledgers?order=desc&amp;limit=1" target="_blank" rel="noopener">Raw ledger</a></div>
+  <div class="netbar" id="netbar" aria-live="off"><span class="dot" aria-hidden="true"></span><span id="net-text">Connecting to Horizon…</span> <button class="btn ghost small" id="net-retry" type="button" style="min-height:32px;padding:2px 10px">Retry</button> <a id="net-link" href="https://horizon-testnet.stellar.org/ledgers?order=desc&amp;limit=1" target="_blank" rel="noopener">Raw ledger</a> <span id="net-judge" title="Judge fixture v2 on the fixed WASM (SHA-256 3fb50df2162c85dbfd8f8e06d2259ba5bd084f57d301971a9a5b3e5065368016)">· Judge <a href="https://stellar.expert/explorer/testnet/contract/CAPONT3FALOEOOZRZJUUTBXOYGOE33BFDNXVLGOTNCZI5SLQVD2W472R" target="_blank" rel="noopener">CAPONT3F…472R</a> · fixed WASM</span></div>
   <nav class="menu-panel" id="menu-panel" aria-label="Menu"></nav>
 </header>
 
@@ -1690,7 +1691,7 @@ details:not([open])>*:not(summary){display:none!important}
         <a href="https://stellar.expert/explorer/testnet/contract/CAPONT3FALOEOOZRZJUUTBXOYGOE33BFDNXVLGOTNCZI5SLQVD2W472R" target="_blank" rel="noopener">Judge contract (current)</a><a href="https://github.com/DarkFlamerDev/liqward" target="_blank" rel="noopener">GitHub</a><a href="#/testlab">Test Lab</a><a href="#/proof">Proof</a><a href="#/checklist">Checklist</a><a href="#/docs">Docs</a>
       </div>
     </div>
-    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 27 Dec 2026</span> · <span class="mono" id="footer-commit">Source DarkFlamerDev/liqward (main; build stamp identifies this deployed version)</span> · <a href="https://github.com/DarkFlamerDev/liqward/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a></p>
+    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 2026-12-27.0958-ist</span> · <span class="mono" id="footer-commit">Source DarkFlamerDev/liqward (main; build stamp identifies this deployed version)</span> · <a href="https://github.com/DarkFlamerDev/liqward/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a></p>
   </div>
 </footer>
 <div class="update-bar" id="update-bar" role="status" hidden>
@@ -3403,7 +3404,7 @@ function simCall(S,rpc,source,contract,method,args){
       var v=null;try{v=S.scValToNative(r.result.retval);}catch(e){}
       return {ok:true,value:v,ledger:r.latestLedger,error:""};
     }
-    return {ok:false,value:null,ledger:r.latestLedger,error:String(r.error||"simulation failed").replace(/\s+/g," ").trim()};
+    return {ok:false,value:null,ledger:r.latestLedger,error:String(r.error||"simulation failed").replace(/\s+/g," ").trim(),diag:atkDiag(r.events)};
   });
 }
 function errCode(err){var m=/Error\(Contract, #(\d+)\)/.exec(err||"");return m?Number(m[1]):null;}
@@ -3613,7 +3614,25 @@ function atkRenderRows(){
 atkRenderRows();
 /* A refusal is VERIFIED only with a real chain diagnostic AND a valid
    ledger. Timeout / network / no-ledger answers are UNVERIFIED, never a
-   verified refusal, and never count toward the matched total. */
+   verified refusal, and never count toward the matched total.
+   Identity matters: Error(Contract, #13) alone is ambiguous — the Blend
+   USDC SAC raises #13 for a missing trustline and LiqWard raises #13
+   DebtOutstanding. So the diagnostic events are reduced to fn_call
+   contract-hash:method pairs plus error strings, and a row verifies
+   only when the error is tied to the expected contract. No identity
+   in the diagnostic = UNVERIFIED, never a guess. */
+var ATK_HASH={judge:"1ee6cf6502dc473b31ca694986eec19c4dec251b6f5599d368b28ec970a8f56e",
+  closed:"e8d1a9c95d9498aee7c21de95085396285caeccac2c9c0642f78730b478cb148",
+  usdcSac:"2022d56e0aba64516f6e62604d296232be864ffdfb84d58613e7423cace02b28"};
+function atkDiag(events){
+  if(!events)return "";
+  var s;try{s=JSON.stringify(events);}catch(e){return "";}
+  var parts=[],m,re=/"bytes":"([0-9a-f]{64})"\},\{"symbol":"([a-z_]+)"\}/g;
+  while((m=re.exec(s))!==null)parts.push(m[1]+":"+m[2]);
+  ["trustline entry is missing for account","failing with contract error","contract call failed"]
+    .forEach(function(t){if(s.indexOf(t)>=0)parts.push(t);});
+  return parts.join(" ");
+}
 function atkClassify(a,r,controlOk){
   var ledgerOk=!!r&&Number.isInteger(r.ledger)&&r.ledger>0;
   var err=r&&r.error?String(r.error):"";
@@ -3626,11 +3645,20 @@ function atkClassify(a,r,controlOk){
   }
   if(r&&r.ok)return{verdict:"UNEXPECTED SUCCESS",verified:false,refused:false,controlOk:controlOk};
   if(!diagnostic)return{verdict:"UNVERIFIED THIS RUN",verified:false,refused:false,controlOk:controlOk};
+  var diag=String((r&&r.diag)||"");
   if(a.expect.tokenRefusal){
-    return controlOk?{verdict:"VERIFIED REFUSAL",verified:true,refused:true,controlOk:controlOk}
+    /* Only the Blend USDC SAC's own trustline refusal counts: SAC
+       transfer fn_call identity + trustline-specific diagnostic.
+       A guardian #9/#13 or a generic HostError/WasmVm is UNVERIFIED. */
+    var tokenOk=diag.indexOf(ATK_HASH.usdcSac+":transfer")>=0
+      &&/trustline entry is missing/i.test(diag);
+    return (controlOk&&tokenOk)?{verdict:"VERIFIED REFUSAL",verified:true,refused:true,controlOk:controlOk}
       :{verdict:"UNVERIFIED THIS RUN",verified:false,refused:true,controlOk:controlOk};
   }
-  if(errCode(err)===a.expect.code)
+  var wantHash=a.contract===CLOSED?ATK_HASH.closed:ATK_HASH.judge;
+  var identityOk=diag.indexOf(wantHash+":"+a.method)>=0
+    &&!/trustline entry is missing/i.test(diag);
+  if(errCode(err)===a.expect.code&&identityOk)
     return{verdict:"VERIFIED REFUSAL",verified:true,refused:true,controlOk:controlOk};
   return{verdict:"MISMATCH — UNVERIFIED",verified:false,refused:true,controlOk:controlOk};
 }
@@ -3677,7 +3705,7 @@ async function runAttackLab(){
       else if(a.expect.tokenRefusal&&cls.verified)
         out.textContent="refused: "+r.error+ledgerTxt+" · caller "+ctx.ephemeral+" (ephemeral, unfunded, no trustline). Note: this error code is the USDC token contract's, a different namespace from LiqWard's own codes — the point is the whole rescue simulation refused, no partial spend.";
       else if(a.expect.tokenRefusal)
-        out.textContent="refused: "+r.error+ledgerTxt+" — but the control rescue did not succeed this run, so the bounty leg may not have been reached; trustline refusal NOT claimed";
+        out.textContent="refused: "+r.error+ledgerTxt+" — but this diagnostic is not tied to the Blend USDC token contract's trustline refusal (or the control rescue did not succeed this run), so the bounty leg is not proven; trustline refusal NOT claimed";
       else if(cls.verified)
         out.textContent="refused: "+r.error+" — #"+code+" "+(ERR_NAMES[code]||"")+ledgerTxt;
       else
@@ -4172,7 +4200,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)poll
    tag and the footer stamp). An open tab periodically re-reads the live
    page's stamp; if a newer build is live it offers a reload, so no one
    keeps reviewing an old copy. Fails silently offline / in sandboxes. */
-var BUILD_ID="2026-12-27.0930-ist";
+var BUILD_ID="2026-12-27.0958-ist";
 var updateDismissed=false,updateShown=false,updateInFlight=false;
 function checkForUpdate(){
   if(document.hidden||updateDismissed||updateShown||updateInFlight)return;
