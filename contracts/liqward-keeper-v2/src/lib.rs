@@ -600,6 +600,20 @@ impl LiqWardKeeper {
         }
         let usdc: Address = must(&e, &DataKey::Usdc);
         let owner_before = token::Client::new(&e, &usdc).balance(&owner);
+        // Owner-exit P0 fix (Dot, 2026-12-27): snapshot the vault balance
+        // BEFORE the owner's transfer. Anyone can send this exact token
+        // straight to the vault, so the balance can sit above recorded
+        // reserve by an unsolicited surplus. That pre-existing surplus is
+        // not the owner's repay excess and must be preserved untouched:
+        // sweeping it to the owner made net_spent negative whenever the
+        // surplus exceeded the debt, reverting valid repay and overpay
+        // alike and trapping the collateral behind close_position.
+        let reserve: i128 = must(&e, &DataKey::Reserve);
+        let vault_before = token::Client::new(&e, &usdc).balance(&me);
+        // Floor the vault must still hold after this call: recorded
+        // reserve plus any pre-existing surplus (== vault_before when a
+        // surplus exists, == reserve when the vault was exactly funded).
+        let keep_floor = if vault_before > reserve { vault_before } else { reserve };
         token::Client::new(&e, &usdc).transfer(&owner, &me, &amount);
         let mut requests: Vec<BlendRequest> = vec![&e];
         requests.push_back(BlendRequest { amount, request_type: 5, address: usdc.clone() });
@@ -609,13 +623,23 @@ impl LiqWardKeeper {
         // accounting. With `to` = owner it returns straight to the owner.
         pool_submit(&e, &owner, requests, &usdc, amount);
         // Belt and braces: if the pool instead pulled only the applied
-        // amount, the unspent excess is still sitting in the vault above
-        // reserve accounting — sweep it back to the owner so no owner
-        // funds ever strand outside the reserve ledger.
-        let reserve: i128 = must(&e, &DataKey::Reserve);
+        // amount, the unspent excess is still sitting in the vault —
+        // sweep back only the INCREMENTAL excess above the pre-call
+        // floor (reserve + pre-existing surplus), so no owner funds
+        // strand outside the reserve ledger and the surplus is never
+        // touched.
         let vault_bal = token::Client::new(&e, &usdc).balance(&me);
-        if vault_bal > reserve {
-            token::Client::new(&e, &usdc).transfer(&me, &owner, &(vault_bal - reserve));
+        if vault_bal > keep_floor {
+            token::Client::new(&e, &usdc).transfer(&me, &owner, &(vault_bal - keep_floor));
+        }
+        // Invariant: this call must never leave the vault below recorded
+        // reserve when it started at or above it. (A vault already below
+        // reserve before the call is a pre-existing broken state; exit
+        // must not be trapped further, so that case is not reverted here.)
+        if vault_before >= reserve
+            && token::Client::new(&e, &usdc).balance(&me) < reserve
+        {
+            panic_with_error!(&e, Error::InvalidAmount);
         }
         let net_spent = owner_before - token::Client::new(&e, &usdc).balance(&owner);
         if net_spent < 0 || net_spent > amount {

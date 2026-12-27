@@ -606,3 +606,71 @@ fn diagnostic_wrong_reserve_index_masks_debt() {
     assert_eq!(h.debt_underlying,0);
     assert_eq!(h.hf_scaled,u32::MAX);
 }
+
+// Owner-exit P0 (Dot, 2026-12-27): an unsolicited exact-token surplus in
+// the vault larger than the debt must not block owner_repay. The old sweep
+// sent the whole balance above recorded reserve to the owner, making
+// net_spent negative and reverting valid repay AND overpay, so debt stayed
+// and close_position was blocked. Fix: snapshot before transfer, preserve
+// pre-existing surplus, sweep only the incremental excess.
+fn surplus_setup() -> (Env, Address, Address, Address, Address, Address) {
+    let (e, vault, _k, owner, usdc, xlm, _p, _o) = setup();
+    let c = LiqWardKeeperClient::new(&e, &vault);
+    c.deposit_reserve(&owner, &10_0000000); // reserve 10
+    c.open_position(&owner, &100_0000000, &30_0000000); // debt 30
+    // Unsolicited surplus: a stranger sends 40 USDC straight to the vault,
+    // outside reserve accounting. Vault balance 50, recorded reserve 10.
+    let stranger = Address::generate(&e);
+    token::StellarAssetClient::new(&e, &usdc).mint(&stranger, &40_0000000);
+    token::Client::new(&e, &usdc).transfer(&stranger, &vault, &40_0000000);
+    assert_eq!(token::Client::new(&e, &usdc).balance(&vault), 50_0000000);
+    assert_eq!(c.get_reserve(), 10_0000000);
+    (e, vault, owner, usdc, xlm, stranger)
+}
+
+#[test]
+fn owner_repay_exact_with_surplus_above_debt_then_close() {
+    let (e, vault, owner, usdc, xlm, _s) = surplus_setup();
+    let c = LiqWardKeeperClient::new(&e, &vault);
+    let tok = token::Client::new(&e, &usdc);
+    let owner_before = tok.balance(&owner);
+    // Exact repayment of the full 30 debt must succeed despite surplus 40.
+    assert_eq!(c.owner_repay(&owner, &30_0000000), 30_0000000);
+    assert_eq!(c.hf_info().debt_underlying, 0);
+    assert_eq!(owner_before - tok.balance(&owner), 30_0000000);
+    // Surplus untouched: vault still holds reserve 10 + surplus 40.
+    assert_eq!(tok.balance(&vault), 50_0000000);
+    assert_eq!(c.get_reserve(), 10_0000000);
+    // Close is unblocked and returns the full collateral.
+    let xlm_before = token::Client::new(&e, &xlm).balance(&owner);
+    c.close_position(&owner, &100_0000000);
+    assert_eq!(token::Client::new(&e, &xlm).balance(&owner) - xlm_before, 100_0000000);
+}
+
+#[test]
+fn owner_repay_overpay_with_surplus_above_debt_refunds_excess() {
+    let (e, vault, owner, usdc, _x, _s) = surplus_setup();
+    let c = LiqWardKeeperClient::new(&e, &vault);
+    let tok = token::Client::new(&e, &usdc);
+    let owner_before = tok.balance(&owner);
+    // Overpay 35 against debt 30: pool refunds 5 to owner, net spent 30.
+    assert_eq!(c.owner_repay(&owner, &35_0000000), 30_0000000);
+    assert_eq!(c.hf_info().debt_underlying, 0);
+    assert_eq!(owner_before - tok.balance(&owner), 30_0000000);
+    // Surplus untouched, reserve accounting unchanged.
+    assert_eq!(tok.balance(&vault), 50_0000000);
+    assert_eq!(c.get_reserve(), 10_0000000);
+}
+
+#[test]
+fn owner_repay_partial_with_surplus_above_debt() {
+    let (e, vault, owner, usdc, _x, _s) = surplus_setup();
+    let c = LiqWardKeeperClient::new(&e, &vault);
+    let tok = token::Client::new(&e, &usdc);
+    let owner_before = tok.balance(&owner);
+    assert_eq!(c.owner_repay(&owner, &10_0000000), 10_0000000);
+    assert_eq!(c.hf_info().debt_underlying, 20_0000000);
+    assert_eq!(owner_before - tok.balance(&owner), 10_0000000);
+    assert_eq!(tok.balance(&vault), 50_0000000);
+    assert_eq!(c.get_reserve(), 10_0000000);
+}
