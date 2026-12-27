@@ -126,4 +126,33 @@ for(const width of [360,768,1366,1440]) {const c=await safeContext(b);const p=aw
  report('MOCK newer build + copy toast do not overlap on 390px',rects.toastVisible&&rects.toastBottom<=rects.barTop,rects);
  await p.locator('#update-dismiss').click();report('MOCK update dismiss removes reserved padding',!(await p.locator('#update-bar').isVisible())&&await p.locator('body').evaluate(e=>!e.classList.contains('update-open')),'dismissed');
  }catch(e){report('MOCK update toast check',false,String(e))}finally{await c.close()}}
+  {const c=await safeContext(b),p=await c.newPage();try{
+ await p.goto(BASE+'#/dashboard',{waitUntil:'domcontentloaded'});
+ await p.locator('#sim-reset').click();await p.locator('#sim-price').fill('0.400');await p.locator('#sim-budget').fill('100');
+ const before=await p.locator('#sim-verdict').innerText();await p.locator('#sim-rescue').click();const hf=await p.locator('#sim-hf').innerText();report('emergency verdict matches actual simulator target',/1\.45/.test(before)&&Number(hf)>=1.45,{before,hf});
+ await p.locator('#sim-reset').click();await p.locator('#sim-price').fill('0.390');const need=(await p.locator('#sim-repay').innerText()).trim();await p.locator('#sim-budget').fill(need);const offered=await p.locator('#sim-rescue').isEnabled();const verdict=await p.locator('#sim-verdict').innerText();report('displayed exact simulator requirement is executable',offered,{need,offered,verdict});
+ await p.locator('#sim-budget').fill('70.1045172');const below=await p.locator('#sim-rescue').isDisabled();const short=await p.locator('#sim-verdict').innerText();await p.locator('#sim-budget').fill('70.1045173');const full=await p.locator('#sim-rescue').isEnabled();report('one-stroop gap explicitly nonzero; rounded threshold allowed',below&&/short by\s+0\.0000001\s+USDC/.test(short)&&full,{below,short,full});
+ }catch(e){report('new simulator QA harness',false,String(e))}finally{await c.close()}}
+ {const c=await safeContext(b),p=await c.newPage();let mode='good',failed='',n=0,map={};try{
+ await c.addInitScript(()=>{const real=Date.now.bind(Date);window.qaShift=0;Date.now=()=>real()+window.qaShift;});
+ await p.route('https://horizon-testnet.stellar.org/transactions/**',r=>{
+ const hash=new URL(r.request().url()).pathname.split('/').pop();if(!map[hash])return r.continue();n++;
+ if(mode==='down'||hash===failed)return r.fulfill({status:404,contentType:'application/json',body:'{"title":"QA injected unavailable"}'});
+ return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(map[hash])});
+ });
+ await p.goto(BASE+'#/proof',{waitUntil:'domcontentloaded'});
+ map=await p.locator('[data-verify-tx]').evaluateAll(xs=>Object.fromEntries(xs.map(e=>[e.dataset.verifyTx,{ledger:Number(e.dataset.expectLedger),successful:e.dataset.expectSuccess==='true',created_at:'2026-12-26T00:00:00Z',operation_count:1,source_account:'MOCK QA ACCOUNT'}])));
+ const run=async()=>{await p.locator('#verify-all').click();await p.waitForFunction(()=>/match Horizon|matched|unavailable/i.test(document.querySelector('#verify-all-status').innerText)&&!document.querySelector('#verify-all').disabled,null,{timeout:120000});return await p.locator('#verify-all-status').innerText()};
+ const first=await run(),n1=n;mode='down';const retry=await run(),n2=n;
+ report('MOCK explicit Verify all cannot falsely refresh cached verification during outage',!/58\s*\/\s*58 match Horizon/.test(retry)||/cached|not live/i.test(retry),{first,n1,retry,additionalRequests:n2-n1});
+ }catch(e){report('new cache QA harness',false,String(e))}finally{await c.close()}}
+ {const c=await safeContext(b),p=await c.newPage();let failed='',map={};try{
+ await c.addInitScript(()=>{const real=Date.now.bind(Date);window.qaShift=0;Date.now=()=>real()+window.qaShift;});
+ await p.route('https://horizon-testnet.stellar.org/transactions/**',r=>{const hash=new URL(r.request().url()).pathname.split('/').pop();if(!map[hash])return r.continue();if(hash===failed)return r.fulfill({status:404,contentType:'application/json',body:'{}'});return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(map[hash])});});
+ await p.goto(BASE+'#/proof',{waitUntil:'domcontentloaded'});
+ map=await p.locator('[data-verify-tx]').evaluateAll(xs=>Object.fromEntries(xs.map(e=>[e.dataset.verifyTx,{ledger:Number(e.dataset.expectLedger),successful:e.dataset.expectSuccess==='true',created_at:'2026-12-26T00:00:00Z',operation_count:1,source_account:'MOCK QA ACCOUNT'}])));
+ const hs=Object.keys(map);const run=async()=>{await p.locator('#verify-all').click();await p.waitForFunction(()=>/match Horizon|matched/i.test(document.querySelector('#verify-all-status').innerText)&&!document.querySelector('#verify-all').disabled,null,{timeout:120000});return await p.locator('#verify-all-status').innerText()};
+ failed=hs[1];const first=await run();await p.evaluate(()=>{window.qaShift+=301000});failed=hs[0];const second=await run();await p.goto(BASE+'#/checklist');const cl=await p.locator('[data-check=proof],[data-check=contract]').evaluateAll(xs=>xs.map(e=>({id:e.dataset.check,pressed:e.getAttribute('aria-pressed'),locked:e.getAttribute('aria-disabled')})));
+ report('MOCK two different partial verification batches cannot auto-lock proof/contract',/57\s*\/\s*58/.test(first)&&/57\s*\/\s*58/.test(second)&&cl.length===2&&cl.every(x=>x.pressed==='false'),{first,second,cl});
+ }catch(e){report('new checklist QA harness',false,String(e))}finally{await c.close()}}
   }finally{await b.close()} const summary={checks:checks.length,failed:checks.filter(x=>!x.pass)};console.log('JUDGE_SUMMARY '+JSON.stringify(summary));fs.writeFileSync('judge-readiness-audit.json',JSON.stringify({summary,checks},null,2));})().catch(e=>{console.error(e);process.exitCode=1});
