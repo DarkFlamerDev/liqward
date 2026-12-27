@@ -2471,11 +2471,24 @@ $$("[data-copy]").forEach(function(b){b.addEventListener("click",function(){
 
 /* ---------- Horizon helpers ---------- */
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-function normalizeAddr(a){return (a||"").replace(/\s+/g,"");}
+function normalizeAddr(a){return typeof a==="string"?a.replace(/\s+/g,""):"";}
 function validAddr(a){a=normalizeAddr(a);
   if(!/^G[A-Z2-7]{55}$/.test(a))return false;
-  try{if(window.StellarSdk&&window.StellarSdk.StrKey)return window.StellarSdk.StrKey.isValidEd25519PublicKey(a);}catch(e){}
-  return true;}
+  /* Stellar Ed25519 StrKey: version + 32 bytes + little-endian CRC16-XModem.
+     Validate locally even before the optional SDK loads or when it is offline. */
+  var alphabet="ABCDEFGHIJKLMNOPQRSTUVWXYZ234567",bytes=[],bits=0,acc=0;
+  for(var i=0;i<a.length;i++){
+    acc=(acc<<5)|alphabet.indexOf(a[i]);bits+=5;
+    if(bits>=8){bits-=8;bytes.push((acc>>>bits)&255);acc&=(1<<bits)-1;}
+  }
+  if(bytes.length!==35||bytes[0]!==48||bits!==0)return false;
+  var crc=0;
+  for(var j=0;j<33;j++){
+    crc^=bytes[j]<<8;
+    for(var k=0;k<8;k++)crc=((crc&0x8000)?(crc<<1)^0x1021:crc<<1)&0xffff;
+  }
+  return bytes[33]===(crc&255)&&bytes[34]===(crc>>>8);
+}
 function loadingHtml(msg){
   return '<div class="skel" role="status" aria-busy="true" aria-label="'+esc(msg)+'">'
     +'<div class="row"><span class="spin"></span><strong class="small">'+esc(msg)+'</strong></div>'
@@ -2575,8 +2588,40 @@ function findBalance(data,code,issuer){
   });
   return hit;
 }
+/* Account JSON must identify this requested account, not merely be HTTP 200.
+   Keep missing optional trustline capacity fields visible but never inferred. */
+function validAccountData(data,addr){
+  if(!data||typeof data!=="object"||Array.isArray(data)||
+     (!data.account_id&&!data.id)||(data.account_id&&data.account_id!==addr)||(data.id&&data.id!==addr)||
+     typeof data.sequence!=="string"||!/^\d+$/.test(data.sequence)||!Array.isArray(data.balances))return false;
+  var nativeCount=0,seen=new Set();
+  return data.balances.every(function(b){
+    if(!b||typeof b!=="object"||typeof b.balance!=="string"||toStroops(b.balance)===null)return false;
+    var key;
+    if(b.asset_type==="native"){nativeCount++;key="native";}
+    else if(b.asset_type==="liquidity_pool_shares"){if(typeof b.liquidity_pool_id!=="string"||!b.liquidity_pool_id)return false;key="pool:"+b.liquidity_pool_id;}
+    else if(b.asset_type==="credit_alphanum4"||b.asset_type==="credit_alphanum12"){
+      if(typeof b.asset_code!=="string"||!b.asset_code||typeof b.asset_issuer!=="string"||!b.asset_issuer)return false;
+      key=b.asset_code+":"+b.asset_issuer;
+    }else return false;
+    if(seen.has(key))return false;seen.add(key);return true;
+  })&&nativeCount===1;
+}
+function blendLineCapacity(b){
+  if(!b||b.is_authorized!==true)return null;
+  var fields=[b.balance,b.selling_liabilities,b.buying_liabilities,b.limit];
+  if(fields.some(function(v){return typeof v!=="string";}))return null;
+  var f=fields.map(toStroops);
+  if(f.some(function(v){return v===null;})||f[1]>f[0]||f[0]+f[2]>f[3])return null;
+  return {spendable:f[0]-f[1],headroom:f[3]-f[0]-f[2]};
+}
+function capacityDescription(cap){
+  return '<strong>Spendable:</strong> <span class="mono">'+stroopsToStr(cap.spendable)+'</span> Blend USDC after selling liabilities. '
+    +'<strong>Receive headroom:</strong> <span class="mono">'+stroopsToStr(cap.headroom)+'</span> after buying liabilities.'
+    +(cap.headroom===0n?' No positive bounty can land until headroom becomes available.':' The actual bounty must fit this headroom; simulation still required.');
+}
 var BAL_PAGE_SIZE=8;
-function balancesHtml(data,addr,cached,page){
+function balancesHtml(data,addr,cached,page,snapshot){
   var blend=findBalance(data,"USDC",BLEND_USDC_ISSUER);
   var circle=findBalance(data,"USDC",CIRCLE_USDC_ISSUER);
   var all=(data.balances||[]).map(function(b){
@@ -2593,19 +2638,22 @@ function balancesHtml(data,addr,cached,page){
     return "<tr><td>"+asset+"</td><td class='mono'>"+esc(b.balance)+"</td></tr>";
   });
   var slice=pageSlice(all,page||1,BAL_PAGE_SIZE);
+  var cap=blendLineCapacity(blend);
   var verdict=blend&&blend.is_authorized===false
-    ? '<div class="note err" style="margin-top:10px"><strong>Exact Blend USDC:</strong> trustline present for the Blend issuer (<span class="addr">'+BLEND_USDC_ISSUER+'</span>), balance <span class="mono">'+esc(blend.balance)+'</span> — but this trustline is <strong>not authorized</strong> by the issuer. Token identity is correct; spend/receive ability is not: this account cannot receive a rescue bounty on it and cannot use this balance to repay until the issuer authorizes the trustline.</div>'
+    ? '<div class="note err" style="margin-top:10px"><strong>Exact Blend USDC:</strong> trustline present but not authorized by the issuer. It cannot receive a rescue bounty or be used to repay.</div>'
     : blend
-    ? (parseFloat(blend.balance)===0
-      ? '<div class="note warn" style="margin-top:10px"><strong>Exact Blend USDC:</strong> trustline present, balance <span class="mono">0</span> — this account can receive Blend USDC (a rescue bounty can land), but holds none for a manual repay. Calling rescue needs no USDC; the reserve pays.</div>'
-      : '<div class="note ok" style="margin-top:10px"><strong>Exact Blend USDC:</strong> trustline present, balance <span class="mono">'+esc(blend.balance)+'</span> (issuer <span class="addr">'+BLEND_USDC_ISSUER+'</span>). This is the only USDC that can repay a Blend position — re-check it immediately before any manual repayment.</div>')
-    : '<div class="note warn" style="margin-top:10px"><strong>Exact Blend USDC:</strong> no trustline for the Blend issuer (<span class="addr">'+BLEND_USDC_ISSUER+'</span>) on this account — add it before calling rescue, or the bounty transfer fails.</div>';
+    ? (cap
+      ? '<div class="note '+(cap.spendable===0n||cap.headroom===0n?'warn':'ok')+'" style="margin-top:10px"><strong>Exact Blend USDC:</strong> gross balance <span class="mono">'+esc(blend.balance)+'</span>. '+capacityDescription(cap)+'</div>'
+      : '<div class="note warn" style="margin-top:10px"><strong>Exact Blend USDC — UNVERIFIED capacity.</strong> Authorization, balance, liabilities, or limit are missing or inconsistent. Do not assume funds are spendable or a bounty can land.</div>')
+    : '<div class="note warn" style="margin-top:10px"><strong>Exact Blend USDC:</strong> no trustline for the Blend issuer (<span class="addr">'+BLEND_USDC_ISSUER+'</span>) on this account — a positive bounty transfer cannot land until that trustline is available.</div>';
   if(circle)verdict+='<div class="note err" style="margin-top:10px"><strong>Circle test USDC is not Blend USDC.</strong> This account holds <span class="mono">'+esc(circle.balance)+'</span> Circle test USDC (issuer <span class="addr">'+CIRCLE_USDC_ISSUER+'</span>). It does not count toward a Blend repayment, whatever the amount.</div>';
-  var banner=cached
-    ? '<div class="note warn"><strong>Cached read shown instantly</strong> · sequence '+esc(data.sequence)+' · refreshing from Horizon now…</div>'
-    : '<div class="note ok"><strong>Live from Horizon</strong> · sequence '+esc(data.sequence)
-      +' · read <span class="mono">'+new Date().toLocaleTimeString()+'</span> · auto-refreshes every 15s on this page'
-      +' <button class="btn ghost small" data-refresh-bal style="margin-left:6px">Refresh now</button></div>';
+  snapshot=snapshot||{readAt:Date.now(),cached:cached};
+  var stamp=snapshot.readAt===null?"unknown":esc(new Date(snapshot.readAt).toLocaleTimeString());
+  var banner='<div class="note '+(snapshot.stale||cached?'warn':'ok')+'"><strong>'
+    +(snapshot.stale?'STALE — last confirmed Horizon read':cached?'Cached Horizon read':'Live from Horizon')
+    +'</strong> · sequence '+esc(data.sequence)+' · read <span class="mono">'+stamp+'</span>'
+    +(snapshot.stale?' · '+esc(snapshot.message||"Refresh failed; no fresh account state."):cached?' · not a fresh live read':' · auto-refreshes every 15s on this page')
+    +' <button class="btn ghost small" data-refresh-bal style="margin-left:6px">Refresh now</button></div>';
   var pager=slice.pages>1
     ? '<div class="pager"><button class="btn ghost small" data-bal-prev'+(slice.page<=1?" disabled":"")+'>← Prev</button>'
       +'<span class="mono">Page '+slice.page+' of '+slice.pages+' · '+slice.total+' trustlines</span>'
@@ -2616,59 +2664,65 @@ function balancesHtml(data,addr,cached,page){
     +pager
     +'<a class="btn ghost small" style="margin-top:12px" target="_blank" rel="noopener" href="https://stellar.expert/explorer/testnet/account/'+esc(addr)+'">View account on explorer</a>';
 }
-function bindBalances(outEl,addr,data,cached,page,onRefresh){
+function bindBalances(outEl,addr,data,cached,page,onRefresh,snapshot){
   var rb=outEl.querySelector("[data-refresh-bal]");
   if(rb&&onRefresh)rb.addEventListener("click",onRefresh);
   var prev=outEl.querySelector("[data-bal-prev]"),next=outEl.querySelector("[data-bal-next]");
-  if(prev)prev.addEventListener("click",function(){
-    outEl.innerHTML=balancesHtml(data,addr,cached,page-1);
-    bindBalances(outEl,addr,data,cached,page-1,onRefresh);});
-  if(next)next.addEventListener("click",function(){
-    outEl.innerHTML=balancesHtml(data,addr,cached,page+1);
-    bindBalances(outEl,addr,data,cached,page+1,onRefresh);});
+  function go(p){
+    outEl._balPage=pageSlice(data.balances,p,BAL_PAGE_SIZE).page;
+    outEl.innerHTML=balancesHtml(data,addr,cached,outEl._balPage,snapshot);
+    bindBalances(outEl,addr,data,cached,outEl._balPage,onRefresh,snapshot);
+  }
+  if(prev)prev.addEventListener("click",function(){go(page-1);});
+  if(next)next.addEventListener("click",function(){go(page+1);});
 }
 var balTimers={},balGen={};
 function lookupAccount(addr,outEl,onOk,btn,isAuto,force){
   addr=normalizeAddr(addr);
   var key=outEl.id||"bal";
+  if(isAuto&&outEl._balBusy)return;
   if(!isAuto){balGen[key]=(balGen[key]||0)+1;
     if(balTimers[key]){clearInterval(balTimers[key]);delete balTimers[key];}}
   var myGen=balGen[key]||0;
-  if(!validAddr(addr)){outEl.innerHTML='<div class="note err">That does not look like a valid Stellar public address (56 characters, starting with G, checksum included). Check and try again.</div>';return;}
+  if(!validAddr(addr)){outEl._balBusy=false;outEl._balSnapshot=null;outEl.innerHTML='<div class="note err">That does not look like a valid Stellar public address (56 characters, starting with G, checksum included). Check and try again.</div>';return;}
   if(btn)btn.disabled=true;
+  if(!outEl._balSnapshot||outEl._balSnapshot.addr!==addr){outEl._balPage=1;outEl._balSnapshot=null;}
+  outEl._balBusy=true;
   var url=HORIZON+"/accounts/"+encodeURIComponent(addr);
   var explorer="https://stellar.expert/explorer/testnet/account/"+addr;
-  var peek=cachePeek(url);
-  var showedCached=false;
-  if(!isAuto&&peek&&peek.val.ok&&peek.ageMs<60000){
-    /* optimistic UI: last good read instantly, fresh read behind it */
-    showedCached=true;
-    outEl.innerHTML=balancesHtml(peek.val.j,addr,true,1);
-    bindBalances(outEl,addr,peek.val.j,true,1,null);
-  }else if(!isAuto){
-    outEl.innerHTML=loadingHtml("Reading account from Horizon testnet…");
+  function render(snapshot){
+    outEl._balSnapshot=snapshot;
+    outEl._balPage=pageSlice(snapshot.data.balances,outEl._balPage||1,BAL_PAGE_SIZE).page;
+    outEl.innerHTML=balancesHtml(snapshot.data,addr,snapshot.cached,outEl._balPage,snapshot);
+    bindBalances(outEl,addr,snapshot.data,snapshot.cached,outEl._balPage,function(){
+      lookupAccount(addr,outEl,onOk,btn,false,true);},snapshot);
   }
-  return fetchJson(url,true,{ttl:8000,force:!!force||showedCached})
+  if(!isAuto){
+    var peek=cachePeek(url);
+    if(peek&&peek.val.ok&&peek.ageMs<60000&&validAccountData(peek.val.j,addr)){
+      render({addr:addr,data:peek.val.j,readAt:peek.t,cached:true});
+    }else if(outEl._balSnapshot){
+      render(Object.assign({},outEl._balSnapshot,{cached:true}));
+    }else outEl.innerHTML=loadingHtml("Reading account from Horizon testnet…");
+  }
+  /* Account schema validated before caching. Every explicit/periodic refresh is real. */
+  return fetchJson(url,true,{force:true})
     .then(function(res){
-      if((balGen[key]||0)!==myGen)return; /* stale: newer lookup owns the button */
+      if((balGen[key]||0)!==myGen)return;
       if(btn)btn.disabled=false;
-      if(res.status===400){
-        outEl.innerHTML='<div class="note err"><strong>Horizon rejected that address.</strong> It is not a well-formed Stellar public key (checksum included). Re-copy it and try again.</div>';
-        return;
-      }
-      if(res.status===404){
-        outEl.innerHTML='<div class="note warn"><strong>Account not found on testnet yet.</strong> It may not be funded — an unfunded address does not exist on-chain. Fund it in the <a href="#/testlab" style="font-weight:800">Test Lab</a> first, then check again.'+errLinksHtml(url,explorer)+'</div>';
+      outEl._balBusy=false;
+      if(res.status===400||res.status===404){
+        outEl._balSnapshot=null;
+        outEl.innerHTML=res.status===400
+          ?'<div class="note err"><strong>Horizon rejected that address.</strong> Re-copy it and try again.</div>'
+          :'<div class="note warn"><strong>Account not found on testnet yet.</strong> It may not be funded — an unfunded address does not exist on-chain. Fund it in the <a href="#/testlab" style="font-weight:800">Test Lab</a> first, then check again.'+errLinksHtml(url,explorer)+'</div>';
         return;
       }
       if(!res.ok)throw new Error("Horizon returned "+res.status);
-      var sig=addr+"|"+res.j.sequence+"|"+JSON.stringify(res.j.balances||[]);
-      if(!isAuto||outEl._sig!==sig){
-        outEl._sig=sig;
-        outEl.innerHTML=balancesHtml(res.j,addr,false,1);
-        bindBalances(outEl,addr,res.j,false,1,function(){
-          lookupAccount(addr,outEl,null,null,false,true);});
-      }
-      if(onOk&&!isAuto)onOk(res.j);
+      if(!validAccountData(res.j,addr))throw new Error("Malformed or mismatched Horizon account response — UNVERIFIED");
+      if(!res.fromCache)cacheSet(url,res,8000);
+      render({addr:addr,data:res.j,readAt:res.fromCache?(res.cachedAt||null):Date.now(),cached:!!res.fromCache});
+      if(onOk&&!isAuto&&!res.fromCache)onOk(res.j);
       if(balTimers[key])clearInterval(balTimers[key]);
       balTimers[key]=setInterval(function(){
         if(document.hidden)return;
@@ -2678,9 +2732,13 @@ function lookupAccount(addr,outEl,onOk,btn,isAuto,force){
       },15000);
     })
     .catch(function(e){
-      if((balGen[key]||0)!==myGen)return; /* stale: newer lookup owns the button */
+      if((balGen[key]||0)!==myGen)return;
       if(btn)btn.disabled=false;
-      if(isAuto)return;
+      outEl._balBusy=false;
+      if(outEl._balSnapshot){
+        render(Object.assign({},outEl._balSnapshot,{stale:true,message:"Refresh failed: "+e.message}));
+        return;
+      }
       if(e.message==="network"){
         outEl.innerHTML=netErrHtml("Horizon",url,explorer);
         bindRetry(outEl,function(){lookupAccount(addr,outEl,onOk,btn,false,true);});
@@ -2961,6 +3019,8 @@ $("#bal-btn").addEventListener("click",function(){
 $("#blend-check-btn").addEventListener("click",function(){
   var addr=normalizeAddr($("#blend-addr").value),out=$("#blend-result"),btn=this;
   var rawAmt=$("#blend-amount").value.trim();
+  /* A new manual check must not leave an earlier confirmed checklist mark active. */
+  untick("blendusdc");
   if(!validAddr(addr)){out.innerHTML='<div class="note err">Enter a valid testnet address first (56 characters, starting with G) — or generate one in step 1.</div>';return;}
   if(!/^\d+(\.\d{1,7})?$/.test(rawAmt)||!(parseFloat(rawAmt)>0)||parseFloat(rawAmt)>1e9){
     $("#blend-amount").setAttribute("aria-invalid","true");
@@ -2970,7 +3030,7 @@ $("#blend-check-btn").addEventListener("click",function(){
   btn.disabled=true;
   out.innerHTML=loadingHtml("Checking the exact Blend USDC trustline and balance on Horizon…");
   var blendUrl=HORIZON+"/accounts/"+encodeURIComponent(addr);
-  fetchJson(blendUrl,true,{ttl:8000})
+  fetchJson(blendUrl,true,{force:true})
     .then(function(res){
       btn.disabled=false;
       if(res.status===404){
@@ -2979,22 +3039,28 @@ $("#blend-check-btn").addEventListener("click",function(){
       }
       if(!res.ok)throw new Error("Horizon returned "+res.status);
       var data=res.j;
+      if(!validAccountData(data,addr))throw new Error("Malformed or mismatched Horizon account response — UNVERIFIED");
+      if(!res.fromCache)cacheSet(blendUrl,res,8000);
       var blend=findBalance(data,"USDC",BLEND_USDC_ISSUER);
       var circle=findBalance(data,"USDC",CIRCLE_USDC_ISSUER);
-      var balS=blend?toStroops(blend.balance):0n;
+      var cap=blendLineCapacity(blend);
+      var balS=cap?cap.spendable:null;
       var needS=toStroops(rawAmt);
       var html="";
       if(blend&&blend.is_authorized===false){
         html+='<div class="note err"><strong>FAIL — Blend USDC trustline is NOT AUTHORIZED by the issuer.</strong> Balance <span class="mono">'+esc(blend.balance)+'</span> Blend USDC is frozen by the issuer: it cannot be received or spent, so a rescue bounty could not land and a manual repay of <span class="mono">'+fmtNum(need,7)+'</span> is not covered. The issuer must authorize the trustline first.</div>';
       }else if(!blend){
         html+='<div class="note err"><strong>FAIL — no exact Blend USDC.</strong> This account has no trustline for Blend reserve USDC (issuer <span class="addr">'+BLEND_USDC_ISSUER+'</span>, SAC <span class="addr">'+BLEND_USDC_SAC+'</span>), so it holds no Blend USDC and a rescue bounty could not land on it — add the trustline before calling rescue. A manual repay of <span class="mono">'+fmtNum(need,7)+'</span> is also not covered.</div>';
+      }else if(!cap){
+        html+='<div class="note warn"><strong>UNVERIFIED — exact Blend USDC capacity.</strong> Authorization, liabilities, balance or limit are missing or inconsistent. Do not assume spendable or receivable funds.</div>';
       }else if(balS===0n){
-        html+='<div class="note warn"><strong>Trustline present, balance zero.</strong> This account can receive Blend USDC (so a rescue bounty can land), but it holds none — a manual repay of <span class="mono">'+fmtNum(need,7)+'</span> is not covered. Calling rescue(caller) does not need this balance; the reserve pays.</div>';
-      }else if(balS===null||needS===null||balS<needS){
-        html+='<div class="note warn"><strong>FAIL — exact token, not enough of it.</strong> Blend USDC trustline present with balance <span class="mono">'+esc(blend.balance)+'</span>, but <span class="mono">'+fmtNum(need,7)+'</span> is needed'+(balS!==null&&needS!==null?' — short by <span class="mono">'+stroopsToStr(needS-balS)+'</span>':'')+'. Do not attempt a manual repayment until the exact Blend USDC balance covers it. Calling rescue(caller) does not need this balance.</div>';
+        html+='<div class="note warn"><strong>Trustline present, '+(toStroops(blend.balance)===0n?'balance zero':'spendable balance zero')+'.</strong> Manual repay of <span class="mono">'+stroopsToStr(needS)+'</span> is not covered. Calling rescue(caller) does not need this balance; the reserve pays.</div>';
+      }else if(balS<needS){
+        html+='<div class="note warn"><strong>FAIL — exact token, not enough of it.</strong> Blend USDC trustline present with gross balance <span class="mono">'+esc(blend.balance)+'</span>, but spendable balance is short by <span class="mono">'+stroopsToStr(needS-balS)+'</span> for a repay of <span class="mono">'+stroopsToStr(needS)+'</span>. Do not attempt a manual repayment until spendable funds cover it.</div>';
       }else{
-        html+='<div class="note ok"><strong>PASS — exact Blend USDC confirmed.</strong> Balance <span class="mono">'+esc(blend.balance)+'</span> under the Blend issuer (<span class="addr">'+BLEND_USDC_ISSUER+'</span>) covers the <span class="mono">'+fmtNum(need,7)+'</span> repay, with <span class="mono">'+stroopsToStr(balS-needS)+'</span> to spare. Re-check immediately before repaying — balances move.</div>';
+        html+='<div class="note '+(res.fromCache?'warn':'ok')+'"><strong>'+(res.fromCache?'Cached capacity estimate — not a fresh PASS.':'PASS — exact Blend USDC confirmed.')+'</strong> Spendable balance <span class="mono">'+stroopsToStr(balS)+'</span> covers the <span class="mono">'+stroopsToStr(needS)+'</span> manual repay, with <span class="mono">'+stroopsToStr(balS-needS)+'</span> to spare. Re-check immediately before repaying — balances and liabilities move.</div>';
       }
+      if(cap)html+='<div class="note '+(cap.headroom===0n?'warn':'')+'" style="margin-top:10px">'+capacityDescription(cap)+'</div>';
       if(circle)html+='<div class="note err" style="margin-top:10px"><strong>Circle test USDC ignored.</strong> This account also holds <span class="mono">'+esc(circle.balance)+'</span> Circle test USDC (issuer <span class="addr">'+CIRCLE_USDC_ISSUER+'</span>). That is not the Blend reserve token and was not counted above.</div>';
       html+='<div class="note" style="margin-top:10px">'+(res.fromCache
         ?'Cached Horizon result from <span class="mono">'+esc(res.cachedAt?new Date(res.cachedAt).toLocaleTimeString():"earlier in this tab")+'</span> (in-tab cache, up to 8s old — not a fresh live read)'
@@ -3002,7 +3068,7 @@ $("#blend-check-btn").addEventListener("click",function(){
         +' for <span class="addr">'+esc(addr)+'</span>. Friendbot gives XLM only; the <a href="https://testnet.blend.capital" target="_blank" rel="noopener" style="font-weight:800">testnet.blend.capital</a> test-assets faucet is <strong>UNTESTED</strong> — this check, not the banner, is the proof of funding.</div>';
       out.innerHTML=html;
       $("#bal-addr").value=addr;
-      if(blend&&blend.is_authorized!==false&&balS!==null&&needS!==null&&balS>=needS)tick("blendusdc");
+      if(!res.fromCache&&cap&&needS!==null&&balS>=needS)tick("blendusdc");
     })
     .catch(function(e){
       btn.disabled=false;
