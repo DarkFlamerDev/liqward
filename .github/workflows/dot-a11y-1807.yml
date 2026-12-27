@@ -1,0 +1,61 @@
+name: Dot accessibility and navigation QA
+on:
+  push:
+    branches: ["dot/a11y-audit-1807"]
+permissions:
+  contents: read
+jobs:
+  a11y:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Install test dependencies
+        run: |
+          npm install --prefix /tmp/dot-a11y --no-save --ignore-scripts playwright@1.62.1 axe-core@4.10.3
+          /tmp/dot-a11y/node_modules/.bin/playwright install --with-deps chromium --only-shell
+      - name: Audit exact offline UI in browser
+        env:
+          NODE_PATH: /tmp/dot-a11y/node_modules
+        run: |
+          node <<'NODE'
+          const {chromium}=require('playwright');
+          const fs=require('node:fs'),{pathToFileURL}=require('node:url'),path=require('node:path'),crypto=require('node:crypto');
+          const html=fs.readFileSync('index.html');console.log('SOURCE '+JSON.stringify({sha1:crypto.createHash('sha1').update('blob '+html.length+'\\0').update(html).digest('hex'),stamp:html.toString().match(/name="liqward-build" content="([^"]+)"/)?.[1]}));
+          const pages=['home','judges','dashboard','testlab','position','keeper','proof','video','checklist','docs','engineering'];
+          const base=pathToFileURL(path.resolve('index.html')).href;
+          const cases=[],checks=[];
+          (async()=>{let browser=await chromium.launch({headless:true});try{
+            for(const width of [390,1366]) for(const theme of ['light','dark']){
+             const c=await browser.newContext({viewport:{width,height:900},colorScheme:theme,reducedMotion:'reduce',bypassCSP:true});
+             await c.route('**/*',r=>r.request().url().startsWith('file:')?r.continue():r.abort());
+             const p=await c.newPage();
+             for(const route of pages){
+              await p.goto(base+'#/'+route,{waitUntil:'domcontentloaded'});
+              await p.locator('[data-page="'+route+'"].on').waitFor({state:'visible'});
+              await p.waitForTimeout(200);
+              if(!await p.evaluate(()=>!!window.axe)) await p.addScriptTag({path:require.resolve('axe-core')});
+              const r=await p.evaluate(async()=>await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}}));
+              const violations=r.violations.map(v=>({id:v.id,impact:v.impact,description:v.description,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary,html:n.html.slice(0,300)}))}));
+              cases.push({width,theme,route,violations,passes:r.passes.length,incomplete:r.incomplete.map(v=>({id:v.id,nodes:v.nodes.length}))});
+              console.log('A11Y_CASE '+JSON.stringify({width,theme,route,violations:violations.map(v=>({id:v.id,impact:v.impact,count:v.nodes.length,examples:v.nodes.slice(0,2)})),passes:r.passes.length}));
+             }
+             if(width===390){
+              await p.goto(base+'#/home');const menu=p.locator('#menu-btn');await menu.focus();await p.keyboard.press('Enter');let expanded=await menu.getAttribute('aria-expanded'),open=await p.locator('#menu-panel').evaluate(x=>x.classList.contains('open'));await p.keyboard.press('Escape');checks.push({test:'mobile keyboard menu enter escape '+theme,expanded,open,closed:await menu.getAttribute('aria-expanded'),focus:await p.evaluate(()=>document.activeElement.id)});
+             }else{
+              await p.goto(base+'#/home');await p.locator('#main-nav a[data-nav=dashboard]').click({modifiers:['Control']});await p.waitForTimeout(300);checks.push({test:'ctrl click navigation current page '+theme,hash:await p.evaluate(()=>location.hash),active:await p.locator('#main-nav [aria-current=page]').getAttribute('data-nav'),tabs:c.pages().length});
+             }
+             await c.close();
+            }
+          }finally{await browser.close()}
+          console.log('A11Y_CHECKS '+JSON.stringify(checks));const by={};for(const c of cases)for(const v of c.violations){const k=v.id;by[k]??={cases:0,nodes:0,impact:v.impact};by[k].cases++;by[k].nodes+=v.nodes.length}console.log('A11Y_SUMMARY '+JSON.stringify({cases:cases.length,withViolations:cases.filter(c=>c.violations.length).length,by,checks}));fs.writeFileSync('a11y-results.json',JSON.stringify({cases,checks},null,2));
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          NODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: exact-1807-a11y-results
+          path: a11y-results.json
