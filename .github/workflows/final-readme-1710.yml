@@ -1,0 +1,43 @@
+name: Final README clean-checkout verification
+on:
+  push:
+    branches: [dot/final-readme-1710]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify source, prepare only V6 assets, launch local demo
+        shell: bash
+        run: |
+          set -euo pipefail
+          base64 -d assets/liqward-demo-v6-poster.png.b64 > assets/liqward-demo-v6-poster.png
+          bash build.sh
+          test -s public/index.html
+          test -s public/assets/liqward-demo-v6.vtt
+          test -s public/assets/liqward-demo-v6-poster.png
+          grep 'liqward-demo-v6.mp4' public/index.html >/dev/null
+          CI=1 npx --yes vercel@69.10.0 dev --local --listen 127.0.0.1:3000 > /tmp/liqward-1710-local.log 2>&1 &
+          trap 'cat /tmp/liqward-1710-local.log; kill $! 2>/dev/null || true' EXIT
+          for i in $(seq 1 90); do
+            if curl -fsS --max-time 3 http://127.0.0.1:3000/ -o /tmp/home.txt; then break; fi
+            sleep 2
+          done
+          grep '2026-12-27.1710-ist' /tmp/home.txt
+          curl -fsS http://127.0.0.1:3000/assets/liqward-demo-v6.vtt -o /tmp/v6.vtt
+          grep -m1 'WEBVTT' /tmp/v6.vtt
+          curl -fsS http://127.0.0.1:3000/assets/liqward-demo-v6-poster.png -o /tmp/v6.png
+          file /tmp/v6.png
+          curl -fsS 'http://127.0.0.1:3000/api/horizon?path=%2Fledgers&order=desc&limit=1' -o /tmp/ledger.json
+          node -e 'let d=require("/tmp/ledger.json");if(!d._embedded?.records?.[0]?.sequence)process.exit(1);console.log("LOCAL_LEDGER",d._embedded.records[0].sequence)'
+          curl -fsS -r 0-63 'https://dh5lwgogmgljygo6.public.blob.vercel-storage.com/liqward-demo-v6.mp4' -o /tmp/v6header.bin
+          node -e 'const b=require("fs").readFileSync("/tmp/v6header.bin");if(b.length!==64||b.toString("ascii",4,8)!=="ftyp")process.exit(1);console.log("LOCAL_V6_HEADER",b.length)'
+          node <<'NODE'
+          const {runs,liquiditySupply}=require('./proof/proof-runs-2026-12-27.json');
+          const txs=[...Object.values(runs).flatMap(r=>Object.values(r.txs)),...Object.values(liquiditySupply.txs)];
+          (async()=>{let good=0; for(const t of txs){const u='http://127.0.0.1:3000/api/horizon?path='+encodeURIComponent('/transactions/'+t.hash);const res=await fetch(u);const j=await res.json();if(!res.ok||j.hash!==t.hash||j.ledger!==t.ledger||j.successful!==(t.status==='SUCCESS'))throw Error('Mismatch '+t.hash+' '+res.status);good++;console.log('PROOF_MATCH',t.hash,t.ledger,t.status)}console.log('LOCAL_README_PROOF_SUMMARY',good,txs.length)})().catch(e=>{console.error(e);process.exit(1)});
+          NODE
