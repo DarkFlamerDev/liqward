@@ -1,4 +1,4 @@
-name: Independent exact 0930 closure and judge fixture QA
+name: Independent exact 0958 closure and judge fixture QA
 on:
   push:
     branches: ["dot/build-provenance"]
@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: d37ecda55cf815674afa8a396e997735f457e22c
+          ref: 88ad07878827204a2ab2676dcf075ec40010b559
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -40,7 +40,7 @@ jobs:
           await check("exact prepared body accepted by binding helper",()=>assert.equal(signedMatch(S,p,S.TransactionBuilder.fromXDR(p.toXDR(),S.Networks.TESTNET)),true));
           for(const [name,opts] of [["fee cap",{fee:"200"}],["fee lower still changes canonical body",{fee:"99"}],["sequence",{seq:"101"}],["source",{source:proof.owner}],["changed expiry",{expiry:expiry+10}],["argument",{arg:proof.owner}]])await check("signed mutation rejected "+name,()=>assert.throws(()=>signedMatch(S,p,tx(opts))));
           await check("expired prepared validity rejects",()=>{const t=tx({expiry:Math.floor(Date.now()/1000)-1});assert.throws(()=>signedMatch(S,t,t))});
-          const classify=new Function("errCode",cut("function atkClassify","var atkSeq")+";return atkClassify;")(s=>Number((/Error\(Contract, #(\d+)\)/.exec(s||"")||[])[1]));
+          const classify=new Function("errCode",cut("var ATK_HASH","var atkSeq")+";return atkClassify;")(s=>Number((/Error\(Contract, #(\d+)\)/.exec(s||"")||[])[1]));
           const tok={expect:{tokenRefusal:true}};
           for(const [name,r] of [["network timeout",{ok:false,error:"network timeout",ledger:null}],["no ledger",{ok:false,error:"Error(Contract, #13)",ledger:null}],["unrelated guardian error",{ok:false,error:"Error(Contract, #9)",ledger:6464025}],["generic host error",{ok:false,error:"HostError: Error(WasmVm, InvalidAction)",ledger:6464025}]])await check("Attack Lab unverified "+name,()=>{const x=classify(tok,r,true);assert.equal(x.verified,false);return x});
           const horizon=require("./api/horizon.js"),friendbot=require("./api/friendbot.js");const original=global.fetch;let calls=[],statuses=[200];
@@ -56,6 +56,9 @@ jobs:
           await check("mock Horizon repeated 429 not cached",async()=>{statuses=[429,429];const x=await invoke(horizon,{path:"/ledgers"});assert.equal(x.code,429);assert.equal(x.headers["cache-control"],"no-store")});
           await check("mock Friendbot corrupt address never forwarded",async()=>{const n=calls.length,x=await invoke(friendbot,{addr:bad});assert.equal(x.code,400);assert.equal(calls.length,n);assert.equal(x.headers["cache-control"],"no-store")});
           await check("mock Friendbot dedup (NO live faucet)",async()=>{statuses=[200];const n=calls.length,x=await invoke(friendbot,{addr:proof.simCaller}),y=await invoke(friendbot,{addr:proof.simCaller});assert.equal(x.code,200);assert.equal(y.code,429);assert.equal(calls.length,n+1);assert.equal(y.headers["cache-control"],"no-store")});
+          await check("mock Horizon rejected calls remain bounded",async()=>{const ip="qa-limit-isolated";for(let i=0;i<400;i++){const x=res();await horizon({method:"GET",query:{path:"/blocked"},headers:{"x-forwarded-for":ip}},x);assert.equal(x.code,i<300?400:429)}assert.equal(horizon._hits.get(ip).length,300);return 300});
+          await check("both API timers remain armed during response body",async()=>{const events=[];global.fetch=async(url,opts)=>({status:200,text:async()=>{events.push({url:String(url),active:!opts.signal.aborted});await new Promise(r=>setTimeout(r,20));assert(opts.signal.aborted);throw Error("mock abort")}});process.env.HORIZON_TIMEOUT_MS="5";process.env.FRIENDBOT_TIMEOUT_MS="5";try{const h=res();await horizon({method:"GET",query:{path:"/"},headers:{"x-forwarded-for":"qa-body-timer"}},h);assert.equal(h.code,502);const f=res();await friendbot({method:"GET",query:{addr:proof.owner},headers:{"x-forwarded-for":"qa-body-timer"}},f);assert.equal(f.code,502);assert(events.length>=2);return events}finally{global.fetch=fake;delete process.env.HORIZON_TIMEOUT_MS;delete process.env.FRIENDBOT_TIMEOUT_MS}});
+          await check("current live CSP header",async()=>{const r=await fetch("https://liqward.vercel.app/",{signal:AbortSignal.timeout(16000)});const v=r.headers.get("content-security-policy");assert.equal(r.status,200);assert(v&&v.includes("object-src 'none'"));return v});
           global.fetch=original;
           const live="https://liqward.vercel.app/api/horizon?";
           for(const [name,q,status] of [["root",{path:"/"},200],["latest ledger",{path:"/ledgers",order:"desc",limit:"1"},200],["effects",{path:"/transactions/"+proof.txs.judgeV2Open100x30.hash+"/effects",limit:"100"},200],["bad checksum",{path:"/accounts/"+bad},400],["bad order",{path:"/ledgers",order:"bad"},400],["oversized limit",{path:"/ledgers",limit:"201"},400]])await check("live read-only Horizon "+name,async()=>{const x=await http(live+new URLSearchParams(q));assert.equal(x.status,status);if(status===400)assert(/no-store/.test(x.headers.get("cache-control")||""));return {status:x.status,cache:x.headers.get("cache-control")}});
