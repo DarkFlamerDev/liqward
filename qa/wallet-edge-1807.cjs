@@ -11,7 +11,7 @@ async function walletRegress(s) {
  result('connected wallet selected over generated',pick()==='walletB',pick());
  result('caller cannot mutate while signing',pick(true)==='original',pick(true));
  const handler=cut('$("#freighter-btn").addEventListener','function connectFreighter');
- let resolver,timeout,called=false;const btn={},out={};new Function('$','ensureFreighter','connectFreighter','loadingHtml','setTimeout',handler)(id=>id==='#freighter-btn'?{addEventListener:(type,fn)=>fn.call(btn)}:out,()=>new Promise(r=>resolver=r),()=>called=true,x=>x,fn=>{timeout=fn;});if(timeout)timeout();await Promise.resolve();await Promise.resolve();const early=called;resolver(true);await Promise.resolve();await Promise.resolve();
+ let resolver,timeout,called=false;const btn={},out={};new Function('$','ensureFreighter','connectFreighter','loadingHtml','setTimeout','testSeq','walletPending',handler)(id=>id==='#freighter-btn'?{addEventListener:(type,fn)=>fn.call(btn)}:out,()=>new Promise(r=>resolver=r),()=>called=true,x=>x,fn=>{timeout=fn;},{fund:0,blend:0,wallet:0},false);if(timeout)timeout();await Promise.resolve();await Promise.resolve();const early=called;resolver(true);await Promise.resolve();await Promise.resolve();
  result('both CDN attempts allowed',!early&&called,{early,called});
  let n=0,phase,html;const el={set innerHTML(v){html=v;}};const poll=cut('async function srPoll','async function srReconcile');
  await new Function('Date','SR_POLL_MS','SR_POLL_MAX','setTimeout','srWithTimeout','srSetPhase','srEl','esc','srHashLinks',poll+'return srPoll({}, {getTransaction:()=>0}, "hash")')({now:()=>n},2000,30,(fn,ms)=>{n+=ms;fn();},async(p,ms)=>{n+=ms;throw Error('timeout');},p=>phase=p,id=>id==='sr-result'?el:null,x=>x,()=>'',);

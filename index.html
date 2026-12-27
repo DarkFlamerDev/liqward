@@ -2943,12 +2943,26 @@ if(myAddr&&!validAddr(myAddr)){myAddr="";try{sessionStorage.removeItem("liqward-
    Editing an address/amount retires the in-flight read and any old
    PASS, so a stale success can never overwrite a newer state. */
 var testSeq={fund:0,blend:0,wallet:0};
+var walletPending=false;
 function retireWalletShortcut(){
-  if(!connectedAddr)return;
-  connectedAddr="";testSeq.wallet++;
+  if(!connectedAddr&&!walletPending)return;
+  var wasPending=walletPending&&!connectedAddr;
+  connectedAddr="";walletPending=false;testSeq.wallet++;
   var fb=$("#freighter-btn"),fr=$("#freighter-result");
   if(fb){fb.disabled=false;fb.textContent="Connect Varial";}
-  if(fr)fr.innerHTML='<div class="note warn"><strong>Address changed — wallet shortcut retired.</strong> Reconnect the wallet or use the address fields directly; the old connected address is no longer used.</div>';
+  if(fr)fr.innerHTML=wasPending
+    ?'<div class="note warn"><strong>Wallet connection retired.</strong> You edited an address field while connecting, so the wallet result will not overwrite it. Reconnect the wallet if you still want its address.</div>'
+    :'<div class="note warn"><strong>Address changed — wallet shortcut retired.</strong> Reconnect the wallet or use the address fields directly; the old connected address is no longer used.</div>';
+}
+function retireFund(){
+  testSeq.fund++;untick("fund");
+  var out=$("#fund-result"),btn=$("#fund-btn");
+  if(out)out.innerHTML="";if(btn)btn.disabled=false;
+}
+function retireBlend(){
+  testSeq.blend++;untick("blendusdc");
+  var out=$("#blend-result"),btn=$("#blend-check-btn");
+  if(out)out.innerHTML="";if(btn)btn.disabled=false;
 }
 function retireBalance(outId,btnId,tickId){
   balGen[outId]=(balGen[outId]||0)+1;
@@ -2958,17 +2972,36 @@ function retireBalance(outId,btnId,tickId){
   if(btn)btn.disabled=false;
   if(tickId)untick(tickId);
 }
-[["fund-addr",function(){testSeq.fund++;untick("fund");$("#fund-result").innerHTML="";$("#fund-btn").disabled=false;}],
+/* Dot 2026-12-27 cross-field races: a programmatic address update does
+   not fire "input", so every such update goes through here. Changing a
+   field retires that field's in-flight read, timer, result and tick
+   first — a stale PASS for address A can never land on address B. */
+function setTestAddr(id,addr){
+  var el=document.getElementById(id);if(!el)return;
+  if(normalizeAddr(el.value)!==normalizeAddr(addr)){
+    if(id==="fund-addr")retireFund();
+    else if(id==="bal-addr")retireBalance("bal-result","bal-btn","balance");
+    else if(id==="blend-addr")retireBlend();
+  }
+  el.value=addr;
+}
+function setAllTestAddr(addr){
+  ["fund-addr","bal-addr","blend-addr"].forEach(function(id){setTestAddr(id,addr);});
+}
+[["fund-addr",retireFund],
  ["bal-addr",function(){retireBalance("bal-result","bal-btn","balance");}],
- ["blend-addr",function(){testSeq.blend++;untick("blendusdc");$("#blend-result").innerHTML="";$("#blend-check-btn").disabled=false;}],
- ["blend-amount",function(){testSeq.blend++;untick("blendusdc");$("#blend-result").innerHTML="";$("#blend-check-btn").disabled=false;}],
+ ["blend-addr",retireBlend],
+ ["blend-amount",retireBlend],
  ["dash-addr",function(){retireBalance("dash-result","dash-lookup",null);}],
  ["pos-addr",function(){retireBalance("pos-result","pos-lookup","position");}]
 ].forEach(function(pair){
   var el=document.getElementById(pair[0]);
   if(el)el.addEventListener("input",function(){
     pair[1]();
-    if(pair[0]!=="blend-amount"&&connectedAddr&&normalizeAddr(el.value)!==connectedAddr)retireWalletShortcut();
+    /* Explicit input wins over a pending wallet connect: editing a field
+       the wallet would overwrite retires the connect before it resolves. */
+    if(["fund-addr","bal-addr","blend-addr"].indexOf(pair[0])>=0&&walletPending)retireWalletShortcut();
+    else if(pair[0]!=="blend-amount"&&connectedAddr&&normalizeAddr(el.value)!==connectedAddr)retireWalletShortcut();
   });
 });
 var loadScriptCache={};
@@ -3013,9 +3046,9 @@ $("#gen-btn").addEventListener("click",function(){
       return;
     }
     var kp=window.StellarSdk.Keypair.random();
-    myAddr=kp.publicKey();connectedAddr="";try{sessionStorage.setItem("liqward-test-addr",myAddr);}catch(e){}
+    myAddr=kp.publicKey();retireWalletShortcut();try{sessionStorage.setItem("liqward-test-addr",myAddr);}catch(e){}
     var secret=kp.secret(),shown=false;
-    $("#fund-addr").value=myAddr;$("#bal-addr").value=myAddr;$("#blend-addr").value=myAddr;
+    setAllTestAddr(myAddr);
     $("#bal-explorer").href="https://stellar.expert/explorer/testnet/account/"+myAddr;
     out.innerHTML='<div class="note ok"><strong>Account generated in your browser.</strong> Nothing was uploaded.</div>'
       +'<label class="f">Public address (safe to share)</label><p class="addr">'+myAddr+'</p>'
@@ -3037,13 +3070,13 @@ $("#gen-btn").addEventListener("click",function(){
     toast("Testnet account generated");
   });
 });
-if(myAddr){["#fund-addr","#bal-addr","#blend-addr"].forEach(function(id){var el=$(id);if(el&&!el.value)el.value=myAddr;});
+if(myAddr){["fund-addr","bal-addr","blend-addr"].forEach(function(id){var el=document.getElementById(id);if(el&&!el.value)setTestAddr(id,myAddr);});
   var gr=$("#gen-result");if(gr)gr.innerHTML='<div class="note warn"><strong>Restored from this browser session:</strong> <span class="addr">'+esc(myAddr)+'</span><br>Only the public address was kept. The secret key was never stored — if you did not save it, generate a new account (you will be asked first).</div>';}
 function showFunded(addr,hash,out){
   out.innerHTML='<div class="note ok"><strong>Funded — confirmed on Horizon.</strong> Friendbot sent test XLM only (no USDC). Receipt tx: <span class="addr">'+esc(hash)+'</span></div>'
     +'<div class="row" style="margin-top:12px"><a class="btn ghost small" target="_blank" rel="noopener" href="https://stellar.expert/explorer/testnet/tx/'+esc(hash)+'">View funding tx</a>'
     +'<button class="btn ghost small" id="fund-check">Check balance now</button></div>';
-  $("#bal-addr").value=addr;
+  setTestAddr("bal-addr",addr);
   $("#bal-explorer").href="https://stellar.expert/explorer/testnet/account/"+addr;
   var fc=$("#fund-check");if(fc)fc.addEventListener("click",function(){$("#bal-btn").click();});
   tick("fund");
@@ -3097,7 +3130,7 @@ $("#fund-btn").addEventListener("click",function(){
             +'<span class="row" style="margin-top:10px"><button class="btn ghost small" id="fund-check2">Check balance now</button>'
             +'<a class="btn ghost small" target="_blank" rel="noopener" href="'+explorer+'">Open on explorer</a>'
             +'<a class="btn ghost small" target="_blank" rel="noopener" href="'+accountUrl+'">Raw Horizon response</a></span></div>';
-          $("#bal-addr").value=addr;
+          setTestAddr("bal-addr",addr);
           var fc=$("#fund-check2");if(fc)fc.addEventListener("click",function(){$("#bal-btn").click();});
           /* already-exists is not a Friendbot funding — no auto-tick here */
         }else if(res2.status===404){
@@ -3181,7 +3214,7 @@ $("#blend-check-btn").addEventListener("click",function(){
         :'Checked live on Horizon testnet at <span class="mono">'+new Date().toLocaleTimeString()+'</span>')
         +' for <span class="addr">'+esc(addr)+'</span>. Friendbot gives XLM only; the <a href="https://testnet.blend.capital" target="_blank" rel="noopener" style="font-weight:800">testnet.blend.capital</a> test-assets faucet is <strong>UNTESTED</strong> — this check, not the banner, is the proof of funding.</div>';
       out.innerHTML=html;
-      $("#bal-addr").value=addr;
+      setTestAddr("bal-addr",addr);
       if(!res.fromCache&&cap&&needS!==null&&balS>=needS)tick("blendusdc");
     })
     .catch(function(e){
@@ -3198,9 +3231,11 @@ $("#blend-check-btn").addEventListener("click",function(){
 });
 $("#freighter-btn").addEventListener("click",function(){
   var out=$("#freighter-result"),btn=this,seq=++testSeq.wallet;
+  walletPending=true;
   btn.disabled=true;out.innerHTML=loadingHtml("Loading the wallet connector…");
   ensureFreighter().then(function(){if(seq===testSeq.wallet)connectFreighter(out,btn,seq);}).catch(function(e){
     if(seq!==testSeq.wallet)return;
+    walletPending=false;
     btn.disabled=false;out.innerHTML='<div class="note err">Wallet connector load failed. Try again.</div>';
   });
 });
@@ -3208,7 +3243,7 @@ function connectFreighter(out,btn,seq){
   var api=window.freighterApi;
   var manual='<div class="note" style="margin-top:10px">No wallet needed: generate an account in step 1, or paste any testnet address into steps 2–4. Wallet connection reads your address; the only signature ever requested is the allowlisted rescue(caller) in step 5, testnet only.</div>';
   if(!api||!api.isConnected||!api.requestAccess||!api.getNetwork){
-    btn.disabled=false;btn.textContent="Retry wallet connection";
+    walletPending=false;btn.disabled=false;btn.textContent="Retry wallet connection";
     out.innerHTML='<div class="note warn"><strong>The wallet connector could not be loaded</strong> in this browser, so LiqWard cannot detect the Varial (formerly Freighter) extension. Install it from <a href="https://varialwallet.com/" target="_blank" rel="noopener" style="font-weight:800">varialwallet.com</a>, switch it to Testnet, then reload this page.</div>'+manual;
     return;
   }
@@ -3255,7 +3290,9 @@ function connectFreighter(out,btn,seq){
       return {res:res,passphrase:passphrase};
     });
   }).then(function(got){
-    if(!got||seq!==testSeq.wallet)return;
+    if(seq!==testSeq.wallet)return;
+    walletPending=false;
+    if(!got)return;
     btn.disabled=false;
     var addr=got.res&&got.res.address;
     if(walletErr(got.res)||!validAddr(addr||"")){
@@ -3264,11 +3301,11 @@ function connectFreighter(out,btn,seq){
     }
     out.innerHTML='<div class="note ok"><strong>Connected on Stellar Testnet (read-only).</strong> Wallet passphrase verified: <span class="mono">'+esc(got.passphrase)+'</span>. No signing was requested.</div><p class="addr" style="margin-top:10px">'+esc(addr)+'</p><div id="freighter-bal" style="margin-top:12px"></div>';
     connectedAddr=addr;
-    $("#bal-addr").value=addr;$("#fund-addr").value=addr;$("#blend-addr").value=addr;
+    setAllTestAddr(addr);
     lookupAccount(addr,$("#freighter-bal"),function(){tick("balance");});
   }).catch(function(e){
     if(seq!==testSeq.wallet)return;
-    btn.disabled=false;
+    walletPending=false;btn.disabled=false;
     out.innerHTML='<div class="note err"><strong>Wallet connection failed.</strong> '+esc(e.message||e)+'. Make sure the extension is unlocked and set to Testnet, then try again.</div>'+manual;
   });
 }
@@ -4046,7 +4083,7 @@ atkRenderRows();
    contract-hash:method pairs plus error strings, and a row verifies
    only when the error is tied to the expected contract. No identity
    in the diagnostic = UNVERIFIED, never a guess. */
-var ATK_HASH={judge:"1ee6cf6502dc473b31ca694986eec19c4dec251b6f5599d368b28ec970a8f56e",
+var ATK_HASH={judge:"fd0389f22511a5a95fb58136f44e79283cd0489f0f166781d316125a02f1315c",
   closed:"e8d1a9c95d9498aee7c21de95085396285caeccac2c9c0642f78730b478cb148",
   usdcSac:"2022d56e0aba64516f6e62604d296232be864ffdfb84d58613e7423cace02b28"};
 /* StrKey -> contract-id hash hex, for SDK versions whose diagnostic

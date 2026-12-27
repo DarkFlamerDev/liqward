@@ -1,4 +1,4 @@
-name: Dot combined candidate regression
+name: Dot combined candidate regression dc5254b9
 on:
   push:
     branches: ["dot/combined-regression-dec27"]
@@ -176,3 +176,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: bash build.sh
+
+  cross-field:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: |
+          npm install --prefix /tmp/dot-cross --no-save --ignore-scripts playwright@1.62.1
+          /tmp/dot-cross/node_modules/.bin/playwright install --with-deps chromium --only-shell
+      - name: Cross-field race and wallet stale balance regression (mock-only)
+        env:
+          NODE_PATH: /tmp/dot-cross/node_modules
+        run: node qa/cross-field-regression.cjs
