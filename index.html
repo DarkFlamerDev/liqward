@@ -12,7 +12,7 @@ else if(s.indexOf("https://friendbot.stellar.org")===0){u="/api/friendbot"+s.sli
 <!-- Single live version: bump liqward-build (and BUILD_ID in the script + footer stamp) on every deploy.
      Open tabs compare this stamp against the live page and offer a reload when a newer build is live,
      so nobody — user, judge or agent — stays stuck reviewing an old copy. -->
-<meta name="liqward-build" content="2026-12-27.1116-ist">
+<meta name="liqward-build" content="2026-12-27.1514-ist">
 <script>try{var _t=localStorage.getItem("liqward-theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -237,7 +237,10 @@ details p{padding:0 0 14px;color:var(--muted);line-height:1.62;font-size:14px}
   z-index:90;background:var(--panel2);border:1px solid rgba(46,230,168,.55);color:var(--ink);padding:11px 18px;border-radius:12px;
   font-weight:700;font-size:13px;box-shadow:var(--shadow);transition:transform .35s cubic-bezier(.2,.9,.3,1.2),opacity .25s,visibility .25s;max-width:min(92vw,520px);text-align:center;opacity:0;visibility:hidden;pointer-events:none}
 .toast.show{transform:translate(-50%,0);opacity:1;visibility:visible}
-body.update-open .toast{bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+/* toast sits above the update bar's MEASURED height (--update-bar-h set by
+   ResizeObserver in JS; fixed 96px overlapped 91.84px on 390x844 when the
+   bar wrapped to 171.84px tall — Dot run 52065283478) */
+body.update-open .toast{bottom:calc(26px + var(--update-bar-h,64px) + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 .update-bar{position:fixed;left:50%;transform:translateX(-50%);z-index:95;
   bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
   display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;
@@ -246,7 +249,7 @@ body.update-open .toast{bottom:calc(96px + max(env(safe-area-inset-bottom,0px),v
   font-size:13.5px;font-weight:700}
 .update-bar[hidden]{display:none}
 .update-bar .btn{min-height:44px}
-body.update-open{padding-bottom:calc(112px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+body.update-open{padding-bottom:calc(32px + var(--update-bar-h,64px) + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 html{scroll-padding-bottom:120px}
 .tx-detail{margin-top:8px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:2px 10px}
 .tx-detail summary{min-height:36px;padding:7px 0;font-size:12.5px}
@@ -504,6 +507,35 @@ table.timeline th:first-child,table.timeline td:first-child{min-width:128px}
   table.timeline{display:block;overflow-x:visible;box-shadow:none}
   table.timeline>tbody{display:block;width:auto}
   table.timeline td,table.timeline th{min-width:0;max-width:none}
+  /* Proof row height (Dot 1116: mobile row 328px, target <230px): compact
+     card grid — description full width, ledger + status pill share one line,
+     Verify/Explorer + collapsed receipt summary share one line. Nothing is
+     hidden: full hash stays visible, receipt detail still expands (full
+     width when open). */
+  table.timeline tr{display:grid;grid-template-columns:1fr auto;grid-template-areas:"desc desc" "ledger status" "actions actions";column-gap:8px;row-gap:2px;padding:6px 10px;margin-bottom:8px}
+  table.timeline tr:first-child{display:none}
+  table.timeline td{padding:1px 0;line-height:1.35;width:auto}
+  table.timeline td:nth-child(1){grid-area:desc}
+  table.timeline td:nth-child(1) .addr{font-size:11px;line-height:1.35}
+  table.timeline td:nth-child(2){grid-area:ledger;align-self:center}
+  table.timeline td:nth-child(3){grid-area:status;align-self:center;justify-self:end}
+  table.timeline td:nth-child(4){grid-area:actions;display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+  table.timeline .btn{margin:0;padding:8px;font-size:12.5px}
+  table.timeline .tx-result{margin-top:0!important;flex:1 1 104px;display:flex}
+  table.timeline .tx-result:empty{display:none}
+  table.timeline .tx-result:has(details[open]){flex-basis:100%}
+  table.timeline .tx-detail{margin-top:0;flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 8px}
+  table.timeline .tx-detail summary{min-height:0;padding:4px 0;font-size:11.5px;line-height:1.25}
+}
+@media (max-width:340px){
+  /* narrowest phones: same one-line actions row, slightly tighter type */
+  table.timeline td{font-size:12px;line-height:1.32}
+  table.timeline td:nth-child(1) .addr{font-size:10.5px}
+  table.timeline td:nth-child(4){gap:4px}
+  table.timeline .btn{padding:8px 6px;font-size:12px}
+  table.timeline .tx-result{flex-basis:84px}
+  table.timeline .tx-detail{padding:0 6px}
+  table.timeline .tx-detail summary{font-size:11px}
 }
 </style>
 </head>
@@ -754,7 +786,7 @@ table.timeline th:first-child,table.timeline td:first-child{min-width:128px}
     <tr>
       <td class="mono">1:40–2:00</td>
       <td>Skim the limits, then optionally start the video or the checklist.</td>
-      <td><a href="#/docs" style="font-weight:800">Docs / FAQ</a> · <a href="#/video" style="font-weight:800">Demo Video (1:59)</a> · <a href="#/checklist" style="font-weight:800">Judge Checklist</a></td>
+      <td><a href="#/docs" style="font-weight:800">Docs / FAQ</a> · <a href="#/video" style="font-weight:800">Demo Video (2:48)</a> · <a href="#/checklist" style="font-weight:800">Judge Checklist</a></td>
       <td>Testnet only; contract-owned position only; no always-on keeper; caller needs a Blend USDC trustline; exact Blend USDC issuer <span class="addr">GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56</span> (Circle test USDC does not count); Blend faucet claim flow UNTESTED and not needed. The video is a screen recording of this site — no rescue is executed on camera.</td>
       <td>Every limit you would ask about is already written down, with the same numbers as the proof page.</td>
     </tr>
@@ -826,7 +858,7 @@ table.timeline th:first-child,table.timeline td:first-child{min-width:128px}
       <td><a class="btn ghost small" href="https://github.com/DarkFlamerDev/liqward/blob/main/proof/v3-reproducible-build-2026-12-26.json" target="_blank" rel="noopener">Rebuild proof JSON</a> <a class="btn ghost small" href="https://github.com/DarkFlamerDev/liqward/actions/runs/51967546563" target="_blank" rel="noopener">WASM equality run</a></td>
     </tr>
     <tr>
-      <td><strong>Demo video is a real screen recording</strong> — 1:59 narrated how-to tour of this site being operated, small subtitles with on/off toggle. No rescue is executed on camera; the rescue proof is the transaction record above.</td>
+      <td><strong>Demo video is a real screen recording</strong> — 2:48 narrated how-to tour of this site being operated, small subtitles with on/off toggle. No rescue is executed on camera; the rescue proof is the transaction record above.</td>
       <td><span class="pill pend">NO EXPLORER RECORD — VIDEO ONLY</span> <a href="#/video" style="font-weight:800">Watch it</a></td>
       <td><a class="btn ghost small" href="https://github.com/DarkFlamerDev/liqward/tree/main/assets" target="_blank" rel="noopener">Video assets in repo</a></td>
     </tr>
@@ -976,7 +1008,7 @@ table.timeline th:first-child,table.timeline td:first-child{min-width:128px}
     <tr><th scope="col">Criterion</th><th scope="col">Evidence, and where it lives</th><th scope="col">Honest limit</th></tr>
     <tr>
       <td><strong>Working — 30</strong></td>
-      <td>Live judge position open now (<a class="btn ghost small" href="https://stellar.expert/explorer/testnet/contract/CAPONT3FALOEOOZRZJUUTBXOYGOE33BFDNXVLGOTNCZI5SLQVD2W472R" target="_blank" rel="noopener">contract</a>, opened ledger 6464022) with live RPC state on <a href="#/home" style="font-weight:800">Home</a>; two stranger-triggered rescues (ledgers 6452102, 6457295); refund + collateral-return proof; 58-tx self-verify timeline on <a href="#/proof" style="font-weight:800">Proof</a>; no-wallet simulator on <a href="#/dashboard" style="font-weight:800">Dashboard</a>; account/funding/exact-token checks in <a href="#/testlab" style="font-weight:800">Test Lab</a>; 1:59 screen-recorded <a href="#/video" style="font-weight:800">demo</a>.</td>
+      <td>Live judge position open now (<a class="btn ghost small" href="https://stellar.expert/explorer/testnet/contract/CAPONT3FALOEOOZRZJUUTBXOYGOE33BFDNXVLGOTNCZI5SLQVD2W472R" target="_blank" rel="noopener">contract</a>, opened ledger 6464022) with live RPC state on <a href="#/home" style="font-weight:800">Home</a>; two stranger-triggered rescues (ledgers 6452102, 6457295); refund + collateral-return proof; 58-tx self-verify timeline on <a href="#/proof" style="font-weight:800">Proof</a>; no-wallet simulator on <a href="#/dashboard" style="font-weight:800">Dashboard</a>; account/funding/exact-token checks in <a href="#/testlab" style="font-weight:800">Test Lab</a>; 2:48 screen-recorded <a href="#/video" style="font-weight:800">demo</a>.</td>
       <td>Testnet only. No always-on keeper, so a rescue still needs a caller; no wallet signing in the web app (Lab/RPC route); Blend faucet flow UNTESTED; first caller wins the live position.</td>
     </tr>
     <tr>
@@ -1596,14 +1628,14 @@ table.timeline th:first-child,table.timeline td:first-child{min-width:128px}
     <p class="lede" id="demo-lede">Demo video status is checked live below. If the recording file is not published yet, this page says so plainly instead of showing a stuck 0:00 player. Once the file loads, it is a narrated how-to tour with small toggleable subtitles, built from an actual full-screen recording of this website. No rescue is submitted on camera; the live rescue is saved for the judge, and the proof itself is on the <a href="#/proof">Rescue Proof</a> page, verifiable live.</p>
   </div>
   <div class="card" style="margin-top:20px;padding:14px">
-    <video id="demo-video" controls preload="metadata" playsinline poster="assets/liqward-demo-v3-poster.png" style="width:100%;height:auto;display:block;border-radius:14px;background:#0f172a" aria-label="LiqWard live screen recording — operating the website">
-      <source src="assets/liqward-demo-v3.mp4" type="video/mp4">
-      <track kind="captions" src="assets/liqward-demo-v3.vtt" srclang="en" label="English" default>
-      Your browser cannot play this video. <a href="assets/liqward-demo-v3.mp4">Download the demo recording (MP4)</a> instead.
+    <video id="demo-video" controls preload="metadata" playsinline poster="assets/liqward-demo-v4-poster.png" style="width:100%;height:auto;display:block;border-radius:14px;background:#0f172a" aria-label="LiqWard live screen recording — operating the website">
+      <source src="https://dh5lwgogmgljygo6.public.blob.vercel-storage.com/liqward-demo-v4.mp4" type="video/mp4">
+      <track kind="captions" src="assets/liqward-demo-v4.vtt" srclang="en" label="English" default>
+      Your browser cannot play this video. <a href="https://dh5lwgogmgljygo6.public.blob.vercel-storage.com/liqward-demo-v4.mp4">Download the demo recording (MP4)</a> instead.
     </video>
     <div id="demo-video-status" class="note warn" role="status" style="margin-top:10px"><strong>Checking demo video file…</strong> If it is not live yet, a pending message with a retry button will show here.</div>
     <div class="row" style="margin-top:10px"><button class="btn ghost small" id="video-playpause" type="button">Play / Pause</button> <button class="btn ghost small" id="video-restart" type="button">Restart</button> <button class="btn ghost small" id="video-fullscreen" type="button">Fullscreen</button> <button class="btn ghost small" id="video-subtitles" type="button" aria-pressed="true">Subtitles: On</button> <span class="mut small">Small English subtitles, on by default — toggle them off any time.</span></div>
-    <p style="margin:12px 4px 2px" id="demo-caption"><strong>Video file status: checking…</strong> The tour covers the live judge position, Test Lab steps 1–5, simulator, 58-transaction proof verification and Attack Lab. The rescue shown is a read-only simulation — nothing is submitted on camera; run it yourself from the home page card, or verify the receipts on the Proof page.</p>
+    <p style="margin:12px 4px 2px" id="demo-caption"><strong>Video file status: checking…</strong> The tour covers the live judge position, Test Lab steps 1–5, simulator, 58-transaction proof check (hash, ledger and success flag compared live; amounts sit on the explorer receipts) and Attack Lab. The rescue shown is a read-only simulation — nothing is submitted on camera; run it yourself from the home page card, or verify the receipts on the Proof page.</p>
   </div>
 </section>
 
@@ -1743,7 +1775,7 @@ table.timeline th:first-child,table.timeline td:first-child{min-width:128px}
         <a href="https://stellar.expert/explorer/testnet/contract/CAPONT3FALOEOOZRZJUUTBXOYGOE33BFDNXVLGOTNCZI5SLQVD2W472R" target="_blank" rel="noopener">Judge contract (current)</a><a href="https://github.com/DarkFlamerDev/liqward" target="_blank" rel="noopener">GitHub</a><a href="#/testlab">Test Lab</a><a href="#/proof">Proof</a><a href="#/checklist">Checklist</a><a href="#/docs">Docs</a>
       </div>
     </div>
-    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 2026-12-27.1116-ist</span> · <span class="mono" id="footer-commit">Source DarkFlamerDev/liqward (main; build stamp identifies this deployed version)</span> · <a href="https://github.com/DarkFlamerDev/liqward/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a></p>
+    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 2026-12-27.1514-ist</span> · <span class="mono" id="footer-commit">Source DarkFlamerDev/liqward (main; build stamp identifies this deployed version)</span> · <a href="https://github.com/DarkFlamerDev/liqward/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a></p>
   </div>
 </footer>
 <div class="update-bar" id="update-bar" role="status" hidden>
@@ -1784,7 +1816,7 @@ function percentile(arr,pct){
 var cacheStore={},cacheStats={hits:0,requests:0};
 function cacheSet(key,val,ttl){cacheStore[key]={t:Date.now(),exp:Date.now()+ttl,val:val};}
 function cachePeek(key){var e=cacheStore[key];if(!e)return null;
-  return {val:e.val,stale:Date.now()>e.exp,ageMs:Date.now()-e.t};}
+  return {val:e.val,stale:Date.now()>e.exp,ageMs:Date.now()-e.t,t:e.t};}
 function cacheGet(key){var e=cacheStore[key];
   if(!e||Date.now()>e.exp)return undefined;return e.val;}
 var breaker={fails:0,openUntil:0};
@@ -2344,6 +2376,7 @@ function renderChecks(){
   if(focusId){var nb=$('[data-check="'+focusId+'"]');if(nb)nb.focus({preventScroll:true});}
 }
 function tick(id){if(checkState[id]!=="auto"){checkState[id]="auto";saveChecks();renderChecks();toast("Checklist step verified ✓");}}
+function untick(id){if(checkState[id]==="auto"){delete checkState[id];saveChecks();renderChecks();}}
 renderChecks();
 var _cr=document.getElementById("check-reset");
 if(_cr)_cr.addEventListener("click",function(){checkState={};saveChecks();renderChecks();toast("Checklist progress reset — 0 / "+CHECKS.length);});
@@ -2390,7 +2423,8 @@ function fetchJson(url,retryHttp,opts){
     if(hit!==undefined){
       cacheStats.hits++;
       logEvent("info","http_cache_hit",{path:url.split("?")[0].replace(HORIZON,"horizon")});
-      var cached={ok:hit.ok,status:hit.status,j:hit.j,fromCache:true};
+      var peek=cachePeek(url);
+      var cached={ok:hit.ok,status:hit.status,j:hit.j,fromCache:true,cachedAt:peek?peek.t:null};
       return Promise.resolve(cached);
     }
   }
@@ -2576,7 +2610,13 @@ var sim={coll:1000,debt:300,cf:0.90,lf:0.95,trigger:1.25,target:1.35,reserve:100
 function simHF(price){return (sim.coll*price*sim.cf)/(sim.debt/sim.lf);}
 function simTarget(price){return simHF(price)<1.15?1.45:sim.target;} /* emergency band: HF<1.15 targets 1.45, like the contract */
 function simRepay(price){return Math.max(0,sim.debt-(sim.coll*price*sim.cf*sim.lf/simTarget(price)));}
-function simNeed(price){return simRepay(price)*1.001;} /* minimum repay + 0.1% buffer; caller bounty is not modelled in this simulator */
+/* Required amount in integer stroops, rounded UP: the displayed need is
+   exactly what the guard/runway/deduction use, so copying the displayed
+   number into the reserve always passes and one stroop less always fails
+   with a nonzero shortfall (CODEX bug: need 70.1045172 displayed, copied
+   value disabled, "short by 0"). */
+function simNeedStroops(price){return Math.ceil(simRepay(price)*1.001*1e7-1e-6);}
+function simNeed(price){return simNeedStroops(price)/1e7;} /* minimum repay + 0.1% buffer, stroop-rounded up; caller bounty is not modelled in this simulator */
 function simFmt(n){return n.toFixed(7).replace(/(\.\d*?)0+$/,"$1").replace(/\.$/,"");}
 function simReserveInput(){var el=$("#sim-budget"),b=parseFloat(el.value);/* step=0.0000001: >7dp (e.g. 100.00000001) is stepMismatch — reject in render AND click handler, both call this */return (el.value.trim()!==""&&el.validity.valid&&isFinite(b)&&b>=0&&b<=1000000)?b:null;}
 function renderSim(){
@@ -2607,7 +2647,7 @@ function renderSim(){
     $("#risk-runway").textContent="—";
     $("#risk-runway-note").textContent="Enter a valid reserve budget between 0 and 1,000,000 USDC — one rescue here needs "+simFmt(need)+" USDC (minimum repay + 0.1% buffer).";
   }else if(need>0){
-    var runway=Math.floor(reserve/need);
+    var runway=Math.floor(Math.round(reserve*1e7)/simNeedStroops(price));
     $("#risk-runway").textContent=runway+(runway===1?" rescue":" rescues");
     $("#risk-runway-note").textContent="Your simulated reserve budget "+simFmt(reserve)+" USDC \u00f7 repay incl. 0.1% buffer "+simFmt(need)+" USDC at this price, rounded down."
       +(runway===0?" Budget is below one full repay here.":"");
@@ -2637,11 +2677,11 @@ function renderSim(){
     if(reserve===null){
       v.className="note err";v.innerHTML="<strong>Reserve is blank or invalid.</strong> One simulated rescue here needs <strong>"+simFmt(need)+" USDC</strong> (minimum repay "+simFmt(repay)+" + 0.1% buffer). Enter a reserve budget of at least that much — nothing is spent until you do.";
       btn.disabled=true;btn.textContent="Enter a valid reserve — need "+simFmt(need)+" USDC";
-    }else if(reserve+1e-9<need){
-      v.className="note err";v.innerHTML="<strong>Reserve too low.</strong> One simulated rescue here needs <strong>"+simFmt(need)+" USDC</strong> (minimum repay "+simFmt(repay)+" + 0.1% buffer), you have <strong>"+simFmt(reserve)+" USDC</strong> — short by <strong>"+simFmt(need-reserve)+" USDC</strong>. The real contract rejects before funds move in this state; this simulation does the same, so no debt or reserve changes.";
+    }else if(Math.round(reserve*1e7)<simNeedStroops(price)){
+      v.className="note err";v.innerHTML="<strong>Reserve too low.</strong> One simulated rescue here needs <strong>"+simFmt(need)+" USDC</strong> (minimum repay "+simFmt(repay)+" + 0.1% buffer), you have <strong>"+simFmt(reserve)+" USDC</strong> — short by <strong>"+simFmt((simNeedStroops(price)-Math.round(reserve*1e7))/1e7)+" USDC</strong>. The real contract rejects before funds move in this state; this simulation does the same, so no debt or reserve changes.";
       btn.disabled=true;btn.textContent="Reserve too low — need "+simFmt(need)+", have "+simFmt(reserve)+" USDC";
     }else{
-      v.className="note warn";v.innerHTML="<strong>HF "+hf.toFixed(3)+" is below the 1.25 trigger.</strong> Anyone may call rescue() now; it repays <strong>"+simFmt(need)+" USDC</strong> (minimum repay "+simFmt(repay)+" + 0.1% buffer) to restore HF "+sim.target.toFixed(2)+", from your simulated reserve of "+simFmt(reserve)+" USDC.";
+      v.className="note warn";v.innerHTML="<strong>HF "+hf.toFixed(3)+" is below the 1.25 trigger.</strong> Anyone may call rescue() now; it repays <strong>"+simFmt(need)+" USDC</strong> (minimum repay "+simFmt(repay)+" + 0.1% buffer) to restore HF "+simTarget(price).toFixed(2)+", from your simulated reserve of "+simFmt(reserve)+" USDC.";
       btn.disabled=false;btn.textContent="Run simulated rescue — repay "+simFmt(need)+" USDC (simulated)";
     }
   }else if(hf<sim.target){
@@ -2658,7 +2698,7 @@ $("#sim-price").addEventListener("input",function(){sim.rescued=false;renderSim(
 $("#sim-rescue").addEventListener("click",function(){
   var price=parseFloat($("#sim-price").value);
   var need=simNeed(price),reserve=simReserveInput(),hf=simHF(price);
-  if(!(need>0)||hf<1||hf>=sim.trigger||reserve===null||reserve+1e-9<need){renderSim();return;}
+  if(!(need>0)||hf<1||hf>=sim.trigger||reserve===null||Math.round(reserve*1e7)<simNeedStroops(price)){renderSim();return;}
   sim.reserve=reserve;
   sim.debt=Math.round((sim.debt-need)*1e7)/1e7;
   sim.reserve=Math.round((sim.reserve-need)*1e7)/1e7;
@@ -4022,10 +4062,15 @@ function verifyTxInner(btn){
   btn.disabled=true;out.innerHTML=(btn.closest&&btn.closest("table.timeline"))?'<div class="mut small" role="status">Checking Horizon…</div>':loadingHtml("Asking Horizon about this transaction…");
   var txUrl=HORIZON+"/transactions/"+hash;
   var explorer="https://stellar.expert/explorer/testnet/tx/"+hash;
-  return fetchJson(txUrl,true,{ttl:300000})
+  /* Explicit live check always forces a fresh fetch — a cached answer must
+     never be re-labelled "Verified live" with a new time (CODEX bug: offline
+     repeat showed 58/58 live with 0 fetches). Cache is only a labelled
+     fallback with its ORIGINAL timestamp when the fresh read fails. */
+  return fetchJson(txUrl,true,{ttl:300000,force:true})
     .then(function(res){
       btn.disabled=false;
       if(res.status===404){
+        delete verifiedRescues[hash];untick("proof");untick("contract");
         var html404='<div class="note err"><strong>Transaction not found on Horizon testnet.</strong> That contradicts this page\'s record — treat the claim as unverified.'+errLinksHtml(txUrl,explorer)+'</div>';
         setVerifyHtml(btn,out,html404);propagateVerify(hash,html404);return false;
       }
@@ -4033,6 +4078,7 @@ function verifyTxInner(btn){
       var tx=res.j;
       var matches=(!expectLedger||tx.ledger===expectLedger)&&tx.successful===expectSuccess;
       if(!matches){
+        delete verifiedRescues[hash];untick("proof");untick("contract");
         var htmlMis='<div class="note err"><strong>Horizon record does not match this page.</strong> Horizon says successful: <span class="mono">'+esc(tx.successful)+'</span>, ledger: <span class="mono">'+esc(tx.ledger)+'</span>'
           +(expectLedger?' — this page claims successful: <span class="mono">'+expectSuccess+'</span>, ledger: <span class="mono">'+expectLedger+'</span>':"")
           +'. Trust Horizon, not this page.'+errLinksHtml(txUrl,explorer)+'</div>';
@@ -4044,19 +4090,24 @@ function verifyTxInner(btn){
         +'Source account: <span class="addr">'+esc(tx.source_account)+'</span>'
         +errLinksHtml(txUrl,explorer)+'</div>';
       setVerifyHtml(btn,out,htmlOk);propagateVerify(hash,htmlOk);
+      /* No checklist tick here: cumulative successes from earlier checks must
+         not tick proof/contract when a later hash fails. Tick happens only
+         when one current Verify-all batch matches every transaction. */
       verifiedRescues[hash]=true;
-      var uniqueHashes={};
-      $$("[data-verify-tx]").forEach(function(b){uniqueHashes[b.getAttribute("data-verify-tx")]=true;});
-      var totalUnique=Object.keys(uniqueHashes).length;
-      var matchedUnique=Object.keys(uniqueHashes).filter(function(h){return verifiedRescues[h];}).length;
-      if(totalUnique>0&&matchedUnique===totalUnique){tick("proof");tick("contract");}
       return true;
     })
     .catch(function(e){
       btn.disabled=false;
+      delete verifiedRescues[hash];untick("proof");untick("contract");
       if(e.message==="network"){
-        setVerifyHtml(btn,out,netErrHtml("Horizon",txUrl,explorer));
-        bindRetry(out,function(){verifyTx(btn);});
+        var peek=cachePeek(txUrl);
+        if(peek&&peek.val&&peek.val.ok&&peek.val.j){
+          var chtml='<div class="note warn"><strong>Cached result — live re-check failed.</strong> This copy was read from Horizon at <span class="mono">'+esc(new Date(peek.t).toLocaleTimeString())+'</span> and is <strong>not</strong> a fresh verification. Cached record: successful <span class="mono">'+esc(peek.val.j.successful)+'</span> · ledger <span class="mono">'+esc(peek.val.j.ledger)+'</span>. Reconnect and verify again for a live verdict.'+errLinksHtml(txUrl,explorer)+'</div>';
+          setVerifyHtml(btn,out,chtml);propagateVerify(hash,chtml);
+        }else{
+          setVerifyHtml(btn,out,netErrHtml("Horizon",txUrl,explorer));
+          bindRetry(out,function(){verifyTx(btn);});
+        }
       }else{
         setVerifyHtml(btn,out,'<div class="note err"><strong>Verification failed.</strong> '+esc(e.message)+'. No verdict without a live read — check outside this page:'+errLinksHtml(txUrl,explorer)+'</div>');
       }
@@ -4081,6 +4132,7 @@ if(verifyAllBtn)verifyAllBtn.addEventListener("click",function(){
     if(!seen[hash]){seen[hash]=true;btns.push(b);}
   });
   var status=$("#verify-all-status"),done=0,passed=0;
+  verifiedRescues={}; /* current batch only — earlier successes never carry over */
   verifyAllBtn.disabled=true;
   status.textContent="Checking 0 / "+btns.length+" on Horizon…";
   logEvent("info","verify_all_start",{count:btns.length,concurrency:3});
@@ -4092,6 +4144,8 @@ if(verifyAllBtn)verifyAllBtn.addEventListener("click",function(){
     });
   },3).then(function(){
     verifyAllBtn.disabled=false;
+    if(passed===btns.length&&btns.length>0){tick("proof");tick("contract");}
+    else{untick("proof");untick("contract");}
     status.textContent=passed+" / "+btns.length+" match Horizon · checked "+new Date().toLocaleTimeString();
     logEvent("info","verify_all_done",{passed:passed,total:btns.length});
     toast(passed===btns.length?"All "+btns.length+" transactions match Horizon":passed+" / "+btns.length+" matched — see the timeline");
@@ -4257,7 +4311,7 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
    if(dstat){dstat.hidden=false;dstat.innerHTML="<strong>Demo video pending.</strong> "+msg+' <button class="btn ghost small" id="demo-retry" type="button">Retry loading video</button>';
     var rb=document.getElementById("demo-retry");
     if(rb)rb.addEventListener("click",function(){if(dstat)dstat.innerHTML="<strong>Checking demo video file…</strong>";dv.load();demoArm();});}
-   if(dcap)dcap.innerHTML="<strong>Video file status: pending — not loaded yet.</strong> The tour will cover the live judge position, Test Lab steps 1–5, simulator, 58-transaction proof verification and Attack Lab once the recording file is live. Until then, verify the receipts on the Proof page.";
+   if(dcap)dcap.innerHTML="<strong>Video file status: pending — not loaded yet.</strong> The tour will cover the live judge position, Test Lab steps 1–5, simulator, 58-transaction proof check (hash, ledger and success flag compared live; amounts sit on the explorer receipts) and Attack Lab once the recording file is live. Until then, verify the receipts on the Proof page.";
   }
   function demoReady(){
    if(demoTimer)clearTimeout(demoTimer);
@@ -4265,7 +4319,7 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
    if(dstat)dstat.hidden=true;
    var dur=isFinite(dv.duration)&&dv.duration>0?Math.floor(dv.duration/60)+":"+String(Math.floor(dv.duration%60)).padStart(2,"0"):"";
    if(dlede)dlede.textContent="A "+(dur?dur+" ":"")+"narrated how-to tour with small toggleable subtitles, built from an actual full-screen recording of this website — step by step: Friendbot funding, the exact Blend USDC trustline, read-only rescue preflight, the simulator, proof verification, and Attack Lab. No rescue is submitted on camera; the live rescue is saved for the judge, and the proof itself is on the Rescue Proof page, verifiable live.";
-   if(dcap)dcap.innerHTML="<strong>Narrated how-to tour from an actual screen recording of this site"+(dur?" ("+dur+", small subtitles with an on/off button)":"")+".</strong> Live judge position, Test Lab steps 1–5, simulator, 58-transaction proof verification and Attack Lab. The rescue shown is a read-only simulation — nothing is submitted on camera; run it yourself from the home page card, or verify the receipts on the Proof page.";
+   if(dcap)dcap.innerHTML="<strong>Narrated how-to tour from an actual screen recording of this site"+(dur?" ("+dur+", small subtitles with an on/off button)":"")+".</strong> Live judge position, Test Lab steps 1–5, simulator, 58-transaction proof check (hash, ledger and success flag compared live; amounts sit on the explorer receipts) and Attack Lab. The rescue shown is a read-only simulation — nothing is submitted on camera; run it yourself from the home page card, or verify the receipts on the Proof page.";
   }
   function demoArm(){if(demoTimer)clearTimeout(demoTimer);demoTimer=setTimeout(function(){if(dv.readyState<1)demoPending("The recording file has not loaded yet (it may not be published yet) — the 0:00 player is not a playing recording.");},7000);}
   dv.addEventListener("loadedmetadata",demoReady);
@@ -4431,7 +4485,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)poll
    tag and the footer stamp). An open tab periodically re-reads the live
    page's stamp; if a newer build is live it offers a reload, so no one
    keeps reviewing an old copy. Fails silently offline / in sandboxes. */
-var BUILD_ID="2026-12-27.1116-ist";
+var BUILD_ID="2026-12-27.1514-ist";
 var updateDismissed=false,updateShown=false,updateInFlight=false;
 function checkForUpdate(){
   if(document.hidden||updateDismissed||updateShown||updateInFlight)return;
@@ -4455,6 +4509,18 @@ function checkForUpdate(){
     })
     .catch(function(){updateInFlight=false;});
 }
+/* Measure the update bar's real height so the toast (and page bottom
+   padding) clear it at every width — the bar wraps taller on phones. */
+(function(){
+  var bar=$("#update-bar");if(!bar)return;
+  function measure(){
+    var h=bar.hidden?0:bar.getBoundingClientRect().height;
+    document.documentElement.style.setProperty("--update-bar-h",h+"px");
+  }
+  if(window.ResizeObserver)new ResizeObserver(measure).observe(bar);
+  window.addEventListener("resize",measure);
+  measure();
+})();
 var updateReloadBtn=$("#update-reload"),updateDismissBtn=$("#update-dismiss");
 if(updateReloadBtn)updateReloadBtn.addEventListener("click",function(){window.location.reload();});
 if(updateDismissBtn)updateDismissBtn.addEventListener("click",function(){
