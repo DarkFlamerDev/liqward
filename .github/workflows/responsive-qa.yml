@@ -18,7 +18,7 @@ jobs:
         run: |
           npm install --prefix /tmp/liqward-qa --no-save --ignore-scripts playwright@1.62.1
           /tmp/liqward-qa/node_modules/.bin/playwright install --with-deps chromium --only-shell
-      - name: Audit 120 offline route/theme/viewport combinations
+      - name: Audit 198 offline route/theme/viewport readability combinations
         env:
           NODE_PATH: /tmp/liqward-qa/node_modules
         run: node qa/responsive-audit.cjs index.html
@@ -88,3 +88,12 @@ jobs:
           function checkKeeper(code, spec){const out={className:"",innerHTML:"",textContent:""},d={"#kp-trigger":{value:"1.25"},"#kp-target":{value:"1.35"},"#kp-reserve":{value:String(spec.reserve)},"#kp-hf":{value:String(spec.hf)},"#kp-result":out};const result=new Function("$",code+";return renderKeeper();")(k=>d[k]);return {result,text:out.innerHTML,accepted:result===true}}
           for(const spec of [{"name":"Reserve shortfall rejects all","hf":1.197,"reserve":10,"accepted":false,"pattern":"rejects before funds move"},{"name":"Cap breach rejects all","hf":0.8,"reserve":1000,"accepted":false,"pattern":"rejects before funds move"},{"name":"Valid historical preview not live","hf":1.197,"reserve":100,"accepted":true,"pattern":"Illustrative preview"}]){const r=checkKeeper(code,spec);console.log("KEEPER_PREVIEW_FIXTURE "+spec.name+" "+JSON.stringify(r));assert.equal(r.accepted,spec.accepted);assert(r.text.includes(spec.pattern));}
           NODE
+
+      - name: Upload visual evidence and audit JSON
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: responsive-visual-evidence
+          path: |
+            responsive-results.json
+            qa-screens/
