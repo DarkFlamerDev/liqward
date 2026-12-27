@@ -1,0 +1,226 @@
+WEBVTT - LiqWard demo captions
+
+1
+00:00:05.739 --> 00:00:08.292
+LiqWard holds a Blend position and a
+
+2
+00:00:08.292 --> 00:00:10.988
+reserve. When health falls, anyone can
+
+3
+00:00:10.988 --> 00:00:13.328
+trigger a repay that restores it,
+
+4
+00:00:13.328 --> 00:00:14.818
+within policy limits.
+
+5
+00:00:18.293 --> 00:00:21.060
+This is LiqWard, live on Stellar
+
+6
+00:00:21.060 --> 00:00:23.913
+testnet. Judges, press Try in two
+
+7
+00:00:23.913 --> 00:00:27.198
+minutes. No wallet is needed to start.
+
+8
+00:00:27.902 --> 00:00:30.704
+Here is the live judge position. One
+
+9
+00:00:30.704 --> 00:00:33.428
+hundred XLM collateral, thirty USDC
+
+10
+00:00:33.428 --> 00:00:36.308
+debt, ten USDC reserve. Health factor
+
+11
+00:00:36.308 --> 00:00:38.721
+is below the one point two five
+
+12
+00:00:38.721 --> 00:00:41.056
+trigger, so a rescue is ready.
+
+13
+00:00:41.794 --> 00:00:44.601
+Step one, open the Test Lab. Paste
+
+14
+00:00:44.601 --> 00:00:47.574
+your testnet address here, check it
+
+15
+00:00:47.574 --> 00:00:50.546
+is funded with Friendbot test XLM.
+
+16
+00:00:50.546 --> 00:00:52.858
+Never use a mainnet account.
+
+17
+00:00:56.853 --> 00:00:59.581
+Step two, check the trustline, Blend
+
+18
+00:00:59.581 --> 00:01:02.387
+USDC, with this exact issuer. Circle
+
+19
+00:01:02.387 --> 00:01:05.271
+test USDC does not count. Without it,
+
+20
+00:01:05.271 --> 00:01:07.453
+the bounty cannot reach you.
+
+21
+00:01:08.793 --> 00:01:11.738
+Step three, type your caller address,
+
+22
+00:01:11.738 --> 00:01:14.683
+run preflight and simulate the
+
+23
+00:01:14.683 --> 00:01:17.707
+rescue on chain, read only. Nothing is
+
+24
+00:01:17.707 --> 00:01:20.413
+submitted here. The live rescue is
+
+25
+00:01:20.413 --> 00:01:22.005
+saved for the judge.
+
+26
+00:01:23.323 --> 00:01:25.915
+No wallet yet? Drag the XLM price
+
+27
+00:01:25.915 --> 00:01:28.743
+down, and watch health factor, repay
+
+28
+00:01:28.743 --> 00:01:31.649
+amount, and the rescue verdict update
+
+29
+00:01:31.649 --> 00:01:32.042
+live.
+
+30
+00:01:32.742 --> 00:01:35.412
+On the Proof page, click verify. Fifty
+
+31
+00:01:35.412 --> 00:01:38.011
+eight transactions are rechecked live
+
+32
+00:01:38.011 --> 00:01:40.119
+against Horizon, successes and
+
+33
+00:01:40.119 --> 00:01:42.437
+failures alike, each with ledger,
+
+34
+00:01:42.437 --> 00:01:43.702
+hash, and success flag.
+
+35
+00:01:45.405 --> 00:01:48.288
+Attack Lab fires hostile simulations.
+
+36
+00:01:48.288 --> 00:01:50.938
+Exit with debt, non-owner, missing
+
+37
+00:01:50.938 --> 00:01:53.899
+trustline. Unsafe rescues are refused,
+
+38
+00:01:53.899 --> 00:01:56.704
+and anything unproven stays labelled
+
+39
+00:01:56.704 --> 00:01:58.652
+unverified, never passed.
+
+40
+00:01:59.353 --> 00:02:01.864
+The protection envelope shows the
+
+41
+00:02:01.864 --> 00:02:04.680
+graduated policy. Below one point two
+
+42
+00:02:04.680 --> 00:02:07.419
+five, rescue targets one point three
+
+43
+00:02:07.419 --> 00:02:10.082
+five. Below one point one five, the
+
+44
+00:02:10.082 --> 00:02:12.669
+emergency target is one point four
+
+45
+00:02:12.669 --> 00:02:14.876
+five, with caps and cooldown.
+
+46
+00:02:15.577 --> 00:02:18.527
+Emergency exit is read only here. The
+
+47
+00:02:18.527 --> 00:02:21.079
+owner can repay, get any overpay
+
+48
+00:02:21.079 --> 00:02:23.790
+refund, and close. Surplus already
+
+49
+00:02:23.790 --> 00:02:26.421
+inside the vault stays untouched,
+
+50
+00:02:26.421 --> 00:02:29.451
+verified in executed testnet receipts.
+
+51
+00:02:30.154 --> 00:02:32.902
+Limits are stated plainly. Contract
+
+52
+00:02:32.902 --> 00:02:35.650
+owned position, testnet only, first
+
+53
+00:02:35.650 --> 00:02:38.633
+caller wins. Open the judge checklist,
+
+54
+00:02:38.633 --> 00:02:41.067
+and verify everything yourself.
+
+55
+00:02:42.407 --> 00:02:46.387
+LiqWard. Try it, verify it, on Stellar
+
+56
+00:02:46.387 --> 00:02:47.225
+testnet.
+
