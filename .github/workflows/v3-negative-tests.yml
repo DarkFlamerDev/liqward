@@ -50,7 +50,6 @@ jobs:
                           assert_eq!(x.balance(&owner)-xb, 100*U);
                           assert_eq!(tok.balance(&vault), vault_before);
                       }
-                      std::println!("DOT_MATRIX_PASS surplus={surplus} amount={amount} spent={applied} remaining_debt={}",30-applied);
                   }
               }
           }
