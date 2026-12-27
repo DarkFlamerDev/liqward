@@ -12,7 +12,7 @@ else if(s.indexOf("https://friendbot.stellar.org")===0){u="/api/friendbot"+s.sli
 <!-- Single live version: bump liqward-build (and BUILD_ID in the script + footer stamp) on every deploy.
      Open tabs compare this stamp against the live page and offer a reload when a newer build is live,
      so nobody — user, judge or agent — stays stuck reviewing an old copy. -->
-<meta name="liqward-build" content="2026-12-27.0958-ist">
+<meta name="liqward-build" content="2026-12-27.1012-ist">
 <script>try{var _t=localStorage.getItem("liqward-theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -1691,7 +1691,7 @@ details:not([open])>*:not(summary){display:none!important}
         <a href="https://stellar.expert/explorer/testnet/contract/CAPONT3FALOEOOZRZJUUTBXOYGOE33BFDNXVLGOTNCZI5SLQVD2W472R" target="_blank" rel="noopener">Judge contract (current)</a><a href="https://github.com/DarkFlamerDev/liqward" target="_blank" rel="noopener">GitHub</a><a href="#/testlab">Test Lab</a><a href="#/proof">Proof</a><a href="#/checklist">Checklist</a><a href="#/docs">Docs</a>
       </div>
     </div>
-    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 2026-12-27.0958-ist</span> · <span class="mono" id="footer-commit">Source DarkFlamerDev/liqward (main; build stamp identifies this deployed version)</span> · <a href="https://github.com/DarkFlamerDev/liqward/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a></p>
+    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 2026-12-27.1012-ist</span> · <span class="mono" id="footer-commit">Source DarkFlamerDev/liqward (main; build stamp identifies this deployed version)</span> · <a href="https://github.com/DarkFlamerDev/liqward/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a></p>
   </div>
 </footer>
 <div class="update-bar" id="update-bar" role="status" hidden>
@@ -3624,13 +3624,116 @@ atkRenderRows();
 var ATK_HASH={judge:"1ee6cf6502dc473b31ca694986eec19c4dec251b6f5599d368b28ec970a8f56e",
   closed:"e8d1a9c95d9498aee7c21de95085396285caeccac2c9c0642f78730b478cb148",
   usdcSac:"2022d56e0aba64516f6e62604d296232be864ffdfb84d58613e7423cace02b28"};
+/* StrKey -> contract-id hash hex, for SDK versions whose diagnostic
+   events serialize contract_id as a StrKey string instead of bytes. */
+var ATK_ID_HASH={};
+ATK_ID_HASH[JUDGE]=ATK_HASH.judge;
+ATK_ID_HASH[CLOSED]=ATK_HASH.closed;
+ATK_ID_HASH["CAQCFVLOBK5GIULPNZRGATJJMIZL5BSP7X5YJVMGCPTUEPFM4AVSRCJU"]=ATK_HASH.usdcSac;
+/* Reduce diagnostic events to identity tokens. The browser SDK (13.3)
+   returns XDR objects: JSON.stringify gives Buffer byte arrays, no hex
+   and no plain error text, so identity must be read through the XDR
+   accessors (event().body().v0().topics(), ScVal sym()/bytes()/str()/
+   error().contractCode(), contractId() bytes). Newer SDKs return plain
+   JSON ({symbol}/{bytes:hex}/{string}/{error:{contract:n}}, contract_id
+   as StrKey). Both shapes are parsed structurally; anything unrecognized
+   contributes nothing, so identity stays unavailable rather than guessed.
+   Tokens: "<contractHashHex>:<method>" per fn_call topic,
+   "err:<contractHashHex>:<code>" per error topic, plus known error
+   strings found in event data. */
 function atkDiag(events){
-  if(!events)return "";
-  var s;try{s=JSON.stringify(events);}catch(e){return "";}
-  var parts=[],m,re=/"bytes":"([0-9a-f]{64})"\},\{"symbol":"([a-z_]+)"\}/g;
-  while((m=re.exec(s))!==null)parts.push(m[1]+":"+m[2]);
-  ["trustline entry is missing for account","failing with contract error","contract call failed"]
-    .forEach(function(t){if(s.indexOf(t)>=0)parts.push(t);});
+  if(!events||!events.length)return "";
+  var parts=[];
+  function hexOf(v){
+    if(!v)return "";
+    if(typeof v==="string")return /^[0-9a-f]+$/i.test(v)?v.toLowerCase():"";
+    var arr=(v&&v.type==="Buffer"&&v.data)?v.data:(v&&v.value&&typeof v.value.length==="number")?v.value:v;
+    if(!arr||typeof arr.length!=="number")return "";
+    var out="";for(var i=0;i<arr.length;i++)out+=("0"+(arr[i]&255).toString(16)).slice(-2);
+    return out;
+  }
+  function strOf(v){
+    if(typeof v==="string")return v;
+    if(v&&v.bytes&&typeof v.bytes.length==="number")v=v.bytes; /* XdrString */
+    if(v&&typeof v.length==="number"&&typeof v!=="function"){
+      try{return new TextDecoder().decode(new Uint8Array(v));}catch(e){}
+    }
+    if(v&&typeof v.toString==="function"){try{return v.toString("utf8");}catch(e){}}
+    return "";
+  }
+  function scv(t){
+    /* -> {sym,bytesHex,str,errCode} with only the applicable field set */
+    if(!t)return {};
+    if(typeof t.switch==="function"){
+      var n="";try{n=t.switch().name;}catch(e){return {};}
+      try{
+        if(n==="scvSymbol")return {sym:strOf(t.sym())};
+        if(n==="scvBytes")return {bytesHex:hexOf(t.bytes())};
+        if(n==="scvString")return {str:strOf(t.str())};
+        if(n==="scvError"){var er=t.error();
+          return {errCode:(er&&typeof er.contractCode==="function")?er.contractCode():null};}
+      }catch(e){return {};}
+      return {};
+    }
+    if(typeof t.symbol==="string")return {sym:t.symbol};
+    if(typeof t.bytes==="string")return {bytesHex:t.bytes.toLowerCase()};
+    if(typeof t.string==="string")return {str:t.string};
+    if(t.error&&typeof t.error.contract==="number")return {errCode:t.error.contract};
+    /* Newer SDK ScVal class instances: {type:"scvSymbol",sym}, etc. */
+    if(t.type==="scvSymbol")return {sym:strOf(t.sym)};
+    if(t.type==="scvBytes")return {bytesHex:hexOf(t.bytes)};
+    if(t.type==="scvString")return {str:strOf(t.str)};
+    if(t.type==="scvError"&&t.error)
+      return {errCode:typeof t.error.contractCode==="number"?t.error.contractCode:null};
+    return {};
+  }
+  function dataStrings(d,depth,out){
+    if(!d||depth>4)return;
+    var v=scv(d);
+    if(v.str){out.push(v.str);return;}
+    if(typeof d.switch==="function"){
+      var n="";try{n=d.switch().name;}catch(e){return;}
+      try{
+        if(n==="scvVec")(d.vec()||[]).forEach(function(x){dataStrings(x,depth+1,out);});
+        else if(n==="scvMap")(d.map()||[]).forEach(function(en){
+          dataStrings(en.key(),depth+1,out);dataStrings(en.val(),depth+1,out);});
+      }catch(e){}
+      return;
+    }
+    if(Array.isArray(d.vec))d.vec.forEach(function(x){dataStrings(x,depth+1,out);});
+    else if(Array.isArray(d.map))d.map.forEach(function(en){
+      dataStrings(typeof en.key==="function"?en.key():en.key,depth+1,out);
+      dataStrings(typeof en.val==="function"?en.val():en.val,depth+1,out);});
+  }
+  events.forEach(function(e){
+    try{
+      var ev=(e&&typeof e.event==="function")?e.event():(e&&e.event);
+      if(!ev)return;
+      var cidHex="";
+      if(typeof ev.contractId==="function")cidHex=hexOf(ev.contractId());
+      else if(typeof ev.contractId==="string")cidHex=ATK_ID_HASH[ev.contractId]||"";
+      else if(ev.contractId)cidHex=hexOf(ev.contractId);
+      else if(typeof ev.contract_id==="string")cidHex=ATK_ID_HASH[ev.contract_id]||"";
+      var v0=null;
+      if(typeof ev.body==="function")v0=ev.body().v0();
+      else if(ev.body&&ev.body.v0)v0=ev.body.v0;
+      if(!v0)return;
+      var topics=(typeof v0.topics==="function")?v0.topics():v0.topics;
+      var data=(typeof v0.data==="function")?v0.data():v0.data;
+      if(!topics||!topics.length)return;
+      var t0=scv(topics[0]);
+      if(t0.sym==="fn_call"&&topics.length>=3){
+        var h=scv(topics[1]).bytesHex,fn=scv(topics[2]).sym;
+        if(h&&fn)parts.push(h+":"+fn);
+      }else if(t0.sym==="error"&&topics.length>=2){
+        var code=scv(topics[1]).errCode;
+        if(cidHex&&code!=null)parts.push("err:"+cidHex+":"+code);
+      }
+      var strs=[];dataStrings(data,0,strs);
+      ["trustline entry is missing for account","failing with contract error","contract call failed"]
+        .forEach(function(t){if(strs.indexOf(t)>=0)parts.push(t);});
+    }catch(err){/* unrecognized event shape: no identity from it */}
+  });
   return parts.join(" ");
 }
 function atkClassify(a,r,controlOk){
@@ -3651,12 +3754,14 @@ function atkClassify(a,r,controlOk){
        transfer fn_call identity + trustline-specific diagnostic.
        A guardian #9/#13 or a generic HostError/WasmVm is UNVERIFIED. */
     var tokenOk=diag.indexOf(ATK_HASH.usdcSac+":transfer")>=0
+      &&diag.indexOf("err:"+ATK_HASH.usdcSac+":")>=0
       &&/trustline entry is missing/i.test(diag);
     return (controlOk&&tokenOk)?{verdict:"VERIFIED REFUSAL",verified:true,refused:true,controlOk:controlOk}
       :{verdict:"UNVERIFIED THIS RUN",verified:false,refused:true,controlOk:controlOk};
   }
   var wantHash=a.contract===CLOSED?ATK_HASH.closed:ATK_HASH.judge;
   var identityOk=diag.indexOf(wantHash+":"+a.method)>=0
+    &&diag.indexOf("err:"+wantHash+":"+a.expect.code)>=0
     &&!/trustline entry is missing/i.test(diag);
   if(errCode(err)===a.expect.code&&identityOk)
     return{verdict:"VERIFIED REFUSAL",verified:true,refused:true,controlOk:controlOk};
@@ -3708,8 +3813,10 @@ async function runAttackLab(){
         out.textContent="refused: "+r.error+ledgerTxt+" — but this diagnostic is not tied to the Blend USDC token contract's trustline refusal (or the control rescue did not succeed this run), so the bounty leg is not proven; trustline refusal NOT claimed";
       else if(cls.verified)
         out.textContent="refused: "+r.error+" — #"+code+" "+(ERR_NAMES[code]||"")+ledgerTxt;
+      else if(code===a.expect.code)
+        out.textContent="refused: "+r.error+ledgerTxt+" — observed #"+code+" "+(ERR_NAMES[code]||"")+", numeric code matches expected, but contract identity unavailable in the diagnostic; label NOT claimed";
       else
-        out.textContent="refused: "+r.error+ledgerTxt+" — expected #"+a.expect.code+" "+(ERR_NAMES[a.expect.code]||"")+", got a different answer; label NOT claimed";
+        out.textContent="refused: "+r.error+ledgerTxt+" — observed "+(code!=null?("#"+code+" "+(ERR_NAMES[code]||"")):"no contract error code")+", expected #"+a.expect.code+" "+(ERR_NAMES[a.expect.code]||"")+"; label NOT claimed";
     }
     if(my===atkSeq)sum.textContent="Done: "+verified+"/"+ATK.length+" rows matched expectation this run ("+refused+" refusals). Read-only simulations only — no transaction was submitted and no hash exists for these rows.";
   }catch(e){
@@ -4200,7 +4307,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)poll
    tag and the footer stamp). An open tab periodically re-reads the live
    page's stamp; if a newer build is live it offers a reload, so no one
    keeps reviewing an old copy. Fails silently offline / in sandboxes. */
-var BUILD_ID="2026-12-27.0958-ist";
+var BUILD_ID="2026-12-27.1012-ist";
 var updateDismissed=false,updateShown=false,updateInFlight=false;
 function checkForUpdate(){
   if(document.hidden||updateDismissed||updateShown||updateInFlight)return;
