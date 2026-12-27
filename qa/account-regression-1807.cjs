@@ -23,6 +23,7 @@ async function run(source) {
  h=await step(line({balance:"5.0000000"}),"5.0000001");ok("one stroop short",!ticks.length&&h.includes("0.0000001"));
  h=await step(line({balance:"5.0000000"}),"5.0000000");ok("one stroop exact",ticks.length===1&&h.includes("PASS"));
  h=await step(line({limit:"0",balance:"0"}),"1");ok("zero headroom not receivable",!ticks.length&&h.includes("headroom")&&!h.includes("can receive Blend USDC"));
+ h=await step(line({balance:"5",buying_liabilities:"5",limit:"10"}),"1");ok("buying liabilities consume exact receive headroom",h.includes("headroom:</strong> <span class=\"mono\">0</span>")&&h.includes("No positive bounty"));
  h=await step(line({buying_liabilities:undefined}),"1");ok("missing liabilities unverified",!ticks.length&&h.includes("UNVERIFIED"));
  h=await step(line({is_authorized:false}),"1");ok("unauthorized asset fails",!ticks.length&&h.includes("NOT AUTHORIZED"));
  h=await step(line(),"1",{fromCache:true,cachedAt:now-8000});ok("cached explicit check no tick",!ticks.length&&h.includes("Cached Horizon"));
@@ -30,7 +31,7 @@ async function run(source) {
  const out=node();result={ok:true,status:200,j:{}};let cb=0;await api.lookupAccount(valid,out,()=>cb++);ok("malformed lookup no tick",!cb&&!out.innerHTML.includes("Live from Horizon"));
  const many=account(line());for(let i=0;i<9;i++)many.balances.push({...line(),asset_code:"TOK"+i});result={ok:true,status:200,j:many};
  await api.lookupAccount(valid,out,()=>cb++);let stamp=new env.Date(now).toLocaleTimeString();now+=75000;callbacks["[data-bal-next]"]();ok("pagination preserves read timestamp",out.innerHTML.includes(stamp)&&out.innerHTML.includes("Page 2"));
- await api.lookupAccount(valid,out,null,null,true);ok("unchanged auto refresh updates stamp, preserves page",out.innerHTML.includes(new env.Date(now).toLocaleTimeString())&&out.innerHTML.includes("Page 2"));
+ now+=75000;await api.lookupAccount(valid,out,null,null,true);ok("unchanged auto refresh updates stamp, preserves page",out.innerHTML.includes(new env.Date(now).toLocaleTimeString())&&out.innerHTML.includes("Page 2"));
  result=new Error("network");await api.lookupAccount(valid,out,null,null,true);ok("failed auto refresh marks stale",out.innerHTML.includes("STALE")&&!out.innerHTML.includes("Live from Horizon"));
  return check;
 }
