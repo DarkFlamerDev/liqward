@@ -1,14 +1,15 @@
 # LiqWard — liquidation protection on Stellar
 
-**Testnet prototype — not submitted yet, nothing on mainnet.** The website is English-only. A new full-screen demo video is **PENDING**; the current 2:02 tour has no fresh signed rescue on camera and is labelled as such on the Demo page.
+**Testnet prototype — not submitted yet, nothing on mainnet.** The English-language [live website](https://liqward.vercel.app/) serves a single 3:00 narrated V6 screen recording with optional English captions. The video shows live site interaction and read-only rescue simulation; no rescue is submitted on camera. Actual signed testnet rescue, owner exit and dual-keeper race records are linked below.
 
 **Testnet prototype.** LiqWard owns a Blend lending position in a Soroban guardian contract. When the position becomes unhealthy, a permissionless caller can ask the guardian to repay the calculated amount from its reserve. The contract reads the Blend position and oracle itself, enforces the configured limits and checks the resulting health factor. It does not promise to prevent every liquidation.
 
 ## Judge quickstart (no wallet needed)
 
-1. Open [LiqWard](https://liqward-rkwok777s-projects.vercel.app), select **Rescue Proof**, and read the **latest v3 receipt**.
-2. Use **Verify all 58 transactions live** to match the listed ledger numbers and success flags with Horizon's testnet records. Open the rescue and collateral-return transaction links independently.
-3. Open **Dashboard** to try the simplified historical price/health-factor simulator, select **Read live guardian state** for timestamped real testnet reads, then **Keeper** to preview settings. These controls do not send transactions or change the live contract configuration. **Test Lab** can check public testnet balances; the optional browser-generated account and Friendbot action are testnet only.
+1. Open [LiqWard](https://liqward.vercel.app/), select **For Judges**, and follow the suggested two-minute no-wallet route. Refresh the live testnet judge position on Home; distinguish READY for the simulation source from a guaranteed real transaction.
+2. Open **Dashboard**, drag the XLM price slider, optionally run a simulated rescue, and run the read-only Attack Lab. No funds move in those controls. The live RPC panel reads a separately closed historical contract.
+3. On **Rescue Proof**, select **Verify all 58 transactions live** to compare the listed hashes, ledgers and success flags with Horizon. Inspect explorer transaction effects for actual transfers. The 27 Dec signed rescue, owner exit and dual-keeper race proof records are linked separately below.
+4. Optional: **Test Lab** prepares a testnet wallet and exact Blend USDC trustline, then simulates the rescue before any wallet signature. The viewer need not sign, fund an account, or consume the judge fixture to review the demo.
 
 ### Current testnet receipt (26 Dec 2026)
 
@@ -23,11 +24,11 @@
 | Owner close | [ledger 6452105, effects](https://horizon-testnet.stellar.org/transactions/ae3bfc5a4d4504afec149a8789748b35c54c8726ee1304b9e474318ae9061b25/effects?limit=100), 100 XLM returned; current demonstrated position is closed/idle |
 | Code and record | [V3 deployment record](https://github.com/DarkFlamerDev/liqward/blob/dc04aaf7781b5e4a8aa4be339eedbb36c3d727b7/contracts/DEPLOY_RECORD_V3.json), [contract source](https://github.com/DarkFlamerDev/liqward/tree/main/contracts/liqward-keeper-v2) |
 
-The earlier assisted 34-USDC rescue and previous v2 / refund-fix contracts are **historical**. The Proof page labels them separately, including failed attempts whose exact causes are unknown. The Demo page shows one narrated two-minute tour (2:03, voiceover + burned-in captions) built from an actual screen recording of this website being operated — home, guided try, live RPC guardian state (6/6 methods), Proof verification (58/58 Horizon match) and the judge-ready position. No rescue is executed on camera; historical videos remain archived in the repository, not embedded on the Demo page.
+The earlier assisted 34-USDC rescue and previous v2 / refund-fix contracts are **historical**. The Proof page labels them separately, including failed attempts whose exact causes are unknown. The [Demo page](https://liqward.vercel.app/#/video) shows one 3:00 narrated V6 screen recording with toggleable subtitles. The separate [captioned MP4](https://dh5lwgogmgljygo6.public.blob.vercel-storage.com/liqward-demo-v6-captions.mp4) has burned-in English captions for submission. The recording operates the website, checks the testnet account and exact Blend token, runs preflight and the simulator, verifies 58 transaction records and demonstrates Attack Lab. No rescue is submitted on camera. Historical media are not embedded on the current Demo page.
 
 ### Judge-ready live position — fixture v2 on the fixed WASM (27 Dec 2026)
 
-A fresh isolated demo position is open on testnet for judges to rescue themselves: contract `CAPONT3FALOEOOZRZJUUTBXOYGOE33BFDNXVLGOTNCZI5SLQVD2W472R`, deployed from the owner-exit-fixed WASM (49,620 bytes, SHA-256 `3fb50df2162c85dbfd8f8e06d2259ba5bd084f57d301971a9a5b3e5065368016`), 100 XLM collateral / 30 USDC debt, HF 1.1969 at opening (ledger 6464022, below the 1.25 trigger), 10 USDC reserve prefunded, rescue simulation verified OK and **not** submitted — one real rescue remains for the first judge caller. Steps: fresh testnet wallet, Friendbot XLM, Blend USDC trustline (issuer `GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56` — required or the bounty transfer fails), then call `rescue(caller)`. No USDC purchase is needed; the reserve pays. Rescue is permissionless: the first caller wins, a second call is rejected as healthy by design. Proof: [`proof/judge-fixture-v2-2026-12-27.json`](proof/judge-fixture-v2-2026-12-27.json). The previous judge fixture `CCFV6D3S6GKBO6UUSKM54KOTF6VCKMDWGWQCP2AC23C2JFXEHAO5ZYZD` is **historical/superseded** (earlier WASM, untouched, not closed). The Phase 1 proof cycle on a separate contract (stranger rescue HF 1.1969 → 1.3501, reserve 10 → 6.5625780 USDC, refund, 100 XLM close) is in the Proof page timeline.
+A fresh isolated demo position is open on testnet for judges to rescue themselves: contract `CAPONT3FALOEOOZRZJUUTBXOYGOE33BFDNXVLGOTNCZI5SLQVD2W472R`, deployed from the owner-exit-fixed WASM (49,620 bytes, SHA-256 `3fb50df2162c85dbfd8f8e06d2259ba5bd084f57d301971a9a5b3e5065368016`), 100 XLM collateral / 30 USDC debt, HF 1.1969 at opening (ledger 6464022, below the 1.25 trigger), 10 USDC reserve prefunded, rescue simulation verified OK and **not** submitted — one real rescue remains for the first judge caller. Steps: fresh testnet wallet, Friendbot XLM, Blend USDC trustline (issuer `GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56` — required or the bounty transfer fails), then call `rescue(caller)`. No USDC purchase is needed; the reserve pays. Rescue is permissionless: the first included successful caller restores HF; the contract may reject another call during cooldown or when healthy. Proof: [`proof/judge-fixture-v2-2026-12-27.json`](proof/judge-fixture-v2-2026-12-27.json). The previous judge fixture `CCFV6D3S6GKBO6UUSKM54KOTF6VCKMDWGWQCP2AC23C2JFXEHAO5ZYZD` is **historical/superseded** (earlier WASM, untouched, not closed). The Phase 1 proof cycle on a separate contract (stranger rescue HF 1.1969 → 1.3501, reserve 10 → 6.5625780 USDC, refund, 100 XLM close) is in the Proof page timeline.
 
 ### Owner-exit surplus P0 — fixed and proven on-chain (27 Dec 2026)
 
@@ -35,7 +36,19 @@ An independent review found that `owner_repay` swept the whole vault balance abo
 
 ### Honest comparison — direct rivals exist
 
-The core idea is **not new** and we make no first, unique or novelty claim. Direct rivals in the same space include **Aegis** (contract-owned Blend position, prefunded reserve, permissionless keeper, on-chain oracle with internal tracking) and **Parachute** (CAP-71 scoped borrower rescue delegate, on-chain HF, keeper incentives, Horizon-verified rescues). LiqWard's narrower differences are its strict gates: post-repay full target or atomic rollback (no partial rescue below target), graduated emergency target with reserve floor, true rolling 24h combined spend cap, and minutes-level stale/future oracle rejection. Emergency Exit and Dual-Keeper Race panels are labelled **PENDING** until their real runs are done; the signed-rescue UI exists but a genuine signed rescue on camera is still pending.
+The core idea is **not new** and we make no first, unique or novelty claim. Direct rivals in the same space include **Aegis** (contract-owned Blend position, prefunded reserve, permissionless keeper, on-chain oracle with internal tracking) and **Parachute** (CAP-71 scoped borrower rescue delegate, on-chain HF, keeper incentives, Horizon-verified rescues). LiqWard's narrower differences are its strict gates: post-repay full target or atomic rollback (no partial rescue below target), graduated emergency target with reserve floor, true rolling 24h combined spend cap, and minutes-level stale/future oracle rejection. The Emergency Exit and Dual-Keeper Race panels now link real proof runs on separate team positions. The optional signed-rescue web UI provides preflight and wallet review; the video demonstrates the read-only simulation, not a signed transaction on camera.
+
+### Additional on-chain proof runs (27 Dec 2026)
+
+The [recorded testnet proof pack](proof/proof-runs-2026-12-27.json) documents three separate positions running the fixed WASM. The judge fixture was left untouched. Recorded state values are distinct from transfer effects; verify the linked transactions independently.
+
+| Run | Result and public receipts |
+|---|---|
+| Signed rescue by an independent caller | [SUCCESS, ledger 6468745](https://horizon-testnet.stellar.org/transactions/8d1840c36c827324c440d08ed897360bf44288291fe007f925f1b4cb26f01073); recorded HF 1.1970 → 1.3501, reserve 10 → 6.5625837 test USDC, caller bounty 0.0340338. |
+| Owner emergency exit | [First repayment FAILED](https://horizon-testnet.stellar.org/transactions/01b8e72fb2a768025e4f5d1727e21b85d10babee107a7672d090d6dacb1e1e47); [retry SUCCESS, ledger 6468764](https://horizon-testnet.stellar.org/transactions/dc085ee4e350dd046825ea84795e2e18fdd489a252571eab1d923206a3295d30), debt 0; [close SUCCESS, ledger 6468765](https://horizon-testnet.stellar.org/transactions/4acd41c163e1fcf467dedf4cac7132f89ff7d62b7dd85aa5e65c40a194d929af), 100 XLM withdrawal requested, recorded collateral dust 0.0004617 XLM remains. |
+| Dual-keeper race | Both included in ledger 6468759: [keeper 2 SUCCESS](https://horizon-testnet.stellar.org/transactions/d5d03a7ffac2c59f889d04924f23e9ec462627023c6353da10fe9d3a1a44f0fd), [keeper 1 FAILED](https://horizon-testnet.stellar.org/transactions/b49e4410ff883c38948345e6d3bff34ebb9860bd93cb9dd76f64d5fcd16dfe84); recorded HF 1.1970 → 1.3501, reserve 10 → 6.5625957, one bounty 0.0340337 test USDC to keeper 2, zero to keeper 1. |
+
+The race confirms one winning rescue in that recorded test. It is not a guarantee that every future rescue succeeds.
 
 ### Captured testnet proof
 
@@ -50,13 +63,12 @@ Requirements: Git, Node.js 24, npm, Linux/macOS shell with GNU-compatible `base6
 ```sh
 git clone https://github.com/DarkFlamerDev/liqward.git
 cd liqward
-for f in assets/*.b64; do base64 -d "$f" > "${f%.b64}"; done
-cat assets/liqward-demo.mp4.b64.part* | base64 -d > assets/liqward-demo.mp4
-cat assets/liqward-live-demo.mp4.b64.part* | base64 -d > assets/liqward-live-demo.mp4
+base64 -d assets/liqward-demo-v6-poster.png.b64 > assets/liqward-demo-v6-poster.png
+bash build.sh
 npx --yes vercel@69.10.0 dev --local --listen 127.0.0.1:3000
 ```
 
-Open http://127.0.0.1:3000. This reproduces the asset preparation in `vercel.json` and uses Vercel's [unlinked local development mode](https://vercel.com/docs/cli/dev#local) for the two public Testnet API proxy routes. A bare static file server does not supply those routes.
+Open http://127.0.0.1:3000. The current build script prepares the V6 caption and poster assets in `public/`; the current MP4 streams from its public Blob URL, so no archived MP4 reconstruction is needed. This uses Vercel's [unlinked local development mode](https://vercel.com/docs/cli/dev#local) for the two public Testnet API proxy routes. A bare static file server does not supply those routes.
 
 ### Contract tests
 
