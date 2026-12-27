@@ -1,4 +1,4 @@
-name: Dot combined candidate regression dc5254b9
+name: Dot combined candidate regression 9e83e704
 on:
   push:
     branches: ["dot/combined-regression-dec27"]
@@ -192,3 +192,28 @@ jobs:
         env:
           NODE_PATH: /tmp/dot-cross/node_modules
         run: node qa/cross-field-regression.cjs
+
+  codex-12-repro:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: |
+          npm install --prefix /tmp/dot-codex --no-save --ignore-scripts playwright@1.62.1
+          /tmp/dot-codex/node_modules/.bin/playwright install --with-deps chromium --only-shell
+      - name: Eleven CODEX browser regressions (mock-only)
+        env:
+          NODE_PATH: /tmp/dot-codex/node_modules
+        run: node qa/codex-repro.cjs
+  guardian:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: node qa/guardian-rpc-regression.cjs
