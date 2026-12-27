@@ -3983,6 +3983,11 @@ async function runAttackLab(){
   if(!btn||!sum)return;
   var my=++atkSeq;btn.disabled=true;
   sum.textContent="Running read-only simulations against testnet RPC…";
+  ATK.forEach(function(a){
+    var p=document.getElementById("atk-pill-"+a.key),o=document.getElementById("atk-out-"+a.key);
+    if(p){p.textContent="CHECKING";p.className="pill pend";}
+    if(o)o.textContent="Waiting for this run’s read-only simulation…";
+  });
   var verified=0,refused=0,controlOk=false;
   try{
     var ctx=await rpcCtx();
@@ -4030,7 +4035,14 @@ async function runAttackLab(){
     }
     if(my===atkSeq)sum.textContent="Done: "+verified+"/"+ATK.length+" rows matched expectation this run ("+refused+" refusals). Read-only simulations only — no transaction was submitted and no hash exists for these rows.";
   }catch(e){
-    if(my===atkSeq)sum.textContent="Attack lab could not reach testnet RPC — no refusal is claimed without a live answer. Retry.";
+    if(my===atkSeq){
+      sum.textContent="Attack lab could not reach testnet RPC — no refusal is claimed without a live answer. Retry.";
+      ATK.forEach(function(a){
+        var p=document.getElementById("atk-pill-"+a.key),o=document.getElementById("atk-out-"+a.key);
+        if(p){p.textContent="UNVERIFIED THIS RUN";p.className="pill pend";}
+        if(o)o.textContent="No verified read-only result for this run. Retry.";
+      });
+    }
   }finally{if(my===atkSeq)btn.disabled=false;}
 }
 var atkBtn=document.getElementById("atk-run");
@@ -4155,13 +4167,20 @@ function propagateVerify(hash,html){
   });
 }
 var verifyInFlight={};
+var activeVerifyBatch=null;
 function invalidateVerifyAllStatus(){var st=document.getElementById("verify-all-status");if(st&&/match Horizon/.test(st.textContent))st.textContent="Earlier Verify-all result invalidated by a failed re-check — run Verify all again.";}
-function verifyTx(btn){
+function verifyTx(btn,batchRun){
   var h0=btn.getAttribute("data-verify-tx");
   if(verifyInFlight[h0])return verifyInFlight[h0];
   var pr=verifyTxInner(btn);
   verifyInFlight[h0]=pr;
   pr.then(function(){delete verifyInFlight[h0];},function(){delete verifyInFlight[h0];});
+  var batch=activeVerifyBatch;
+  if(!batchRun&&batch&&Object.prototype.hasOwnProperty.call(batch.results,h0)){
+    batch.pending[h0]=true;
+    pr.then(function(ok){batch.results[h0]=!!ok;delete batch.pending[h0];},
+      function(){batch.results[h0]=false;delete batch.pending[h0];});
+  }
   return pr;
 }
 function verifyTxInner(btn){
@@ -4187,11 +4206,13 @@ function verifyTxInner(btn){
         setVerifyHtml(btn,out,html404);propagateVerify(hash,html404);return false;
       }
       if(!res.ok)throw new Error("Horizon returned "+res.status);
-      var tx=res.j;
-      var matches=(!expectLedger||tx.ledger===expectLedger)&&tx.successful===expectSuccess;
+      var tx=res.j||{};
+      var hashMatches=typeof tx.hash==="string"&&tx.hash===hash;
+      var matches=hashMatches&&(!expectLedger||tx.ledger===expectLedger)&&tx.successful===expectSuccess;
       if(!matches){
         untick("proof");untick("contract");invalidateVerifyAllStatus();
         var htmlMis='<div class="note err"><strong>Horizon record does not match this page.</strong> Horizon says successful: <span class="mono">'+esc(tx.successful)+'</span>, ledger: <span class="mono">'+esc(tx.ledger)+'</span>'
+          +'. Requested transaction hash '+(hashMatches?'matches':'is missing or does not match')+' the response.'
           +(expectLedger?' — this page claims successful: <span class="mono">'+expectSuccess+'</span>, ledger: <span class="mono">'+expectLedger+'</span>':"")
           +'. Trust Horizon, not this page.'+errLinksHtml(txUrl,explorer)+'</div>';
         setVerifyHtml(btn,out,htmlMis);propagateVerify(hash,htmlMis);return false;
@@ -4244,19 +4265,25 @@ if(verifyAllBtn)verifyAllBtn.addEventListener("click",function(){
     if(!seen[hash]){seen[hash]=true;btns.push(b);}
   });
   var status=$("#verify-all-status"),done=0,passed=0,gen=window.verifyAllGen||0;
+  var batch={results:Object.create(null),pending:Object.create(null)};
+  activeVerifyBatch=batch;
   untick("proof");untick("contract"); /* batch start clears earlier auto-ticks; only a complete current batch re-ticks */
   verifyAllBtn.disabled=true;
   status.textContent="Checking 0 / "+btns.length+" on Horizon…";
   logEvent("info","verify_all_start",{count:btns.length,concurrency:3});
   runQueue(btns,function(b){
-    return verifyTx(b).then(function(ok){
-      done++;if(ok)passed++;
-      status.textContent="Checking "+done+" / "+btns.length+" on Horizon…";
+    return verifyTx(b,true).then(function(ok){
+      done++;
+      batch.results[b.getAttribute("data-verify-tx")]=!!ok;
+      if(gen===(window.verifyAllGen||0))status.textContent="Checking "+done+" / "+btns.length+" on Horizon…";
       return ok;
     });
   },3).then(function(){
     verifyAllBtn.disabled=false;
+    if(activeVerifyBatch===batch)activeVerifyBatch=null;
     if(gen!==(window.verifyAllGen||0)){status.textContent="Reset during check — batch results discarded, run Verify all again.";return;}
+    if(Object.keys(batch.pending).length){untick("proof");untick("contract");status.textContent="Verify-all unverified: a manual re-check is still pending — run Verify all again.";return;}
+    passed=btns.filter(function(b){return batch.results[b.getAttribute("data-verify-tx")]===true;}).length;
     if(passed===btns.length&&btns.length>0){tick("proof");tick("contract");}
     else{untick("proof");untick("contract");}
     status.textContent=passed+" / "+btns.length+" match Horizon · checked "+new Date().toLocaleTimeString();
