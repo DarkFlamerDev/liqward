@@ -1,0 +1,107 @@
+name: Independent AGY contract QA
+on:
+  push:
+    branches: ["dot/agy-contract-independent-qa"]
+permissions:
+  contents: read
+jobs:
+  independent:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 13734de6c8088e061505c0b3d5979932f770f390
+          persist-credentials: false
+      - name: Exact source, locked toolchain and original tests
+        working-directory: contracts/liqward-keeper-v2
+        shell: bash
+        run: |
+          git rev-parse HEAD
+          rustup toolchain install 1.101.0 --profile minimal
+          rustup target add wasm32v1-none --toolchain 1.101.0
+          export RUSTFLAGS="--remap-path-prefix=$HOME/.cargo=/home/hatch/.cargo"
+          rustc +1.101.0 --version
+          cargo +1.101.0 test --locked | tee /tmp/agy-original-tests.log
+          grep -F '44 passed; 0 failed' /tmp/agy-original-tests.log
+          cargo +1.101.0 build --locked --release --target wasm32v1-none
+          f=target/wasm32v1-none/release/liqward_keeper.wasm
+          sha256sum "$f"
+          wc -c "$f"
+          test "$(wc -c < "$f")" = 49915
+          echo "4665d51449cd22948d8e5893f8c1af7f293e2a308eb25411fc1e6d0a88cd5d1e  $f" | sha256sum -c -
+      - name: Independent injected edge cases (test-only; exact WASM already built)
+        working-directory: contracts/liqward-keeper-v2
+        shell: bash
+        run: |
+          cat >> src/test.rs <<'RUST'
+
+          #[test]
+          fn dot_rolling_near_max_refuses_with_exact_cap_error() {
+              let (e, vault, _, owner, _, _, _, _) = setup();
+              let c = LiqWardKeeperClient::new(&e, &vault);
+              c.set_config(&owner,&12500,&13500,&100_0000000,&60,&11500,&14500,&0,&100,&1_000000,&1800,&i128::MAX);
+              c.deposit_reserve(&owner,&50_0000000);
+              c.open_position(&owner,&100_0000000,&30_0000000);
+              e.as_contract(&vault, || {
+                  let mut log: Vec<(u64,i128)> = Vec::new(&e);
+                  log.push_back((1_800_000_000,i128::MAX-1));
+                  e.storage().instance().set(&DataKey::SpendLog,&log);
+              });
+              let debt = c.hf_info().debt_underlying;
+              let result = c.try_rescue(&owner);
+              assert!(matches!(result, Err(Ok(Error::DailyCapExceeded))), "{:?}",result);
+              assert_eq!(c.get_reserve(),50_0000000);
+              assert_eq!(c.hf_info().debt_underlying,debt);
+              assert_eq!(c.rolling_spent_24h(),i128::MAX-1);
+          }
+
+          #[test]
+          fn dot_1440_live_entries_exact_boundary_and_serialized_value() {
+              use soroban_sdk::xdr::ToXdr;
+              let (e,vault,_,_,_,_,_,_) = setup();
+              let c = LiqWardKeeperClient::new(&e,&vault);
+              let first=1_800_000_000u64;
+              let now=first+1439*60;
+              e.ledger().set_timestamp(now);
+              let size=e.as_contract(&vault,|| {
+                  let mut log: Vec<(u64,i128)> = Vec::new(&e);
+                  for i in 0..1440 {log.push_back((first+i*60,1));}
+                  let size=log.clone().to_xdr(&e).len();
+                  e.storage().instance().set(&DataKey::SpendLog,&log);
+                  size
+              });
+              eprintln!("DOT_SPENDLOG_VECTOR_XDR_BYTES={}",size);
+              assert_eq!(c.rolling_spent_24h(),1440);
+              e.ledger().set_timestamp(first+86_399);
+              assert_eq!(c.rolling_spent_24h(),1440);
+              e.ledger().set_timestamp(first+86_400);
+              assert_eq!(c.rolling_spent_24h(),1439);
+          }
+
+          #[test]
+          fn dot_oracle_nonpositive_refused_unchanged() {
+              let (e,vault,_,owner,_,xlm,_,oracle)=setup();
+              let c=LiqWardKeeperClient::new(&e,&vault);
+              c.deposit_reserve(&owner,&50_0000000);
+              c.open_position(&owner,&100_0000000,&30_0000000);
+              for price in [0i128,-1] {
+                MockOracleClient::new(&e,&oracle).set_price(&xlm,&price,&1_800_000_000u64);
+                assert!(matches!(c.try_rescue(&owner),Err(Ok(Error::PriceMissing))));
+                assert_eq!(c.get_reserve(),50_0000000);
+                assert_eq!(c.rolling_spent_24h(),0);
+              }
+          }
+          RUST
+          export RUSTFLAGS="--remap-path-prefix=$HOME/.cargo=/home/hatch/.cargo"
+          cargo +1.101.0 test --locked dot_ -- --nocapture | tee /tmp/agy-extra-tests.log
+          grep -F '3 passed; 0 failed' /tmp/agy-extra-tests.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: agy-review-logs
+          path: |
+            /tmp/agy-original-tests.log
+            /tmp/agy-extra-tests.log
+            contracts/liqward-keeper-v2/target/wasm32v1-none/release/liqward_keeper.wasm
+          retention-days: 7
