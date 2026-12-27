@@ -334,5 +334,6 @@
     "xlmIndex": 0
   },
   "liquidityNote": "Pool USDC SAC balance run se pehle naapa gaya (ledger 6472817 par 181233371100 stroops); owner supply dobara nahi kiya. Judge fixture v3 aur purana fixture dono untouched.",
-  "note": "Teen asal testnet proof runs naye AGY-fix WASM par 2026-12-27: signed rescue (ajnabi caller), emergency exit (owner), dual-keeper race. Judge fixture v3 CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX aur purana CAPONT3FALOEOOZRZJUUTBXOYGOE33BFDNXVLGOTNCZI5SLQVD2W472R dono untouched, v3 ka rescue judge ke liye bacha hai."
+  "note": "Teen asal testnet proof runs naye AGY-fix WASM par 2026-12-27: signed rescue (ajnabi caller), emergency exit (owner), dual-keeper race. Judge fixture v3 CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX aur purana CAPONT3FALOEOOZRZJUUTBXOYGOE33BFDNXVLGOTNCZI5SLQVD2W472R dono untouched, v3 ka rescue judge ke liye bacha hai.",
+  "spendLogLimitation": "Measured 1440-entry SpendLog Vec XDR is 63372 bytes (61.89 KiB); earlier ~50.6 KiB estimate was wrong. Measured full synthetic instance is 64488 bytes (~64496 with envelope) against the 65536-byte testnet contract-data-entry cap — margin only ~1040 bytes (2164 is vector-only, not whole-instance margin). Full max-scale deployed proof does not exist yet — documented limitation, not an absolute zero-bug guarantee (Dot final QA 2026-12-27)."
 }

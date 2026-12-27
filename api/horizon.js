@@ -7,6 +7,16 @@ const MAX_KEYS=5000, MAX_PER_IP=300, WINDOW_MS=60000, MAX_BODY=2000000;
 const ALLOW=[/^\/$/, /^\/transactions\/[0-9a-f]{64}$/,
   /^\/transactions\/[0-9a-f]{64}\/effects$/,
   /^\/accounts\/(G[A-Z2-7]{55})$/, /^\/ledgers$/, /^\/ledgers\/\d{1,12}$/];
+const IMMUTABLE=[/^\/transactions\/[0-9a-f]{64}$/,
+  /^\/transactions\/[0-9a-f]{64}\/effects$/, /^\/ledgers\/\d{1,12}$/];
+const PAGINATED=[/^\/ledgers$/, /^\/transactions\/[0-9a-f]{64}\/effects$/];
+function isJsonPayload(body){
+  try{JSON.parse(body);return true;}catch(e){return false;}
+}
+function readTimeoutMs(envVal,fallback){
+  const n=Number(envVal);
+  return Number.isFinite(n)&&n>0?n:fallback;
+}
 function crc16(buf){let crc=0;for(const b of buf){crc^=b<<8;
   for(let i=0;i<8;i++)crc=(crc&0x8000)?((crc<<1)^0x1021)&0xffff:(crc<<1)&0xffff;}return crc;}
 function validStrKey(s){
@@ -52,30 +62,37 @@ module.exports=async(req,res)=>{
   if(arr.length>=MAX_PER_IP){hits.set(ip,arr);
     return res.status(429).json({error:"rate limited"});}
   arr.push(now);hits.set(ip,arr);
-  const path=String((req.query&&req.query.path)||"");
+  const rawPath=req.query&&req.query.path;
+  if(typeof rawPath!=="string")
+    return res.status(400).json({error:"path not allowed"});
+  const path=rawPath;
   let m=null;
   if(!ALLOW.some(re=>{m=re.exec(path);return !!m;}))
     return res.status(400).json({error:"path not allowed"});
   if(m&&m[1]&&!validStrKey(m[1]))
     return res.status(400).json({error:"account address fails StrKey checksum"});
+  const hasOrder=req.query.order!==undefined;
+  const hasLimit=req.query.limit!==undefined;
+  if((hasOrder||hasLimit)&&!PAGINATED.some(re=>re.test(path)))
+    return res.status(400).json({error:"order and limit are only allowed on paginated endpoints"});
   const qs=new URLSearchParams();
-  const paged=/^\/ledgers$/.test(path)||/\/effects$/.test(path);
-  if(!paged&&(req.query.order!==undefined||req.query.limit!==undefined))
-    return res.status(400).json({error:"order/limit not supported on this path"});
-  if(req.query.order!==undefined){
+  if(hasOrder){
     if(req.query.order!=="asc"&&req.query.order!=="desc")
       return res.status(400).json({error:"order must be asc or desc"});
     qs.set("order",req.query.order);
   }
-  if(req.query.limit!==undefined){
-    const limit=Number(req.query.limit);
-    if(!Number.isInteger(limit)||limit<1||limit>200)
+  if(hasLimit){
+    const rawLimit=req.query.limit;
+    if(typeof rawLimit!=="string"||!/^\d{1,3}$/.test(rawLimit))
+      return res.status(400).json({error:"limit must be an integer 1-200"});
+    const limit=Number(rawLimit);
+    if(limit<1||limit>200)
       return res.status(400).json({error:"limit must be an integer 1-200"});
     qs.set("limit",String(limit));
   }
   const url="https://horizon-testnet.stellar.org"+path+(qs.toString()?"?"+qs:"");
-  const timeoutMs=Math.min(Number(process.env.HORIZON_TIMEOUT_MS)||4000,5000);
-  const deadline=Date.now()+timeoutMs*2+1000; /* total retry budget bound */
+  const timeoutMs=readTimeoutMs(process.env.HORIZON_TIMEOUT_MS,5000);
+  const deadline=Date.now()+timeoutMs*2+1000; /* total retry budget bound (<=11.6s < 12s browser abort) */
   for(let a=0;a<2;a++){
     const c=new AbortController();const t=setTimeout(()=>c.abort(),timeoutMs);
     try{
@@ -85,16 +102,13 @@ module.exports=async(req,res)=>{
       const body=await readBody(r);
       if((r.status===429||r.status>=500)&&a===0&&Date.now()<deadline){
         await new Promise(s=>setTimeout(s,600));continue;}
-      const ct=String(r.headers.get("content-type")||"");
-      if(!ct.includes("application/json")){
-        res.setHeader("content-type","application/json; charset=utf-8");
-        return res.status(502).json({error:"horizon returned non-JSON"});
-      }
       res.setHeader("content-type","application/json; charset=utf-8");
-      /* Only a finalized transaction is immutable; mutable reads
-         (ledgers, accounts, root) stay no-store at the edge too. */
-      if(r.status===200&&/^\/transactions\/[0-9a-f]{64}$/.test(path))
-        res.setHeader("cache-control","public, s-maxage=300, stale-while-revalidate=60");
+      if(!isJsonPayload(body)){
+        const outStatus=r.status===200?502:r.status;
+        return res.status(outStatus).json({error:"upstream returned non-JSON response",status:r.status});
+      }
+      if(r.status===200&&IMMUTABLE.some(re=>re.test(path)))
+        res.setHeader("cache-control","public, s-maxage=15, stale-while-revalidate=60");
       return res.status(r.status).send(body);
     }catch(e){
       if(a===0&&Date.now()<deadline)await new Promise(s=>setTimeout(s,600));

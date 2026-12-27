@@ -13,6 +13,16 @@ function prune(map,now,windowMs){
     if(keep.length)map.set(k,keep);else map.delete(k);}
   while(map.size>MAX_KEYS)map.delete(map.keys().next().value);
 }
+function isJsonPayload(body){
+  try{JSON.parse(body);return true;}catch(e){return false;}
+}
+function rollbackHit(map,key,stamp){
+  const cur=map.get(key);
+  if(!cur)return;
+  const idx=cur.indexOf(stamp);
+  if(idx>=0)cur.splice(idx,1);
+  if(cur.length)map.set(key,cur);else map.delete(key);
+}
 async function readBody(r){
   if(!r.body||typeof r.body.getReader!=="function"){
     const body=await r.text();
@@ -30,9 +40,10 @@ async function readBody(r){
 module.exports=async(req,res)=>{
   res.setHeader("cache-control","no-store");
   if(req.method!=="GET")return res.status(405).json({error:"GET only"});
-  const addr=String((req.query&&req.query.addr)||"");
-  if(!validStrKey(addr))
+  const rawAddr=req.query&&req.query.addr;
+  if(typeof rawAddr!=="string"||!validStrKey(rawAddr))
     return res.status(400).json({error:"bad addr (StrKey checksum)"});
+  const addr=rawAddr;
   const ip=String(req.headers["x-forwarded-for"]||"unknown").split(",")[0].trim();
   const now=Date.now();prune(ipHits,now,60000);prune(addrHits,now,60000);
   const ipArr=(ipHits.get(ip)||[]).filter(t=>now-t<60000);
@@ -42,22 +53,25 @@ module.exports=async(req,res)=>{
     return res.status(429).json({error:"funding already requested for this address in the last minute"});
   ipArr.push(now);ipHits.set(ip,ipArr);
   addrArr.push(now);addrHits.set(addr,addrArr);
-  const timeoutMs=Math.min(Number(process.env.FRIENDBOT_TIMEOUT_MS)||10000,10000);
+  const rawTimeout=Number(process.env.FRIENDBOT_TIMEOUT_MS);
+  const timeoutMs=(Number.isFinite(rawTimeout)&&rawTimeout>0)?rawTimeout:9500;
   const c=new AbortController();const t=setTimeout(()=>c.abort(),timeoutMs);
   try{
     const r=await fetch("https://friendbot.stellar.org/?addr="+encodeURIComponent(addr),{signal:c.signal});
     /* Timer stays armed while the body is consumed (finally below). */
     const body=await readBody(r);
-    const ct=String(r.headers.get("content-type")||"");
-    if(!ct.includes("application/json")){
-      addrHits.delete(addr); /* failed attempt must not lock out retry */
-      return res.status(502).json({error:"friendbot returned non-JSON"});
-    }
-    if(r.status!==200)addrHits.delete(addr);
     res.setHeader("content-type","application/json; charset=utf-8");
+    if(!isJsonPayload(body)){
+      const outStatus=r.status===200?502:r.status;
+      if(outStatus>=500||outStatus===429)rollbackHit(addrHits,addr,now);
+      return res.status(outStatus).json({error:"upstream returned non-JSON response",status:r.status});
+    }
+    if(r.status>=500||r.status===429)rollbackHit(addrHits,addr,now);
     return res.status(r.status).send(body);
-  }catch(e){addrHits.delete(addr);
-    return res.status(502).json({error:"friendbot unreachable"});}
+  }catch(e){
+    rollbackHit(addrHits,addr,now);
+    return res.status(502).json({error:"friendbot unreachable"});
+  }
   finally{clearTimeout(t);}
 };
 module.exports._ipHits=ipHits;

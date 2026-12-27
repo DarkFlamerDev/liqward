@@ -881,7 +881,7 @@ footer{margin-top:auto}
     <tr><th scope="col">Claim (exact wording we stand behind)</th><th scope="col">See it on Stellar explorer</th><th scope="col">Read the code (GitHub)</th></tr>
     <tr>
       <td><strong>Live judge position is open</strong> — 100 XLM / 30 USDC / 10 USDC reserve, opened at HF 1.1969, ledger 6472797, waiting for a live rescue test. Live HF moves with the oracle; refresh on Home.</td>
-      <td><a class="btn ghost small" href="https://stellar.expert/explorer/testnet/contract/CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX" target="_blank" rel="noopener">Judge contract</a> <a class="btn ghost small" href="https://stellar.expert/explorer/testnet/tx/a1b7ce1a7fb145a7e9acf4859ccb61ed43e307b5dc61269ebe9373d0ed29d53d" target="_blank" rel="noopener">Open-position tx</a></td>
+      <td><a class="btn ghost small" href="https://stellar.expert/explorer/testnet/contract/CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX" target="_blank" rel="noopener">Judge contract</a> <a class="btn ghost small" href="https://stellar.expert/explorer/testnet/tx/f9b93e3ce33e2fe7befe5263fcb655bb72bea6917a6989fc48e1ed47c6262e4b" target="_blank" rel="noopener">Open-position tx</a></td>
       <td><a class="btn ghost small" href="https://github.com/DarkFlamerDev/liqward/blob/main/contracts/JUDGE_WALLET_FLOW_2026-12-27.md" target="_blank" rel="noopener">Wallet flow</a> <a class="btn ghost small" href="https://github.com/DarkFlamerDev/liqward/blob/main/contracts/liqward-keeper-v2/src/lib.rs" target="_blank" rel="noopener">rescue() in lib.rs</a></td>
     </tr>
     <tr>
@@ -1132,7 +1132,7 @@ footer{margin-top:auto}
         <div class="spread"><span class="mut small" style="font-weight:700">Health factor</span><span class="mono" id="sim-hf" style="font-size:19px;font-weight:600">1.197</span></div>
         <div class="gauge"><div class="needle" id="sim-needle" style="left:calc(39.7% - 2px)"></div></div>
         <div class="gauge-scale"><span style="left:0">0.8</span><span style="left:20%">1.0</span><span style="left:100%">1.8</span></div>
-        <div class="gauge-lbls" style="margin-top:2px"><span>liquidation line 1.0</span><span>trigger 1.25 · target 1.35</span></div>
+        <div class="gauge-lbls" style="margin-top:2px"><span>liquidation line 1.0</span><span id="sim-gauge-target">trigger 1.25 · target 1.35</span></div>
       </div>
       <div id="sim-verdict" class="note" style="margin-top:18px"></div>
       <button class="btn primary" id="sim-rescue" style="margin-top:16px;width:100%">Run keeper rescue (simulated)</button>
@@ -1465,7 +1465,7 @@ footer{margin-top:auto}
       <label class="f" for="kp-trigger">Trigger health factor (fire below)</label>
       <input type="number" id="kp-trigger" value="1.25" step="0.01" min="1.01" max="2">
       <label class="f" for="kp-target">Target health factor (restore to)</label>
-      <input type="number" id="kp-target" value="1.35" step="0.01" min="1.01" max="2.5">
+      <input type="number" id="kp-target" value="1.35" step="0.01" min="1.02" max="2.5">
       <label class="f" for="kp-reserve">Blend USDC reserve the keeper may spend (exact Blend issuer only)</label>
       <input type="number" id="kp-reserve" value="100" step="0.0000001" min="0" max="1000000000" inputmode="decimal">
       <label class="f" for="kp-hf">Current health factor to test</label>
@@ -1684,10 +1684,10 @@ footer{margin-top:auto}
       <tr><td>Phase 1: owner overpay 30 USDC — first attempt<br><span class="addr">5716ca4b5a7829960cee6010d5e7eb8349d0deee6be278b6d0bbd8149f8c528d</span></td><td class="mono">6457296</td><td><span class="pill bad">FAILED · REASON UNKNOWN</span></td><td><button class="btn ghost small" data-verify-tx="5716ca4b5a7829960cee6010d5e7eb8349d0deee6be278b6d0bbd8149f8c528d" data-expect-ledger="6457296" data-expect-success="false">Verify</button> <a class="btn ghost small" href="https://stellar.expert/explorer/testnet/tx/5716ca4b5a7829960cee6010d5e7eb8349d0deee6be278b6d0bbd8149f8c528d" target="_blank" rel="noopener">Explorer</a><div class="tx-result" style="margin-top:8px"></div></td></tr>
       <tr><td>Phase 1: owner overpay retry — 3.4033818 USDC excess refunded, debt zero<br><span class="addr">d16524fd6b775ae5727904909801e59f23ff2a12d5f4dfe4e5bce557d24efc47</span></td><td class="mono">6457297</td><td><span class="pill live">SUCCESS</span></td><td><button class="btn ghost small" data-verify-tx="d16524fd6b775ae5727904909801e59f23ff2a12d5f4dfe4e5bce557d24efc47" data-expect-ledger="6457297" data-expect-success="true">Verify</button> <a class="btn ghost small" href="https://stellar.expert/explorer/testnet/tx/d16524fd6b775ae5727904909801e59f23ff2a12d5f4dfe4e5bce557d24efc47" target="_blank" rel="noopener">Explorer</a><div class="tx-result" style="margin-top:8px"></div></td></tr>
       <tr><td>Phase 1: close_position — 100 XLM collateral returned to owner<br><span class="addr">c08fd7c5d4f9935c2741f2d23052610185a6c165980181021ba84ea5eaff10de</span></td><td class="mono">6457298</td><td><span class="pill live">SUCCESS</span></td><td><button class="btn ghost small" data-verify-tx="c08fd7c5d4f9935c2741f2d23052610185a6c165980181021ba84ea5eaff10de" data-expect-ledger="6457298" data-expect-success="true">Verify</button> <a class="btn ghost small" href="https://stellar.expert/explorer/testnet/tx/c08fd7c5d4f9935c2741f2d23052610185a6c165980181021ba84ea5eaff10de" target="_blank" rel="noopener">Explorer</a><div class="tx-result" style="margin-top:8px"></div></td></tr>
-      <tr><td>Judge-ready contract: create<br><span class="addr">adecb3f102c09a8c19e9c64e6869ea29d49c4572b523e40606b7869ade9953c9</span></td><td class="mono">6457299</td><td><span class="pill live">SUCCESS</span></td><td><button class="btn ghost small" data-verify-tx="adecb3f102c09a8c19e9c64e6869ea29d49c4572b523e40606b7869ade9953c9" data-expect-ledger="6457299" data-expect-success="true">Verify</button> <a class="btn ghost small" href="https://stellar.expert/explorer/testnet/tx/adecb3f102c09a8c19e9c64e6869ea29d49c4572b523e40606b7869ade9953c9" target="_blank" rel="noopener">Explorer</a><div class="tx-result" style="margin-top:8px"></div></td></tr>
-      <tr><td>Judge-ready contract: set config (trigger 1.25, target 1.35)<br><span class="addr">af2655925a46e8b13d4db90224ca14b9b702d38e7f639cad6827c301fab0849f</span></td><td class="mono">6457300</td><td><span class="pill live">SUCCESS</span></td><td><button class="btn ghost small" data-verify-tx="af2655925a46e8b13d4db90224ca14b9b702d38e7f639cad6827c301fab0849f" data-expect-ledger="6457300" data-expect-success="true">Verify</button> <a class="btn ghost small" href="https://stellar.expert/explorer/testnet/tx/af2655925a46e8b13d4db90224ca14b9b702d38e7f639cad6827c301fab0849f" target="_blank" rel="noopener">Explorer</a><div class="tx-result" style="margin-top:8px"></div></td></tr>
-      <tr><td>Judge-ready contract: deposit 10 USDC reserve<br><span class="addr">a5a9eddd6925ac7ae66ce4f0c82881f355c8b48c64b3a0accd8655736c1ddd3d</span></td><td class="mono">6457301</td><td><span class="pill live">SUCCESS</span></td><td><button class="btn ghost small" data-verify-tx="a5a9eddd6925ac7ae66ce4f0c82881f355c8b48c64b3a0accd8655736c1ddd3d" data-expect-ledger="6457301" data-expect-success="true">Verify</button> <a class="btn ghost small" href="https://stellar.expert/explorer/testnet/tx/a5a9eddd6925ac7ae66ce4f0c82881f355c8b48c64b3a0accd8655736c1ddd3d" target="_blank" rel="noopener">Explorer</a><div class="tx-result" style="margin-top:8px"></div></td></tr>
-      <tr><td>Judge-ready contract: open position — 100 XLM / 30 USDC, HF 1.1969, waiting for a judge rescue<br><span class="addr">a1b7ce1a7fb145a7e9acf4859ccb61ed43e307b5dc61269ebe9373d0ed29d53d</span></td><td class="mono">6457302</td><td><span class="pill live">SUCCESS</span></td><td><button class="btn ghost small" data-verify-tx="a1b7ce1a7fb145a7e9acf4859ccb61ed43e307b5dc61269ebe9373d0ed29d53d" data-expect-ledger="6457302" data-expect-success="true">Verify</button> <a class="btn ghost small" href="https://stellar.expert/explorer/testnet/tx/a1b7ce1a7fb145a7e9acf4859ccb61ed43e307b5dc61269ebe9373d0ed29d53d" target="_blank" rel="noopener">Explorer</a><div class="tx-result" style="margin-top:8px"></div></td></tr>
+      <tr><td>Judge-ready contract (historical, superseded): create<br><span class="addr">adecb3f102c09a8c19e9c64e6869ea29d49c4572b523e40606b7869ade9953c9</span></td><td class="mono">6457299</td><td><span class="pill live">SUCCESS</span></td><td><button class="btn ghost small" data-verify-tx="adecb3f102c09a8c19e9c64e6869ea29d49c4572b523e40606b7869ade9953c9" data-expect-ledger="6457299" data-expect-success="true">Verify</button> <a class="btn ghost small" href="https://stellar.expert/explorer/testnet/tx/adecb3f102c09a8c19e9c64e6869ea29d49c4572b523e40606b7869ade9953c9" target="_blank" rel="noopener">Explorer</a><div class="tx-result" style="margin-top:8px"></div></td></tr>
+      <tr><td>Judge-ready contract (historical, superseded): set config (trigger 1.25, target 1.35)<br><span class="addr">af2655925a46e8b13d4db90224ca14b9b702d38e7f639cad6827c301fab0849f</span></td><td class="mono">6457300</td><td><span class="pill live">SUCCESS</span></td><td><button class="btn ghost small" data-verify-tx="af2655925a46e8b13d4db90224ca14b9b702d38e7f639cad6827c301fab0849f" data-expect-ledger="6457300" data-expect-success="true">Verify</button> <a class="btn ghost small" href="https://stellar.expert/explorer/testnet/tx/af2655925a46e8b13d4db90224ca14b9b702d38e7f639cad6827c301fab0849f" target="_blank" rel="noopener">Explorer</a><div class="tx-result" style="margin-top:8px"></div></td></tr>
+      <tr><td>Judge-ready contract (historical, superseded): deposit 10 USDC reserve<br><span class="addr">a5a9eddd6925ac7ae66ce4f0c82881f355c8b48c64b3a0accd8655736c1ddd3d</span></td><td class="mono">6457301</td><td><span class="pill live">SUCCESS</span></td><td><button class="btn ghost small" data-verify-tx="a5a9eddd6925ac7ae66ce4f0c82881f355c8b48c64b3a0accd8655736c1ddd3d" data-expect-ledger="6457301" data-expect-success="true">Verify</button> <a class="btn ghost small" href="https://stellar.expert/explorer/testnet/tx/a5a9eddd6925ac7ae66ce4f0c82881f355c8b48c64b3a0accd8655736c1ddd3d" target="_blank" rel="noopener">Explorer</a><div class="tx-result" style="margin-top:8px"></div></td></tr>
+      <tr><td>Judge-ready contract (historical, superseded): open position — 100 XLM / 30 USDC, HF 1.1969, historical record, superseded by fixture v3<br><span class="addr">a1b7ce1a7fb145a7e9acf4859ccb61ed43e307b5dc61269ebe9373d0ed29d53d</span></td><td class="mono">6457302</td><td><span class="pill live">SUCCESS</span></td><td><button class="btn ghost small" data-verify-tx="a1b7ce1a7fb145a7e9acf4859ccb61ed43e307b5dc61269ebe9373d0ed29d53d" data-expect-ledger="6457302" data-expect-success="true">Verify</button> <a class="btn ghost small" href="https://stellar.expert/explorer/testnet/tx/a1b7ce1a7fb145a7e9acf4859ccb61ed43e307b5dc61269ebe9373d0ed29d53d" target="_blank" rel="noopener">Explorer</a><div class="tx-result" style="margin-top:8px"></div></td></tr>
 </table></div>
   </div>
   <div class="note warn" style="margin-top:12px"><strong>Exact token in this proof:</strong> the 34 USDC repaid was <strong>Blend reserve USDC</strong> (issuer <span class="addr">GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56</span>, SAC <span class="addr">CAQCFVLOBK5GIULPNZRGATJJMIZL5BSP7X5YJVMGCPTUEPFM4AVSRCJU</span>) — <strong>not</strong> generic Circle test USDC (issuer <span class="addr">GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5</span>). Before any repayment, checking the exact Blend USDC balance is mandatory; a Circle USDC balance would not have repaid this position.</div>
@@ -2833,6 +2833,7 @@ function renderSim(){
   if(reserve!==null)sim.reserve=reserve;
   $("#sim-price-val").textContent="$"+price.toFixed(3);
   $("#sim-hf").textContent=hf.toFixed(3);
+  var sgt=$("#sim-gauge-target");if(sgt)sgt.textContent="trigger 1.25 · target "+simTarget(price).toFixed(2)+(hf<1.15?" (emergency)":"");
   $("#sim-hf").style.color=hf<1?"var(--red-ink)":hf<sim.trigger?"var(--amber-ink)":"var(--mint-ink)";
   var pct=Math.max(0,Math.min(100,(hf-0.8)/(1.8-0.8)*100));
   $("#sim-needle").style.left="calc("+pct+"% - 2px)";
@@ -2938,6 +2939,38 @@ $("#pos-lookup").addEventListener("click",function(){lookupAccount($("#pos-addr"
 var connectedAddr="";
 var myAddr="";try{myAddr=sessionStorage.getItem("liqward-test-addr")||"";}catch(e){}
 if(myAddr&&!validAddr(myAddr)){myAddr="";try{sessionStorage.removeItem("liqward-test-addr");}catch(e){}}
+/* CODEX 2026-12-27: every async Test Lab result is sequence-guarded.
+   Editing an address/amount retires the in-flight read and any old
+   PASS, so a stale success can never overwrite a newer state. */
+var testSeq={fund:0,blend:0,wallet:0};
+function retireWalletShortcut(){
+  if(!connectedAddr)return;
+  connectedAddr="";testSeq.wallet++;
+  var fb=$("#freighter-btn"),fr=$("#freighter-result");
+  if(fb){fb.disabled=false;fb.textContent="Connect Varial";}
+  if(fr)fr.innerHTML='<div class="note warn"><strong>Address changed — wallet shortcut retired.</strong> Reconnect the wallet or use the address fields directly; the old connected address is no longer used.</div>';
+}
+function retireBalance(outId,btnId,tickId){
+  balGen[outId]=(balGen[outId]||0)+1;
+  if(balTimers[outId]){clearInterval(balTimers[outId]);delete balTimers[outId];}
+  var out=document.getElementById(outId),btn=document.getElementById(btnId);
+  if(out){out._balBusy=false;out._balSnapshot=null;out.innerHTML="";}
+  if(btn)btn.disabled=false;
+  if(tickId)untick(tickId);
+}
+[["fund-addr",function(){testSeq.fund++;untick("fund");$("#fund-result").innerHTML="";$("#fund-btn").disabled=false;}],
+ ["bal-addr",function(){retireBalance("bal-result","bal-btn","balance");}],
+ ["blend-addr",function(){testSeq.blend++;untick("blendusdc");$("#blend-result").innerHTML="";$("#blend-check-btn").disabled=false;}],
+ ["blend-amount",function(){testSeq.blend++;untick("blendusdc");$("#blend-result").innerHTML="";$("#blend-check-btn").disabled=false;}],
+ ["dash-addr",function(){retireBalance("dash-result","dash-lookup",null);}],
+ ["pos-addr",function(){retireBalance("pos-result","pos-lookup","position");}]
+].forEach(function(pair){
+  var el=document.getElementById(pair[0]);
+  if(el)el.addEventListener("input",function(){
+    pair[1]();
+    if(pair[0]!=="blend-amount"&&connectedAddr&&normalizeAddr(el.value)!==connectedAddr)retireWalletShortcut();
+  });
+});
 var loadScriptCache={};
 function loadScriptOnce(src,test,integrity){
   if(test())return Promise.resolve(true);
@@ -3016,7 +3049,7 @@ function showFunded(addr,hash,out){
   tick("fund");
 }
 $("#fund-btn").addEventListener("click",function(){
-  var addr=normalizeAddr($("#fund-addr").value),out=$("#fund-result"),btn=this;
+  var addr=normalizeAddr($("#fund-addr").value),out=$("#fund-result"),btn=this,seq=++testSeq.fund;
   if(!validAddr(addr)){out.innerHTML='<div class="note err">Enter a valid testnet address first (56 characters, starting with G) — or generate one above.</div>';return;}
   var friendbotUrl=FRIENDBOT+"?addr="+encodeURIComponent(addr);
   var accountUrl=HORIZON+"/accounts/"+encodeURIComponent(addr);
@@ -3024,14 +3057,17 @@ $("#fund-btn").addEventListener("click",function(){
   btn.disabled=true;out.innerHTML=loadingHtml("Asking Friendbot for 10,000 test XLM…");
   fetchJson(friendbotUrl)
     .then(function(res){
-      if(res.ok&&res.j.hash){
+      if(seq!==testSeq.fund)return;
+      if(res.ok&&typeof res.j.hash==="string"&&/^[0-9a-f]{64}$/i.test(res.j.hash)){
         var hash=res.j.hash;
         out.innerHTML=loadingHtml("Friendbot accepted. Confirming the receipt on Horizon before calling it success…");
         fetchJson(HORIZON+"/transactions/"+hash,true,{ttl:300000}).then(function(res2){
+          if(seq!==testSeq.fund)return;
           btn.disabled=false;
-          if(!res2.ok||!res2.j.successful)throw new Error("not successful");
+          if(!res2.ok||!res2.j||res2.j.hash!==hash||res2.j.successful!==true)throw new Error("receipt mismatch");
           showFunded(addr,hash,out);
         }).catch(function(){
+          if(seq!==testSeq.fund)return;
           btn.disabled=false;
           out.innerHTML='<div class="note warn"><strong>Funding submitted, receipt not confirmed yet.</strong> Tx <span class="addr">'+esc(hash)+'</span> — wait a few seconds and check the balance; do not treat it as success until Horizon confirms.'
             +errLinksHtml(HORIZON+"/transactions/"+hash,"https://stellar.expert/explorer/testnet/tx/"+hash)+'</div>';
@@ -3053,6 +3089,7 @@ $("#fund-btn").addEventListener("click",function(){
       var detail=(res.j&&res.j.detail)||"";
       out.innerHTML=loadingHtml("Friendbot refused"+(detail?" ("+detail+")":"")+". Checking Horizon for the real account state…");
       fetchJson(accountUrl,true).then(function(res2){
+        if(seq!==testSeq.fund)return;
         btn.disabled=false;
         if(res2.ok){
           var xlm=null;(res2.j.balances||[]).forEach(function(b){if(b.asset_type==="native")xlm=b.balance;});
@@ -3063,16 +3100,20 @@ $("#fund-btn").addEventListener("click",function(){
           $("#bal-addr").value=addr;
           var fc=$("#fund-check2");if(fc)fc.addEventListener("click",function(){$("#bal-btn").click();});
           /* already-exists is not a Friendbot funding — no auto-tick here */
-        }else{
+        }else if(res2.status===404){
           out.innerHTML='<div class="note err"><strong>Friendbot could not fund this address</strong>'+(detail?': '+esc(detail):'')+'. The account was not found on Horizon either, so nothing was funded. Try again in a few seconds.'+errLinksHtml(friendbotUrl,explorer)+'</div>';
+        }else{
+          out.innerHTML='<div class="note err"><strong>Friendbot could not fund this address</strong>'+(detail?': '+esc(detail):'')+'. Horizon check did not confirm the account state (HTTP '+esc(res2.status||"unknown")+'), so do not assume the account is missing. Try again in a few seconds.'+errLinksHtml(friendbotUrl,explorer)+'</div>';
         }
       }).catch(function(){
+        if(seq!==testSeq.fund)return;
         btn.disabled=false;
         out.innerHTML=netErrHtml("Horizon",accountUrl,explorer);
         bindRetry(out,function(){btn.click();});
       });
     })
     .catch(function(e){
+      if(seq!==testSeq.fund)return;
       btn.disabled=false;
       if(e.message==="network"){
         out.innerHTML=netErrHtml("Friendbot",friendbotUrl,explorer)
@@ -3089,7 +3130,7 @@ $("#bal-btn").addEventListener("click",function(){
   lookupAccount(addr,$("#bal-result"),function(){tick("balance");},this);
 });
 $("#blend-check-btn").addEventListener("click",function(){
-  var addr=normalizeAddr($("#blend-addr").value),out=$("#blend-result"),btn=this;
+  var addr=normalizeAddr($("#blend-addr").value),out=$("#blend-result"),btn=this,seq=++testSeq.blend;
   var rawAmt=$("#blend-amount").value.trim();
   /* A new manual check must not leave an earlier confirmed checklist mark active. */
   untick("blendusdc");
@@ -3104,6 +3145,7 @@ $("#blend-check-btn").addEventListener("click",function(){
   var blendUrl=HORIZON+"/accounts/"+encodeURIComponent(addr);
   fetchJson(blendUrl,true,{force:true})
     .then(function(res){
+      if(seq!==testSeq.blend)return;
       btn.disabled=false;
       if(res.status===404){
         out.innerHTML='<div class="note warn"><strong>Account not found on testnet.</strong> An unfunded address does not exist on-chain, so it holds no Blend USDC. Fund it with test XLM via Friendbot (step 2 — XLM only), then check again.'+errLinksHtml(blendUrl,"https://stellar.expert/explorer/testnet/account/"+addr)+'</div>';
@@ -3143,6 +3185,7 @@ $("#blend-check-btn").addEventListener("click",function(){
       if(!res.fromCache&&cap&&needS!==null&&balS>=needS)tick("blendusdc");
     })
     .catch(function(e){
+      if(seq!==testSeq.blend)return;
       btn.disabled=false;
       if(e.message==="network"){
         out.innerHTML=netErrHtml("Horizon",blendUrl,"https://stellar.expert/explorer/testnet/account/"+addr)
@@ -3154,13 +3197,14 @@ $("#blend-check-btn").addEventListener("click",function(){
     });
 });
 $("#freighter-btn").addEventListener("click",function(){
-  var out=$("#freighter-result"),btn=this;
+  var out=$("#freighter-result"),btn=this,seq=++testSeq.wallet;
   btn.disabled=true;out.innerHTML=loadingHtml("Loading the wallet connector…");
-  ensureFreighter().then(function(){connectFreighter(out,btn);}).catch(function(e){
+  ensureFreighter().then(function(){if(seq===testSeq.wallet)connectFreighter(out,btn,seq);}).catch(function(e){
+    if(seq!==testSeq.wallet)return;
     btn.disabled=false;out.innerHTML='<div class="note err">Wallet connector load failed. Try again.</div>';
   });
 });
-function connectFreighter(out,btn){
+function connectFreighter(out,btn,seq){
   var api=window.freighterApi;
   var manual='<div class="note" style="margin-top:10px">No wallet needed: generate an account in step 1, or paste any testnet address into steps 2–4. Wallet connection reads your address; the only signature ever requested is the allowlisted rescue(caller) in step 5, testnet only.</div>';
   if(!api||!api.isConnected||!api.requestAccess||!api.getNetwork){
@@ -3180,6 +3224,7 @@ function connectFreighter(out,btn){
   btn.disabled=true;
   out.innerHTML=loadingHtml("Detecting the Varial (formerly Freighter) extension…");
   withTimeout(api.isConnected(),6000,"Wallet detection").then(function(conn){
+    if(seq!==testSeq.wallet)return null;
     if(walletErr(conn)){
       /* Transient wallet error (locked/busy): show it and keep the button
          enabled so the user can retry — never permanently disable. */
@@ -3195,7 +3240,7 @@ function connectFreighter(out,btn){
     out.innerHTML=loadingHtml("Extension found. Checking the wallet network before reading the address…");
     return withTimeout(api.getNetwork(),8000,"Network check");
   }).then(function(net){
-    if(!net)return null;
+    if(!net||seq!==testSeq.wallet)return null;
     var TESTNET_PASSPHRASE="Test SDF Network ; September 2015";
     var passphrase=net.networkPassphrase||net.passphrase;
     if(walletErr(net)||passphrase!==TESTNET_PASSPHRASE){
@@ -3210,7 +3255,7 @@ function connectFreighter(out,btn){
       return {res:res,passphrase:passphrase};
     });
   }).then(function(got){
-    if(!got)return;
+    if(!got||seq!==testSeq.wallet)return;
     btn.disabled=false;
     var addr=got.res&&got.res.address;
     if(walletErr(got.res)||!validAddr(addr||"")){
@@ -3222,6 +3267,7 @@ function connectFreighter(out,btn){
     $("#bal-addr").value=addr;$("#fund-addr").value=addr;$("#blend-addr").value=addr;
     lookupAccount(addr,$("#freighter-bal"),function(){tick("balance");});
   }).catch(function(e){
+    if(seq!==testSeq.wallet)return;
     btn.disabled=false;
     out.innerHTML='<div class="note err"><strong>Wallet connection failed.</strong> '+esc(e.message||e)+'. Make sure the extension is unlocked and set to Testnet, then try again.</div>'+manual;
   });
@@ -4293,12 +4339,17 @@ if(raceBtn)raceBtn.addEventListener("click",readRace);
 function fmtNum(v,dp){var n=Number(v);return isFinite(n)?n.toFixed(dp===undefined?7:dp).replace(/\.?0+$/,""):"Unavailable";}
 /* ---------- keeper preview ---------- */
 function renderKeeper(){
-  var trigger=parseFloat($("#kp-trigger").value),target=parseFloat($("#kp-target").value),
-      reserve=parseFloat($("#kp-reserve").value),hf=parseFloat($("#kp-hf").value);
+  var raw={trigger:$("#kp-trigger").value.trim(),target:$("#kp-target").value.trim(),
+           reserve:$("#kp-reserve").value.trim(),hf:$("#kp-hf").value.trim()};
+  var trigger=Number(raw.trigger),target=Number(raw.target),
+      reserve=Number(raw.reserve),hf=Number(raw.hf);
   var out=$("#kp-result");
-  if([trigger,target,reserve,hf].some(function(v){return !isFinite(v);})){out.className="note err";out.textContent="Enter numbers in all four fields.";return false;}
-  if(trigger<=1||trigger>2||target<=1||target>2.5||reserve<0||reserve>1e9||hf<=0||hf>3){
-    out.className="note err";out.innerHTML="<strong>Out of range.</strong> Trigger must be above 1.00 and at most 2.00, target above 1.00 and at most 2.50, reserve cannot be negative, and the health factor to test must be between 0 and 3.";return false;}
+  var precise=/^\d+(\.\d{1,2})?$/.test(raw.trigger)&&/^\d+(\.\d{1,2})?$/.test(raw.target)
+    &&/^\d+(\.\d{1,7})?$/.test(raw.reserve)&&/^\d+(\.\d{1,3})?$/.test(raw.hf);
+  if(!precise||[trigger,target,reserve,hf].some(function(v){return !isFinite(v);})){
+    out.className="note err";out.textContent="Enter numbers in all four fields — trigger/target at most 2 decimal places, reserve at most 7, health factor at most 3.";return false;}
+  if(trigger<1.01||trigger>2||target<1.02||target>2.5||reserve<0||reserve>1e9||hf<0.001||hf>3){
+    out.className="note err";out.innerHTML="<strong>Out of range.</strong> Trigger must be 1.01–2.00, target 1.02–2.50, reserve 0–1,000,000,000, and the health factor to test 0.001–3.";return false;}
   if(target<=trigger){out.className="note err";out.innerHTML="<strong>Target must be above trigger</strong> — otherwise the keeper would fire again immediately after rescuing.";return false;}
   var liq=hf<1?" <strong>Warning: HF is below 1.0 — liquidation territory.</strong> A real position here may already be in a liquidation auction; the trigger exists to act before this point.":"";
   if(hf>=trigger){

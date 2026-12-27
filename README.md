@@ -102,6 +102,8 @@ Expected exact hash: `f9768e4c2bd0df24522186d23a580858083d83d27f34390a4a4b27fe5d
 - An external wallet actually triggered the v3 rescue, but LiqWard does **not** have an always-on hosted keeper. Signing is wallet-extension only — this site has no secret-key entry field and never asks for one. Creating a new guarded position directly through the website is not implemented.
 - No mainnet deployment, no real funds, no promises of security audit or liquidation prevention. Testnet history may disappear during future network resets. A failed live lookup is unavailable evidence, not a successful verification or necessarily a failed transaction.
 
+- SpendLog storage limit (documented, not proven at full scale): the 60-second cooldown bounds the rolling-cap log to 1,440 live entries, whose measured Vec XDR is 63,372 bytes (61.89 KiB; an earlier ~50.6 KiB estimate was wrong). The measured full synthetic instance (1,440 log entries plus all other instance data) is 64,488 bytes (~64,496 with envelope) against the 65,536-byte testnet contract-data-entry cap — a margin of only ~1,040 bytes (2,164 bytes is the vector-only gap, not the whole-instance margin). A full max-scale deployed proof does not exist yet, so this is a documented limitation — not an absolute zero-bug guarantee.
+
 ## Build provenance
 
 Current judge fixture v2 runs the fixed WASM above (49,620 bytes, SHA-256 `3fb50df2…68016`); the closed v3 proof contract runs the earlier reproducible WASM (`f9768e4c…`, 49,415 bytes). The two are labelled separately everywhere; neither is mainnet. Final hackathon submission has **not** been made yet.

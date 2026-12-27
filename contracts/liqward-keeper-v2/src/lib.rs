@@ -182,10 +182,10 @@ enum DataKey {
     UsdcReserveIndex, // Blend reserve index of USDC in the pinned pool
     XlmReserveIndex,
     /// Vec<(timestamp, combined repay+bounty)> for exact trailing-24h rolling cap.
-    /// Hard bound: MIN_COOLDOWN_SECS (60s) caps live entries at 1,440 (~50.6 KiB at
-    /// ~36B/entry XDR estimate) and rescue prunes expired entries on every write.
-    /// Kept as per-entry (no storage redesign / no hourly or daily buckets) so
-    /// exact per-entry expiry semantics are preserved.
+    /// Hard bound: MIN_COOLDOWN_SECS (60s) caps live entries at 1,440
+    /// (~50.6 KiB estimated footprint; instance byte limit not proven).
+    /// Rescue prunes expired entries on every write. Kept per-entry (no
+    /// hourly/daily buckets) so exact per-entry expiry is preserved.
     SpendLog,
 }
 
@@ -467,9 +467,9 @@ impl LiqWardKeeper {
     /// entries strictly younger than 24h (`ts + 86_400 > now`). Each entry
     /// expires on its own timestamp — there is no anchored day bucket to
     /// reset. Cooldown (min 60s) bounds SpendLog to at most 1,440 live
-    /// entries (~50.6 KiB at ~36B/entry XDR estimate); no storage-format
-    /// change is made here because the exact Soroban instance-entry byte
-    /// limit is unverified and exact per-entry expiry must be preserved.
+    /// entries (~50.6 KiB estimated footprint, limit not proven). No
+    /// storage-format change is made here because exact per-entry expiry
+    /// must be preserved.
     fn rolling_spent(e: &Env, now: u64) -> i128 {
         let log: Vec<(u64, i128)> = get(e, &DataKey::SpendLog).unwrap_or_else(|| Vec::new(e));
         let mut total: i128 = 0;
