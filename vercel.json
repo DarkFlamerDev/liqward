@@ -1,6 +1,6 @@
 {
- "buildCommand": "for f in assets/*.b64; do base64 -d \"$f\" > \"${f%.b64}\"; done && cat assets/liqward-demo.mp4.b64.part* | base64 -d > assets/liqward-demo.mp4 && cat assets/liqward-live-demo.mp4.b64.part* | base64 -d > assets/liqward-live-demo.mp4 && ls -l assets",
- "outputDirectory": ".",
+ "buildCommand": "rm -rf public && mkdir -p public/assets && cp index.html public/index.html && cp assets/liqward-demo-v3.vtt public/assets/ && base64 -d assets/liqward-demo-v3-poster.png.b64 > public/assets/liqward-demo-v3-poster.png && if [ -f assets/liqward-demo-v3.mp4 ]; then cp assets/liqward-demo-v3.mp4 public/assets/; else echo 'note: liqward-demo-v3.mp4 not in repo, player file pending'; fi && find public -type f | sort",
+ "outputDirectory": "public",
  "framework": null,
  "cleanUrls": true,
  "headers": [

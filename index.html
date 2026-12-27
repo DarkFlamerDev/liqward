@@ -12,7 +12,7 @@ else if(s.indexOf("https://friendbot.stellar.org")===0){u="/api/friendbot"+s.sli
 <!-- Single live version: bump liqward-build (and BUILD_ID in the script + footer stamp) on every deploy.
      Open tabs compare this stamp against the live page and offer a reload when a newer build is live,
      so nobody — user, judge or agent — stays stuck reviewing an old copy. -->
-<meta name="liqward-build" content="2026-12-27.1047-ist">
+<meta name="liqward-build" content="2026-12-27.1057-ist">
 <script>try{var _t=localStorage.getItem("liqward-theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -161,7 +161,7 @@ th{color:var(--muted);font-size:11.5px;letter-spacing:.07em;text-transform:upper
 .pill.pend{background:var(--tint-amber);color:var(--amber-ink)}
 .pill.sim{background:var(--tint-violet);color:var(--violet-ink)}
 .pill.bad{background:var(--tint-red);color:var(--red-ink)}
-.netbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;max-width:1160px;margin:0 auto;padding:5px clamp(14px,3vw,28px) 7px;font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:600;color:var(--muted)}
+.netbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:30px;max-width:1160px;margin:0 auto;padding:5px clamp(14px,3vw,28px) 7px;font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:600;color:var(--muted)}
 .netbar .dot{width:8px;height:8px;border-radius:50%;background:var(--amber);flex:none}
 .netbar.ok .dot{background:var(--mint);box-shadow:0 0 8px var(--mint)}
 .netbar.bad .dot{background:var(--red);box-shadow:0 0 8px var(--red)}
@@ -1736,7 +1736,7 @@ table.timeline th:first-child,table.timeline td:first-child{min-width:128px}
         <a href="https://stellar.expert/explorer/testnet/contract/CAPONT3FALOEOOZRZJUUTBXOYGOE33BFDNXVLGOTNCZI5SLQVD2W472R" target="_blank" rel="noopener">Judge contract (current)</a><a href="https://github.com/DarkFlamerDev/liqward" target="_blank" rel="noopener">GitHub</a><a href="#/testlab">Test Lab</a><a href="#/proof">Proof</a><a href="#/checklist">Checklist</a><a href="#/docs">Docs</a>
       </div>
     </div>
-    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 2026-12-27.1047-ist</span> · <span class="mono" id="footer-commit">Source DarkFlamerDev/liqward (main; build stamp identifies this deployed version)</span> · <a href="https://github.com/DarkFlamerDev/liqward/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a></p>
+    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 2026-12-27.1057-ist</span> · <span class="mono" id="footer-commit">Source DarkFlamerDev/liqward (main; build stamp identifies this deployed version)</span> · <a href="https://github.com/DarkFlamerDev/liqward/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a></p>
   </div>
 </footer>
 <div class="update-bar" id="update-bar" role="status" hidden>
@@ -2681,12 +2681,12 @@ $("#pos-lookup").addEventListener("click",function(){lookupAccount($("#pos-addr"
 
 /* ---------- test lab ---------- */
 var myAddr="";try{myAddr=sessionStorage.getItem("liqward-test-addr")||"";}catch(e){}
-function loadScriptOnce(src,test){
+function loadScriptOnce(src,test,integrity){
   if(test())return Promise.resolve(true);
   return new Promise(function(resolve){
     var done=false,sc=document.createElement("script");
     function finish(){if(!done){done=true;resolve(test());}}
-    sc.src=src;sc.onload=finish;sc.onerror=finish;
+    sc.src=src;if(integrity){sc.integrity=integrity;sc.crossOrigin="anonymous";}sc.onload=finish;sc.onerror=finish;
     setTimeout(finish,10000);
     document.head.appendChild(sc);
   });
@@ -2694,14 +2694,14 @@ function loadScriptOnce(src,test){
 function ensureSdk(){
   var test=function(){return !!(window.StellarSdk&&window.StellarSdk.Keypair);};
   if(test())return Promise.resolve(true);
-  return loadScriptOnce("https://cdn.jsdelivr.net/npm/@stellar/stellar-sdk@13.3.0/dist/stellar-sdk.min.js",test)
-    .then(function(ok){return ok||loadScriptOnce("https://unpkg.com/@stellar/stellar-sdk@13.3.0/dist/stellar-sdk.min.js",test);});
+  return loadScriptOnce("https://cdn.jsdelivr.net/npm/@stellar/stellar-sdk@13.3.0/dist/stellar-sdk.min.js",test,"sha384-3jPXcuOAHzHirss4I4jS2G12UiHyZK1HMdrMcCevQgOB+Wp+kGzXR/IVxpribz3H")
+    .then(function(ok){return ok||loadScriptOnce("https://unpkg.com/@stellar/stellar-sdk@13.3.0/dist/stellar-sdk.min.js",test,"sha384-3jPXcuOAHzHirss4I4jS2G12UiHyZK1HMdrMcCevQgOB+Wp+kGzXR/IVxpribz3H");});
 }
 function ensureFreighter(){
   var test=function(){return !!(window.freighterApi&&window.freighterApi.isConnected);};
   if(test())return Promise.resolve(true);
-  return loadScriptOnce("https://cdn.jsdelivr.net/npm/@stellar/freighter-api@6.0.1/build/index.min.js",test)
-    .then(function(ok){return ok||loadScriptOnce("https://unpkg.com/@stellar/freighter-api@6.0.1/build/index.min.js",test);});
+  return loadScriptOnce("https://cdn.jsdelivr.net/npm/@stellar/freighter-api@6.0.1/build/index.min.js",test,"sha384-PBwq0JVfqy16Z6jvKJPx93jpStXbwF2oWvsRTODkvE/3hOX5zmLvAuMiKgAaxe2b")
+    .then(function(ok){return ok||loadScriptOnce("https://unpkg.com/@stellar/freighter-api@6.0.1/build/index.min.js",test,"sha384-PBwq0JVfqy16Z6jvKJPx93jpStXbwF2oWvsRTODkvE/3hOX5zmLvAuMiKgAaxe2b");});
 }
 $("#gen-btn").addEventListener("click",function(){
   var out=$("#gen-result"),btn=this;
@@ -4378,7 +4378,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)poll
    tag and the footer stamp). An open tab periodically re-reads the live
    page's stamp; if a newer build is live it offers a reload, so no one
    keeps reviewing an old copy. Fails silently offline / in sandboxes. */
-var BUILD_ID="2026-12-27.1047-ist";
+var BUILD_ID="2026-12-27.1057-ist";
 var updateDismissed=false,updateShown=false,updateInFlight=false;
 function checkForUpdate(){
   if(document.hidden||updateDismissed||updateShown||updateInFlight)return;
