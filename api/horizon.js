@@ -30,11 +30,15 @@ function validStrKey(s){
 }
 /* Expired entries pruned; capacity hard-bounded — oldest keys evicted
    so the map can never grow past MAX_KEYS even under fresh-IP flood. */
-function prune(map,now,windowMs){
-  if(map.size<=MAX_KEYS)return;
+function prune(map,now,windowMs,forKey){
+  /* Room is made BEFORE inserting a new key: at exactly MAX_KEYS the old
+     early-return let the next insert reach MAX_KEYS+1 (5001). */
+  const needRoom=forKey!==undefined&&!map.has(forKey);
+  if(map.size<MAX_KEYS||(!needRoom&&map.size<=MAX_KEYS))return;
   for(const [k,arr] of map){const keep=arr.filter(t=>now-t<windowMs);
     if(keep.length)map.set(k,keep);else map.delete(k);}
-  while(map.size>MAX_KEYS)map.delete(map.keys().next().value);
+  const cap=needRoom?MAX_KEYS-1:MAX_KEYS;
+  while(map.size>cap)map.delete(map.keys().next().value);
 }
 /* Body read with a hard size cap; abort signal stays live throughout. */
 async function readBody(r){
@@ -55,7 +59,7 @@ module.exports=async(req,res)=>{
   res.setHeader("cache-control","no-store");
   if(req.method!=="GET")return res.status(405).json({error:"GET only"});
   const ip=String(req.headers["x-forwarded-for"]||"unknown").split(",")[0].trim();
-  const now=Date.now();prune(hits,now,WINDOW_MS);
+  const now=Date.now();prune(hits,now,WINDOW_MS,ip);
   const arr=(hits.get(ip)||[]).filter(t=>now-t<WINDOW_MS);
   /* Limit checked BEFORE append: rejected requests never grow the
      retained list, which therefore holds at most MAX_PER_IP stamps. */
@@ -103,6 +107,11 @@ module.exports=async(req,res)=>{
       if((r.status===429||r.status>=500)&&a===0&&Date.now()<deadline){
         await new Promise(s=>setTimeout(s,600));continue;}
       res.setHeader("content-type","application/json; charset=utf-8");
+      /* Only statuses Horizon actually returns for these reads pass through.
+         201/204/3xx/other 2xx are invalid upstream answers -> 502, never
+         propagated as if the read succeeded. */
+      if(!(r.status===200||r.status===400||r.status===404||r.status===406||r.status===429||r.status>=500))
+        return res.status(502).json({error:"upstream returned invalid status",status:r.status});
       if(!isJsonPayload(body)){
         const outStatus=r.status===200?502:r.status;
         return res.status(outStatus).json({error:"upstream returned non-JSON response",status:r.status});
