@@ -1,4 +1,4 @@
-name: Independent owner-exit surplus proof and WASM
+name: Independent exact 0930 closure and judge fixture QA
 on:
   push:
     branches: ["dot/build-provenance"]
@@ -7,55 +7,64 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 08fba738a4932089197c0b6c95b848c2ddc7fbaf
+          ref: d37ecda55cf815674afa8a396e997735f457e22c
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
-      - name: Build exact proof source (no deployment)
-        working-directory: contracts/liqward-keeper-v2
-        run: |
-          test "$(git hash-object src/lib.rs)" = 76e6f02deae1bf678ce15aa68a2b4d91cc9cb166
-          rustup toolchain install 1.101.0 --profile minimal --target wasm32v1-none
-          export RUSTFLAGS="--remap-path-prefix=$HOME/.cargo=/home/hatch/.cargo"
-          cargo +1.101.0 build --locked --release --target wasm32v1-none
-      - name: Reconcile 17 transaction records, effects, uploaded WASM, live instance and rebuild
+      - name: Public fixture, local signed-body and API mocks, read-only API
         run: |
           npm install --prefix /tmp/liqward-provenance --no-save --ignore-scripts @stellar/stellar-sdk@13.3.0
           NODE_PATH=/tmp/liqward-provenance/node_modules node <<'NODE'
-          const {xdr,Address}=require("@stellar/stellar-sdk");
-          const fs=require("node:fs"),crypto=require("node:crypto"),assert=require("node:assert/strict");
-          const rec=JSON.parse(fs.readFileSync("proof/owner-exit-surplus-proof-2026-12-27.json","utf8"));
-          const sha=b=>crypto.createHash("sha256").update(b).digest("hex");
-          const base="https://horizon-testnet.stellar.org/transactions/";
-          async function get(url,opt={}){const r=await fetch(url,{...opt,signal:AbortSignal.timeout(20000)});if(!r.ok)throw Error("HTTP "+r.status+" "+url);return r.json();}
-          const out={txs:{},effects:{},instances:{},wasm:{}};
-          const entries=[...Object.entries(rec.txs),...Object.entries(rec.cases.exactRepay.txs),...Object.entries(rec.cases.overpay.txs)];
-          const fail=[];
-          const stroops=s=>BigInt(s.replace(".",""));
+          const S=require("@stellar/stellar-sdk"),fs=require("node:fs"),assert=require("node:assert/strict");
+          const proof=JSON.parse(fs.readFileSync("proof/judge-fixture-v2-2026-12-27.json","utf8"));
+          const h=fs.readFileSync("index.html","utf8");
+          const out={},fail=[];
+          async function check(name,fn){try{out[name]=await fn()??true;console.log("CHECK_PASS",name,JSON.stringify(out[name],(_,v)=>typeof v==="bigint"?v.toString():v));}catch(e){fail.push({name,error:String(e)});console.log("CHECK_FAIL",name,String(e));}}
+          const base="https://horizon-testnet.stellar.org",rpc=new S.rpc.Server("https://soroban-testnet.stellar.org");
+          async function http(url){const r=await fetch(url,{signal:AbortSignal.timeout(16000)});return {status:r.status,headers:r.headers,json:await r.json()}}
           (async()=>{
-           for(const [key,exp] of entries){try{const tx=await get(base+exp.hash);assert(tx.successful===true&&tx.hash===exp.hash&&tx.ledger===exp.ledger);out.txs[key]={hash:tx.hash,ledger:tx.ledger,created_at:tx.created_at};console.log("VERIFIED_TX",key,tx.ledger,tx.hash);if(key==="uploadWasmP0Fix"){const env=xdr.TransactionEnvelope.fromXDR(tx.envelope_xdr,"base64");const hf=env.v1().tx().operations().find(op=>op.body().switch().name==="invokeHostFunction").body().invokeHostFunctionOp().hostFunction();assert.equal(hf.switch().name,"hostFunctionTypeUploadContractWasm");const w=Buffer.from(hf.wasm());out.wasm={bytes:w.length,hash:sha(w)};assert.equal(w.length,rec.wasmBytes);assert.equal(sha(w),rec.wasmSha256);console.log("UPLOAD_MATCH",JSON.stringify(out.wasm));}}catch(e){fail.push(key+" "+e)}}
-           for(const [name,c] of Object.entries(rec.cases)){try{const ps=Object.entries(c.txs);const hashes=Object.fromEntries(ps);const surplus=ps.find(([k])=>/StrangerSurplus/.test(k))[1];const rep=ps.find(([k])=>/OwnerRepay/.test(k))[1];const close=ps.find(([k])=>/Close100/.test(k))[1];const reserve=ps.find(([k])=>/DepositReserve10/.test(k))[1];const effects=async x=>(await get(base+x.hash+"/effects?limit=100"))._embedded.records;
-           const [d,s,r,x]=await Promise.all([effects(reserve),effects(surplus),effects(rep),effects(close)]);
-           const amount=(arr,typ,account,asset,contract)=>arr.filter(k=>k.type===typ&&k.account===account&&(asset==="native"?k.asset_type==="native":k.asset_code==="USDC")&&(!contract||k.contract===contract)).reduce((n,k)=>n+stroops(k.amount),0n);
-           const credited=(arr,contract)=>arr.filter(k=>k.type==="contract_credited"&&k.contract===contract&&k.asset_code==="USDC").reduce((n,k)=>n+stroops(k.amount),0n);
-           const debited=(arr,contract)=>arr.filter(k=>k.type==="contract_debited"&&k.contract===contract&&k.asset_code==="USDC").reduce((n,k)=>n+stroops(k.amount),0n);
-           assert.equal(credited(d,c.contractId),100000000n);assert.equal(credited(s,c.contractId),400000000n);assert.equal(credited(r,c.contractId)-debited(r,c.contractId),0n);
-           const paid=amount(r,"account_debited",rec.owner,"USDC"),refund=amount(r,"account_credited",rec.owner,"USDC");assert.equal(paid,BigInt(c.repayAmount));assert.equal(paid-refund,BigInt(c.netSpent));assert.equal(amount(x,"account_credited",rec.owner,"native"),1000000000n);
-           out.effects[name]={deposit:"10.0000000",surplus:"40.0000000",vaultDeltaDuringRepay:0,paid:paid.toString(),refund:refund.toString(),net:(paid-refund).toString(),returnedXlm:"100.0000000"};console.log("EFFECTS_MATCH",name,JSON.stringify(out.effects[name]));
-           }catch(e){fail.push(name+" "+e)}}
-           const ids=[...Object.values(rec.cases).map(x=>x.contractId),rec.judgeFixtureUntouched];try{const keys=ids.map(id=>xdr.LedgerKey.contractData(new xdr.LedgerKeyContractData({contract:Address.fromString(id).toScAddress(),key:xdr.ScVal.scvLedgerKeyContractInstance(),durability:xdr.ContractDataDurability.persistent()})).toXDR("base64"));const rr=await get("https://soroban-testnet.stellar.org",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method:"getLedgerEntries",params:{keys}})});assert(!rr.error&&rr.result.entries.length===3);for(const entry of rr.result.entries){const n=keys.indexOf(entry.key);assert(n>=0);const h=Buffer.from(xdr.LedgerEntryData.fromXDR(entry.xdr,"base64").contractData().val().instance().executable().wasmHash()).toString("hex");out.instances[ids[n]]={hash:h,ledger:rr.result.latestLedger};if(n<2)assert.equal(h,rec.wasmSha256);else assert.equal(h,"f9768e4c2bd0df24522186d23a580858083d83d27f34390a4a4b27fe5de4653f");console.log("INSTANCE_MATCH",ids[n],h,rr.result.latestLedger);}}catch(e){fail.push("instance "+e)}
-           try{const b=fs.readFileSync("contracts/liqward-keeper-v2/target/wasm32v1-none/release/liqward_keeper.wasm");out.rebuild={bytes:b.length,hash:sha(b),matches:sha(b)===rec.wasmSha256};console.log("REBUILD",JSON.stringify(out.rebuild));assert(out.rebuild.matches);}catch(e){fail.push("rebuild "+e)}
-           console.log("PROOF_SUMMARY",JSON.stringify({txs:Object.keys(out.txs).length,effects:out.effects,wasm:out.wasm,instances:out.instances,rebuild:out.rebuild,fail}));fs.mkdirSync("provenance",{recursive:true});fs.writeFileSync("provenance/owner-exit-verification.json",JSON.stringify({...out,fail},null,2));if(fail.length)process.exitCode=1;
+          await check("new fixture five recorded hashes, ledgers and success",async()=>{for(const v of Object.values(proof.txs)){const x=await http(base+"/transactions/"+v.hash);assert.equal(x.status,200);assert.equal(x.json.hash,v.hash);assert.equal(x.json.ledger,v.ledger);assert.equal(x.json.successful,true)}return 5});
+          await check("both fixed and historical contract instance hashes",async()=>{const ids=[proof.contractId,proof.oldJudgeFixtureHistorical];let keys=ids.map(id=>S.xdr.LedgerKey.contractData(new S.xdr.LedgerKeyContractData({contract:S.Address.fromString(id).toScAddress(),key:S.xdr.ScVal.scvLedgerKeyContractInstance(),durability:S.xdr.ContractDataDurability.persistent()})));const rr=await rpc.getLedgerEntries(...keys);let matches=[];for(const e of rr.entries){const k=keys.findIndex(q=>q.toXDR("base64")===e.key.toXDR("base64"));assert(k>=0);const hash=Buffer.from(e.val.contractData().val().instance().executable().wasmHash()).toString("hex");assert.equal(hash,k===0?proof.wasmSha256:"f9768e4c2bd0df24522186d23a580858083d83d27f34390a4a4b27fe5de4653f");matches.push({id:ids[k],hash})}assert.equal(matches.length,2);return matches});
+          async function sim(source,cid,method,...args){const acct=await rpc.getAccount(source);const tx=new S.TransactionBuilder(new S.Account(source,acct.sequenceNumber()),{networkPassphrase:S.Networks.TESTNET,fee:"100"}).addOperation(new S.Contract(cid).call(method,...args)).setTimeout(30).build();const r=await rpc.simulateTransaction(tx);if(!S.rpc.Api.isSimulationSuccess(r)||!r.result)throw Error(r.error||"unverified");return {ledger:r.latestLedger,val:S.scValToNative(r.result.retval)}}
+          await check("network, current fixture and separate caller simulation",async()=>{const n=await rpc.getNetwork();assert.equal(n.passphrase,S.Networks.TESTNET);const salt=proof.simCaller,cid=proof.contractId;const [hf,rv,cfg,paused,spent,pos,rescue]=await Promise.all([sim(salt,cid,"hf_info"),sim(salt,cid,"get_reserve"),sim(salt,cid,"get_config"),sim(salt,cid,"is_paused"),sim(salt,cid,"rolling_spent_24h"),sim(salt,proof.pool,"get_positions",S.Address.fromString(cid).toScVal()),sim(salt,cid,"rescue",S.Address.fromString(salt).toScVal())]);const latest=await rpc.getLatestLedger();const v=hf.val,close=Number(latest.closeTime);assert(BigInt(v.debt_underlying)>=300000000n&&BigInt(v.debt_underlying)<301000000n);assert(BigInt(v.collateral_underlying)>=999000000n&&BigInt(v.collateral_underlying)<1001000000n);assert.equal(BigInt(rv.val),100000000n);assert(Number(v.hf_scaled)<Number(cfg.val.trigger_hf)&&Number(v.hf_scaled)>10000);assert.equal(paused.val,false);assert.equal(BigInt(spent.val),0n);const liab=pos.val.liabilities;const e=liab instanceof Map?[...liab.entries()]:Object.entries(liab);assert(e.length===1&&String(e[0][0])==="3"&&BigInt(e[0][1])>0n);assert(BigInt(rescue.val)>0n&&BigInt(rescue.val)<100000000n);return {hf:v,reserve:rv.val,config:cfg.val,paused:paused.val,spent:spent.val,liabilities:e,readOnlyReturn:rescue.val,ledger:rescue.ledger,latest:latest.sequence,oracleAge:close?close-Math.min(Number(v.xlm_price_ts),Number(v.usdc_price_ts)):null}});
+          const cut=(start,end)=>{const i=h.indexOf(start),j=h.indexOf(end,i);assert(i>=0&&j>i);return h.slice(i,j)};
+          const signedMatch=new Function(cut("function srAssertSignedMatchesPrepared","function srGuardSign")+";return srAssertSignedMatchesPrepared;")();
+          const expiry=Math.floor(Date.now()/1000)+120;
+          function tx(opts={}){const op=new S.Contract(proof.contractId).call("rescue",S.Address.fromString(opts.arg||proof.simCaller).toScVal());return new S.TransactionBuilder(new S.Account(opts.source||proof.simCaller,opts.seq||"100"),{networkPassphrase:S.Networks.TESTNET,fee:opts.fee||"100"}).addOperation(op).setTimebounds(0,opts.expiry||expiry).build();}
+          const p=tx();
+          await check("exact prepared body accepted by binding helper",()=>assert.equal(signedMatch(S,p,S.TransactionBuilder.fromXDR(p.toXDR(),S.Networks.TESTNET)),true));
+          for(const [name,opts] of [["fee cap",{fee:"200"}],["fee lower still changes canonical body",{fee:"99"}],["sequence",{seq:"101"}],["source",{source:proof.owner}],["changed expiry",{expiry:expiry+10}],["argument",{arg:proof.owner}]])await check("signed mutation rejected "+name,()=>assert.throws(()=>signedMatch(S,p,tx(opts))));
+          await check("expired prepared validity rejects",()=>{const t=tx({expiry:Math.floor(Date.now()/1000)-1});assert.throws(()=>signedMatch(S,t,t))});
+          const classify=new Function("errCode",cut("function atkClassify","var atkSeq")+";return atkClassify;")(s=>Number((/Error\(Contract, #(\d+)\)/.exec(s||"")||[])[1]));
+          const tok={expect:{tokenRefusal:true}};
+          for(const [name,r] of [["network timeout",{ok:false,error:"network timeout",ledger:null}],["no ledger",{ok:false,error:"Error(Contract, #13)",ledger:null}],["unrelated guardian error",{ok:false,error:"Error(Contract, #9)",ledger:6464025}],["generic host error",{ok:false,error:"HostError: Error(WasmVm, InvalidAction)",ledger:6464025}]])await check("Attack Lab unverified "+name,()=>{const x=classify(tok,r,true);assert.equal(x.verified,false);return x});
+          const horizon=require("./api/horizon.js"),friendbot=require("./api/friendbot.js");const original=global.fetch;let calls=[],statuses=[200];
+          const fake=async url=>{calls.push(String(url));const status=statuses.shift()??200;return {status,text:async()=>JSON.stringify({ok:status===200})}};
+          function res(){return{code:0,headers:{},body:null,status(n){this.code=n;return this},setHeader(k,v){this.headers[k.toLowerCase()]=v},json(x){this.body=x;return this},send(x){this.body=x;return this}}}
+          async function invoke(fn,query,method="GET"){const x=res();await fn({method,query,headers:{"x-forwarded-for":"qa-mock"}},x);return x}
+          const bad=proof.simCaller.slice(0,-1)+(proof.simCaller.at(-1)==="A"?"B":"A");
+          global.fetch=fake;
+          await check("Horizon StrKey agrees SDK valid and corrupt",()=>{assert.equal(horizon.validStrKey(proof.simCaller),true);assert.equal(horizon.validStrKey(bad),false)});
+          for(const [name,q] of [["CRC",{path:"/accounts/"+bad}],["traversal",{path:"/../accounts"}],["bad order",{path:"/ledgers",order:"oops"}],["limit>200",{path:"/ledgers",limit:201}],["limit zero",{path:"/ledgers",limit:0}],["fraction",{path:"/ledgers",limit:1.5}]])await check("mock Horizon reject "+name,async()=>{const n=calls.length,x=await invoke(horizon,q);assert.equal(x.code,400);assert.equal(x.headers["cache-control"],"no-store");assert.equal(calls.length,n)});
+          for(const path of ["/","/transactions/"+proof.txs.judgeV2Create.hash+"/effects","/ledgers","/accounts/"+proof.simCaller])await check("mock Horizon allow "+path.split("/")[1],async()=>{statuses=[200];const x=await invoke(horizon,{path});assert.equal(x.code,200);return calls.at(-1)});
+          await check("mock Horizon upstream 404 not cached",async()=>{statuses=[404];const x=await invoke(horizon,{path:"/accounts/"+proof.simCaller});assert.equal(x.code,404);assert.equal(x.headers["cache-control"],"no-store")});
+          await check("mock Horizon repeated 429 not cached",async()=>{statuses=[429,429];const x=await invoke(horizon,{path:"/ledgers"});assert.equal(x.code,429);assert.equal(x.headers["cache-control"],"no-store")});
+          await check("mock Friendbot corrupt address never forwarded",async()=>{const n=calls.length,x=await invoke(friendbot,{addr:bad});assert.equal(x.code,400);assert.equal(calls.length,n);assert.equal(x.headers["cache-control"],"no-store")});
+          await check("mock Friendbot dedup (NO live faucet)",async()=>{statuses=[200];const n=calls.length,x=await invoke(friendbot,{addr:proof.simCaller}),y=await invoke(friendbot,{addr:proof.simCaller});assert.equal(x.code,200);assert.equal(y.code,429);assert.equal(calls.length,n+1);assert.equal(y.headers["cache-control"],"no-store")});
+          global.fetch=original;
+          const live="https://liqward.vercel.app/api/horizon?";
+          for(const [name,q,status] of [["root",{path:"/"},200],["latest ledger",{path:"/ledgers",order:"desc",limit:"1"},200],["effects",{path:"/transactions/"+proof.txs.judgeV2Open100x30.hash+"/effects",limit:"100"},200],["bad checksum",{path:"/accounts/"+bad},400],["bad order",{path:"/ledgers",order:"bad"},400],["oversized limit",{path:"/ledgers",limit:"201"},400]])await check("live read-only Horizon "+name,async()=>{const x=await http(live+new URLSearchParams(q));assert.equal(x.status,status);if(status===400)assert(/no-store/.test(x.headers.get("cache-control")||""));return {status:x.status,cache:x.headers.get("cache-control")}});
+          console.log("CLOSURE_SUMMARY",JSON.stringify({passed:Object.keys(out).length,failed:fail},(_,v)=>typeof v==="bigint"?v.toString():v));fs.writeFileSync("closure-audit.json",JSON.stringify({out,fail},(_,v)=>typeof v==="bigint"?v.toString():v,2));if(fail.length)process.exitCode=1;
           })().catch(e=>{console.error(e);process.exitCode=1});
           NODE
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: owner-exit-proof-audit
-          path: provenance/
+          name: closure-audit
+          path: closure-audit.json
           retention-days: 14
