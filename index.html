@@ -2811,6 +2811,7 @@ $("#pos-lookup").addEventListener("click",function(){lookupAccount($("#pos-addr"
 });
 
 /* ---------- test lab ---------- */
+var connectedAddr="";
 var myAddr="";try{myAddr=sessionStorage.getItem("liqward-test-addr")||"";}catch(e){}
 if(myAddr&&!validAddr(myAddr)){myAddr="";try{sessionStorage.removeItem("liqward-test-addr");}catch(e){}}
 var loadScriptCache={};
@@ -2855,7 +2856,7 @@ $("#gen-btn").addEventListener("click",function(){
       return;
     }
     var kp=window.StellarSdk.Keypair.random();
-    myAddr=kp.publicKey();try{sessionStorage.setItem("liqward-test-addr",myAddr);}catch(e){}
+    myAddr=kp.publicKey();connectedAddr="";try{sessionStorage.setItem("liqward-test-addr",myAddr);}catch(e){}
     var secret=kp.secret(),shown=false;
     $("#fund-addr").value=myAddr;$("#bal-addr").value=myAddr;$("#blend-addr").value=myAddr;
     $("#bal-explorer").href="https://stellar.expert/explorer/testnet/account/"+myAddr;
@@ -3018,14 +3019,15 @@ $("#blend-check-btn").addEventListener("click",function(){
 $("#freighter-btn").addEventListener("click",function(){
   var out=$("#freighter-result"),btn=this;
   btn.disabled=true;out.innerHTML=loadingHtml("Loading the wallet connector…");
-  Promise.race([ensureFreighter(),new Promise(function(res){setTimeout(function(){res(false);},10000);})])
-    .then(function(){connectFreighter(out,btn);});
+  ensureFreighter().then(function(){connectFreighter(out,btn);}).catch(function(e){
+    btn.disabled=false;out.innerHTML='<div class="note err">Wallet connector load failed. Try again.</div>';
+  });
 });
 function connectFreighter(out,btn){
   var api=window.freighterApi;
   var manual='<div class="note" style="margin-top:10px">No wallet needed: generate an account in step 1, or paste any testnet address into steps 2–4. Wallet connection reads your address; the only signature ever requested is the allowlisted rescue(caller) in step 5, testnet only.</div>';
   if(!api||!api.isConnected||!api.requestAccess||!api.getNetwork){
-    btn.disabled=true;btn.textContent="Wallet not detected — install, then reload";
+    btn.disabled=false;btn.textContent="Retry wallet connection";
     out.innerHTML='<div class="note warn"><strong>The wallet connector could not be loaded</strong> in this browser, so LiqWard cannot detect the Varial (formerly Freighter) extension. Install it from <a href="https://varialwallet.com/" target="_blank" rel="noopener" style="font-weight:800">varialwallet.com</a>, switch it to Testnet, then reload this page.</div>'+manual;
     return;
   }
@@ -3049,7 +3051,7 @@ function connectFreighter(out,btn){
       return null;
     }
     if(!conn.isConnected){
-      btn.disabled=true;btn.textContent="Wallet not detected — install, then reload";
+      btn.disabled=false;btn.textContent="Retry wallet connection";
       out.innerHTML='<div class="note warn"><strong>Varial (formerly Freighter) extension not detected in this browser.</strong> Install it from <a href="https://varialwallet.com/" target="_blank" rel="noopener" style="font-weight:800">varialwallet.com</a>, switch it to Testnet, then come back.</div>'+manual;
       return null;
     }
@@ -3079,6 +3081,7 @@ function connectFreighter(out,btn){
       return;
     }
     out.innerHTML='<div class="note ok"><strong>Connected on Stellar Testnet (read-only).</strong> Wallet passphrase verified: <span class="mono">'+esc(got.passphrase)+'</span>. No signing was requested.</div><p class="addr" style="margin-top:10px">'+esc(addr)+'</p><div id="freighter-bal" style="margin-top:12px"></div>';
+    connectedAddr=addr;
     $("#bal-addr").value=addr;$("#fund-addr").value=addr;$("#blend-addr").value=addr;
     lookupAccount(addr,$("#freighter-bal"),function(){tick("balance");});
   }).catch(function(e){
@@ -3098,7 +3101,7 @@ var SR_METHOD="rescue";
 var SR_RPC_URL="https://soroban-testnet.stellar.org";
 var SR_PASSPHRASE="Test SDF Network ; September 2015";
 var SR_TX_TIMEOUT_SEC=180;      /* prepared tx validity window */
-var SR_POLL_MS=2000, SR_POLL_MAX=30; /* ~60s of getTransaction polling */
+var SR_POLL_MS=2000, SR_POLL_MAX=30; /* 60s total elapsed polling budget */
 var SR={phase:"idle",caller:"",preparedTx:null,preparedXdr:"",seq:"",
         feeStroops:"",expiresAt:0,hash:"",busy:false,timer:null,attempt:0,
         preparedHash:"",maxTime:0};
@@ -3122,15 +3125,31 @@ function srSetPhase(phase,label,pillClass){
   var p=srEl("sr-phase");if(p){p.textContent=label;p.className="pill "+pillClass;}
   srSyncButtons();
 }
+function srExpiryDeadline(tx){
+  var max=tx&&tx.timeBounds?Number(tx.timeBounds.maxTime):0;
+  return Number.isSafeInteger(max)&&max>0&&Number.isSafeInteger(max*1000)?max*1000:0;
+}
+function srIsExpired(){
+  var deadline=srExpiryDeadline(SR.preparedTx);
+  return !deadline||Date.now()>=Math.min(deadline,SR.expiresAt);
+}
+function srBountyHeadroom(blend){
+  if(!blend||blend.is_authorized!==true)return {ok:false,detail:"Missing or not authorized by issuer."};
+  var limit=toStroops(blend.limit),balance=toStroops(blend.balance),buying=toStroops(blend.buying_liabilities);
+  if(limit===null||balance===null||buying===null)return {ok:false,detail:"Receive headroom UNKNOWN — limit, balance or buying liabilities missing or invalid."};
+  var room=limit-balance-buying;
+  return {ok:room>=1000000n,detail:"Receive headroom "+stroopsToStr(room)+" USDC (limit minus balance and buying liabilities). Conservative preflight requires room for the full 0.1 USDC bounty cap; a smaller or zero actual bounty may fit, but is not assumed."};
+}
 function srSyncButtons(){
   var confirm=srEl("sr-confirm"),ready=SR.phase==="review"&&!!SR.preparedTx
-    &&confirm&&confirm.checked&&!SR.busy&&Date.now()<SR.expiresAt;
+    &&confirm&&confirm.checked&&!SR.busy&&!srIsExpired();
   ["sr-sign-freighter"].forEach(function(id){
     var b=srEl(id);if(b)b.disabled=!ready;});
   var prep=srEl("sr-prepare");
   if(prep)prep.disabled=SR.busy||SR.phase==="pending"||SR.phase==="unverified";
   var caller=srEl("sr-caller");
-  if(caller)caller.disabled=SR.busy||SR.phase==="pending";
+  if(caller)caller.disabled=SR.busy||SR.phase==="pending"||SR.phase==="unverified";
+  var use=srEl("sr-use-generated");if(use)use.disabled=SR.busy||SR.phase==="pending"||SR.phase==="unverified";
 }
 function srInvalidate(reason){
   if(SR.timer){clearInterval(SR.timer);SR.timer=null;}
@@ -3248,9 +3267,10 @@ async function srPrepare(){
         "Missing — the bounty cannot land, so rescue would fail. Add a trustline for USDC issued by <span class=\"addr\">"+
         BLEND_USDC_ISSUER+"</span> in your wallet / Blend testnet app, then re-run preflight. This page does not sign trustline transactions (allowlist). Circle test USDC does not count.");
     }else{
-      add("Blend USDC trustline",blend.is_authorized===false?"FAIL":"PASS",
+      var room=srBountyHeadroom(blend);
+      add("Blend USDC trustline",room.ok?"PASS":"FAIL",
         "Present · balance <span class=\"mono\">"+esc(blend.balance)+"</span> Blend USDC (zero is fine — the reserve pays) · limit <span class=\"mono\">"+
-        esc(String(blend.limit||"UNKNOWN"))+"</span>"+(blend.is_authorized===false?" · NOT AUTHORIZED by issuer":""));
+        esc(String(blend.limit||"UNKNOWN"))+"</span> · "+esc(room.detail));
     }
     if(blocked){srRenderPreflight(rows,true);return;}
     /* Fresh simulation of rescue(caller), sourced by the caller. */
@@ -3306,8 +3326,8 @@ async function srPrepare(){
     SR.preparedTx=assembled;SR.preparedXdr=assembled.toXDR();
     SR.seq=String(assembled.sequence);SR.feeStroops=String(assembled.fee);
     SR.preparedHash=assembled.hash().toString("hex");
-    SR.maxTime=assembled.timeBounds?Number(assembled.timeBounds.maxTime):0;
-    SR.expiresAt=Date.now()+SR_TX_TIMEOUT_SEC*1000;
+    SR.expiresAt=srExpiryDeadline(assembled);SR.maxTime=SR.expiresAt/1000;
+    if(srIsExpired()){srInvalidate("");throw new Error("Prepared XDR has no valid future maxTime. Re-run preflight.");}
     srRenderPreflight(rows,false);
     srEl("sr-review").innerHTML=
       '<div class="note"><strong>Prepared transaction — review exactly what you will sign</strong>'
@@ -3320,7 +3340,7 @@ async function srPrepare(){
       +"<tr><td>Maximum fee (estimate)</td><td><span class=\"mono\">"+esc(srFmtStroops(SR.feeStroops))+"</span> · minimum resource fee <span class=\"mono\">"+esc(minResourceFee)+"</span> stroops</td></tr>"
       +"<tr><td>Resources (estimate)</td><td><span class=\"mono\">"+esc(resources)+"</span> · footprint "+esc(footprint)+" · auth entries "+esc(String(authCount))+"</td></tr>"
       +"<tr><td>Prepared XDR</td><td><span class=\"addr\">"+esc(SR.preparedXdr)+"</span></td></tr>"
-      +"<tr><td>Validity</td><td>Sign within <span class=\"mono\" id=\"sr-expiry\">"+SR_TX_TIMEOUT_SEC+"s</span> — after that, re-run preflight for a fresh simulation and sequence.</td></tr>"
+      +"<tr><td>Validity</td><td>Sign within <span class=\"mono\" id=\"sr-expiry\">"+Math.max(0,Math.ceil((SR.expiresAt-Date.now())/1000))+"s</span> — after that, re-run preflight for a fresh simulation and sequence.</td></tr>"
       +"</table></div>";
     srEl("sr-sign").hidden=false;
     srSetPhase("review","REVIEW BEFORE SIGNING","pend");
@@ -3328,7 +3348,7 @@ async function srPrepare(){
     SR.timer=setInterval(function(){
       var left=Math.ceil((SR.expiresAt-Date.now())/1000),e=srEl("sr-expiry");
       if(e)e.textContent=left>0?left+"s":"expired";
-      if(left<=0&&SR.phase==="review"){
+      if(left<=0&&SR.phase==="review"&&!SR.busy){
         srInvalidate("Prepared transaction expired before signing. Re-run preflight — a fresh simulation and sequence are required.");
         srSetPhase("idle","EXPIRED — RE-PREPARE","sim");
       }else srSyncButtons();
@@ -3381,7 +3401,7 @@ function srAssertSignedMatchesPrepared(S,preparedTx,signedTx){
 function srGuardSign(){
   if(SR.busy)return "Another signing/submission attempt is already in flight — double-submit blocked.";
   if(SR.phase!=="review"||!SR.preparedTx)return "No prepared transaction. Run preflight first.";
-  if(Date.now()>=SR.expiresAt)return "Prepared transaction expired. Re-run preflight.";
+  if(srIsExpired())return "Prepared transaction expired. Re-run preflight.";
   if(!srEl("sr-confirm").checked)return "Tick the review confirmation first.";
   return null;
 }
@@ -3390,7 +3410,7 @@ async function srSignWithFreighter(){
   SR.busy=true;srSyncButtons();
   srEl("sr-result").innerHTML=loadingHtml("Checking wallet network and address before asking it to sign…");
   try{
-    await srWithTimeout(ensureFreighter(),12000,"Wallet connector load");
+    await srWithTimeout(ensureFreighter(),22000,"Wallet connector load");
     var api=window.freighterApi;
     if(!api||!api.isConnected||!api.getNetwork||!api.requestAccess||!api.signTransaction)
       throw new Error("Varial/Freighter connector with signTransaction is not available in this browser");
@@ -3405,6 +3425,7 @@ async function srSignWithFreighter(){
     if(wErr(access))throw new Error(wErr(access));
     if(!access||access.address!==SR.caller)
       throw new Error("wallet address "+((access&&access.address)||"UNKNOWN")+" does not match the caller — signing blocked. Switch the wallet account or re-run preflight for that address.");
+    if(srIsExpired())throw new Error("prepared transaction expired before wallet signing — re-run preflight");
     srEl("sr-result").innerHTML=loadingHtml("Waiting for you to approve rescue(caller) in the wallet…");
     var signed=await srWithTimeout(api.signTransaction(SR.preparedXdr,
       {networkPassphrase:SR_PASSPHRASE,address:SR.caller}),120000,"Wallet signing");
@@ -3426,7 +3447,7 @@ async function srSignWithFreighter(){
       throw new Error("fresh simulation says contract state must be restored first — submission blocked");
     if(!S.rpc.Api.isSimulationSuccess(fresh))
       throw new Error("fresh simulation refused ("+String((fresh&&fresh.error)||"unknown").replace(/\s+/g," ").slice(0,300)+") — state changed since preflight, submission blocked, re-run preflight");
-    if(Date.now()>=SR.expiresAt)
+    if(srIsExpired())
       throw new Error("prepared transaction expired during signing — submission blocked, re-run preflight");
     await srSubmit(S,tx);
   }catch(e){
@@ -3478,10 +3499,12 @@ function srHashLinks(hash){
     +'<a class="btn ghost small" target="_blank" rel="noopener" href="'+HORIZON+"/transactions/"+esc(hash)+'">Raw Horizon tx</a></span>';
 }
 async function srPoll(S,rpc,hash){
-  for(var i=0;i<SR_POLL_MAX;i++){
-    await new Promise(function(res){setTimeout(res,SR_POLL_MS);});
+  var deadline=Date.now()+SR_POLL_MS*SR_POLL_MAX;
+  for(var i=0;i<SR_POLL_MAX&&Date.now()<deadline;i++){
+    await new Promise(function(res){setTimeout(res,Math.min(SR_POLL_MS,Math.max(0,deadline-Date.now())));});
+    var remaining=deadline-Date.now();if(remaining<=0)break;
     var got=null;
-    try{got=await srWithTimeout(rpc.getTransaction(hash),12000,"getTransaction");}
+    try{got=await srWithTimeout(rpc.getTransaction(hash),Math.min(12000,remaining),"getTransaction");}
     catch(e){continue; /* transient read failure: keep polling, claim nothing */}
     if(!got||got.status==="NOT_FOUND")continue;
     if(got.status==="SUCCESS"){
@@ -3567,11 +3590,13 @@ async function srReconcile(hash){
   if(typeof myAddr!=="undefined"&&myAddr&&!srEl("sr-caller").value)
     srEl("sr-caller").value=myAddr;
   srEl("sr-use-generated").addEventListener("click",function(){
-    var v=(typeof myAddr!=="undefined"&&myAddr)||normalizeAddr(srEl("fund-addr").value);
+    if(SR.busy||SR.phase==="pending"||SR.phase==="unverified")return;
+    var v=connectedAddr||myAddr||normalizeAddr(srEl("fund-addr").value);
     if(v){srEl("sr-caller").value=v;srInvalidate("Caller changed — run preflight for this address.");}
     else srEl("sr-preflight").innerHTML='<div class="note warn">No generated or connected address yet — generate one in step 1 or connect the wallet, then use this button.</div>';
   });
   srEl("sr-caller").addEventListener("input",function(){
+    if(SR.busy||SR.phase==="pending"||SR.phase==="unverified")return;
     if(SR.phase==="review")srInvalidate("Caller changed — prepared transaction discarded. Run preflight again.");
   });
   srEl("sr-confirm").addEventListener("change",srSyncButtons);
