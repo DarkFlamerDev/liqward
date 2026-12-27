@@ -1,0 +1,85 @@
+name: Dot a11y fixes regression
+on:
+  push:
+    branches: ["dot/fix1807-a11y"]
+permissions:
+  contents: read
+jobs:
+  a11y-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Install browser dependencies
+        run: |
+          npm install --prefix /tmp/dot-a11y --no-save --ignore-scripts playwright@1.62.1 axe-core@4.10.3
+          /tmp/dot-a11y/node_modules/.bin/playwright install --with-deps chromium --only-shell
+      - name: Test exact HTML
+        env:
+          NODE_PATH: /tmp/dot-a11y/node_modules
+        run: |
+          node <<'NODE'
+          const {chromium}=require('playwright');
+          const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),{pathToFileURL}=require('node:url');
+          const html=fs.readFileSync('index.html');console.log('A11Y_SOURCE '+JSON.stringify({blob:crypto.createHash('sha1').update('blob '+html.length).update(Buffer.from([0])).update(html).digest('hex')}));
+          const base=pathToFileURL(path.resolve('index.html')).href;
+          const pages=['home','judges','dashboard','testlab','position','keeper','proof','video','checklist','docs','engineering'];
+          const cases=[],checks=[];
+          function record(name,ok,detail){const item={name,pass:!!ok,detail};checks.push(item);console.log('A11Y_CHECK '+JSON.stringify(item));}
+          async function show(p,page){await p.goto(base+'#/'+page,{waitUntil:'domcontentloaded'});await p.locator('[data-page="'+page+'"].on').waitFor({state:'visible'});await p.waitForTimeout(220);}
+          (async()=>{const browser=await chromium.launch({headless:true});try{
+            for(const width of [390,1366])for(const theme of ['light','dark']){
+              const c=await browser.newContext({viewport:{width,height:900},colorScheme:theme,reducedMotion:'reduce',bypassCSP:true});
+              await c.route('**/*',r=>r.request().url().startsWith('file:')?r.continue():r.abort());
+              const p=await c.newPage();
+              for(const route of pages){
+                await show(p,route);
+                if(!await p.evaluate(()=>!!window.axe))await p.addScriptTag({path:require.resolve('axe-core')});
+                const r=await p.evaluate(async()=>await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}}));
+                const violations=r.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}));
+                cases.push({width,theme,route,violations});
+                const scroll=violations.find(v=>v.id==='scrollable-region-focusable');
+                record('keyboard-scroll axe '+width+' '+theme+' '+route,!scroll,scroll?scroll.nodes:[]);
+              }
+              if(width===1366){
+                await show(p,'home');
+                const link=p.locator('#main-nav a[data-nav=dashboard]');
+                await link.click({modifiers:['Control']});await p.waitForTimeout(300);
+                let d=await p.evaluate(()=>({hash:location.hash,active:document.querySelector('#main-nav [aria-current=page]')?.dataset.nav}));
+                record('modified-click original route '+theme,d.hash==='#/home'&&d.active==='home',{...d,tabs:c.pages().length});
+                await link.click();await p.locator('[data-page=dashboard].on').waitFor({state:'visible'});
+                d=await p.evaluate(()=>({hash:location.hash,active:document.querySelector('#main-nav [aria-current=page]')?.dataset.nav}));
+                record('normal navigation '+theme,d.hash==='#/dashboard'&&d.active==='dashboard',d);
+              }else{
+                await show(p,'judges');
+                const t=p.locator('#presentation-competitors > table');
+                const before=await t.evaluate(x=>({client:x.clientWidth,scroll:x.scrollWidth,tab:x.getAttribute('tabindex'),label:x.getAttribute('aria-label')||x.getAttribute('aria-labelledby')}));
+                await t.focus();await p.keyboard.press('ArrowRight');await p.waitForTimeout(350);
+                const after=await t.evaluate(x=>({focused:document.activeElement===x,left:x.scrollLeft}));
+                record('real keyboard scroll '+theme,before.scroll>before.client&&before.tab==='0'&&!!before.label&&after.focused&&after.left>0,{before,after});
+              }
+              await show(p,'video');
+              const video=await p.evaluate(()=>{
+                const v=document.getElementById('demo-video');let pos=0,played=[];
+                for(const [k,get] of Object.entries({duration:()=>180,currentTime:()=>pos,played:()=>({length:played.length,start:i=>played[i][0],end:i=>played[i][1]})}))Object.defineProperty(v,k,{configurable:true,get});
+                let result=[];
+                function fire(p,r,ev='timeupdate'){pos=p;played=r;v.dispatchEvent(new Event(ev));result.push(JSON.parse(localStorage.getItem('liqward-checklist')||'{}').demo||null)}
+                fire(175,[]);fire(180,[],'ended');fire(175,[[0,12],[170,175]]);fire(165,[[0,165]]);
+                return result;
+              });
+              record('seek not proof of watching '+width+' '+theme,video[0]===null&&video[1]===null&&video[2]===null&&video[3]==='auto',video);
+              await c.close();
+            }
+          }finally{await browser.close()}
+          const summary={cases:cases.length,checks:checks.length,failed:checks.filter(x=>!x.pass).map(x=>x.name),scrollViolations:cases.filter(c=>c.violations.some(v=>v.id==='scrollable-region-focusable')).length,contrastCases:cases.filter(c=>c.violations.some(v=>v.id==='color-contrast')).length};
+          console.log('A11Y_SUMMARY '+JSON.stringify(summary));fs.writeFileSync('a11y-fix-results.json',JSON.stringify({cases,checks,summary},null,2));if(summary.failed.length)process.exitCode=1;
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          NODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a11y-fix-results
+          path: a11y-fix-results.json
