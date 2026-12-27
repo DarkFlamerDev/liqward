@@ -1,10 +1,12 @@
 # LiqWard — liquidation protection on Stellar
 
+**Testnet prototype — not submitted yet, nothing on mainnet.** The website is English-only. A new full-screen demo video is **PENDING**; the current 2:02 tour has no fresh signed rescue on camera and is labelled as such on the Demo page.
+
 **Testnet prototype.** LiqWard owns a Blend lending position in a Soroban guardian contract. When the position becomes unhealthy, a permissionless caller can ask the guardian to repay the calculated amount from its reserve. The contract reads the Blend position and oracle itself, enforces the configured limits and checks the resulting health factor. It does not promise to prevent every liquidation.
 
 ## Judge quickstart (no wallet needed)
 
-1. Open [LiqWard](https://liqward.vercel.app/), select **Rescue Proof**, and read the **latest v3 receipt**.
+1. Open [LiqWard](https://liqward-rkwok777s-projects.vercel.app), select **Rescue Proof**, and read the **latest v3 receipt**.
 2. Use **Verify all 58 transactions live** to match the listed ledger numbers and success flags with Horizon's testnet records. Open the rescue and collateral-return transaction links independently.
 3. Open **Dashboard** to try the simplified historical price/health-factor simulator, select **Read live guardian state** for timestamped real testnet reads, then **Keeper** to preview settings. These controls do not send transactions or change the live contract configuration. **Test Lab** can check public testnet balances; the optional browser-generated account and Friendbot action are testnet only.
 
@@ -23,9 +25,17 @@
 
 The earlier assisted 34-USDC rescue and previous v2 / refund-fix contracts are **historical**. The Proof page labels them separately, including failed attempts whose exact causes are unknown. The Demo page shows one narrated two-minute tour (2:03, voiceover + burned-in captions) built from an actual screen recording of this website being operated — home, guided try, live RPC guardian state (6/6 methods), Proof verification (58/58 Horizon match) and the judge-ready position. No rescue is executed on camera; historical videos remain archived in the repository, not embedded on the Demo page.
 
-### Judge-ready live position (27 Dec 2026)
+### Judge-ready live position — fixture v2 on the fixed WASM (27 Dec 2026)
 
-A fresh isolated demo position is open on testnet for judges to rescue themselves: contract `CCFV6D3S6GKBO6UUSKM54KOTF6VCKMDWGWQCP2AC23C2JFXEHAO5ZYZD`, 100 XLM collateral / 30 USDC debt, HF 1.1969 (below the 1.25 trigger), 10 USDC reserve prefunded. Steps: fresh testnet wallet, Friendbot XLM, Blend USDC trustline (issuer `GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56` — required or the bounty transfer fails), then call `rescue(caller)`. No USDC purchase or faucet claim is needed (faucet claim flow UNTESTED). Rescue is permissionless: the first caller wins, a second call is rejected as healthy by design. Full steps: [`contracts/JUDGE_WALLET_FLOW_2026-12-27.md`](contracts/JUDGE_WALLET_FLOW_2026-12-27.md); all 13 Phase 1 transactions: [`contracts/DEPLOY_RECORD_DEMO_2026-12-27.json`](contracts/DEPLOY_RECORD_DEMO_2026-12-27.json). The Phase 1 proof cycle on a separate contract (stranger rescue ledger 6457295, HF 1.1969 → 1.3501, reserve 10 → 6.5625780 USDC, refund 3.4033818 USDC ledger 6457297 after a failed first attempt at 6457296 with reason UNKNOWN, 100 XLM close ledger 6457298) is in the Proof page timeline.
+A fresh isolated demo position is open on testnet for judges to rescue themselves: contract `CAPONT3FALOEOOZRZJUUTBXOYGOE33BFDNXVLGOTNCZI5SLQVD2W472R`, deployed from the owner-exit-fixed WASM (49,620 bytes, SHA-256 `3fb50df2162c85dbfd8f8e06d2259ba5bd084f57d301971a9a5b3e5065368016`), 100 XLM collateral / 30 USDC debt, HF 1.1969 at opening (ledger 6464022, below the 1.25 trigger), 10 USDC reserve prefunded, rescue simulation verified OK and **not** submitted — one real rescue remains for the first judge caller. Steps: fresh testnet wallet, Friendbot XLM, Blend USDC trustline (issuer `GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56` — required or the bounty transfer fails), then call `rescue(caller)`. No USDC purchase is needed; the reserve pays. Rescue is permissionless: the first caller wins, a second call is rejected as healthy by design. Proof: [`proof/judge-fixture-v2-2026-12-27.json`](proof/judge-fixture-v2-2026-12-27.json). The previous judge fixture `CCFV6D3S6GKBO6UUSKM54KOTF6VCKMDWGWQCP2AC23C2JFXEHAO5ZYZD` is **historical/superseded** (earlier WASM, untouched, not closed). The Phase 1 proof cycle on a separate contract (stranger rescue HF 1.1969 → 1.3501, reserve 10 → 6.5625780 USDC, refund, 100 XLM close) is in the Proof page timeline.
+
+### Owner-exit surplus P0 — fixed and proven on-chain (27 Dec 2026)
+
+An independent review found that `owner_repay` swept the whole vault balance above the internal reserve, so a pre-existing unsolicited surplus larger than the debt made both exact repayment and overpay revert, trapping collateral. The fix snapshots the vault before the call and sweeps only the incremental excess, leaving pre-existing surplus untouched (31/31 Cargo tests; independent 32/32 including a 9-case surplus × repay matrix). On-chain proof on two fresh testnet instances of the fixed WASM, both first-try success: exact repay with 40 USDC stranger surplus (debt 30 → 0, vault untouched, 100 XLM closed back) and 35 USDC overpay (net ~30, ~5 refunded, vault untouched, 100 XLM back). Proof: [`proof/owner-exit-surplus-proof-2026-12-27.json`](proof/owner-exit-surplus-proof-2026-12-27.json), independently verified 17/17 Horizon transactions.
+
+### Honest comparison — direct rivals exist
+
+The core idea is **not new** and we make no first, unique or novelty claim. Direct rivals in the same space include **Aegis** (contract-owned Blend position, prefunded reserve, permissionless keeper, on-chain oracle with internal tracking) and **Parachute** (CAP-71 scoped borrower rescue delegate, on-chain HF, keeper incentives, Horizon-verified rescues). LiqWard's narrower differences are its strict gates: post-repay full target or atomic rollback (no partial rescue below target), graduated emergency target with reserve floor, true rolling 24h combined spend cap, and minutes-level stale/future oracle rejection. Emergency Exit and Dual-Keeper Race panels are labelled **PENDING** until their real runs are done; the signed-rescue UI exists but a genuine signed rescue on camera is still pending.
 
 ### Captured testnet proof
 
@@ -42,6 +52,7 @@ git clone https://github.com/DarkFlamerDev/liqward.git
 cd liqward
 for f in assets/*.b64; do base64 -d "$f" > "${f%.b64}"; done
 cat assets/liqward-demo.mp4.b64.part* | base64 -d > assets/liqward-demo.mp4
+cat assets/liqward-live-demo.mp4.b64.part* | base64 -d > assets/liqward-live-demo.mp4
 npx --yes vercel@69.10.0 dev --local --listen 127.0.0.1:3000
 ```
 
@@ -54,7 +65,7 @@ cd contracts/liqward-keeper-v2
 cargo test --locked
 ```
 
-The original V3 build used Rust 1.101.0 and Soroban SDK 25.3.2 resolved in Cargo.lock. Original tests: **22/22 passed**; expanded [independent test run](https://github.com/DarkFlamerDev/liqward/actions/runs/51973833530): **27 functional/security tests passed plus one diagnostic** (28/28 executions). The diagnostic demonstrates that an incorrectly configured reserve index can mask debt; it is not a safety guarantee. Current testnet V3 bindings were independently [checked against the constructor, live storage and reserve records](https://github.com/DarkFlamerDev/liqward/actions/runs/51974015216). Validate these bindings before opening any new demo position. Build and deployment exercises should remain on Testnet only.
+The original V3 build used Rust 1.101.0 and Soroban SDK 25.3.2 resolved in Cargo.lock. Original v3 tests: **22/22 passed**; current source with the owner-exit surplus fix: **31/31 passed** (independent run 32/32). The diagnostic demonstrates that an incorrectly configured reserve index can mask debt; it is not a safety guarantee. Current testnet V3 bindings were independently [checked against the constructor, live storage and reserve records](https://github.com/DarkFlamerDev/liqward/actions/runs/51974015216). Validate these bindings before opening any new demo position. Build and deployment exercises should remain on Testnet only.
 
 ### Reproduce the deployed V3 WASM
 
@@ -76,10 +87,12 @@ Expected exact hash: `f9768e4c2bd0df24522186d23a580858083d83d27f34390a4a4b27fe5d
 
 - Static SPA plus read-only Horizon GET proxy and optional Friendbot testnet faucet; contract owns collateral and debt. A generic external borrower's Blend position cannot be repaid by this guardian without that borrower's authorization.
 - Trigger/target, stale/future-price rejection, emergency policy, combined repay+bounty floor/caps, rolling 24-hour cap, strict post-repay target verification and owner exit are on-chain contract features.
-- An external wallet actually triggered the v3 rescue, but LiqWard does **not** have an always-on hosted keeper. The browser's wallet connection is read-only; transaction signing / creating a new guarded position directly through the website is not implemented.
+- An external wallet actually triggered the v3 rescue, but LiqWard does **not** have an always-on hosted keeper. Signing is wallet-extension only — this site has no secret-key entry field and never asks for one. Creating a new guarded position directly through the website is not implemented.
 - No mainnet deployment, no real funds, no promises of security audit or liquidation prevention. Testnet history may disappear during future network resets. A failed live lookup is unavailable evidence, not a successful verification or necessarily a failed transaction.
 
 ## Build provenance
+
+Current judge fixture v2 runs the fixed WASM above (49,620 bytes, SHA-256 `3fb50df2…68016`); the closed v3 proof contract runs the earlier reproducible WASM (`f9768e4c…`, 49,415 bytes). The two are labelled separately everywhere; neither is mainnet. Final hackathon submission has **not** been made yet.
 
 ## Licence
 

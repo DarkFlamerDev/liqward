@@ -4,10 +4,28 @@
    Nothing here is cacheable. */
 const {validStrKey}=require("./horizon.js");
 const ipHits=new Map(), addrHits=new Map();
+const MAX_KEYS=5000, MAX_BODY=2000000;
+/* Expired entries pruned; capacity hard-bounded — oldest keys evicted
+   so the maps can never grow past MAX_KEYS even under fresh-IP flood. */
 function prune(map,now,windowMs){
-  if(map.size<=5000)return;
+  if(map.size<=MAX_KEYS)return;
   for(const [k,arr] of map){const keep=arr.filter(t=>now-t<windowMs);
     if(keep.length)map.set(k,keep);else map.delete(k);}
+  while(map.size>MAX_KEYS)map.delete(map.keys().next().value);
+}
+async function readBody(r){
+  if(!r.body||typeof r.body.getReader!=="function"){
+    const body=await r.text();
+    if(body.length>MAX_BODY)throw new Error("upstream body too large");
+    return body;
+  }
+  const reader=r.body.getReader();const chunks=[];let total=0;
+  for(;;){const {done,value}=await reader.read();if(done)break;
+    total+=value.length;
+    if(total>MAX_BODY){try{await reader.cancel();}catch(e){}
+      throw new Error("upstream body too large");}
+    chunks.push(Buffer.from(value));}
+  return Buffer.concat(chunks).toString("utf8");
 }
 module.exports=async(req,res)=>{
   res.setHeader("cache-control","no-store");
@@ -24,11 +42,16 @@ module.exports=async(req,res)=>{
     return res.status(429).json({error:"funding already requested for this address in the last minute"});
   ipArr.push(now);ipHits.set(ip,ipArr);
   addrArr.push(now);addrHits.set(addr,addrArr);
+  const timeoutMs=Number(process.env.FRIENDBOT_TIMEOUT_MS)||15000;
+  const c=new AbortController();const t=setTimeout(()=>c.abort(),timeoutMs);
   try{
-    const c=new AbortController();const t=setTimeout(()=>c.abort(),15000);
-    const r=await fetch("https://friendbot.stellar.org/?addr="+encodeURIComponent(addr),{signal:c.signal});clearTimeout(t);
-    const body=await r.text();
+    const r=await fetch("https://friendbot.stellar.org/?addr="+encodeURIComponent(addr),{signal:c.signal});
+    /* Timer stays armed while the body is consumed (finally below). */
+    const body=await readBody(r);
     res.setHeader("content-type","application/json; charset=utf-8");
     return res.status(r.status).send(body);
   }catch(e){return res.status(502).json({error:"friendbot unreachable"});}
+  finally{clearTimeout(t);}
 };
+module.exports._ipHits=ipHits;
+module.exports._addrHits=addrHits;
