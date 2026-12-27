@@ -2484,6 +2484,17 @@ function loadingHtml(msg){
 /* Live reads: plain CORS GET (Horizon/Friendbot reflect any Origin), no credentials,
    12s timeout, up to 3 attempts on network failure so one hiccup is not "Failed to fetch".
    HTTP answers (404/429/...) are returned, never retried or hidden. */
+/* Cover the entire request including body consumption, even if abort is unavailable
+   or a stalled response implementation does not honour AbortSignal. */
+function boundedJsonRead(url,opts,ms,read){
+  var ac=window.AbortController?new AbortController():null,timer;
+  if(ac)opts.signal=ac.signal;
+  var deadline=new Promise(function(_,reject){
+    timer=setTimeout(function(){reject(new Error("network"));if(ac)ac.abort();},ms);
+  });
+  var work=Promise.resolve().then(function(){return fetch(url,opts);}).then(read);
+  return Promise.race([work,deadline]).finally(function(){clearTimeout(timer);});
+}
 var inflight={};
 function fetchJson(url,retryHttp,opts){
   opts=opts||{};
@@ -2503,21 +2514,21 @@ function fetchJson(url,retryHttp,opts){
   var attempt=function(n){
     var o={method:"GET",mode:"cors",credentials:"omit",cache:"no-store",
       referrerPolicy:"no-referrer",headers:{"Accept":"application/json"}};
-    var timer=null;
-    if(window.AbortController){var ac=new AbortController();o.signal=ac.signal;
-      timer=setTimeout(function(){ac.abort();},12000);}
-    return fetch(url,o).then(function(r){
-      if(timer)clearTimeout(timer);
-      if(retryHttp&&n<3&&(r.status===429||r.status>=500)){
-        return new Promise(function(res){setTimeout(res,n*900+Math.random()*300);}).then(function(){return attempt(n+1);});
-      }
-      return r.json().catch(function(){return {};}).then(function(j){
+    return boundedJsonRead(url,o,12000,function(r){
+      if(retryHttp&&n<3&&(r.status===429||r.status>=500))return {retryHttp:true};
+      return r.json().catch(function(){
+        if(r.ok)throw new Error("invalid JSON response");
+        return {};
+      }).then(function(j){
+        if(r.ok&&(!j||typeof j!=="object"||Array.isArray(j)))throw new Error("invalid JSON response");
         return {ok:r.ok,status:r.status,j:j};
       });
-    }).catch(function(e){
-      if(timer)clearTimeout(timer);
-      if(n<3)return new Promise(function(res){setTimeout(res,n*700+Math.random()*300);}).then(function(){return attempt(n+1);});
-      throw new Error("network");
+    }).then(function(res){
+      if(res.retryHttp)return new Promise(function(resolve){setTimeout(resolve,n*900+Math.random()*300);}).then(function(){return attempt(n+1);});
+      return res;
+    },function(e){
+      if(n<3)return new Promise(function(resolve){setTimeout(resolve,n*700+Math.random()*300);}).then(function(){return attempt(n+1);});
+      throw new Error(e.message==="invalid JSON response"?"invalid JSON response":"network");
     });
   };
   var pr=attempt(1).then(function(res){
@@ -4538,9 +4549,10 @@ var netState={seq:null,closedAt:null,latency:null,ok:false,fails:0,updatedAt:nul
 function renderNet(){
   var bar=$("#netbar"),txt=$("#net-text");
   if(!bar||!txt)return;
-  bar.classList.toggle("ok",netState.ok);
-  bar.classList.toggle("bad",!netState.ok&&netState.fails>=2);
   var retryBtn=$("#net-retry"),ageNow=netState.closedAt?Math.round((Date.now()-netState.closedAt)/1000):null;
+  var stale=ageNow!==null&&ageNow>30;
+  bar.classList.toggle("ok",netState.ok&&!stale);
+  bar.classList.toggle("bad",!netState.ok&&netState.fails>=2);
   if(retryBtn)retryBtn.hidden=!(netState.fails>=1||(ageNow!==null&&ageNow>20));
   if(netState.seq){
     var ago=netState.closedAt?Math.max(0,Math.round((Date.now()-netState.closedAt)/1000)):null;
@@ -4565,24 +4577,22 @@ function pollNet(manual){
   var wait=breaker.openUntil-Date.now();
   if(wait>0&&!manual){scheduleNet(Math.min(wait+250,30000));renderNet();return;}
   netInFlight=true;
-  var t0=performance.now(),timer=null,opts={method:"GET",mode:"cors",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",headers:{"Accept":"application/json"}};
-  if(window.AbortController){var ac=new AbortController();opts.signal=ac.signal;timer=setTimeout(function(){ac.abort();},8000);}
-  fetch(HORIZON+"/ledgers?order=desc&limit=1",opts).then(function(r){
-    if(timer)clearTimeout(timer);
+  var t0=performance.now(),opts={method:"GET",mode:"cors",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",headers:{"Accept":"application/json"}};
+  boundedJsonRead(HORIZON+"/ledgers?order=desc&limit=1",opts,8000,function(r){
     if(!r.ok)throw new Error("HTTP "+r.status);
     return r.json();
   }).then(function(j){
     var rec=j&&j._embedded&&j._embedded.records&&j._embedded.records[0];
-    if(!rec)throw new Error("empty");
-    netState.seq=rec.sequence;
-    netState.closedAt=Date.parse(rec.closed_at)||null;
+    var seq=rec&&Number(rec.sequence),closedAt=rec&&Date.parse(rec.closed_at);
+    if(!rec||!Number.isSafeInteger(seq)||seq<=0||!Number.isFinite(closedAt))throw new Error("invalid ledger");
+    netState.seq=seq;
+    netState.closedAt=closedAt;
     netState.latency=Math.round(performance.now()-t0);
     recordLatency(netState.latency);
     breakerNote(true);
     netState.ok=true;netState.fails=0;netState.updatedAt=Date.now();netInFlight=false;renderNet();
     scheduleNet(6000);
   }).catch(function(){
-    if(timer)clearTimeout(timer);
     breakerNote(false);
     netState.ok=false;netState.fails++;netInFlight=false;renderNet();
     scheduleNet(Math.min(30000,6000*Math.pow(2,Math.min(netState.fails,3))));
