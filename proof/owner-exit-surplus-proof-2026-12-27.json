@@ -1,0 +1,268 @@
+{
+  "network": "stellar-testnet",
+  "phase": "owner-exit-surplus-proof-2026-12-27",
+  "sourceCommit": "c1601077131871bf2ce5ff5475590d1c87648cee",
+  "tests": "cargo test --offline --lib 31/31 PASS",
+  "owner": "GDCM2A3N4RI4LWXHE5IHUQKMFH67RTVPZNSHEEHFO22ALYJM4MIFGLFR",
+  "stranger": "GALDAKDYX7E3WNLXL6VZB2YC3HDSKIX2LFJVQAQNZVMCCJEMJ2XN5XXE",
+  "pool": "CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF",
+  "usdcSac": "CAQCFVLOBK5GIULPNZRGATJJMIZL5BSP7X5YJVMGCPTUEPFM4AVSRCJU",
+  "xlmSac": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+  "wasmBytes": 49620,
+  "wasmSha256": "3fb50df2162c85dbfd8f8e06d2259ba5bd084f57d301971a9a5b3e5065368016",
+  "judgeFixtureUntouched": "CCFV6D3S6GKBO6UUSKM54KOTF6VCKMDWGWQCP2AC23C2JFXEHAO5ZYZD",
+  "bindings": {
+    "reserveList": [
+      "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+      "CAZAQB3D7KSLSNOSQKYD2V4JP5V2Y3B4RDJZRLBFCCIXDCTE3WHSY3UE",
+      "CAP5AMC2OHNVREO66DFIN6DHJMPOBAJ2KCDDIMFBR7WWJH5RZBFM3UEI",
+      "CAQCFVLOBK5GIULPNZRGATJJMIZL5BSP7X5YJVMGCPTUEPFM4AVSRCJU"
+    ],
+    "usdcIndex": 3,
+    "xlmIndex": 0
+  },
+  "txs": {
+    "strangerTrustline": {
+      "hash": "9b8d637fac22cb6f207335157864a92f5ce65e23de04e6934187cfb8a9899cb7",
+      "ledger": 6463720,
+      "status": "SUCCESS"
+    },
+    "ownerFundStranger85Usdc": {
+      "hash": "0f3632b3d1488f9824a1c988a883e00e854d144b0d66110d5aace2771ceb973b",
+      "ledger": 6463721,
+      "status": "SUCCESS"
+    },
+    "uploadWasmP0Fix": {
+      "hash": "cefc183f7ac8b8d850aa1a0541b89dff824512128a5be307bc3184df3ec48fca",
+      "ledger": 6463722,
+      "status": "SUCCESS"
+    }
+  },
+  "cases": {
+    "exactRepay": {
+      "txs": {
+        "exactCreate": {
+          "hash": "dea9ea8c68db52a97d271880a0d26fc5fe875a858144a823e100aaafd65ccbaf",
+          "ledger": 6463723,
+          "status": "SUCCESS"
+        },
+        "exactSetConfig": {
+          "hash": "decbe87b847297db66a287c58961993e1c72d477cbcac68a0453f1242082d9a9",
+          "ledger": 6463724,
+          "status": "SUCCESS"
+        },
+        "exactDepositReserve10": {
+          "hash": "e4679d6c40bf072c2f2a4859188b40b22a0a3847730bed35515b855726afed33",
+          "ledger": 6463725,
+          "status": "SUCCESS"
+        },
+        "exactOpen100x30": {
+          "hash": "7696980462b550066b5e141c1bccfc91754c9d2c96c7c6c87eb3d293dfc35c00",
+          "ledger": 6463726,
+          "status": "SUCCESS"
+        },
+        "exactStrangerSurplus40": {
+          "hash": "68109b22b1319ceadbddbf6a09a160a363a7cd3301c22921a7c2b40374ab4da0",
+          "ledger": 6463727,
+          "status": "SUCCESS"
+        },
+        "exactOwnerRepayDebtPlusDust": {
+          "hash": "ad85c81e8b3a3dd9e6eb9096752b70690b9626add009bb7691156b496dd07436",
+          "ledger": 6463728,
+          "status": "SUCCESS"
+        },
+        "exactClose100": {
+          "hash": "d3c1c3ecc008520e2966ab2aef37d9e84ffa73e41d02d50cc88ed66bcbf21731",
+          "ledger": 6463729,
+          "status": "SUCCESS"
+        }
+      },
+      "contractId": "CDPGKUJYHNSSEH46NTY4ZXEC5LNXG4LFNTP5OVAFC3O45FOGQIAOF2N4",
+      "hfAtOpen": {
+        "coll_base": "377999998",
+        "collateral_underlying": "999999997",
+        "debt_underlying": "300000001",
+        "hf_scaled": 11969,
+        "liab_base": "315789475",
+        "usdc_price": "10000000",
+        "usdc_price_ts": "1798342290",
+        "xlm_price": "4200000",
+        "xlm_price_ts": "1798342290"
+      },
+      "reserveAtOpen": "100000000",
+      "vaultUsdcAtOpen": "100000000",
+      "vaultUsdcAfterSurplus": "500000000",
+      "reserveAfterSurplus": "100000000",
+      "hfAfterSurplus": {
+        "coll_base": "378000107",
+        "collateral_underlying": "1000000286",
+        "debt_underlying": "300000018",
+        "hf_scaled": 11970,
+        "liab_base": "315789493",
+        "usdc_price": "10000000",
+        "usdc_price_ts": "1798342295",
+        "xlm_price": "4200000",
+        "xlm_price_ts": "1798342295"
+      },
+      "ownerBalancesBeforeRepay": {
+        "USDC": "253.6091089",
+        "XLM": "8479.2857507"
+      },
+      "repayAmount": "300001018",
+      "netSpent": "300000034",
+      "hfAfterRepay": {
+        "coll_base": "378000217",
+        "collateral_underlying": "1000000575",
+        "debt_underlying": "0",
+        "hf_scaled": 4294967295,
+        "liab_base": "0",
+        "usdc_price": "10000000",
+        "usdc_price_ts": "1798342300",
+        "xlm_price": "4200000",
+        "xlm_price_ts": "1798342300"
+      },
+      "vaultUsdcAfterRepay": "500000000",
+      "reserveAfterRepay": "100000000",
+      "ownerBalancesAfterRepay": {
+        "USDC": "223.6091055",
+        "XLM": "8479.2838367"
+      },
+      "hfAfterClose": {
+        "coll_base": "325",
+        "collateral_underlying": "862",
+        "debt_underlying": "0",
+        "hf_scaled": 4294967295,
+        "liab_base": "0",
+        "usdc_price": "10000000",
+        "usdc_price_ts": "1798342305",
+        "xlm_price": "4200000",
+        "xlm_price_ts": "1798342305"
+      },
+      "vaultUsdcAfterClose": "500000000",
+      "reserveAfterClose": "100000000",
+      "ownerBalancesAfterClose": {
+        "USDC": "223.6091055",
+        "XLM": "8579.2825950"
+      }
+    },
+    "overpay": {
+      "txs": {
+        "overpayCreate": {
+          "hash": "18136b058513df0b70885acd7ba366afc69f3ffe686bc96697f0d751b0ac85d9",
+          "ledger": 6463730,
+          "status": "SUCCESS"
+        },
+        "overpaySetConfig": {
+          "hash": "e5044855b34693b4538cbf6865febf8001496776bdb240c9cc81d7e1a0b51832",
+          "ledger": 6463731,
+          "status": "SUCCESS"
+        },
+        "overpayDepositReserve10": {
+          "hash": "9592f49e96f4b49913552f674d9f6a277d60821ca0b710d8436125068f7c7ded",
+          "ledger": 6463732,
+          "status": "SUCCESS"
+        },
+        "overpayOpen100x30": {
+          "hash": "120256abd279d2c293e3dbdd84739aac47a0c93d2add14c55c03944bbff7c2b1",
+          "ledger": 6463733,
+          "status": "SUCCESS"
+        },
+        "overpayStrangerSurplus40": {
+          "hash": "f866dd06ad3e31b36496a38897d7d3c51247ad0cfeb8db2c197c1a221a13ccaf",
+          "ledger": 6463734,
+          "status": "SUCCESS"
+        },
+        "overpayOwnerRepay35": {
+          "hash": "be4bcaaf428a55a6f518330b3d8db1237b80902f3cb8d02d9f81374da016560a",
+          "ledger": 6463735,
+          "status": "SUCCESS"
+        },
+        "overpayClose100": {
+          "hash": "3ffbcf5e73b0c392ef9dbe4e9a0bb6e4072475ea446a6987f75b0ea97ad05d93",
+          "ledger": 6463736,
+          "status": "SUCCESS"
+        }
+      },
+      "contractId": "CDPAZWIYSHCQS2EJFHGHN5YX5M67FNCPRXYEHS3GBRQZVAWCNRG5ITYD",
+      "hfAtOpen": {
+        "coll_base": "377999999",
+        "collateral_underlying": "999999999",
+        "debt_underlying": "300000002",
+        "hf_scaled": 11969,
+        "liab_base": "315789476",
+        "usdc_price": "10000000",
+        "usdc_price_ts": "1798342325",
+        "xlm_price": "4200000",
+        "xlm_price_ts": "1798342325"
+      },
+      "reserveAtOpen": "100000000",
+      "vaultUsdcAtOpen": "100000000",
+      "vaultUsdcAfterSurplus": "500000000",
+      "reserveAfterSurplus": "100000000",
+      "hfAfterSurplus": {
+        "coll_base": "378000108",
+        "collateral_underlying": "1000000288",
+        "debt_underlying": "300000018",
+        "hf_scaled": 11970,
+        "liab_base": "315789493",
+        "usdc_price": "10000000",
+        "usdc_price_ts": "1798342330",
+        "xlm_price": "4200000",
+        "xlm_price_ts": "1798342330"
+      },
+      "ownerBalancesBeforeRepay": {
+        "USDC": "243.6091055",
+        "XLM": "8479.1567651"
+      },
+      "repayAmount": "350000000",
+      "netSpent": "300000035",
+      "hfAfterRepay": {
+        "coll_base": "378000217",
+        "collateral_underlying": "1000000577",
+        "debt_underlying": "0",
+        "hf_scaled": 4294967295,
+        "liab_base": "0",
+        "usdc_price": "10000000",
+        "usdc_price_ts": "1798342335",
+        "xlm_price": "4200000",
+        "xlm_price_ts": "1798342335"
+      },
+      "vaultUsdcAfterRepay": "500000000",
+      "reserveAfterRepay": "100000000",
+      "ownerBalancesAfterRepay": {
+        "USDC": "213.6091020",
+        "XLM": "8479.1548511"
+      },
+      "hfAfterClose": {
+        "coll_base": "326",
+        "collateral_underlying": "865",
+        "debt_underlying": "0",
+        "hf_scaled": 4294967295,
+        "liab_base": "0",
+        "usdc_price": "10000000",
+        "usdc_price_ts": "1798342340",
+        "xlm_price": "4200000",
+        "xlm_price_ts": "1798342340"
+      },
+      "vaultUsdcAfterClose": "500000000",
+      "reserveAfterClose": "100000000",
+      "ownerBalancesAfterClose": {
+        "USDC": "213.6091020",
+        "XLM": "8579.1536093"
+      }
+    }
+  },
+  "ownerBalancesStart": {
+    "USDC": "318.6091089",
+    "XLM": "8582.9506219"
+  },
+  "friendbotStatus": 200,
+  "ownerBalancesEnd": {
+    "USDC": "213.6091020",
+    "XLM": "8579.1536093"
+  },
+  "strangerBalancesEnd": {
+    "USDC": "5.0000000",
+    "XLM": "9999.9986832"
+  }
+}

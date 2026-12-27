@@ -12,7 +12,7 @@ else if(s.indexOf("https://friendbot.stellar.org")===0){u="/api/friendbot"+s.sli
 <!-- Single live version: bump liqward-build (and BUILD_ID in the script + footer stamp) on every deploy.
      Open tabs compare this stamp against the live page and offer a reload when a newer build is live,
      so nobody — user, judge or agent — stays stuck reviewing an old copy. -->
-<meta name="liqward-build" content="2026-12-27.0855-ist">
+<meta name="liqward-build" content="2026-12-27.0905-ist">
 <script>try{var _t=localStorage.getItem("liqward-theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -770,7 +770,7 @@ details:not([open])>*:not(summary){display:none!important}
       <td><a class="btn ghost small" href="https://github.com/DarkFlamerDev/liqward/blob/main/contracts/liqward-keeper-v2/src/test.rs" target="_blank" rel="noopener">test.rs</a> <a class="btn ghost small" href="https://github.com/DarkFlamerDev/liqward/actions/runs/51973833530" target="_blank" rel="noopener">Expanded test run</a></td>
     </tr>
     <tr>
-      <td><strong>Deployed WASM is reproducible from source</strong> — independent byte-for-byte rebuild of the pinned v3 proof source matches that deployed WASM (49,415 bytes, hash prefix <span class="mono">f9768e4c…</span>). Current source also contains an owner-exit surplus fix (31/31 local Cargo tests) whose redeploy and on-chain proof are pending, so current source does not yet match a deployed instance. Not a SEP-55 attestation and not an audit.</td>
+      <td><strong>Deployed WASM is reproducible from source</strong> — independent byte-for-byte rebuild of the pinned v3 proof source matches that deployed WASM (49,415 bytes, hash prefix <span class="mono">f9768e4c…</span>). Current source also contains an owner-exit surplus fix (31/31 Cargo tests), deployed on testnet 27 Dec 2026 as WASM 49,620 bytes, hash prefix <span class="mono">3fb50df2…</span>, with on-chain surplus proof on two fresh positions (exact repay and overpay, surplus 40 &gt; debt 30, surplus untouched, debt zero, close returned 100 XLM): <a href="https://github.com/DarkFlamerDev/liqward/blob/main/proof/owner-exit-surplus-proof-2026-12-27.json" target="_blank" rel="noopener">surplus proof JSON</a>. The judge fixture still runs the earlier WASM; the proof positions are separate. Not a SEP-55 attestation and not an audit.</td>
       <td><a class="btn ghost small" href="https://stellar.expert/explorer/testnet/tx/919bc93516246fdb8d7c8eea8ed19f32eff01309eda3352b9b0eb95c2cbdd3bf" target="_blank" rel="noopener">WASM upload tx</a></td>
       <td><a class="btn ghost small" href="https://github.com/DarkFlamerDev/liqward/blob/main/proof/v3-reproducible-build-2026-12-26.json" target="_blank" rel="noopener">Rebuild proof JSON</a> <a class="btn ghost small" href="https://github.com/DarkFlamerDev/liqward/actions/runs/51967546563" target="_blank" rel="noopener">WASM equality run</a></td>
     </tr>
@@ -940,7 +940,7 @@ details:not([open])>*:not(summary){display:none!important}
     </tr>
     <tr>
       <td><strong>Code — 20</strong></td>
-      <td>Public MIT repo <a class="btn ghost small" href="https://github.com/DarkFlamerDev/liqward" target="_blank" rel="noopener">DarkFlamerDev/liqward</a>: Soroban contract + tests (<span class="mono">contracts/liqward-keeper-v2</span>), original 22/22 cargo suite and expanded 27+1 run, reproducible WASM for the pinned v3 proof source (49,415 bytes; owner-exit surplus fix in current source pending redeploy and on-chain proof), deploy records and captured proof JSON, in-page integration tests on <a href="#/engineering" style="font-weight:800">Engineering</a>, and a static site whose live reads fail honestly with retry/raw links.</td>
+      <td>Public MIT repo <a class="btn ghost small" href="https://github.com/DarkFlamerDev/liqward" target="_blank" rel="noopener">DarkFlamerDev/liqward</a>: Soroban contract + tests (<span class="mono">contracts/liqward-keeper-v2</span>), original 22/22 cargo suite and expanded 27+1 run, reproducible WASM for the pinned v3 proof source (49,415 bytes) and the owner-exit surplus fix deployed on testnet with on-chain proof (49,620 bytes, hash prefix 3fb50df2…), deploy records and captured proof JSON, in-page integration tests on <a href="#/engineering" style="font-weight:800">Engineering</a>, and a static site whose live reads fail honestly with retry/raw links.</td>
       <td>No external security audit. One diagnostic test documents a reserve-index misconfiguration that can mask debt. Single-owner powers (pause/config/withdraw) remain a trust assumption. Site is one large HTML file — readable, but not a componentised codebase.</td>
     </tr>
   </table>
@@ -1623,7 +1623,7 @@ details:not([open])>*:not(summary){display:none!important}
   <div class="grid g2" style="margin-top:16px;align-items:start">
     <div class="card">
       <div class="spread"><h3 style="margin:0">In-page integration tests</h3><span class="pill live">RUNS HERE</span></div>
-      <p class="mut small" style="margin-top:8px">Assertions against this page's own logic: rescue maths (HF 1.197, exact repay 34.00), address validation, HTML escaping, cache expiry, debounce, pagination, percentile maths and the job-queue concurrency cap. Contract unit tests live with the contract code, not in this page: the v3 proof contract (closed) (<span class="addr">CDUNDKOJLWKJRLXHYIO6SUEFHFRILSXMZLBMTQDEF54HGC2HRSYUQV2W</span>, 26 Dec 2026) passed the original <strong>22/22 Cargo tests</strong>; a separate expanded run executed <a href="https://github.com/DarkFlamerDev/liqward/actions/runs/51973833530" target="_blank" rel="noopener noreferrer">27 functional/security tests plus one known-limitation diagnostic</a>. <a href="https://github.com/DarkFlamerDev/liqward/actions/runs/51967546563" target="_blank" rel="noopener noreferrer">Independent byte-for-byte rebuild of the pinned v3 proof source</a> matches that deployed WASM (49,415 bytes); the owner-exit surplus fix now in source (31/31 local Cargo tests) is pending redeploy and on-chain proof. This is not an external security audit.</p>
+      <p class="mut small" style="margin-top:8px">Assertions against this page's own logic: rescue maths (HF 1.197, exact repay 34.00), address validation, HTML escaping, cache expiry, debounce, pagination, percentile maths and the job-queue concurrency cap. Contract unit tests live with the contract code, not in this page: the v3 proof contract (closed) (<span class="addr">CDUNDKOJLWKJRLXHYIO6SUEFHFRILSXMZLBMTQDEF54HGC2HRSYUQV2W</span>, 26 Dec 2026) passed the original <strong>22/22 Cargo tests</strong>; a separate expanded run executed <a href="https://github.com/DarkFlamerDev/liqward/actions/runs/51973833530" target="_blank" rel="noopener noreferrer">27 functional/security tests plus one known-limitation diagnostic</a>. <a href="https://github.com/DarkFlamerDev/liqward/actions/runs/51967546563" target="_blank" rel="noopener noreferrer">Independent byte-for-byte rebuild of the pinned v3 proof source</a> matches that deployed WASM (49,415 bytes); the owner-exit surplus fix in current source (31/31 Cargo tests) was deployed on testnet 27 Dec 2026 (WASM 49,620 bytes, hash prefix 3fb50df2…) and proven on-chain on two fresh positions with surplus above debt; the judge fixture still runs the earlier WASM. This is not an external security audit.</p>
       <button class="btn primary" id="eng-test-btn" style="margin-top:14px">Run tests</button>
       <div id="eng-test-out" style="margin-top:14px"><div class="empty">Not run yet in this tab. Tap “Run tests” — results appear here, pass or fail, with counts.</div></div>
     </div>
@@ -1690,7 +1690,7 @@ details:not([open])>*:not(summary){display:none!important}
         <a href="https://stellar.expert/explorer/testnet/contract/CCFV6D3S6GKBO6UUSKM54KOTF6VCKMDWGWQCP2AC23C2JFXEHAO5ZYZD" target="_blank" rel="noopener">Judge contract (current)</a><a href="https://github.com/DarkFlamerDev/liqward" target="_blank" rel="noopener">GitHub</a><a href="#/testlab">Test Lab</a><a href="#/proof">Proof</a><a href="#/checklist">Checklist</a><a href="#/docs">Docs</a>
       </div>
     </div>
-    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 27 Dec 2026</span> · <span class="mono" id="footer-commit">GitHub main …</span> · <a href="https://github.com/DarkFlamerDev/liqward/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a></p>
+    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 27 Dec 2026</span> · <span class="mono" id="footer-commit">Source DarkFlamerDev/liqward (main; build stamp identifies this deployed version)</span> · <a href="https://github.com/DarkFlamerDev/liqward/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a></p>
   </div>
 </footer>
 <div class="update-bar" id="update-bar" role="status" hidden>
@@ -3945,8 +3945,8 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
  var fc=document.getElementById("footer-commit");
  if(fc)fetch("https://api.github.com/repos/DarkFlamerDev/liqward/commits/main").then(function(r){return r.json();}).then(function(j){
    if(j&&j.sha)fc.innerHTML='GitHub main <a href="https://github.com/DarkFlamerDev/liqward/commit/'+j.sha+'" target="_blank" rel="noopener">'+j.sha.slice(0,12)+'</a> (repository HEAD — may be ahead of this deployed build; build stamp above identifies the deployed version)';
-   else fc.textContent="GitHub main HEAD unverified";
- }).catch(function(){fc.textContent="GitHub main HEAD unverified";});
+   else fc.innerHTML='Source <a href="https://github.com/DarkFlamerDev/liqward" target="_blank" rel="noopener">DarkFlamerDev/liqward</a> (main; build stamp identifies this deployed version)';
+ }).catch(function(){fc.innerHTML='Source <a href="https://github.com/DarkFlamerDev/liqward" target="_blank" rel="noopener">DarkFlamerDev/liqward</a> (main; build stamp identifies this deployed version)';});
  var vp=document.getElementById("video-playpause");
  if(vp)vp.addEventListener("click",function(){var v=document.querySelector("video");if(v){if(v.paused)v.play();else v.pause();}});
  var dv=document.getElementById("demo-video"),vr=document.getElementById("video-restart"),vf=document.getElementById("video-fullscreen");
@@ -4106,7 +4106,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)poll
    tag and the footer stamp). An open tab periodically re-reads the live
    page's stamp; if a newer build is live it offers a reload, so no one
    keeps reviewing an old copy. Fails silently offline / in sandboxes. */
-var BUILD_ID="2026-12-27.0855-ist";
+var BUILD_ID="2026-12-27.0905-ist";
 var updateDismissed=false,updateShown=false,updateInFlight=false;
 function checkForUpdate(){
   if(document.hidden||updateDismissed||updateShown||updateInFlight)return;
