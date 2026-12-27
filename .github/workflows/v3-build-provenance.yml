@@ -1,36 +1,61 @@
-name: V3 deployed Wasm provenance (read only)
+name: Independent owner-exit surplus proof and WASM
 on:
   push:
     branches: ["dot/build-provenance"]
 permissions:
   contents: read
 jobs:
-  compare:
+  verify:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: 08fba738a4932089197c0b6c95b848c2ddc7fbaf
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
-      - name: Pin compiler and targets
-        run: |
-          rustup toolchain install 1.101.0 --profile minimal --target wasm32v1-none
-          rustc +1.101.0 --version
-          cargo +1.101.0 --version
-      - name: Build locked source with original compiler
+      - name: Build exact proof source (no deployment)
         working-directory: contracts/liqward-keeper-v2
         run: |
+          test "$(git hash-object src/lib.rs)" = 76e6f02deae1bf678ce15aa68a2b4d91cc9cb166
+          rustup toolchain install 1.101.0 --profile minimal --target wasm32v1-none
           export RUSTFLAGS="--remap-path-prefix=$HOME/.cargo=/home/hatch/.cargo"
           cargo +1.101.0 build --locked --release --target wasm32v1-none
-          cargo +1.101.0 test --locked
-          find target -name liqward_keeper.wasm -type f -print -exec sha256sum {} \;
-      - name: Compare with historical on-chain upload and current instance
+      - name: Reconcile 17 transaction records, effects, uploaded WASM, live instance and rebuild
         run: |
           npm install --prefix /tmp/liqward-provenance --no-save --ignore-scripts @stellar/stellar-sdk@13.3.0
-          NODE_PATH=/tmp/liqward-provenance/node_modules node qa/verify-v3-build.cjs contracts/liqward-keeper-v2/target/wasm32v1-none/release/liqward_keeper.wasm contracts/liqward-keeper-v2/target/wasm32-unknown-unknown/release/liqward_keeper.wasm
+          NODE_PATH=/tmp/liqward-provenance/node_modules node <<'NODE'
+          const {xdr,Address}=require("@stellar/stellar-sdk");
+          const fs=require("node:fs"),crypto=require("node:crypto"),assert=require("node:assert/strict");
+          const rec=JSON.parse(fs.readFileSync("proof/owner-exit-surplus-proof-2026-12-27.json","utf8"));
+          const sha=b=>crypto.createHash("sha256").update(b).digest("hex");
+          const base="https://horizon-testnet.stellar.org/transactions/";
+          async function get(url,opt={}){const r=await fetch(url,{...opt,signal:AbortSignal.timeout(20000)});if(!r.ok)throw Error("HTTP "+r.status+" "+url);return r.json();}
+          const out={txs:{},effects:{},instances:{},wasm:{}};
+          const entries=[...Object.entries(rec.txs),...Object.entries(rec.cases.exactRepay.txs),...Object.entries(rec.cases.overpay.txs)];
+          const fail=[];
+          const stroops=s=>BigInt(s.replace(".",""));
+          (async()=>{
+           for(const [key,exp] of entries){try{const tx=await get(base+exp.hash);assert(tx.successful===true&&tx.hash===exp.hash&&tx.ledger===exp.ledger);out.txs[key]={hash:tx.hash,ledger:tx.ledger,created_at:tx.created_at};console.log("VERIFIED_TX",key,tx.ledger,tx.hash);if(key==="uploadWasmP0Fix"){const env=xdr.TransactionEnvelope.fromXDR(tx.envelope_xdr,"base64");const hf=env.v1().tx().operations().find(op=>op.body().switch().name==="invokeHostFunction").body().invokeHostFunctionOp().hostFunction();assert.equal(hf.switch().name,"hostFunctionTypeUploadContractWasm");const w=Buffer.from(hf.wasm());out.wasm={bytes:w.length,hash:sha(w)};assert.equal(w.length,rec.wasmBytes);assert.equal(sha(w),rec.wasmSha256);console.log("UPLOAD_MATCH",JSON.stringify(out.wasm));}}catch(e){fail.push(key+" "+e)}}
+           for(const [name,c] of Object.entries(rec.cases)){try{const ps=Object.entries(c.txs);const hashes=Object.fromEntries(ps);const surplus=ps.find(([k])=>/StrangerSurplus/.test(k))[1];const rep=ps.find(([k])=>/OwnerRepay/.test(k))[1];const close=ps.find(([k])=>/Close100/.test(k))[1];const reserve=ps.find(([k])=>/DepositReserve10/.test(k))[1];const effects=async x=>(await get(base+x.hash+"/effects?limit=100"))._embedded.records;
+           const [d,s,r,x]=await Promise.all([effects(reserve),effects(surplus),effects(rep),effects(close)]);
+           const amount=(arr,typ,account,asset,contract)=>arr.filter(k=>k.type===typ&&k.account===account&&(asset==="native"?k.asset_type==="native":k.asset_code==="USDC")&&(!contract||k.contract===contract)).reduce((n,k)=>n+stroops(k.amount),0n);
+           const credited=(arr,contract)=>arr.filter(k=>k.type==="contract_credited"&&k.contract===contract&&k.asset_code==="USDC").reduce((n,k)=>n+stroops(k.amount),0n);
+           const debited=(arr,contract)=>arr.filter(k=>k.type==="contract_debited"&&k.contract===contract&&k.asset_code==="USDC").reduce((n,k)=>n+stroops(k.amount),0n);
+           assert.equal(credited(d,c.contractId),100000000n);assert.equal(credited(s,c.contractId),400000000n);assert.equal(credited(r,c.contractId)-debited(r,c.contractId),0n);
+           const paid=amount(r,"account_debited",rec.owner,"USDC"),refund=amount(r,"account_credited",rec.owner,"USDC");assert.equal(paid,BigInt(c.repayAmount));assert.equal(paid-refund,BigInt(c.netSpent));assert.equal(amount(x,"account_credited",rec.owner,"native"),1000000000n);
+           out.effects[name]={deposit:"10.0000000",surplus:"40.0000000",vaultDeltaDuringRepay:0,paid:paid.toString(),refund:refund.toString(),net:(paid-refund).toString(),returnedXlm:"100.0000000"};console.log("EFFECTS_MATCH",name,JSON.stringify(out.effects[name]));
+           }catch(e){fail.push(name+" "+e)}}
+           const ids=[...Object.values(rec.cases).map(x=>x.contractId),rec.judgeFixtureUntouched];try{const keys=ids.map(id=>xdr.LedgerKey.contractData(new xdr.LedgerKeyContractData({contract:Address.fromString(id).toScAddress(),key:xdr.ScVal.scvLedgerKeyContractInstance(),durability:xdr.ContractDataDurability.persistent()})).toXDR("base64"));const rr=await get("https://soroban-testnet.stellar.org",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method:"getLedgerEntries",params:{keys}})});assert(!rr.error&&rr.result.entries.length===3);for(const entry of rr.result.entries){const n=keys.indexOf(entry.key);assert(n>=0);const h=Buffer.from(xdr.LedgerEntryData.fromXDR(entry.xdr,"base64").contractData().val().instance().executable().wasmHash()).toString("hex");out.instances[ids[n]]={hash:h,ledger:rr.result.latestLedger};if(n<2)assert.equal(h,rec.wasmSha256);else assert.equal(h,"f9768e4c2bd0df24522186d23a580858083d83d27f34390a4a4b27fe5de4653f");console.log("INSTANCE_MATCH",ids[n],h,rr.result.latestLedger);}}catch(e){fail.push("instance "+e)}
+           try{const b=fs.readFileSync("contracts/liqward-keeper-v2/target/wasm32v1-none/release/liqward_keeper.wasm");out.rebuild={bytes:b.length,hash:sha(b),matches:sha(b)===rec.wasmSha256};console.log("REBUILD",JSON.stringify(out.rebuild));assert(out.rebuild.matches);}catch(e){fail.push("rebuild "+e)}
+           console.log("PROOF_SUMMARY",JSON.stringify({txs:Object.keys(out.txs).length,effects:out.effects,wasm:out.wasm,instances:out.instances,rebuild:out.rebuild,fail}));fs.mkdirSync("provenance",{recursive:true});fs.writeFileSync("provenance/owner-exit-verification.json",JSON.stringify({...out,fail},null,2));if(fail.length)process.exitCode=1;
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          NODE
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: v3-wasm-comparison
+          name: owner-exit-proof-audit
           path: provenance/
           retention-days: 14
