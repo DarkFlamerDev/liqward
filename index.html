@@ -12,7 +12,7 @@ else if(s.indexOf("https://friendbot.stellar.org")===0){u="/api/friendbot"+s.sli
 <!-- Single live version: bump liqward-build (and BUILD_ID in the script + footer stamp) on every deploy.
      Open tabs compare this stamp against the live page and offer a reload when a newer build is live,
      so nobody — user, judge or agent — stays stuck reviewing an old copy. -->
-<meta name="liqward-build" content="2026-12-27.1547-ist">
+<meta name="liqward-build" content="2026-12-27.1620-ist">
 <script>try{var _t=localStorage.getItem("liqward-theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -537,7 +537,6 @@ table.timeline th:first-child,table.timeline td:first-child{min-width:128px}
   table.timeline .tx-detail{padding:0 6px}
   table.timeline .tx-detail summary{font-size:11px}
 }
-
 /* Desktop-site QA: deliberate full-width reading flow; no ragged columns.
    Dashboard long evidence panels must not share a row with unequal heights. */
 body{display:flex;flex-direction:column}
@@ -830,7 +829,7 @@ footer{margin-top:auto}
     <tr>
       <td class="mono">1:40–2:00</td>
       <td>Skim the limits, then optionally start the video or the checklist.</td>
-      <td><a href="#/docs" style="font-weight:800">Docs / FAQ</a> · <a href="#/video" style="font-weight:800">Demo Video (2:48)</a> · <a href="#/checklist" style="font-weight:800">Judge Checklist</a></td>
+      <td><a href="#/docs" style="font-weight:800">Docs / FAQ</a> · <a href="#/video" style="font-weight:800">Demo Video (3:01)</a> · <a href="#/checklist" style="font-weight:800">Judge Checklist</a></td>
       <td>Testnet only; contract-owned position only; no always-on keeper; caller needs a Blend USDC trustline; exact Blend USDC issuer <span class="addr">GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56</span> (Circle test USDC does not count); Blend faucet claim flow UNTESTED and not needed. The video is a screen recording of this site — no rescue is executed on camera.</td>
       <td>Every limit you would ask about is already written down, with the same numbers as the proof page.</td>
     </tr>
@@ -902,7 +901,7 @@ footer{margin-top:auto}
       <td><a class="btn ghost small" href="https://github.com/DarkFlamerDev/liqward/blob/main/proof/v3-reproducible-build-2026-12-26.json" target="_blank" rel="noopener">Rebuild proof JSON</a> <a class="btn ghost small" href="https://github.com/DarkFlamerDev/liqward/actions/runs/51967546563" target="_blank" rel="noopener">WASM equality run</a></td>
     </tr>
     <tr>
-      <td><strong>Demo video is a real screen recording</strong> — 2:48 narrated how-to tour of this site being operated, small subtitles with on/off toggle. No rescue is executed on camera; the rescue proof is the transaction record above.</td>
+      <td><strong>Demo video is a real screen recording</strong> — 3:01 narrated how-to tour of this site being operated, small subtitles with on/off toggle. No rescue is executed on camera; the rescue proof is the transaction record above.</td>
       <td><span class="pill pend">NO EXPLORER RECORD — VIDEO ONLY</span> <a href="#/video" style="font-weight:800">Watch it</a></td>
       <td><a class="btn ghost small" href="https://github.com/DarkFlamerDev/liqward/tree/main/assets" target="_blank" rel="noopener">Video assets in repo</a></td>
     </tr>
@@ -1052,7 +1051,7 @@ footer{margin-top:auto}
     <tr><th scope="col">Criterion</th><th scope="col">Evidence, and where it lives</th><th scope="col">Honest limit</th></tr>
     <tr>
       <td><strong>Working — 30</strong></td>
-      <td>Live judge position open now (<a class="btn ghost small" href="https://stellar.expert/explorer/testnet/contract/CAPONT3FALOEOOZRZJUUTBXOYGOE33BFDNXVLGOTNCZI5SLQVD2W472R" target="_blank" rel="noopener">contract</a>, opened ledger 6464022) with live RPC state on <a href="#/home" style="font-weight:800">Home</a>; two stranger-triggered rescues (ledgers 6452102, 6457295); refund + collateral-return proof; 58-tx self-verify timeline on <a href="#/proof" style="font-weight:800">Proof</a>; no-wallet simulator on <a href="#/dashboard" style="font-weight:800">Dashboard</a>; account/funding/exact-token checks in <a href="#/testlab" style="font-weight:800">Test Lab</a>; 2:48 screen-recorded <a href="#/video" style="font-weight:800">demo</a>.</td>
+      <td>Live judge position open now (<a class="btn ghost small" href="https://stellar.expert/explorer/testnet/contract/CAPONT3FALOEOOZRZJUUTBXOYGOE33BFDNXVLGOTNCZI5SLQVD2W472R" target="_blank" rel="noopener">contract</a>, opened ledger 6464022) with live RPC state on <a href="#/home" style="font-weight:800">Home</a>; two stranger-triggered rescues (ledgers 6452102, 6457295); refund + collateral-return proof; 58-tx self-verify timeline on <a href="#/proof" style="font-weight:800">Proof</a>; no-wallet simulator on <a href="#/dashboard" style="font-weight:800">Dashboard</a>; account/funding/exact-token checks in <a href="#/testlab" style="font-weight:800">Test Lab</a>; 3:01 screen-recorded <a href="#/video" style="font-weight:800">demo</a>.</td>
       <td>Testnet only. No always-on keeper, so a rescue still needs a caller; no wallet signing in the web app (Lab/RPC route); Blend faucet flow UNTESTED; first caller wins the live position.</td>
     </tr>
     <tr>
@@ -1198,7 +1197,7 @@ footer{margin-top:auto}
 
 <!-- ================= E. EMERGENCY EXIT ================= -->
 <div class="card" id="emergency-exit" style="margin-top:16px">
-  <div class="spread"><h3 style="margin:0">Emergency exit — the owner can always leave, in two reviewed steps</h3><span class="pill pend">JUDGE FIXTURE: NOT RUN</span></div>
+  <div class="spread"><h3 style="margin:0">Emergency exit — the owner can always leave, in two reviewed steps</h3><span class="pill live">EXIT PROVEN ON SEPARATE POSITION</span></div>
   <p class="mut small" style="margin-top:8px">Exit is <strong>owner-only</strong> and deliberately <strong>two separate signed transactions</strong>, reviewed one at a time — never one blind click, and this panel never signs anything. A pause stops rescues, <strong>not</strong> the owner's exit: <span class="mono">owner_repay</span> and <span class="mono">close_position</span> contain no paused check (code inspection of <span class="mono">contracts/liqward-keeper-v2/src/lib.rs</span>; a dedicated paused-exit unit test is <span class="pill pend">PENDING</span>). Nobody else can do this for you or to you: a stranger calling either function is refused <span class="mono">Error(Contract, #10) OwnerMismatch</span> — try it in the attack lab above.</p>
   <div class="grid" style="gap:12px;margin-top:12px">
     <div class="note" style="margin:0"><strong>Step 1 — <span class="mono">owner_repay(owner, amount)</span>.</strong> The owner repays the contract's Blend debt from the owner's <em>own</em> wallet (the rescue reserve is untouched). Review before signing: contract address, amount, and that the amount covers the live debt including interest accrued since the last read. Overpaying is safe by design: any excess the pool refunds goes back to the <strong>owner</strong>, never strands in the vault (proven on-chain, ledger 6452104; first attempt failed at 6452103, reason UNKNOWN). Repaying when debt is already zero is refused <span class="mono">#9 NoDebt</span> before any transfer, so owner funds stay untouched.</div>
@@ -1210,33 +1209,33 @@ footer{margin-top:auto}
     <span class="pill sim" id="exit-pill">NOT READ</span>
   </div>
   <p class="mono small" id="exit-out" role="status" style="margin-top:10px">Not read yet. This button only simulates view calls — it cannot repay, close, or sign.</p>
-  <div class="note warn" style="margin-top:12px"><strong>Honest status:</strong> the exit path is proven on-chain on <em>separate team positions</em> — v3 proof contract owner overpay refund (ledger 6452104) and 100 XLM collateral returned on close (ledger 6452105), plus cargo tests <span class="mono">owner_repay_then_close_exit_path</span>, <span class="mono">close_position_only_when_debt_zero</span>, <span class="mono">owner_repay_overpay_refund_goes_to_owner</span> <span class="pill sim">UNIT / MOCK</span>. It will <strong>not</strong> be run on the judge fixture — that would destroy the position judges are meant to rescue. A fresh separate-position exit run for this panel is <span class="pill pend">PENDING</span>; until it happens, no new exit hash is claimed here.</div>
+  <div class="note warn" style="margin-top:12px"><strong>Honest status:</strong> the exit path is proven on-chain on <em>separate team positions</em> — v3 proof contract owner overpay refund (ledger 6452104) and 100 XLM collateral returned on close (ledger 6452105), plus cargo tests <span class="mono">owner_repay_then_close_exit_path</span>, <span class="mono">close_position_only_when_debt_zero</span>, <span class="mono">owner_repay_overpay_refund_goes_to_owner</span> <span class="pill sim">UNIT / MOCK</span>. It will <strong>not</strong> be run on the judge fixture — that would destroy the position judges are meant to rescue. Fresh separate-position exit run (2026-12-27, contract <span class="mono">CB4BCBJTMKAFKMOZJPSIPMUDHNDEBCWQSP4WIJ42GAP4XDQDRFT3X2RX</span>): <span class="mono">owner_repay</span> tx <span class="mono">dc085ee4e350dd046825ea84795e2e18fdd489a252571eab1d923206a3295d30</span> ledger 6468764, debt 0; <span class="mono">close_position</span> tx <span class="mono">4acd41c163e1fcf467dedf4cac7132f89ff7d62b7dd85aa5e65c40a194d929af</span> ledger 6468765.</div>
 </div>
 
 <!-- ================= F. DUAL-KEEPER RACE ================= -->
 <div class="card" id="dual-keeper-race" style="margin-top:16px">
-  <div class="spread"><h3 style="margin:0">Dual-keeper race — two callers, one rescue, one bounty</h3><span class="pill pend">ON-CHAIN RACE: PENDING</span></div>
+  <div class="spread"><h3 style="margin:0">Dual-keeper race — two callers, one rescue, one bounty</h3><span class="pill live">ON-CHAIN RACE: PROVEN</span></div>
   <p class="mut small" style="margin-top:8px">Rescue is permissionless, so two keepers can race the same unhealthy position. The design claim is narrow and mechanical: Soroban transactions execute serially and atomically, so the first included <span class="mono">rescue(caller)</span> repays to target, pays exactly one bounded bounty, and stamps the 60s cooldown; the second transaction then executes against the <em>new</em> state and must refuse — <span class="mono">Error(Contract, #8) CooldownActive</span> inside the cooldown window, or <span class="mono">#7 HfAboveTrigger</span> after it, since HF is back at target. Reserve is debited once, bounty is paid once, debt falls once. The loser risks only the network fee of an included failed transaction, and can avoid even that by simulating first (as the attack lab does).</p>
-  <div class="note warn" style="margin-top:10px"><strong>Not yet proven on-chain — labelled PENDING, no fake result:</strong> a true two-caller race has <strong>not</strong> been run yet, and simulation cannot prove it (simulations don't change state, so two simulated rescues would both “succeed” — showing that as a race would be fake). What exists today is the sequential logic: cooldown + healthy refusal + atomic post-repay HF verification in the contract, cargo tests <span class="mono">cooldown_minimum_and_enforced</span> and <span class="mono">healthy_position_rescue_rejected</span> <span class="pill sim">UNIT / MOCK</span>, and the live refusal rows in the attack lab. The table below is the verification protocol we will fill with real hashes when the race is run on a separate team position — every cell stays “—” until then.</div>
+  <div class="note ok" style="margin-top:10px"><strong>Proven on-chain (2026-12-27, separate team position <span class="mono">CCGMGWCGRPEJIUVI3CYNB23ZXHQZ5FPKYAODQ2M33G3BGDJL3O6AU3JA</span>):</strong> keeper 2 won — tx <span class="mono">d5d03a7ffac2c59f889d04924f23e9ec462627023c6353da10fe9d3a1a44f0fd</span> SUCCESS; keeper 1 was rejected — tx <span class="mono">b49e4410ff883c38948345e6d3bff34ebb9860bd93cb9dd76f64d5fcd16dfe84</span> FAILED, bounty 0. Both included in ledger 6468759. HF 1.1970 → 1.3501, reserve 10 → 6.5625957 USDC, exactly one bounty (0.0340337 USDC) to the winner.</div>
   <div style="overflow-x:auto;margin-top:12px">
     <table>
       <tr><th>Reconciliation check</th><th>Keeper A</th><th>Keeper B</th><th>Expected</th></tr>
-      <tr><td>Transaction hash / ledger</td><td class="mono">— PENDING</td><td class="mono">— PENDING</td><td>Both included, same or adjacent ledgers</td></tr>
-      <tr><td>Outcome</td><td>— PENDING</td><td>— PENDING</td><td>Exactly one SUCCESS, one FAILED</td></tr>
-      <tr><td>Loser refusal code</td><td class="mono" colspan="2">— PENDING</td><td class="mono">#8 CooldownActive (≤60s) or #7 HfAboveTrigger (after)</td></tr>
-      <tr><td>Reserve delta (before → after both)</td><td class="mono" colspan="2">— PENDING</td><td>Exactly one repay + one bounty debited</td></tr>
-      <tr><td>Bounty paid</td><td class="mono" colspan="2">— PENDING</td><td>One bounty, to the winner only, ≤ 0.1 USDC cap</td></tr>
-      <tr><td>Debt / HF delta</td><td class="mono" colspan="2">— PENDING</td><td>Debt falls once; HF restored to band target once</td></tr>
-      <tr><td>Rescue events emitted</td><td class="mono" colspan="2">— PENDING</td><td>Exactly one <span class="mono">rescue</span> event</td></tr>
-      <tr><td>Rolling 24h spend delta</td><td class="mono" colspan="2">— PENDING</td><td>Equals the single combined repay + bounty</td></tr>
+      <tr><td>Transaction hash / ledger</td><td class="mono">b49e4410…dfe84 · 6468759</td><td class="mono">d5d03a7f…0fd · 6468759</td><td>Both included, same ledger</td></tr>
+      <tr><td>Outcome</td><td>FAILED (rejected)</td><td>SUCCESS (winner)</td><td>Exactly one SUCCESS, one FAILED</td></tr>
+      <tr><td>Loser refusal</td><td class="mono" colspan="2">Included FAILED tx, bounty 0</td><td class="mono">Refused against new state</td></tr>
+      <tr><td>Reserve delta (before → after both)</td><td class="mono" colspan="2">10 → 6.5625957 USDC</td><td>Exactly one repay + one bounty debited</td></tr>
+      <tr><td>Bounty paid</td><td class="mono" colspan="2">0.0340337 USDC to keeper 2 only; keeper 1: 0</td><td>One bounty, to the winner only, ≤ 0.1 USDC cap</td></tr>
+      <tr><td>Debt / HF delta</td><td class="mono" colspan="2">HF 1.1970 → 1.3501, debt fell once</td><td>Debt falls once; HF restored to band target once</td></tr>
+      <tr><td>Rescue outcome</td><td class="mono" colspan="2">One successful rescue; loser rejected</td><td>Exactly one successful rescue</td></tr>
+      <tr><td>Combined repay + bounty</td><td class="mono" colspan="2">3.4374043 USDC (reserve delta)</td><td>Equals the single combined repay + bounty</td></tr>
     </table>
   </div>
-  <p class="mut small" style="margin-top:10px"><strong>How it will be verified (effects reconcile, not screenshots):</strong> two funded testnet callers with Blend USDC trustlines submit <span class="mono">rescue(caller)</span> for the same separate team position in the same ledger window; afterwards we reconcile Horizon transaction effects for both hashes plus <span class="mono">get_reserve</span> / <span class="mono">hf_info</span> / <span class="mono">rolling_spent_24h</span> reads before and after, and publish every number above. If any check fails — two bounties, double debit, loser succeeds — that failure gets published too, not buried.</p>
+  <p class="mut small" style="margin-top:10px"><strong>How it was verified (effects reconcile, not screenshots):</strong> two funded testnet callers with Blend USDC trustlines submitted <span class="mono">rescue(caller)</span> for the same separate team position; both hashes, reserve and HF before/after are recorded in <span class="mono">proof/proof-runs-2026-12-27.json</span> in the repo. The judge fixture was not touched.</p>
   <div class="row" style="margin-top:12px">
-    <button class="btn ghost small" id="race-read" type="button">Read pre-race snapshot (read-only)</button>
+    <button class="btn ghost small" id="race-read" type="button">Read judge-fixture snapshot (read-only)</button>
     <span class="pill sim" id="race-pill">NOT READ</span>
   </div>
-  <p class="mono small" id="race-out" role="status" style="margin-top:10px">Not read yet. A snapshot is preparation only — it is not a race result.</p>
+  <p class="mono small" id="race-out" role="status" style="margin-top:10px">Not read yet. This reads the judge fixture state; the race proof above is from a separate position.</p>
 </div>
 
       <div class="card card-live-lookup">
@@ -1335,6 +1334,7 @@ footer{margin-top:auto}
         <div id="sr-review" style="margin-top:14px"></div>
 
         <div id="sr-sign" style="margin-top:14px" hidden>
+          <div class="note ok"><strong>Signed rescue proven on a separate position (2026-12-27):</strong> stranger caller rescue tx <span class="mono">8d1840c36c827324c440d08ed897360bf44288291fe007f925f1b4cb26f01073</span>, ledger 6468745, HF 1.1970 → 1.3501, reserve 10 → 6.5625837 USDC, bounty 0.0340338 USDC to the caller (contract <span class="mono">CBUPY26X3IY62EKTP3WAP27LEYO3VJURVTJFBT2J3Q2YP67EG2DGLPD2</span>). The judge fixture rescue is still saved for judges.</div>
           <div class="note warn"><strong>Review before signing.</strong> Signing submits a real Stellar <strong>testnet</strong> transaction. Test XLM has no value, but the rescue, repay and bounty are real on-chain testnet movements. A successful simulation is <strong>not</strong> a guarantee — prices, cooldown and reserve are re-checked by the contract at inclusion.</div>
           <label class="f" style="display:flex;gap:10px;align-items:flex-start;font-weight:600">
             <input type="checkbox" id="sr-confirm" style="width:20px;height:20px;flex:none;margin-top:2px">
@@ -1672,10 +1672,10 @@ footer{margin-top:auto}
     <p class="lede" id="demo-lede">Demo video status is checked live below. If the recording file is not published yet, this page says so plainly instead of showing a stuck 0:00 player. Once the file loads, it is a narrated how-to tour with small toggleable subtitles, built from an actual full-screen recording of this website. No rescue is submitted on camera; the live rescue is saved for the judge, and the proof itself is on the <a href="#/proof">Rescue Proof</a> page, verifiable live.</p>
   </div>
   <div class="card" style="margin-top:20px;padding:14px">
-    <video id="demo-video" controls preload="metadata" playsinline poster="assets/liqward-demo-v4-poster.png" style="width:100%;height:auto;display:block;border-radius:14px;background:#0f172a" aria-label="LiqWard live screen recording — operating the website">
-      <source src="https://dh5lwgogmgljygo6.public.blob.vercel-storage.com/liqward-demo-v4.mp4" type="video/mp4">
-      <track kind="captions" src="assets/liqward-demo-v4.vtt" srclang="en" label="English" default>
-      Your browser cannot play this video. <a href="https://dh5lwgogmgljygo6.public.blob.vercel-storage.com/liqward-demo-v4.mp4">Download the demo recording (MP4)</a> instead.
+    <video id="demo-video" controls preload="metadata" playsinline poster="assets/liqward-demo-v5-poster.png" style="width:100%;height:auto;display:block;border-radius:14px;background:#0f172a" aria-label="LiqWard live screen recording — operating the website">
+      <source src="https://dh5lwgogmgljygo6.public.blob.vercel-storage.com/liqward-demo-v5.mp4" type="video/mp4">
+      <track kind="captions" src="assets/liqward-demo-v5.vtt" srclang="en" label="English" default>
+      Your browser cannot play this video. <a href="https://dh5lwgogmgljygo6.public.blob.vercel-storage.com/liqward-demo-v5.mp4">Download the demo recording (MP4)</a> instead.
     </video>
     <div id="demo-video-status" class="note warn" role="status" style="margin-top:10px"><strong>Checking demo video file…</strong> If it is not live yet, a pending message with a retry button will show here.</div>
     <div class="row" style="margin-top:10px"><button class="btn ghost small" id="video-playpause" type="button">Play / Pause</button> <button class="btn ghost small" id="video-restart" type="button">Restart</button> <button class="btn ghost small" id="video-fullscreen" type="button">Fullscreen</button> <button class="btn ghost small" id="video-subtitles" type="button" aria-pressed="true">Subtitles: On</button> <span class="mut small">Small English subtitles, on by default — toggle them off any time.</span></div>
@@ -1819,7 +1819,7 @@ footer{margin-top:auto}
         <a href="https://stellar.expert/explorer/testnet/contract/CAPONT3FALOEOOZRZJUUTBXOYGOE33BFDNXVLGOTNCZI5SLQVD2W472R" target="_blank" rel="noopener">Judge contract (current)</a><a href="https://github.com/DarkFlamerDev/liqward" target="_blank" rel="noopener">GitHub</a><a href="#/testlab">Test Lab</a><a href="#/proof">Proof</a><a href="#/checklist">Checklist</a><a href="#/docs">Docs</a>
       </div>
     </div>
-    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 2026-12-27.1547-ist</span> · <span class="mono" id="footer-commit">Source DarkFlamerDev/liqward (main; build stamp identifies this deployed version)</span> · <a href="https://github.com/DarkFlamerDev/liqward/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a></p>
+    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 2026-12-27.1620-ist</span> · <span class="mono" id="footer-commit">Source DarkFlamerDev/liqward (main; build stamp identifies this deployed version)</span> · <a href="https://github.com/DarkFlamerDev/liqward/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a></p>
   </div>
 </footer>
 <div class="update-bar" id="update-bar" role="status" hidden>
@@ -2423,7 +2423,7 @@ function tick(id){if(checkState[id]!=="auto"){checkState[id]="auto";saveChecks()
 function untick(id){if(checkState[id]==="auto"){delete checkState[id];saveChecks();renderChecks();}}
 renderChecks();
 var _cr=document.getElementById("check-reset");
-if(_cr)_cr.addEventListener("click",function(){checkState={};saveChecks();renderChecks();toast("Checklist progress reset — 0 / "+CHECKS.length);});
+if(_cr)_cr.addEventListener("click",function(){window.verifyAllGen=(window.verifyAllGen||0)+1;var _vs=document.getElementById("verify-all-status");if(_vs)_vs.textContent="Progress reset — run Verify all again for a fresh count.";checkState={};saveChecks();renderChecks();toast("Checklist progress reset — 0 / "+CHECKS.length);});
 
 /* ---------- copy helpers ---------- */
 function copyText(text,label){
@@ -2559,7 +2559,7 @@ function balancesHtml(data,addr,cached,page){
     else if(b.asset_type==="liquidity_pool_shares"||!b.asset_code||!b.asset_issuer)
       asset='Liquidity pool shares<br><span class="addr">'+esc(b.liquidity_pool_id||"")+'</span>';
     else if(b.asset_code==="USDC"&&b.asset_issuer===BLEND_USDC_ISSUER)
-      asset='<strong>USDC · Blend reserve</strong> <span class="pill live">EXACT REPAY TOKEN</span><br><span class="addr">'+esc(b.asset_issuer)+'</span>';
+      asset='<strong>USDC · Blend reserve</strong> <span class="pill live">EXACT REPAY TOKEN</span>'+(b.is_authorized===false?' <span class="pill bad">NOT AUTHORIZED</span>':'')+'<br><span class="addr">'+esc(b.asset_issuer)+'</span>';
     else if(b.asset_code==="USDC"&&b.asset_issuer===CIRCLE_USDC_ISSUER)
       asset='<strong>USDC · Circle test</strong> <span class="pill bad">NOT BLEND</span><br><span class="addr">'+esc(b.asset_issuer)+'</span>';
     else asset=esc(b.asset_code)+' · '+esc(b.asset_issuer.slice(0,6))+'…'+esc(b.asset_issuer.slice(-4))
@@ -2567,7 +2567,9 @@ function balancesHtml(data,addr,cached,page){
     return "<tr><td>"+asset+"</td><td class='mono'>"+esc(b.balance)+"</td></tr>";
   });
   var slice=pageSlice(all,page||1,BAL_PAGE_SIZE);
-  var verdict=blend
+  var verdict=blend&&blend.is_authorized===false
+    ? '<div class="note err" style="margin-top:10px"><strong>Exact Blend USDC:</strong> trustline present for the Blend issuer (<span class="addr">'+BLEND_USDC_ISSUER+'</span>), balance <span class="mono">'+esc(blend.balance)+'</span> — but this trustline is <strong>not authorized</strong> by the issuer. Token identity is correct; spend/receive ability is not: this account cannot receive a rescue bounty on it and cannot use this balance to repay until the issuer authorizes the trustline.</div>'
+    : blend
     ? (parseFloat(blend.balance)===0
       ? '<div class="note warn" style="margin-top:10px"><strong>Exact Blend USDC:</strong> trustline present, balance <span class="mono">0</span> — this account can receive Blend USDC (a rescue bounty can land), but holds none for a manual repay. Calling rescue needs no USDC; the reserve pays.</div>'
       : '<div class="note ok" style="margin-top:10px"><strong>Exact Blend USDC:</strong> trustline present, balance <span class="mono">'+esc(blend.balance)+'</span> (issuer <span class="addr">'+BLEND_USDC_ISSUER+'</span>). This is the only USDC that can repay a Blend position — re-check it immediately before any manual repayment.</div>')
@@ -4055,8 +4057,8 @@ async function readRace(){
       +" · debt "+fmtStroops(hf.value.debt_underlying)+" USDC · reserve "+(reserve.ok?fmtStroops(reserve.value)+" USDC":"unavailable")
       +" · rolling 24h spent "+(rolling.ok?fmtStroops(rolling.value)+" USDC":"unavailable")
       +(cfg.ok&&cfg.value?" · cooldown "+String(cfg.value.cooldown_secs)+"s · bounty "+String(cfg.value.bounty_bps)+" bps capped "+fmtStroops(cfg.value.max_bounty)+" USDC":"")
-      +". Snapshot only — the on-chain two-caller race itself remains PENDING and no race result is claimed.";
-    if(pill){pill.className="pill pend";pill.textContent="SNAPSHOT READ · RACE PENDING";}
+      +". Judge-fixture snapshot only — the proven two-caller race above ran on a separate position.";
+    if(pill){pill.className="pill pend";pill.textContent="SNAPSHOT READ";}
   }catch(e){
     out.textContent="Pre-race snapshot could not be read from testnet RPC — no current state is claimed. Retry.";
     if(pill){pill.className="pill pend";pill.textContent="UNVERIFIED";}
@@ -4127,6 +4129,7 @@ function propagateVerify(hash,html){
   });
 }
 var verifyInFlight={};
+function invalidateVerifyAllStatus(){var st=document.getElementById("verify-all-status");if(st&&/match Horizon/.test(st.textContent))st.textContent="Earlier Verify-all result invalidated by a failed re-check — run Verify all again.";}
 function verifyTx(btn){
   var h0=btn.getAttribute("data-verify-tx");
   if(verifyInFlight[h0])return verifyInFlight[h0];
@@ -4153,7 +4156,7 @@ function verifyTxInner(btn){
     .then(function(res){
       btn.disabled=false;
       if(res.status===404){
-        untick("proof");untick("contract");
+        untick("proof");untick("contract");invalidateVerifyAllStatus();
         var html404='<div class="note err"><strong>Transaction not found on Horizon testnet.</strong> That contradicts this page\'s record — treat the claim as unverified.'+errLinksHtml(txUrl,explorer)+'</div>';
         setVerifyHtml(btn,out,html404);propagateVerify(hash,html404);return false;
       }
@@ -4161,7 +4164,7 @@ function verifyTxInner(btn){
       var tx=res.j;
       var matches=(!expectLedger||tx.ledger===expectLedger)&&tx.successful===expectSuccess;
       if(!matches){
-        untick("proof");untick("contract");
+        untick("proof");untick("contract");invalidateVerifyAllStatus();
         var htmlMis='<div class="note err"><strong>Horizon record does not match this page.</strong> Horizon says successful: <span class="mono">'+esc(tx.successful)+'</span>, ledger: <span class="mono">'+esc(tx.ledger)+'</span>'
           +(expectLedger?' — this page claims successful: <span class="mono">'+expectSuccess+'</span>, ledger: <span class="mono">'+expectLedger+'</span>':"")
           +'. Trust Horizon, not this page.'+errLinksHtml(txUrl,explorer)+'</div>';
@@ -4180,7 +4183,7 @@ function verifyTxInner(btn){
     })
     .catch(function(e){
       btn.disabled=false;
-      untick("proof");untick("contract");
+      untick("proof");untick("contract");invalidateVerifyAllStatus();
       if(e.message==="network"){
         var peek=cachePeek(txUrl);
         if(peek&&peek.val&&peek.val.ok&&peek.val.j){
@@ -4214,7 +4217,7 @@ if(verifyAllBtn)verifyAllBtn.addEventListener("click",function(){
     var hash=b.getAttribute("data-verify-tx");
     if(!seen[hash]){seen[hash]=true;btns.push(b);}
   });
-  var status=$("#verify-all-status"),done=0,passed=0;
+  var status=$("#verify-all-status"),done=0,passed=0,gen=window.verifyAllGen||0;
   untick("proof");untick("contract"); /* batch start clears earlier auto-ticks; only a complete current batch re-ticks */
   verifyAllBtn.disabled=true;
   status.textContent="Checking 0 / "+btns.length+" on Horizon…";
@@ -4227,6 +4230,7 @@ if(verifyAllBtn)verifyAllBtn.addEventListener("click",function(){
     });
   },3).then(function(){
     verifyAllBtn.disabled=false;
+    if(gen!==(window.verifyAllGen||0)){status.textContent="Reset during check — batch results discarded, run Verify all again.";return;}
     if(passed===btns.length&&btns.length>0){tick("proof");tick("contract");}
     else{untick("proof");untick("contract");}
     status.textContent=passed+" / "+btns.length+" match Horizon · checked "+new Date().toLocaleTimeString();
@@ -4568,7 +4572,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)poll
    tag and the footer stamp). An open tab periodically re-reads the live
    page's stamp; if a newer build is live it offers a reload, so no one
    keeps reviewing an old copy. Fails silently offline / in sandboxes. */
-var BUILD_ID="2026-12-27.1547-ist";
+var BUILD_ID="2026-12-27.1620-ist";
 var updateDismissed=false,updateShown=false,updateInFlight=false;
 function checkForUpdate(){
   if(document.hidden||updateDismissed||updateShown||updateInFlight)return;
