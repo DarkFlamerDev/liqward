@@ -3425,9 +3425,10 @@ function srInvalidate(reason){
   var c=srEl("sr-confirm");if(c)c.checked=false;
   var r=srEl("sr-review");
   if(r)r.innerHTML=reason?'<div class="note warn">'+esc(reason)+'</div>':"";
-  /* Only a review/preparing state falls back to idle — a terminal or
+  /* Idle/review/preparing fall back to NOT PREPARED — idle can still carry
+     a stale PREFLIGHT BLOCKED pill after a caller edit. A terminal or
      pending verdict (CONFIRMED/FAILED/PENDING/UNVERIFIED) must survive. */
-  if(SR.phase==="review"||SR.phase==="preparing")
+  if(SR.phase==="idle"||SR.phase==="review"||SR.phase==="preparing")
     srSetPhase("idle","NOT PREPARED","sim");
   else srSyncButtons();
 }
@@ -3869,6 +3870,7 @@ async function srReconcile(hash){
     if(SR.busy||SR.phase==="pending"||SR.phase==="unverified")return;
     srEl("sr-preflight").innerHTML="";
     if(SR.phase==="review")srInvalidate("Caller changed — prepared transaction discarded. Run preflight again.");
+    else if(SR.phase==="idle")srInvalidate("Caller changed — run preflight for this address.");
   });
   srEl("sr-confirm").addEventListener("change",srSyncButtons);
   srEl("sr-prepare").addEventListener("click",srPrepare);
