@@ -7,11 +7,15 @@ const ipHits=new Map(), addrHits=new Map();
 const MAX_KEYS=5000, MAX_BODY=2000000;
 /* Expired entries pruned; capacity hard-bounded — oldest keys evicted
    so the maps can never grow past MAX_KEYS even under fresh-IP flood. */
-function prune(map,now,windowMs){
-  if(map.size<=MAX_KEYS)return;
+function prune(map,now,windowMs,forKey){
+  /* Room is made BEFORE inserting a new key: at exactly MAX_KEYS the old
+     early-return let the next insert reach MAX_KEYS+1 (5001). */
+  const needRoom=forKey!==undefined&&!map.has(forKey);
+  if(map.size<MAX_KEYS||(!needRoom&&map.size<=MAX_KEYS))return;
   for(const [k,arr] of map){const keep=arr.filter(t=>now-t<windowMs);
     if(keep.length)map.set(k,keep);else map.delete(k);}
-  while(map.size>MAX_KEYS)map.delete(map.keys().next().value);
+  const cap=needRoom?MAX_KEYS-1:MAX_KEYS;
+  while(map.size>cap)map.delete(map.keys().next().value);
 }
 function isJsonPayload(body){
   try{JSON.parse(body);return true;}catch(e){return false;}
@@ -45,7 +49,7 @@ module.exports=async(req,res)=>{
     return res.status(400).json({error:"bad addr (StrKey checksum)"});
   const addr=rawAddr;
   const ip=String(req.headers["x-forwarded-for"]||"unknown").split(",")[0].trim();
-  const now=Date.now();prune(ipHits,now,60000);prune(addrHits,now,60000);
+  const now=Date.now();prune(ipHits,now,60000,ip);prune(addrHits,now,60000,addr);
   const ipArr=(ipHits.get(ip)||[]).filter(t=>now-t<60000);
   if(ipArr.length>=10)return res.status(429).json({error:"rate limited, retry in a minute"});
   const addrArr=(addrHits.get(addr)||[]).filter(t=>now-t<60000);
@@ -61,6 +65,13 @@ module.exports=async(req,res)=>{
     /* Timer stays armed while the body is consumed (finally below). */
     const body=await readBody(r);
     res.setHeader("content-type","application/json; charset=utf-8");
+    /* Only statuses Friendbot actually returns pass through. 201/204/3xx/
+       other 2xx are invalid upstream answers -> 502 with addr-hit rollback,
+       never propagated as if funding succeeded. */
+    if(!(r.status===200||r.status===400||r.status===404||r.status===429||r.status>=500)){
+      rollbackHit(addrHits,addr,now);
+      return res.status(502).json({error:"upstream returned invalid status",status:r.status});
+    }
     if(!isJsonPayload(body)){
       const outStatus=r.status===200?502:r.status;
       if(outStatus>=500||outStatus===429)rollbackHit(addrHits,addr,now);

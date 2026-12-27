@@ -2858,14 +2858,16 @@ function renderSim(){
   if(reserve===null){
     $("#risk-runway").textContent="—";
     $("#risk-runway-note").textContent="Enter a valid reserve budget between 0 and 1,000,000 USDC — one rescue here needs "+simFmt(need)+" USDC (minimum repay + 0.1% buffer).";
-  }else if(need>0){
+  }else if(need>0&&hf<sim.trigger){
     var runway=Math.floor(Math.round(reserve*1e7)/simNeedStroops(price));
     $("#risk-runway").textContent=runway+(runway===1?" rescue":" rescues");
     $("#risk-runway-note").textContent="Your simulated reserve budget "+simFmt(reserve)+" USDC \u00f7 repay incl. 0.1% buffer "+simFmt(need)+" USDC at this price, rounded down."
       +(runway===0?" Budget is below one full repay here.":"");
   }else{
     $("#risk-runway").textContent="n/a";
-    $("#risk-runway-note").textContent="No repay needed at this price (HF at or above target), so no rescue count applies. Your simulated reserve budget: "+simFmt(reserve)+" USDC.";
+    $("#risk-runway-note").textContent=hf<sim.target
+      ?"Rescue is not callable yet — HF is at or above the "+sim.trigger.toFixed(2)+" trigger, so no rescue count applies until HF falls below it. Your simulated reserve budget: "+simFmt(reserve)+" USDC."
+      :"No repay needed at this price (HF at or above target), so no rescue count applies. Your simulated reserve budget: "+simFmt(reserve)+" USDC.";
   }
   [10,20,30].forEach(function(drop){
     var sp=price*(1-drop/100),shf=simHF(sp);
@@ -3037,7 +3039,7 @@ function setAllTestAddr(addr){
     /* Explicit input wins over a pending wallet connect: editing a field
        the wallet would overwrite retires the connect before it resolves. */
     if(["fund-addr","bal-addr","blend-addr"].indexOf(pair[0])>=0&&walletPending)retireWalletShortcut();
-    else if(pair[0]!=="blend-amount"&&connectedAddr&&normalizeAddr(el.value)!==connectedAddr)retireWalletShortcut();
+    else if(["fund-addr","bal-addr","blend-addr"].indexOf(pair[0])>=0&&connectedAddr&&normalizeAddr(el.value)!==connectedAddr)retireWalletShortcut();
   });
 });
 var loadScriptCache={};
@@ -3114,7 +3116,7 @@ function showFunded(addr,hash,out){
     +'<button class="btn ghost small" id="fund-check">Check balance now</button></div>';
   setBalAddrAuto(addr);
   var fc=$("#fund-check");if(fc)fc.addEventListener("click",function(){
-    balManual=false;setTestAddr("bal-addr",addr);$("#bal-btn").click();});
+    balManual=true;setTestAddr("bal-addr",addr);$("#bal-btn").click();});
   tick("fund");
 }
 $("#fund-btn").addEventListener("click",function(){
@@ -3168,7 +3170,7 @@ $("#fund-btn").addEventListener("click",function(){
             +'<a class="btn ghost small" target="_blank" rel="noopener" href="'+accountUrl+'">Raw Horizon response</a></span></div>';
           setBalAddrAuto(addr);
           var fc=$("#fund-check2");if(fc)fc.addEventListener("click",function(){
-            balManual=false;setTestAddr("bal-addr",addr);$("#bal-btn").click();});
+            balManual=true;setTestAddr("bal-addr",addr);$("#bal-btn").click();});
           /* already-exists is not a Friendbot funding — no auto-tick here */
         }else if(res2.status===404){
           out.innerHTML='<div class="note err"><strong>Friendbot could not fund this address</strong>'+(detail?': '+esc(detail):'')+'. The account was not found on Horizon either, so nothing was funded. Try again in a few seconds.'+errLinksHtml(friendbotUrl,explorer)+'</div>';
@@ -3316,7 +3318,7 @@ function connectFreighter(out,btn,seq){
     out.innerHTML=loadingHtml("Extension found. Checking the wallet network before reading the address…");
     return withTimeout(api.getNetwork(),8000,"Network check");
   }).then(function(net){
-    if(!net||seq!==testSeq.wallet)return null;
+    if(seq!==testSeq.wallet)return null;net=net||{};
     var TESTNET_PASSPHRASE="Test SDF Network ; September 2015";
     var passphrase=net.networkPassphrase||net.passphrase;
     if(walletErr(net)||passphrase!==TESTNET_PASSPHRASE){
@@ -3425,9 +3427,10 @@ function srInvalidate(reason){
   var c=srEl("sr-confirm");if(c)c.checked=false;
   var r=srEl("sr-review");
   if(r)r.innerHTML=reason?'<div class="note warn">'+esc(reason)+'</div>':"";
-  /* Only a review/preparing state falls back to idle — a terminal or
+  /* Idle/review/preparing fall back to NOT PREPARED — idle can still carry
+     a stale PREFLIGHT BLOCKED pill after a caller edit. A terminal or
      pending verdict (CONFIRMED/FAILED/PENDING/UNVERIFIED) must survive. */
-  if(SR.phase==="review"||SR.phase==="preparing")
+  if(SR.phase==="idle"||SR.phase==="review"||SR.phase==="preparing")
     srSetPhase("idle","NOT PREPARED","sim");
   else srSyncButtons();
 }
@@ -3777,7 +3780,26 @@ async function srPoll(S,rpc,hash){
     try{got=await srWithTimeout(rpc.getTransaction(hash),Math.min(12000,remaining),"getTransaction");}
     catch(e){continue; /* transient read failure: keep polling, claim nothing */}
     if(!got||got.status==="NOT_FOUND")continue;
-    if(got.status==="SUCCESS"){
+    /* Identity + ledger gate: SUCCESS/FAILED is claimed only with a positive
+       safe-integer ledger and matching tx identity. A returned hash must equal
+       the submitted hash; when RPC returns no hash, a matching Horizon tx
+       (same hash, same success flag, same ledger) must prove identity.
+       Anything else keeps polling and ends UNVERIFIED — never CONFIRMED. */
+    var ledgerOk=Number.isSafeInteger(got.ledger)&&got.ledger>0;
+    var identityOk=false;
+    if((got.status==="SUCCESS"||got.status==="FAILED")&&ledgerOk){
+      if(got.txHash!==undefined&&got.txHash!==null){
+        identityOk=typeof got.txHash==="string"&&got.txHash.toLowerCase()===String(hash).toLowerCase();
+      }else{
+        try{
+          var hz=await fetchJson(HORIZON+"/transactions/"+hash,true);
+          identityOk=!!(hz&&hz.ok&&hz.j&&hz.j.hash===hash
+            &&hz.j.successful===(got.status==="SUCCESS")
+            &&hz.j.ledger===got.ledger);
+        }catch(e){identityOk=false;}
+      }
+    }
+    if(got.status==="SUCCESS"&&ledgerOk&&identityOk){
       var retval="UNKNOWN";
       if(got.returnValue){try{retval=srJsonSafe(S.scValToNative(got.returnValue));}catch(e){}}
       srSetPhase("confirmed","CONFIRMED ON-CHAIN","live");
@@ -3785,10 +3807,10 @@ async function srPoll(S,rpc,hash){
         +'<div id="sr-reconcile" style="margin-top:10px">'+loadingHtml("Reconciling repay and bounty from Horizon effects…")+"</div>"
         +srHashLinks(hash);
       srInvalidate("");
-      await srReconcile(hash);
+      await srReconcile(hash,got.ledger);
       return;
     }
-    if(got.status==="FAILED"){
+    if(got.status==="FAILED"&&ledgerOk&&identityOk){
       var detail="UNKNOWN";
       try{detail=got.resultXdr?got.resultXdr.result().switch().name:"UNKNOWN";}catch(e){}
       srSetPhase("failed","FAILED ON-CHAIN","bad");
@@ -3810,7 +3832,7 @@ async function srPoll(S,rpc,hash){
     finally{SR.busy=false;srSyncButtons();}
   });
 }
-async function srReconcile(hash){
+async function srReconcile(hash,confirmedLedger){
   var box=srEl("sr-reconcile");if(!box)return;
   try{
     var txRes=null;
@@ -3820,12 +3842,25 @@ async function srReconcile(hash){
       await new Promise(function(res){setTimeout(res,2000);});
     }
     if(!txRes||!txRes.ok)throw new Error("Horizon has not indexed the tx yet");
+    /* Identity gate before any bounty/repay claim: Horizon tx must be exactly
+       this hash, successful===true, with a positive safe-integer ledger
+       matching the RPC-confirmed ledger when one was confirmed. */
+    if(!txRes.j||txRes.j.hash!==hash||txRes.j.successful!==true
+       ||!Number.isSafeInteger(txRes.j.ledger)||txRes.j.ledger<=0
+       ||(confirmedLedger!==undefined&&txRes.j.ledger!==confirmedLedger))
+      throw new Error("Horizon tx identity does not match the confirmed rescue (hash/success/ledger)");
     var eff=await fetchJson(HORIZON+"/transactions/"+hash+"/effects?limit=200",true);
     if(!eff.ok)throw new Error("Horizon effects returned HTTP "+eff.status);
-    var records=(eff.j&&eff.j._embedded&&eff.j._embedded.records)||[];
+    var records=eff.j&&eff.j._embedded?eff.j._embedded.records:null;
+    if(!Array.isArray(records))throw new Error("Horizon effects identity malformed");
     var movements=records.filter(function(r){
       return r.asset_code==="USDC"&&r.asset_issuer===BLEND_USDC_ISSUER&&
         /credited|debited/.test(String(r.type||""));});
+    movements.forEach(function(r){
+      if(!r||typeof r.amount!=="string"||!/^\d+(\.\d{1,7})?$/.test(r.amount)||Number(r.amount)<=0
+         ||typeof (r.account||r.contract)!=="string"||!(r.account||r.contract))
+        throw new Error("Horizon effect amount/account malformed");
+    });
     var bounty=null,others=[];
     movements.forEach(function(r){
       var who=r.account||r.contract||"UNKNOWN";
@@ -3869,6 +3904,7 @@ async function srReconcile(hash){
     if(SR.busy||SR.phase==="pending"||SR.phase==="unverified")return;
     srEl("sr-preflight").innerHTML="";
     if(SR.phase==="review")srInvalidate("Caller changed — prepared transaction discarded. Run preflight again.");
+    else if(SR.phase==="idle")srInvalidate("Caller changed — run preflight for this address.");
   });
   srEl("sr-confirm").addEventListener("change",srSyncButtons);
   srEl("sr-prepare").addEventListener("click",srPrepare);
@@ -4020,6 +4056,8 @@ function renderEnvelope(){
   if(debtS===0n){
     nowEl.className="note ok";
     nowEl.innerHTML="<strong>No debt.</strong> HF is not defined and rescue would refuse <span class=\"mono\">#9 NoDebt</span>; no reserve is needed for rescue. <span class=\"pill sim\">SIMULATED</span>";
+    zonesEl.innerHTML="<tr><td colspan=\"5\">N/A — no debt, so no protection zones apply.</td></tr>";
+    return;
   }else{
     var emergency=hf<ENV.emergTrigger;
     var target=emergency?ENV.emergTarget:ENV.target;
@@ -4425,6 +4463,7 @@ function renderKeeper(){
   var trigger=Number(raw.trigger),target=Number(raw.target),
       reserve=Number(raw.reserve),hf=Number(raw.hf);
   var out=$("#kp-result");
+  var fmtCeil2=function(v){return (Math.ceil(v*100-1e-9)/100).toFixed(2);};
   var precise=/^\d+(\.\d{1,2})?$/.test(raw.trigger)&&/^\d+(\.\d{1,2})?$/.test(raw.target)
     &&/^\d+(\.\d{1,7})?$/.test(raw.reserve)&&/^\d+(\.\d{1,3})?$/.test(raw.hf);
   if(!precise||[trigger,target,reserve,hf].some(function(v){return !isFinite(v);})){
@@ -4451,11 +4490,11 @@ function renderKeeper(){
   if(repayBuffered>spendable+1e-9){
     var why=reserve<cap?"the reserve ("+reserve.toFixed(2)+" Blend USDC) is the limit":"the on-chain cap of "+cap.toFixed(2)+" USDC per rescue is the limit";
     out.className="note err";
-    out.innerHTML="<strong>Illustrative preview: target out of reach.</strong> The simplified minimum to reach HF "+effTarget.toFixed(2)+" is <strong>"+repay.toFixed(2)+" USDC</strong> ("+repayBuffered.toFixed(2)+" with the 0.1% buffer, before bounty), but "+why+". The contract rejects before funds move when the full required repay exceeds its cap or available reserve; it does not perform a partial rescue. "+(reserve<cap?"Check the correct testnet reserve.":"A separate owner repayment may be needed.")+emergency+liq;
+    out.innerHTML="<strong>Illustrative preview: target out of reach.</strong> The simplified minimum to reach HF "+effTarget.toFixed(2)+" is <strong>"+fmtCeil2(repay)+" USDC</strong> ("+fmtCeil2(repayBuffered)+" with the 0.1% buffer, before bounty), but "+why+". The contract rejects before funds move when the full required repay exceeds its cap or available reserve; it does not perform a partial rescue. "+(reserve<cap?"Check the correct testnet reserve.":"A separate owner repayment may be needed.")+emergency+liq;
     return false;
   }
   out.className="note warn";
-  out.innerHTML="<strong>Illustrative preview — simplified minimum, not an on-chain quote.</strong> HF "+hf.toFixed(3)+" &lt; trigger "+trigger.toFixed(2)+". Simplified minimum repay: <strong>"+repay.toFixed(2)+" Blend USDC</strong> toward HF "+effTarget.toFixed(2)+" ("+repayBuffered.toFixed(2)+" with the 0.1% buffer, before bounty). The contract validates actual oracle prices, reserve, cap, cooldown and post-repay HF on-chain; no transaction sent."+emergency+liq;
+  out.innerHTML="<strong>Illustrative preview — simplified minimum, not an on-chain quote.</strong> HF "+hf.toFixed(3)+" &lt; trigger "+trigger.toFixed(2)+". Simplified minimum repay: <strong>"+fmtCeil2(repay)+" Blend USDC</strong> toward HF "+effTarget.toFixed(2)+" ("+fmtCeil2(repayBuffered)+" with the 0.1% buffer, before bounty). The contract validates actual oracle prices, reserve, cap, cooldown and post-repay HF on-chain; no transaction sent."+emergency+liq;
   return true;
 }
 ["kp-trigger","kp-target","kp-reserve","kp-hf"].forEach(function(id){
@@ -4622,8 +4661,11 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
  var owner="GDCM2A3N4RI4LWXHE5IHUQKMFH67RTVPZNSHEEHFO22ALYJM4MIFGLFR";
  var st=document.getElementById("judge-status"),note=document.getElementById("judge-live-note"),btn=document.getElementById("judge-refresh");
  if(!st||!note)return;
- function fmt(v,p){try{var b=BigInt(v),s=10n**BigInt(p),w=b/s,f=String(b%s).padStart(p,"0").replace(/0+$/,"");return w.toString()+(f?"."+f:"");}catch(e){return "Unavailable";}}
- function big(v){try{return BigInt(v);}catch(e){return null;}}
+ /* Typed numeric guard: bigint, digit-only string, or safe integral number
+    only. Bool/array/object/blank are malformed (BigInt(true)=1n must never
+    verify reserve, liability, debt, or timestamps). */
+ function big(v){if(typeof v==="bigint")return v;if(typeof v==="string"&&/^-?\d+$/.test(v))return BigInt(v);if(typeof v==="number"&&Number.isSafeInteger(v))return BigInt(v);return null;}
+ function fmt(v,p){var b=big(v);if(b===null)return "Unavailable";var neg=b<0n;if(neg)b=-b;var s=10n**BigInt(p),w=b/s,f=String(b%s).padStart(p,"0").replace(/0+$/,"");return (neg?"-":"")+w.toString()+(f?"."+f:"");}
  var readSeq=0;
  async function read(){
   var my=++readSeq;if(btn)btn.disabled=true;
@@ -4642,7 +4684,7 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
     var tx=new S.TransactionBuilder(a,{networkPassphrase:S.Networks.TESTNET,fee:"100"}).addOperation(new S.Contract(contract).call.apply(new S.Contract(contract),[m].concat(args||[]))).setTimeout(30).build();
     var r=await rpc.simulateTransaction(tx);
     if(!S.rpc.Api.isSimulationSuccess(r)||!r.result||!r.result.retval)throw new Error(m+":"+(r.error||"simulation failed"));
-    if(r.latestLedger)simLedgers.push(Number(r.latestLedger));
+    if(r.latestLedger!==undefined)simLedgers.push(r.latestLedger);
     return S.scValToNative(r.result.retval);
    }
    var jobs=await Promise.allSettled([
@@ -4657,29 +4699,32 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
    var hv=val(0),rv=val(1),cfg=val(2),paused=val(3),rolling=val(4),pos=val(5),simOk=jobs[6].status==="fulfilled",usdcReserve=val(7);
    var simErr=simOk?"":String(jobs[6].reason&&jobs[6].reason.message||jobs[6].reason||"");
    if(!hv||rv===null||!cfg)throw new Error("core reads failed");
-   var close=Number(latest.closeTime),nowSec=Math.floor(Date.now()/1000),wallAge=nowSec-close;
-   var xTs=Number(hv.xlm_price_ts),uTs=Number(hv.usdc_price_ts),maxAge=Number(cfg.max_price_age_secs);
+   var closeB=big(latest.closeTime),close=closeB===null?NaN:Number(closeB),nowSec=Math.floor(Date.now()/1000),wallAge=nowSec-close;
+   var xB=big(hv.xlm_price_ts),uB=big(hv.usdc_price_ts),maxB=big(cfg.max_price_age_secs);
+   var xTs=xB===null?NaN:Number(xB),uTs=uB===null?NaN:Number(uB),maxAge=maxB===null?NaN:Number(maxB);
    var skew=Math.max(xTs,uTs)-close; /* oracle ts ahead of ledger close */
-   var future=skew>90; /* hard future-stamp: always NOT READY */
-   var softFuture=skew>0&&skew<=90; /* minute-boundary clock skew: only READY if the rescue simulation itself succeeds below */
+   var future=!(skew<=0); /* any future-stamped oracle price: always NOT READY, simulation cannot override */
+   var softFuture=false;
    var ageAtClose=close-Math.min(xTs,uTs),age=nowSec-Math.min(xTs,uTs);
-   var fresh=!future&&xTs>0&&uTs>0&&ageAtClose<=maxAge&&wallAge>=-5&&wallAge<=60;
-   var hf=Number(hv.hf_scaled),debt=big(hv.debt_underlying),trigger=Number(cfg.trigger_hf);
-   var emergency=hf<Number(cfg.emergency_trigger_hf);
-   var target=emergency?Number(cfg.emergency_target_hf):Number(cfg.target_hf);
+   var fresh=!future&&xTs>0&&uTs>0&&maxAge>=0&&ageAtClose<=maxAge&&wallAge>=0&&wallAge<=60;
+   var hfB=big(hv.hf_scaled),hf=hfB===null?NaN:Number(hfB),debt=big(hv.debt_underlying);
+   var trigB=big(cfg.trigger_hf),trigger=trigB===null?NaN:Number(trigB);
+   var emergTrigB=big(cfg.emergency_trigger_hf),emergency=emergTrigB!==null&&hf<Number(emergTrigB);
+   var targetB=big(emergency?cfg.emergency_target_hf:cfg.target_hf),target=targetB===null?NaN:Number(targetB);
    /* Exact integer rounding of the contract's target repay; bounty is optional
       and clamps to remaining reserve and rolling cap after full repay. Live
       simulation remains the deciding check, never a transaction guarantee. */
    var need=null,bountyEst=null,repay=null,needed=null,estimateOk=false,reserveOk=false,capOk=false,repayCapOk=false;
    var reserve=big(rv),floor=big(cfg.reserve_floor),daily=big(cfg.daily_cap),spent=rolling===null?null:big(rolling);
-   var capRoom=daily!==null&&spent!==null?daily-spent:null;
+   var capRoom=daily!==null&&spent!==null&&daily>=0n&&spent>=0n?daily-spent:null;
    if(capRoom!==null&&capRoom<0n)capRoom=0n;
    var spendable=reserve!==null&&floor!==null?(emergency?reserve:reserve-floor):null;
    try{
      var coll=big(hv.coll_base),price=big(hv.usdc_price),lf=big(usdcReserve.config.l_factor),dec=big(usdcReserve.config.decimals);
      var maxRepay=big(cfg.max_repay),bps=big(cfg.bounty_bps),maxBounty=big(cfg.max_bounty);
-     if([coll,price,lf,dec,maxRepay,bps,maxBounty,debt,spendable,capRoom].some(function(v){return v===null;})||
-        price<=0n||lf<=0n||dec<0n||dec>18n||coll<0n||debt<=0n||target<=hf||hf<=0||maxRepay<0n||bps<0n||maxBounty<0n)
+     if([coll,price,lf,dec,maxRepay,bps,maxBounty,debt,spendable,capRoom,reserve,floor,daily,spent].some(function(v){return v===null;})||
+        price<=0n||lf<=0n||dec<0n||dec>18n||coll<=0n||debt<=0n||!(target>hf)||!(hf>0)||!(trigger>0)||maxRepay<0n||bps<0n||maxBounty<0n||
+        reserve<0n||floor<0n||daily<0n||spent<0n)
        throw new Error("estimate inputs unavailable");
      var debtMax=((coll*10000n/BigInt(target))*lf/10000000n)*(10n**dec)/price;
      if(debt<=debtMax)throw new Error("no target repay");
@@ -4700,25 +4745,42 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
       a debt-free position must show zero liability entries. */
    var poolOk=false,poolState="missing"; /* missing read != inconsistency */
    try{
-     var liab=pos?pos.liabilities:null;
-     if(liab&&typeof liab==="object"&&!Array.isArray(liab)&&debt!==null){
+     var liab=pos?pos.liabilities:null,collMap=pos?pos.collateral:null;
+     var collUnder=big(hv.collateral_underlying);
+     if(liab&&typeof liab==="object"&&!Array.isArray(liab)&&debt!==null&&debt>=0n){
        var entries=liab instanceof Map?Array.from(liab.entries()):Object.entries(liab);
-       var norm=entries.map(function(e){return [String(e[0]),BigInt(e[1])];});
-       poolOk=debt===0n?norm.length===0
-         :(norm.length===1&&norm[0][0]==="3"&&norm[0][1]>0n);
+       var norm=entries.map(function(e){var b=big(e[1]);if(b===null)throw new Error("malformed liability");return [String(e[0]),b];});
+       var collOk=true;
+       if(debt>0n){
+         /* Missing collateral can never be READY: contract hf_info must report
+            positive collateral and the pool position must show a positive
+            index-0 (XLM) collateral entry, all typed values. */
+         collOk=collUnder!==null&&collUnder>0n&&!!collMap&&typeof collMap==="object"&&!Array.isArray(collMap);
+         if(collOk){
+           var centries=collMap instanceof Map?Array.from(collMap.entries()):Object.entries(collMap);
+           var cnorm=centries.map(function(e){var b=big(e[1]);if(b===null||b<0n)throw new Error("malformed collateral");return [String(e[0]),b];});
+           collOk=cnorm.some(function(e){return e[0]==="0"&&e[1]>0n;});
+         }
+       }
+       poolOk=collOk&&(debt===0n?norm.length===0
+         :(norm.length===1&&norm[0][0]==="3"&&norm[0][1]>0n));
        poolState=poolOk?"ok":"inconsistent";
      }
    }catch(e){poolOk=false;poolState="missing";}
    var simLedgerMin=simLedgers.length?Math.min.apply(null,simLedgers):null,
        simLedgerMax=simLedgers.length?Math.max.apply(null,simLedgers):null;
-   var ledgerBound=simLedgers.length===(simOk?8:7)&&simLedgerMax-simLedgerMin<=2
+   var ledgerBound=simLedgers.length===(simOk?8:7)
+     &&simLedgers.every(function(v){return Number.isSafeInteger(v)&&v>0;})
+     &&Number.isSafeInteger(latest.sequence)&&latest.sequence>0
+     &&simLedgerMax-simLedgerMin<=2
      &&latest.sequence>=simLedgerMax&&latest.sequence-simLedgerMax<=2;
    document.getElementById("judge-hf").textContent=debt===0n?"No debt":fmt(hf,4);
    document.getElementById("judge-pos").textContent=fmt(hv.collateral_underlying,7)+" XLM / "+fmt(hv.debt_underlying,7)+" USDC";
    document.getElementById("judge-reserve").textContent=fmt(rv,7)+" USDC";
    var reason=null;
-   if(debt===0n)reason="CLOSED / NO DEBT — NOT READY";
-   else if(paused===null)reason="PAUSED STATE UNVERIFIED — NOT READY";
+   if(debt===null||debt<0n)reason="DEBT READ MALFORMED — NOT READY";
+   else if(debt===0n)reason="CLOSED / NO DEBT — NOT READY";
+   else if(typeof paused!=="boolean")reason="PAUSED STATE UNVERIFIED — NOT READY";
    else if(paused===true)reason="PAUSED — NOT READY";
    else if(future||(softFuture&&!simOk))reason="FUTURE-STAMPED ORACLE PRICE — NOT READY";
    else if(!fresh)reason="STALE PRICE — NOT READY";
@@ -4843,11 +4905,11 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
  var contractId="CDUNDKOJLWKJRLXHYIO6SUEFHFRILSXMZLBMTQDEF54HGC2HRSYUQV2W";
  var owner="GDCM2A3N4RI4LWXHE5IHUQKMFH67RTVPZNSHEEHFO22ALYJM4MIFGLFR";
  var pool="CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF";
- function exact(v,places){if(v===undefined||v===null)return "Unavailable";try{var b=BigInt(v),neg=b<0n,scale=10n**BigInt(places);if(neg)b=-b;var whole=b/scale,frac=String(b%scale).padStart(places,"0").replace(/0+$/,"");return (neg?"-":"")+whole.toString()+(frac?"."+frac:"");}catch(e){return "Unavailable";}}
  /* Numeric ScVal guard: only bigint, digit-only string, or safe integral
     number is a number. Bool/array/object/blank/padded values are malformed
     (BigInt(true)=1n, BigInt([])=0n, Number("")=0 must never verify state). */
  function scBig(v){if(typeof v==="bigint")return v;if(typeof v==="string"&&/^-?\d+$/.test(v))return BigInt(v);if(typeof v==="number"&&Number.isSafeInteger(v))return BigInt(v);return null;}
+ function exact(v,places){var b=scBig(v);if(b===null)return "Unavailable";var neg=b<0n,scale=10n**BigInt(places);if(neg)b=-b;var whole=b/scale,frac=String(b%scale).padStart(places,"0").replace(/0+$/,"");return (neg?"-":"")+whole.toString()+(frac?"."+frac:"");}
  function add(label,val){var row=document.createElement("div");row.style.cssText="padding:7px 0;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line)";var name=document.createElement("span"),v=document.createElement("strong");name.textContent=label;v.textContent=val;v.style.overflowWrap="anywhere";row.append(name,v);values.append(row);}
  function unavailable(message){state.className="pill warn";state.textContent="UNAVAILABLE";time.textContent=new Date().toISOString()+" · no live state confirmed";values.textContent=message;}
  async function refresh(){
@@ -4868,8 +4930,17 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
    var closed=debtValid&&debtBig===0n;
    var pausedValid=!!(paused&&paused.ok&&typeof paused.value==="boolean");
    var pausedTrue=pausedValid&&paused.value===true;
-   var ledgerClose=Number(latest.closeTime),wallAge=Math.floor(Date.now()/1000)-ledgerClose;
-   var ledgerFresh=Number.isFinite(wallAge)&&wallAge>=-5&&wallAge<=60;
+   var closeB=scBig(latest.closeTime),ledgerClose=closeB===null?NaN:Number(closeB),wallAge=Math.floor(Date.now()/1000)-ledgerClose;
+   var ledgerFresh=closeB!==null&&closeB>0n&&wallAge>=-5&&wallAge<=60;
+   /* Bounded ledger coherence: latest sequence and every method ledger must
+      be positive safe integers, spread within 2, and latest within 2 ahead.
+      Missing/distant/malformed ledger ids can never verify state. */
+   var methodLedgers=Object.values(result).filter(function(x){return x.ok;}).map(function(x){return x.ledger;});
+   var ledgerCoherent=Number.isSafeInteger(latest.sequence)&&latest.sequence>0
+     &&methodLedgers.length===6
+     &&methodLedgers.every(function(v){return Number.isSafeInteger(v)&&v>0;})
+     &&Math.max.apply(null,methodLedgers)-Math.min.apply(null,methodLedgers)<=2
+     &&Math.abs(latest.sequence-Math.max.apply(null,methodLedgers))<=2;
    var xB=hval?scBig(hval.xlm_price_ts):null,uB=hval?scBig(hval.usdc_price_ts):null;
    var xTs=xB===null?NaN:Number(xB),uTs=uB===null?NaN:Number(uB);
    var maxB=cfg?scBig(cfg.max_price_age_secs):null,maxAge=maxB===null?NaN:Number(maxB);
@@ -4890,13 +4961,23 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
     }
    }catch(e){poolLiabilityDetail=null;poolIndexOk=false;}
    var poolDebtConsistent=!!hval&&poolLiabilityDetail!==null&&poolIndexOk;
-   var complete=good===6&&ledgerFresh&&poolDebtConsistent&&debtValid&&pausedValid;
+   var reserveBig=rv&&rv.ok?scBig(rv.value):null;
+   var spentBig=spent&&spent.ok?scBig(spent.value):null;
+   var collBig=hval?scBig(hval.collateral_underlying):null;
+   var targetBig=cfg?scBig(cfg.target_hf):null;
+   var xPriceBig=hval?scBig(hval.xlm_price):null;
+   var valuesValid=reserveBig!==null&&reserveBig>=0n
+     &&spentBig!==null&&spentBig>=0n
+     &&collBig!==null&&collBig>=0n&&(!debtValid||debtBig===0n||collBig>0n)
+     &&targetBig!==null&&targetBig>0n
+     &&xPriceBig!==null&&xPriceBig>0n;
+   var complete=good===6&&ledgerFresh&&ledgerCoherent&&poolDebtConsistent&&debtValid&&pausedValid&&valuesValid;
    var status="PARTIAL / UNVERIFIED";
    if(complete&&closed)status="CLOSED / IDLE (NO DEBT)";
    else if(complete&&pausedTrue)status="PAUSED";
    else if(complete&&hval&&cfg&&isFresh&&validHf&&paused&&paused.ok&&triggerValid)status=hfBig<triggerBig?"AT RISK":"ABOVE TRIGGER";
    state.textContent=status;state.className="pill "+(status==="ABOVE TRIGGER"||status==="CLOSED / IDLE (NO DEBT)"?"sim":"warn");
-   var ls=Object.values(result).filter(x=>x.ok&&x.ledger).map(x=>x.ledger);
+   var ls=Object.values(result).filter(x=>x.ok&&Number.isSafeInteger(x.ledger)&&x.ledger>0).map(x=>x.ledger);
    time.textContent=new Date().toISOString()+" · "+good+"/6 RPC methods · observed ledger "+(ls.length?Math.min.apply(null,ls)+"–"+Math.max.apply(null,ls):latest.sequence)+" · "+(ledgerFresh?"ledger age "+wallAge+"s":"STALE/UNVERIFIED LEDGER")+" · separate reads, not atomic";
    add("Health factor",!poolDebtConsistent?"Unverified — pool liability cross-check":closed?"N/A — no debt":validHf?exact(hf,4):"Unavailable");
    add("Underlying debt",hval?exact(hval.debt_underlying,7)+" Blend USDC"+(poolDebtConsistent?"":" (contract reports; unverified)"):"Unavailable");

@@ -1,4 +1,4 @@
-name: Dot combined candidate regression 9e83e704
+name: Dot combined candidate regression 7a5babc
 on:
   push:
     branches: ["dot/combined-regression-dec27"]
@@ -217,3 +217,19 @@ jobs:
         with:
           node-version: "24"
       - run: node qa/guardian-rpc-regression.cjs
+
+  strict-responses:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Strict mocked RPC and API response gates
+        run: |
+          rc=0
+          for t in qa/strict-rpc-response-regression.cjs qa/strict-home-readiness-regression.cjs qa/strict-api-response-regression.cjs; do
+            node "$t" index.html || rc=1
+          done
+          exit "$rc"
