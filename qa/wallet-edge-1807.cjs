@@ -19,9 +19,9 @@ async function walletRegress(s) {
  if(s.includes('function srBountyHeadroom')){
   const helper=cut('function srBountyHeadroom','function srSyncButtons'),decimal=cut('function toStroops','function findBalance');
   const run=(balance,limit,buying,auth=true)=>new Function('blend',decimal+helper+'return srBountyHeadroom(blend)')({balance,limit,buying_liabilities:buying,is_authorized:auth});
-  for(const [name,args,want] of [['full trustline',['10','10','0'],false],['buying liabilities',['9','10','0.95'],false],['one stroop short',['9.9','10','0.0000001'],false],['exact cap',['9.9','10','0'],true],['unknown auth',['9','10','0',null],false]]){const got=run(...args);result(name,got.ok===want,got.detail);}
+  for(const [name,args,want] of [['full trustline',['10','10','0'],'FAIL'],['buying liabilities',['9','10','0.95'],'WARN'],['one stroop short',['9.9','10','0.0000001'],'WARN'],['exact cap',['9.9','10','0'],'PASS'],['unknown auth',['9','10','0',null],'FAIL'],['malformed',['9','10','bad'],'FAIL'],['liabilities exhaust',['9','10','1'],'FAIL']]){const got=run(...args);result(name,got.state===want,got.detail);}
  }else {
-  for(const name of ['full trustline','buying liabilities','one stroop short','exact cap','unknown auth']){const oldAuth=({is_authorized:true});const authExpr=cut('blend.is_authorized===false?','\n        "Present');const oldPass=new Function('blend','return ('+authExpr.replace(/,\s*$/,'')+')==="PASS"')(oldAuth);result(name,name==='exact cap'&&oldPass,'baseline authorization-only PASS');}
+  for(const name of ['full trustline','buying liabilities','one stroop short','exact cap','unknown auth','malformed','liabilities exhaust']){const oldAuth=({is_authorized:true});const authExpr=cut('blend.is_authorized===false?','\n        "Present');const oldPass=new Function('blend','return ('+authExpr.replace(/,\s*$/,'')+')==="PASS"')(oldAuth);result(name,name==='exact cap'&&oldPass,'baseline authorization-only PASS');}
  }
  return rows;
 }
