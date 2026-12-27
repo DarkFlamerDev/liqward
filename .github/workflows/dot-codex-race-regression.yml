@@ -1,0 +1,27 @@
+name: Dot independent CODEX race repro
+on:
+  push:
+    branches: ["dot/codex-regression-red-2035"]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: |
+          npm install --prefix /tmp/dot-race --no-save --ignore-scripts playwright@1.62.1
+          /tmp/dot-race/node_modules/.bin/playwright install --with-deps chromium --only-shell
+      - name: Test exact 2035 HTML using fake read and faucet responses only
+        env:
+          NODE_PATH: /tmp/dot-race/node_modules
+        run: node qa/codex-race-regression.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: codex-race-red
+          path: codex-race-results.json
