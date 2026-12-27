@@ -1,5 +1,5 @@
 {
- "buildCommand": "rm -rf public && mkdir -p public/assets && cp index.html public/index.html && cp assets/liqward-demo-v3.vtt public/assets/ && base64 -d assets/liqward-demo-v3-poster.png.b64 > public/assets/liqward-demo-v3-poster.png && if [ -f assets/liqward-demo-v3.mp4 ]; then cp assets/liqward-demo-v3.mp4 public/assets/; else echo 'note: liqward-demo-v3.mp4 not in repo, player file pending'; fi && find public -type f | sort",
+ "buildCommand": "rm -rf public && mkdir -p public/assets && cp index.html public/ && cp assets/liqward-demo-v3.vtt public/assets/ && base64 -d assets/liqward-demo-v3-poster.png.b64 > public/assets/liqward-demo-v3-poster.png",
  "outputDirectory": "public",
  "framework": null,
  "cleanUrls": true,
