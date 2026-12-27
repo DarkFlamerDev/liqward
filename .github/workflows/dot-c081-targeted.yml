@@ -1,0 +1,22 @@
+name: Dot c081 targeted fixture regression
+on:
+  push:
+    branches: ["dot/c081-targeted-qa"]
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: |
+          rc=0
+          for test in qa/network-regression.cjs qa/account-regression-1807.cjs qa/proof-attack-regression.cjs qa/wallet-edge-1807.cjs tests/home-snapshot-regression.cjs qa/root-integration-regression.cjs; do
+            echo "TARGETED $test"
+            node "$test" index.html || rc=1
+          done
+          exit "$rc"
