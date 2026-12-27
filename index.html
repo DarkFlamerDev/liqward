@@ -3134,11 +3134,14 @@ function srIsExpired(){
   return !deadline||Date.now()>=Math.min(deadline,SR.expiresAt);
 }
 function srBountyHeadroom(blend){
-  if(!blend||blend.is_authorized!==true)return {ok:false,detail:"Missing or not authorized by issuer."};
+  if(!blend||blend.is_authorized!==true)return {state:"FAIL",detail:"Missing or not authorized by issuer."};
   var limit=toStroops(blend.limit),balance=toStroops(blend.balance),buying=toStroops(blend.buying_liabilities);
-  if(limit===null||balance===null||buying===null)return {ok:false,detail:"Receive headroom UNKNOWN — limit, balance or buying liabilities missing or invalid."};
+  if(limit===null||balance===null||buying===null)return {state:"FAIL",detail:"Receive headroom UNKNOWN — limit, balance or buying liabilities missing or invalid."};
   var room=limit-balance-buying;
-  return {ok:room>=1000000n,detail:"Receive headroom "+stroopsToStr(room)+" USDC (limit minus balance and buying liabilities). Conservative preflight requires room for the full 0.1 USDC bounty cap; a smaller or zero actual bounty may fit, but is not assumed."};
+  var detail="Receive headroom "+stroopsToStr(room)+" USDC (limit minus balance and buying liabilities). ";
+  if(room<=0n)return {state:"FAIL",detail:detail+"Conservative block: no positive room for a bounty; a zero actual bounty is not assumed."};
+  if(room<1000000n)return {state:"WARN",detail:detail+"Below the full 0.1 USDC bounty cap; a smaller clamped bounty may fit. Fresh rescue simulation must pass before review."};
+  return {state:"PASS",detail:detail+"Room for the full 0.1 USDC bounty cap. Fresh rescue simulation still required."};
 }
 function srSyncButtons(){
   var confirm=srEl("sr-confirm"),ready=SR.phase==="review"&&!!SR.preparedTx
@@ -3268,7 +3271,7 @@ async function srPrepare(){
         BLEND_USDC_ISSUER+"</span> in your wallet / Blend testnet app, then re-run preflight. This page does not sign trustline transactions (allowlist). Circle test USDC does not count.");
     }else{
       var room=srBountyHeadroom(blend);
-      add("Blend USDC trustline",room.ok?"PASS":"FAIL",
+      add("Blend USDC trustline",room.state,
         "Present · balance <span class=\"mono\">"+esc(blend.balance)+"</span> Blend USDC (zero is fine — the reserve pays) · limit <span class=\"mono\">"+
         esc(String(blend.limit||"UNKNOWN"))+"</span> · "+esc(room.detail));
     }
