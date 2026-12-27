@@ -447,6 +447,9 @@ fn rolling_24h_expires_per_entry_not_bucket() {
     // Just before first entry expires: both still count.
     e.ledger().set_timestamp(1_800_000_000 + 86_399);
     assert_eq!(c.rolling_spent_24h(), spend1 + spend2);
+    // At exact boundary (entry_ts + 86_400): first entry expired (ts+86_400 > now is false).
+    e.ledger().set_timestamp(1_800_000_000 + 86_400);
+    assert_eq!(c.rolling_spent_24h(), spend2);
     // After first entry's own 24h: only second remains (rolling).
     e.ledger().set_timestamp(1_800_000_000 + 86_401);
     assert_eq!(c.rolling_spent_24h(), spend2);
@@ -590,21 +593,14 @@ fn usdc_future_timestamp_independently_rejects() {
     assert_eq!(c.rolling_spent_24h(),0);
 }
 
-// Diagnostic intentionally demonstrates V3's deployment-configuration limitation,
-// NOT a passing security guarantee. A misconfigured USDC index can mask pool debt.
-// The mock shares pool accounting across positions, so do not open any other position.
+// Constructor reserve-index verification closes the old deployment-configuration
+// limitation: registering with a wrong USDC index (99) is now rejected at
+// construction time, so a debt-masking vault can no longer be created.
 #[test]
+#[should_panic]
 fn diagnostic_wrong_reserve_index_masks_debt() {
     let (e,_vault,keeper,owner,usdc,xlm,pool,_oracle)=setup();
-    let bad=e.register(LiqWardKeeper,(owner.clone(),keeper,pool.clone(),usdc.clone(),xlm,99u32,0u32));
-    let c=LiqWardKeeperClient::new(&e,&bad);
-    c.set_config(&owner,&12500,&13500,&100_0000000,&60,&11500,&14500,&0,&100,&1_000000,&1800,&500_0000000);
-    c.open_position(&owner,&100_0000000,&30_0000000);
-    let p=MockPoolClient::new(&e,&pool).get_positions(&bad);
-    assert_eq!(p.liabilities.get(3u32).unwrap(),30_0000000);
-    let h=c.hf_info();
-    assert_eq!(h.debt_underlying,0);
-    assert_eq!(h.hf_scaled,u32::MAX);
+    let _bad=e.register(LiqWardKeeper,(owner.clone(),keeper,pool.clone(),usdc.clone(),xlm,99u32,0u32));
 }
 
 // Owner-exit P0 (Dot, 2026-12-27): an unsolicited exact-token surplus in
@@ -673,4 +669,148 @@ fn owner_repay_partial_with_surplus_above_debt() {
     assert_eq!(owner_before - tok.balance(&owner), 10_0000000);
     assert_eq!(tok.balance(&vault), 50_0000000);
     assert_eq!(c.get_reserve(), 10_0000000);
+}
+
+#[test]
+fn dust_debt_large_collateral_clamps_hf_to_u32_max() {
+    let (e, vault, _k, owner, _u, _x, _p, _o) = setup();
+    let c = LiqWardKeeperClient::new(&e, &vault);
+    c.deposit_reserve(&owner, &50_0000000);
+    // 1000 XLM @ $0.42 (c_factor 0.9) vs 1 stroop USDC debt (l_factor 0.95):
+    // coll_base = 378_0000000, liab_base = 2, true hf_scaled = 18_900_000_000_000 > u32::MAX.
+    c.open_position(&owner, &1_000_0000000, &1);
+    let info = c.hf_info();
+    assert_eq!(info.debt_underlying, 1);
+    assert_eq!(info.hf_scaled, u32::MAX);
+    assert!(c.try_rescue(&owner).is_err());
+    assert_eq!(c.get_reserve(), 50_0000000);
+}
+
+#[test]
+#[should_panic]
+fn constructor_rejects_wrong_usdc_reserve_index() {
+    let (e, _vault, keeper, owner, usdc, xlm, pool, _oracle) = setup();
+    let _bad = e.register(LiqWardKeeper, (owner, keeper, pool, usdc, xlm, 7u32, 0u32));
+}
+
+#[test]
+#[should_panic]
+fn constructor_rejects_wrong_xlm_reserve_index() {
+    let (e, _vault, keeper, owner, usdc, xlm, pool, _oracle) = setup();
+    let _bad = e.register(LiqWardKeeper, (owner, keeper, pool, usdc, xlm, 3u32, 7u32));
+}
+
+#[test]
+fn constructor_accepts_matching_reserve_indexes() {
+    let (e, vault, _keeper, owner, _usdc, _xlm, _pool, _oracle) = setup();
+    let c = LiqWardKeeperClient::new(&e, &vault);
+    c.open_position(&owner, &100_0000000, &30_0000000);
+    let info = c.hf_info();
+    assert_eq!(info.debt_underlying, 30_0000000);
+    assert!(info.hf_scaled >= 11969 && info.hf_scaled <= 11970, "hf {}", info.hf_scaled);
+}
+
+#[test]
+fn mul_div_ceil_exact_cases() {
+    assert_eq!(mul_div_ceil(0, 10, 3), 0);
+    assert_eq!(mul_div_ceil(10, 0, 3), 0);
+    assert_eq!(mul_div_ceil(6, 5, 3), 10); // no remainder
+    assert_eq!(mul_div_ceil(7, 5, 3), 12); // remainder: 35 / 3 = 11 r 2 -> 12
+    assert_eq!(mul_div_ceil(1, 1, 10), 1);
+    assert_eq!(mul_div_ceil(i128::MAX, 1, 1), i128::MAX);
+    assert_eq!(mul_div_ceil(i128::MAX - 1, 1, 2), (i128::MAX - 1) / 2);
+    assert_eq!(mul_div_ceil(i128::MAX, 1, 2), (i128::MAX / 2) + 1);
+}
+
+#[test]
+fn clamp_hf_bounds() {
+    assert_eq!(clamp_hf(i128::MIN), 0);
+    assert_eq!(clamp_hf(-1), 0);
+    assert_eq!(clamp_hf(0), 0);
+    assert_eq!(clamp_hf(12_500), 12_500);
+    assert_eq!(clamp_hf(u32::MAX as i128), u32::MAX);
+    assert_eq!(clamp_hf(u32::MAX as i128 + 1), u32::MAX);
+    assert_eq!(clamp_hf(i128::MAX), u32::MAX);
+}
+
+#[test]
+#[should_panic]
+fn constructor_rejects_same_usdc_and_xlm() {
+    let (e, _vault, keeper, owner, usdc, _xlm, pool, _oracle) = setup();
+    let _bad = e.register(LiqWardKeeper, (owner, keeper, pool, usdc.clone(), usdc, 3u32, 0u32));
+}
+
+#[test]
+#[should_panic(expected = "divisor must be positive")]
+fn mul_div_ceil_zero_divisor_panics() {
+    mul_div_ceil(10, 5, 0);
+}
+
+#[test]
+#[should_panic(expected = "divisor must be positive")]
+fn mul_div_floor_zero_divisor_panics() {
+    mul_div_floor(10, 5, 0);
+}
+
+#[test]
+fn pow10_valid_exponents() {
+    assert_eq!(pow10(0), 1);
+    assert_eq!(pow10(7), 10_000_000);
+    assert_eq!(pow10(38), 100_000_000_000_000_000_000_000_000_000_000_000_000i128);
+}
+
+#[test]
+#[should_panic(expected = "pow10 exponent overflow")]
+fn pow10_overflow_panics() {
+    pow10(39);
+}
+
+#[test]
+fn rolling_spend_at_exact_daily_cap_blocks_further_rescue() {
+    let (e, vault, _k, owner, _u, xlm, _p, oracle) = setup();
+    let c = LiqWardKeeperClient::new(&e, &vault);
+    // daily_cap 3.42: rescue 1 spends repay ~3.403 + clamped bounty = exactly 3.42.
+    c.set_config(&owner, &12500, &13500, &100_0000000, &60, &11500, &14500, &0, &100, &1_000000, &1800, &3_4200000);
+    c.deposit_reserve(&owner, &50_0000000);
+    c.open_position(&owner, &100_0000000, &30_0000000);
+    let caller = Address::generate(&e);
+    let r1 = c.rescue(&caller);
+    assert_eq!(c.rolling_spent_24h(), 3_4200000);
+    // Advance past cooldown and drop XLM price so HF is unhealthy again.
+    e.ledger().set_timestamp(1_800_000_000 + 61);
+    MockOracleClient::new(&e, &oracle).set_price(&xlm, &3_800_000, &(1_800_000_000u64 + 61));
+    assert!(c.hf_info().hf_scaled < 12500, "hf {}", c.hf_info().hf_scaled);
+    let debt_before = c.hf_info().debt_underlying;
+    // rolling == daily_cap -> rescue must fail closed with DailyCapExceeded.
+    assert!(c.try_rescue(&caller).is_err());
+    assert_eq!(c.get_reserve(), r1);
+    assert_eq!(c.hf_info().debt_underlying, debt_before);
+    assert_eq!(c.rolling_spent_24h(), 3_4200000);
+}
+
+#[test]
+fn rolling_spend_just_under_daily_cap_clamps_bounty() {
+    let (e, vault, _k, owner, usdc, xlm, _p, oracle) = setup();
+    let c = LiqWardKeeperClient::new(&e, &vault);
+    c.deposit_reserve(&owner, &50_0000000);
+    c.open_position(&owner, &100_0000000, &30_0000000);
+    let r1 = c.rescue(&owner);
+    let spend1 = 50_0000000 - r1;
+    assert_eq!(c.rolling_spent_24h(), spend1);
+    // Advance past cooldown and drop XLM price so HF is unhealthy again.
+    // Needed repay at $0.38 is ~2.5325 USDC; full 1% bounty would be ~0.0253.
+    e.ledger().set_timestamp(1_800_000_000 + 61);
+    MockOracleClient::new(&e, &oracle).set_price(&xlm, &3_800_000, &(1_800_000_000u64 + 61));
+    assert!(c.hf_info().hf_scaled < 12500, "hf {}", c.hf_info().hf_scaled);
+    let daily_cap = spend1 + 2_5400000;
+    c.set_config(&owner, &12500, &13500, &100_0000000, &60, &11500, &14500, &0, &100, &1_000000, &1800, &daily_cap);
+    let caller = Address::generate(&e);
+    let before = token::Client::new(&e, &usdc).balance(&caller);
+    let r2 = c.rescue(&caller);
+    let combined = 50_0000000 - r2;
+    assert!(combined <= daily_cap, "combined {} over cap {}", combined, daily_cap);
+    assert_eq!(c.rolling_spent_24h(), combined);
+    let bounty = token::Client::new(&e, &usdc).balance(&caller) - before;
+    assert!(bounty >= 0 && bounty <= 100000, "bounty {} not clamped", bounty);
+    assert!(c.hf_info().hf_scaled >= 13500);
 }
