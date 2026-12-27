@@ -1,0 +1,53 @@
+name: Independent judge fixture v3 chain QA
+on:
+  push:
+    branches: ["dot/judge-v3-chain-qa"]
+permissions:
+  contents: read
+jobs:
+  read-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 13734de6c8088e061505c0b3d5979932f770f390
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Read publicly recorded transactions and simulate unsent calls
+        run: |
+          npm install --prefix /tmp/stellar-v3 --ignore-scripts --no-save @stellar/stellar-sdk@13.3.0
+          NODE_PATH=/tmp/stellar-v3/node_modules node <<'NODE'
+          const S=require('@stellar/stellar-sdk'),assert=require('node:assert/strict'),crypto=require('node:crypto');
+          const cid='CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX',old='CAPONT3FALOEOOZRZJUUTBXOYGOE33BFDNXVLGOTNCZI5SLQVD2W472R',hash='4665d51449cd22948d8e5893f8c1af7f293e2a308eb25411fc1e6d0a88cd5d1e';
+          const txs=[
+            ['upload','495e01ee597bd46e466ffb0dbd57af76d7f8b3f883f1b76442c7f3dee0ff0a4b',6472793],
+            ['create','e5c61258a292cb7eecb0014dfb3542994f8f9527a712bcf4f036b0be5bddb051',6472794],
+            ['config','3b86554d04e129274643280fd16907bd301dff77b9e32c085eaf23156d4c04b7',6472795],
+            ['reserve','a93904b4246dce1f1fbcb57b887d9a14838540b3d6fb871eb10f2419905a6147',6472796],
+            ['open','f9b93e3ce33e2fe7befe5263fcb655bb72bea6917a6989fc48e1ed47c6262e4b',6472797]];
+          const proof=require('./proof/judge-fixture-v2-2026-12-27.json'),rpc=new S.rpc.Server('https://soroban-testnet.stellar.org');
+          const log=(n,v)=>console.log(n,JSON.stringify(v,(_,v)=>typeof v==='bigint'?v.toString():v));
+          async function receipt(t){const r=await fetch('https://horizon-testnet.stellar.org/transactions/'+t[1],{signal:AbortSignal.timeout(15000)});assert.equal(r.status,200);const j=await r.json();assert.equal(j.hash,t[1]);assert.equal(j.ledger,t[2]);assert.equal(j.successful,true);log('RECEIPT_PASS',{name:t[0],hash:j.hash,ledger:j.ledger});return j}
+          async function sim(c,method,...args){const a=await rpc.getAccount(proof.simCaller);const t=new S.TransactionBuilder(a,{networkPassphrase:S.Networks.TESTNET,fee:'100'}).addOperation(new S.Contract(c).call(method,...args)).setTimeout(30).build();const r=await rpc.simulateTransaction(t);return S.rpc.Api.isSimulationSuccess(r)&&r.result?{ok:true,ledger:r.latestLedger,value:S.scValToNative(r.result.retval)}:{ok:false,ledger:r.latestLedger,error:r.error}}
+          (async()=>{
+          const net=await rpc.getNetwork();assert.equal(net.passphrase,S.Networks.TESTNET);
+          const receipts=await Promise.all(txs.map(receipt));
+          const t=S.TransactionBuilder.fromXDR(receipts[0].envelope_xdr,S.Networks.TESTNET);
+          const wasm=t.operations.find(o=>o.type==='invokeHostFunction'&&o.func.switch().name==='hostFunctionTypeUploadContractWasm').func.wasm();
+          const digest=crypto.createHash('sha256').update(wasm).digest('hex');assert.equal(wasm.length,49915);assert.equal(digest,hash);log('UPLOAD_BYTES_PASS',{bytes:wasm.length,sha256:digest});
+          const ids=[cid,old], keys=ids.map(id=>S.xdr.LedgerKey.contractData(new S.xdr.LedgerKeyContractData({contract:S.Address.fromString(id).toScAddress(),key:S.xdr.ScVal.scvLedgerKeyContractInstance(),durability:S.xdr.ContractDataDurability.persistent()})));
+          const result=await rpc.getLedgerEntries(...keys);assert.equal(result.entries.length,2);
+          for(const entry of result.entries){const i=keys.findIndex(k=>k.toXDR('base64')===entry.key.toXDR('base64'));assert(i>=0);const h=Buffer.from(entry.val.contractData().val().instance().executable().wasmHash()).toString('hex');assert.equal(h,i===0?hash:proof.wasmSha256);log('INSTANCE_HASH_PASS',{id:ids[i],hash:h,ledger:result.latestLedger})}
+          const codeKey=S.xdr.LedgerKey.contractCode(new S.xdr.LedgerKeyContractCode({hash:Buffer.from(hash,'hex')}));
+          const code=await rpc.getLedgerEntries(codeKey);assert.equal(code.entries.length,1);const liveBytes=code.entries[0].val.contractCode().code();assert.equal(liveBytes.length,49915);assert.equal(crypto.createHash('sha256').update(liveBytes).digest('hex'),hash);log('LIVE_CODE_PASS',{bytes:liveBytes.length,ledger:code.latestLedger,hash});
+          const [hf,reserve,cfg,paused,spent,pos,rescue,oldHf,oldReserve]=await Promise.all([sim(cid,'hf_info'),sim(cid,'get_reserve'),sim(cid,'get_config'),sim(cid,'is_paused'),sim(cid,'rolling_spent_24h'),sim(proof.pool,'get_positions',S.Address.fromString(cid).toScVal()),sim(cid,'rescue',S.Address.fromString(proof.simCaller).toScVal()),sim(old,'hf_info'),sim(old,'get_reserve')]);
+          log('CURRENT_READ_ONLY',{hf,reserve,cfg,paused,spent,pos,rescue,oldHf,oldReserve});
+          assert([hf,reserve,cfg,paused,spent,pos,oldHf,oldReserve].every(x=>x.ok));
+          assert.equal(BigInt(cfg.value.daily_cap),5000000000n);assert.equal(Number(cfg.value.trigger_hf),12500);assert.equal(Number(cfg.value.target_hf),13500);assert.equal(BigInt(cfg.value.reserve_floor),0n);assert.equal(Number(cfg.value.bounty_bps),100);
+          assert.equal(paused.value,false);assert.equal(BigInt(spent.value),0n);assert.equal(BigInt(reserve.value),100000000n);assert(BigInt(hf.value.debt_underlying)>0n);assert(BigInt(hf.value.collateral_underlying)>0n);
+          log('SUMMARY',{receipts:5,upload:true,instances:2,code:true,current:true,rescueSimulation:rescue.ok,simulationError:rescue.error||null,submitted:false});
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          NODE
