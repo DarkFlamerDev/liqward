@@ -488,6 +488,8 @@ td .mono{white-space:nowrap} /* test-name identifiers stay intact; table scrolls
 .logbox{word-break:normal;overflow-wrap:break-word}
 table{box-shadow:inset -16px 0 12px -10px rgba(46,230,168,.30);border-radius:8px}
 table{display:block;overflow-x:auto;overflow-y:hidden;max-width:100%;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:thin;padding-bottom:6px}
+/* Real overflowing content is a named keyboard scroll target; inset focus stays visible in cards. */
+[data-liqward-scroll-tabstop]:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 table>tbody{display:table;width:100%;border-collapse:collapse}
 th,td{min-width:100px;max-width:380px}
 th:first-child,td:first-child{min-width:124px}
@@ -2361,7 +2363,6 @@ function setMenu(open){
   menuBtn.setAttribute("aria-expanded",open?"true":"false");
   menuBtn.setAttribute("aria-label",open?"Close menu":"Open menu");
 }
-document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href^="#/"]');if(!a||a.id==="skip-link")return;var id=(a.getAttribute("href")||"").replace(/^#\/?/,"").split("?")[0].split("/")[0].toLowerCase();if(!id)return;$$("[data-nav]").forEach(function(x){var on=x.getAttribute("data-nav")===id;x.classList.toggle("active",on);if(on)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current");});});
 menuBtn.addEventListener("click",function(){setMenu(!menuPanel.classList.contains("open"));});
 document.addEventListener("click",function(e){
   if(menuPanel.classList.contains("open")&&!menuPanel.contains(e.target)&&!menuBtn.contains(e.target))setMenu(false);
@@ -2407,6 +2408,59 @@ function route(){
   if(unknown)toast("That page does not exist — showing Home");
 }
 window.addEventListener("hashchange",route);
+
+/* Keyboard accessibility follows actual overflow, including dynamically populated tables.
+   Keep native table semantics and never add tab stops to hidden/non-scrolling content. */
+(function(){
+  var app=$("#app"),pending=false;
+  if(!app)return;
+  var selector="table,.note,.logbox,[style*='overflow']";
+  function removeOwned(el,marker,attr){
+    if(el.hasAttribute(marker)){el.removeAttribute(attr);el.removeAttribute(marker);}
+  }
+  function clearScroll(el){
+    removeOwned(el,"data-liqward-scroll-tabstop","tabindex");
+    removeOwned(el,"data-liqward-scroll-role","role");
+    removeOwned(el,"data-liqward-scroll-label","aria-label");
+  }
+  function nameScroll(el){
+    var card=el.closest(".card"),section=el.closest(".page");
+    var heading=card&&card.querySelector("h2,h3,h4");
+    if(!heading&&section)heading=section.querySelector("h1,h2,h3");
+    var title=heading?heading.textContent.trim().replace(/\s+/g," "):"";
+    var kind=el.tagName==="TABLE"?"table":el.classList.contains("logbox")?"log":"details";
+    return (title?title+" — ":"")+"Scrollable "+kind;
+  }
+  function refreshScroll(){
+    pending=false;
+    app.querySelectorAll(selector).forEach(function(el){
+      if(!el.closest(".page.on")||!el.getClientRects().length){clearScroll(el);return;}
+      var style=getComputedStyle(el),canScroll=/^(auto|scroll|overlay)$/;
+      var overflow=(canScroll.test(style.overflowX)&&el.scrollWidth>el.clientWidth+1)||
+        (canScroll.test(style.overflowY)&&el.scrollHeight>el.clientHeight+1);
+      if(!overflow){clearScroll(el);return;}
+      if(!el.hasAttribute("tabindex")){
+        el.setAttribute("tabindex","0");el.setAttribute("data-liqward-scroll-tabstop","");
+      }
+      if(el.tagName!=="TABLE"&&!el.hasAttribute("role")){
+        el.setAttribute("role","region");el.setAttribute("data-liqward-scroll-role","");
+      }
+      if(!el.hasAttribute("aria-label")&&!el.hasAttribute("aria-labelledby")){
+        el.setAttribute("aria-label",nameScroll(el));el.setAttribute("data-liqward-scroll-label","");
+      }
+    });
+  }
+  function scheduleScroll(){if(!pending){pending=true;requestAnimationFrame(refreshScroll);}}
+  var changes=new MutationObserver(scheduleScroll);
+  changes.observe(app,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["class","style","hidden"]});
+  if(typeof ResizeObserver==="function"){var sizes=new ResizeObserver(scheduleScroll);sizes.observe(app);}
+  window.addEventListener("resize",scheduleScroll);
+  window.addEventListener("hashchange",scheduleScroll);
+  app.addEventListener("load",scheduleScroll,true);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(scheduleScroll);
+  scheduleScroll();
+})();
+
 $("#skip-link").addEventListener("click",function(e){
   e.preventDefault();
   var main=$("#app");main.focus({preventScroll:true});
@@ -4412,7 +4466,20 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
  var dv=document.getElementById("demo-video"),vr=document.getElementById("video-restart"),vf=document.getElementById("video-fullscreen");
  if(vr&&dv)vr.addEventListener("click",function(){dv.currentTime=0;var pr=dv.play();if(pr&&pr.catch)pr.catch(function(){});});
  if(vf&&dv)vf.addEventListener("click",function(){if(dv.requestFullscreen)dv.requestFullscreen();else if(dv.webkitEnterFullscreen)dv.webkitEnterFullscreen();});
- if(dv)dv.addEventListener("timeupdate",function(){if(dv.duration&&dv.currentTime/dv.duration>=0.9)tick("demo");});
+ if(dv){
+  // Native played ranges represent actual playback; seeking or replaying the same section does not count twice.
+  function verifyDemoWatched(){
+    var duration=dv.duration,ranges=dv.played,watched=0;
+    if(!Number.isFinite(duration)||duration<=0||!ranges)return;
+    for(var i=0;i<ranges.length;i++){
+      var start=Math.max(0,ranges.start(i)),end=Math.min(duration,ranges.end(i));
+      if(Number.isFinite(start)&&Number.isFinite(end)&&end>start)watched+=end-start;
+    }
+    if(watched/duration>=0.9)tick("demo");
+  }
+  dv.addEventListener("timeupdate",verifyDemoWatched);
+  dv.addEventListener("ended",verifyDemoWatched);
+ }
  var vs=document.getElementById("video-subtitles");
  if(vs&&dv)vs.addEventListener("click",function(){var tr=dv.textTracks&&dv.textTracks[0];if(!tr)return;var on=tr.mode!=="showing";tr.mode=on?"showing":"hidden";vs.setAttribute("aria-pressed",on?"true":"false");vs.textContent=on?"Subtitles: On":"Subtitles: Off";});
  if(dv){
