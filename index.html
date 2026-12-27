@@ -12,7 +12,7 @@ else if(s.indexOf("https://friendbot.stellar.org")===0){u="/api/friendbot"+s.sli
 <!-- Single live version: bump liqward-build (and BUILD_ID in the script + footer stamp) on every deploy.
      Open tabs compare this stamp against the live page and offer a reload when a newer build is live,
      so nobody — user, judge or agent — stays stuck reviewing an old copy. -->
-<meta name="liqward-build" content="2026-12-27.1710-ist">
+<meta name="liqward-build" content="2026-12-27.1807-ist">
 <script>try{var _t=localStorage.getItem("liqward-theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -633,7 +633,7 @@ footer{margin-top:auto}
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
     </button>
   </div>
-  <div class="netbar" id="netbar" aria-live="off"><span class="dot" aria-hidden="true"></span><span id="net-text">Connecting to Horizon…</span> <button class="btn ghost small" id="net-retry" type="button" hidden style="min-height:32px;padding:2px 10px">Retry</button> <a id="net-link" href="https://horizon-testnet.stellar.org/ledgers?order=desc&amp;limit=1" target="_blank" rel="noopener">Raw ledger</a> <span id="net-judge" title="Judge fixture v2 on the fixed WASM (SHA-256 3fb50df2162c85dbfd8f8e06d2259ba5bd084f57d301971a9a5b3e5065368016)">· Judge <a href="https://stellar.expert/explorer/testnet/contract/CAPONT3FALOEOOZRZJUUTBXOYGOE33BFDNXVLGOTNCZI5SLQVD2W472R" target="_blank" rel="noopener">CAPONT3F…472R</a> · fixed WASM</span></div>
+  <div class="netbar" id="netbar" aria-live="off"><span class="dot" aria-hidden="true"></span><span id="net-text">Connecting to Horizon…</span> <button class="btn ghost small" id="net-retry" type="button" hidden style="min-height:32px;padding:2px 10px">Retry</button> <a id="net-link" href="https://horizon-testnet.stellar.org/ledgers?order=desc&amp;limit=1" target="_blank" rel="noopener">Raw ledger</a> <span id="net-judge" title="Judge fixture v2 on the fixed WASM (SHA-256 3fb50df2162c85dbfd8f8e06d2259ba5bd084f57d301971a9a5b3e5065368016)">· Live test <a href="https://stellar.expert/explorer/testnet/contract/CAPONT3FALOEOOZRZJUUTBXOYGOE33BFDNXVLGOTNCZI5SLQVD2W472R" target="_blank" rel="noopener">CAPONT3F…472R</a> · fixed WASM</span></div>
   <nav class="menu-panel" id="menu-panel" aria-label="Menu"></nav>
 </header>
 
@@ -651,7 +651,7 @@ footer{margin-top:auto}
     <h1>A Blend position,<br><span class="grad">rescued before liquidation.</span></h1>
     <p class="lede">A Soroban guardian contract holds a Blend position and a USDC reserve. When the contract-computed health factor (real Blend position + fresh oracle prices, checked on-chain) drops below 1.25, anyone can trigger a rescue and it repays toward the 1.35 target — restoring it fully only when the needed amount fits inside the reserve, floor and caps — otherwise the rescue rejects with no partial spend (the caller bounty can shrink to fit remaining room; the repay itself never shrinks) — before liquidation at 1.0. Testnet only, and every rescue below is a transaction you can open and check. <strong>No always-on keeper is running</strong> — the rescue is permissionless: anyone may call <span class="mono">rescue(caller)</span> when HF is below trigger, and the contract itself checks every gate on-chain.</p>
     <div class="cta">
-      <a class="btn primary pulse" href="#/dashboard">JUDGE: TRY IN 2 MINUTES</a>
+      <a class="btn primary pulse" href="#/dashboard">TRY IN 2 MINUTES</a>
       <a class="btn primary pulse" href="#/video">▶ WATCH DEMO</a>
       <a class="btn ghost" href="#/proof">VERIFY ON-CHAIN</a>
     </div>
@@ -680,8 +680,8 @@ footer{margin-top:auto}
 
 
   <div class="card" style="margin-top:16px">
-    <div class="kicker" style="margin-bottom:6px">Primary judge route · no wallet needed · two-minute guided try</div>
-    <h3 style="margin:0">Judge it in two minutes</h3>
+    <div class="kicker" style="margin-bottom:6px">Primary test route · no wallet needed · two-minute guided try</div>
+    <h3 style="margin:0">Test it in two minutes</h3>
     <div class="grid g3" style="margin-top:12px">
       <div><div class="step-num">1</div> <h3>Simulate <span class="pill sim">SIMULATED</span></h3><p class="mut small">Drag the XLM price in the <a href="#/dashboard" style="font-weight:800">Dashboard</a> and watch HF, liquidation price and reserve runway move. No wallet, no funds.</p></div>
       <div><div class="step-num">2</div> <h3>Verify live proof <span class="pill live">ON-CHAIN</span></h3><p class="mut small">Open the <a href="#/proof" style="font-weight:800">Proof page</a> and verify all 58 transactions against Horizon yourself, failed attempts included.</p></div>
@@ -696,7 +696,7 @@ footer{margin-top:auto}
 
 
   <div class="card" style="margin-top:16px" id="judge-live">
-    <div class="spread"><div><div class="kicker" style="margin-bottom:6px">Optional wallet route · live judge-ready position · Stellar testnet</div>
+    <div class="spread"><div><div class="kicker" style="margin-bottom:6px">Optional wallet route · live test position · Stellar testnet</div>
     <h3 style="margin:0" id="judge-title">Checking live rescue readiness…</h3></div><span class="pill sim" id="judge-status">READING LIVE STATE…</span></div>
     <div class="grid g4" style="margin-top:16px">
       <div><div class="stat-num" id="judge-hf">…</div><div class="stat-lbl" id="judge-hf-lbl">Health factor, read live from the judge contract (opened at 1.1969, ledger 6464022; trigger 1.25, target 1.35)</div></div>
@@ -808,8 +808,8 @@ footer{margin-top:auto}
 <!-- ============ JUDGES ============ -->
 <section class="page" data-page="judges">
   <div class="page-intro card">
-  <div class="kicker">For judges</div>
-  <h2>Judge LiqWard in two minutes</h2>
+  <div class="kicker">How to test</div>
+  <h2>Test LiqWard in two minutes</h2>
   <p class="lede">Every claim below carries two links: see it on Stellar, and read the code. Competitor comparison is dated and honest — the core idea is not new, and we do not claim otherwise.</p>
   </div>
 <!-- ============ PRESENTATION: INTRO ============ -->
@@ -826,7 +826,7 @@ footer{margin-top:auto}
 
 <!-- ============ PRESENTATION: JUDGES GUIDE ============ -->
 <div class="card" id="presentation-judges-guide" style="margin-top:16px">
-  <div class="kicker" style="margin-bottom:6px">Judges guide · two minutes, no wallet</div>
+  <div class="kicker" style="margin-bottom:6px">Testing guide · two minutes, no wallet</div>
   <h3 style="margin:0">The 2-minute route — what to look at, and where</h3>
   <p class="mut small" style="margin-top:8px">Times are a suggested path, not a timer on the page. The wallet route is optional and sits outside these two minutes. Live pills are timestamped reads — press refresh before trusting a READY label, because prices move.</p>
   <table style="margin-top:12px">
@@ -855,14 +855,14 @@ footer{margin-top:auto}
     <tr>
       <td class="mono">1:40–2:00</td>
       <td>Skim the limits, then optionally start the video or the checklist.</td>
-      <td><a href="#/docs" style="font-weight:800">Docs / FAQ</a> · <a href="#/video" style="font-weight:800">Demo Video (3:01)</a> · <a href="#/checklist" style="font-weight:800">Judge Checklist</a></td>
+      <td><a href="#/docs" style="font-weight:800">Docs / FAQ</a> · <a href="#/video" style="font-weight:800">Demo Video (3:01)</a> · <a href="#/checklist" style="font-weight:800">Test Checklist</a></td>
       <td>Testnet only; contract-owned position only; no always-on keeper; caller needs a Blend USDC trustline; exact Blend USDC issuer <span class="addr">GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56</span> (Circle test USDC does not count); Blend faucet claim flow UNTESTED and not needed. The video is a screen recording of this site — no rescue is executed on camera.</td>
       <td>Every limit you would ask about is already written down, with the same numbers as the proof page.</td>
     </tr>
     <tr>
       <td class="mono">Optional</td>
       <td>Run the rescue yourself: fresh testnet wallet, Friendbot test XLM, Blend USDC trustline, then call <span class="mono">rescue(caller)</span> via Stellar Lab or Soroban RPC. You supply no numbers.</td>
-      <td><a href="#/home" style="font-weight:800">Home</a> judge card · <a href="#/testlab" style="font-weight:800">Test Lab</a> steps 1–4</td>
+      <td><a href="#/home" style="font-weight:800">Home</a> live card · <a href="#/testlab" style="font-weight:800">Test Lab</a> steps 1–4</td>
       <td>First caller wins; after one rescue HF is ~1.35 and a second call is rejected as healthy, by design. Bounty is 1% of repay, capped at 0.1 USDC, and can shrink if floor/cap room is tight. If someone beats you to it, the Phase 1 stranger cycle at ledger 6457295 shows exactly what happens.</td>
       <td>Your wallet receives the bounty and the reserve/HF move on-chain — or the contract refuses with a labelled reason and no funds move.</td>
     </tr>
@@ -877,9 +877,9 @@ footer{margin-top:auto}
   <table style="margin-top:12px">
     <tr><th scope="col">Claim (exact wording we stand behind)</th><th scope="col">See it on Stellar explorer</th><th scope="col">Read the code (GitHub)</th></tr>
     <tr>
-      <td><strong>Live judge position is open</strong> — 100 XLM / 30 USDC / 10 USDC reserve, opened at HF 1.1969, ledger 6464022, waiting for a judge rescue. Live HF moves with the oracle; refresh on Home.</td>
+      <td><strong>Live judge position is open</strong> — 100 XLM / 30 USDC / 10 USDC reserve, opened at HF 1.1969, ledger 6464022, waiting for a live rescue test. Live HF moves with the oracle; refresh on Home.</td>
       <td><a class="btn ghost small" href="https://stellar.expert/explorer/testnet/contract/CAPONT3FALOEOOZRZJUUTBXOYGOE33BFDNXVLGOTNCZI5SLQVD2W472R" target="_blank" rel="noopener">Judge contract</a> <a class="btn ghost small" href="https://stellar.expert/explorer/testnet/tx/a1b7ce1a7fb145a7e9acf4859ccb61ed43e307b5dc61269ebe9373d0ed29d53d" target="_blank" rel="noopener">Open-position tx</a></td>
-      <td><a class="btn ghost small" href="https://github.com/DarkFlamerDev/liqward/blob/main/contracts/JUDGE_WALLET_FLOW_2026-12-27.md" target="_blank" rel="noopener">Judge wallet flow</a> <a class="btn ghost small" href="https://github.com/DarkFlamerDev/liqward/blob/main/contracts/liqward-keeper-v2/src/lib.rs" target="_blank" rel="noopener">rescue() in lib.rs</a></td>
+      <td><a class="btn ghost small" href="https://github.com/DarkFlamerDev/liqward/blob/main/contracts/JUDGE_WALLET_FLOW_2026-12-27.md" target="_blank" rel="noopener">Wallet flow</a> <a class="btn ghost small" href="https://github.com/DarkFlamerDev/liqward/blob/main/contracts/liqward-keeper-v2/src/lib.rs" target="_blank" rel="noopener">rescue() in lib.rs</a></td>
     </tr>
     <tr>
       <td><strong>Permissionless stranger rescue (v3 proof, closed)</strong> — HF 1.1969 → 1.3501 computed on-chain, repay 3.4033881 + bounty 0.0340338 = 3.4374219 USDC, reserve 10 → 6.5625781 USDC, ledger 6452102.</td>
@@ -1057,7 +1057,7 @@ footer{margin-top:auto}
       <td><strong>“Live” wording</strong></td>
       <td>Live HF/reserve/oracle figures are read-only RPC reads at a stated ledger; the READY pill also requires a successful read-only rescue simulation for the simulation account.</td>
       <td>A live read ages immediately — refresh before acting. READY is not a guarantee for every caller: your account, trustline, fees and price movement at inclusion still decide the real transaction.</td>
-      <td><a href="#/home" style="font-weight:800">Home judge card</a> refresh button + ledger stamp</td>
+      <td><a href="#/home" style="font-weight:800">Home live card</a> refresh button + ledger stamp</td>
     </tr>
     <tr>
       <td><strong>“58/58” wording</strong></td>
@@ -1072,7 +1072,7 @@ footer{margin-top:auto}
 <div class="card" id="presentation-rubric" style="margin-top:16px">
   <div class="kicker" style="margin-bottom:6px">Rubric map · where the evidence is</div>
   <h3 style="margin:0">Working 30 · Innovation 25 · Market 25 · Code 20</h3>
-  <p class="mut small" style="margin-top:8px">No self-awarded scores — each row points at evidence a judge can open, and states the limit that should cost marks if it matters to you.</p>
+  <p class="mut small" style="margin-top:8px">No self-awarded scores — each row points at evidence anyone can open, and states each limit plainly.</p>
   <table style="margin-top:12px">
     <tr><th scope="col">Criterion</th><th scope="col">Evidence, and where it lives</th><th scope="col">Honest limit</th></tr>
     <tr>
@@ -1098,7 +1098,7 @@ footer{margin-top:auto}
   </table>
   <div class="row" style="margin-top:14px">
     <a class="btn primary" href="#/proof">Verify the proof</a>
-    <a class="btn ghost" href="#/checklist">Open the judge checklist</a>
+    <a class="btn ghost" href="#/checklist">Open the test checklist</a>
     <a class="btn ghost" href="https://github.com/DarkFlamerDev/liqward" target="_blank" rel="noopener">Read the code on GitHub</a>
   </div>
 </div>
@@ -1360,7 +1360,7 @@ footer{margin-top:auto}
         <div id="sr-review" style="margin-top:14px"></div>
 
         <div id="sr-sign" style="margin-top:14px" hidden>
-          <div class="note ok"><strong>Signed rescue proven on a separate position (2026-12-27):</strong> stranger caller rescue tx <span class="mono">8d1840c36c827324c440d08ed897360bf44288291fe007f925f1b4cb26f01073</span>, ledger 6468745, HF 1.1970 → 1.3501, reserve 10 → 6.5625837 USDC, bounty 0.0340338 USDC to the caller (contract <span class="mono">CBUPY26X3IY62EKTP3WAP27LEYO3VJURVTJFBT2J3Q2YP67EG2DGLPD2</span>). The judge fixture rescue is still saved for judges.</div>
+          <div class="note ok"><strong>Signed rescue proven on a separate position (2026-12-27):</strong> stranger caller rescue tx <span class="mono">8d1840c36c827324c440d08ed897360bf44288291fe007f925f1b4cb26f01073</span>, ledger 6468745, HF 1.1970 → 1.3501, reserve 10 → 6.5625837 USDC, bounty 0.0340338 USDC to the caller (contract <span class="mono">CBUPY26X3IY62EKTP3WAP27LEYO3VJURVTJFBT2J3Q2YP67EG2DGLPD2</span>). The judge fixture rescue is still saved for a live test.</div>
           <div class="note warn"><strong>Review before signing.</strong> Signing submits a real Stellar <strong>testnet</strong> transaction. Test XLM has no value, but the rescue, repay and bounty are real on-chain testnet movements. A successful simulation is <strong>not</strong> a guarantee — prices, cooldown and reserve are re-checked by the contract at inclusion.</div>
           <label class="f" style="display:flex;gap:10px;align-items:flex-start;font-weight:600">
             <input type="checkbox" id="sr-confirm" style="width:20px;height:20px;flex:none;margin-top:2px">
@@ -1494,7 +1494,7 @@ footer{margin-top:auto}
           <tr><td>Autonomous repay of an external borrower</td><td><span class="pill bad">NOT POSSIBLE · BLEND AUTH</span></td></tr>
           <tr><td>Mainnet</td><td><span class="pill pend">NOT LIVE</span></td></tr>
         </table>
-        <p class="mut small" style="margin-top:12px">The v3 contract enforces trigger, cap, reserve floor, rolling 24h cap, cooldown and existing debt on-chain, computes the health factor itself from the Blend position and fresh oracle prices, rejects stale prices and healthy positions, and re-verifies HF after repay in the same transaction. No always-on hosted keeper runs in this build — anyone may call the rescue when HF is below trigger. <strong>Trustline note for judges:</strong> the wallet calling a rescue must hold a Blend USDC trustline, otherwise the small bounty transfer fails and the rescue transaction fails with it.</p>
+        <p class="mut small" style="margin-top:12px">The v3 contract enforces trigger, cap, reserve floor, rolling 24h cap, cooldown and existing debt on-chain, computes the health factor itself from the Blend position and fresh oracle prices, rejects stale prices and healthy positions, and re-verifies HF after repay in the same transaction. No always-on hosted keeper runs in this build — anyone may call the rescue when HF is below trigger. <strong>Trustline note:</strong> the wallet calling a rescue must hold a Blend USDC trustline, otherwise the small bounty transfer fails and the rescue transaction fails with it.</p>
       </div>
       <div class="card card-why">
         <h3>Why the repay amount matters</h3>
@@ -1712,7 +1712,7 @@ footer{margin-top:auto}
 <!-- ============ CHECKLIST ============ -->
 <section class="page" data-page="checklist">
   <div class="page-intro card">
-  <div class="kicker">Judge Checklist</div>
+  <div class="kicker">Test Checklist</div>
   <h2>Verification checklist</h2>
   <p class="lede">Eleven checks, each one real. Steps tick themselves off as you complete them — an automatic tick means the action was actually performed in this tab (for the proof/contract steps, every listed transaction verified live); a manual tick is your own word after checking, and the two are labelled differently. Progress is saved in this browser (localStorage, UI only), so ticks from an earlier visit may already show; use Reset progress for a clean run. Nothing is pre-ticked on a first visit.</p>
   </div>
@@ -1845,7 +1845,7 @@ footer{margin-top:auto}
         <a href="https://stellar.expert/explorer/testnet/contract/CAPONT3FALOEOOZRZJUUTBXOYGOE33BFDNXVLGOTNCZI5SLQVD2W472R" target="_blank" rel="noopener">Judge contract (current)</a><a href="https://github.com/DarkFlamerDev/liqward" target="_blank" rel="noopener">GitHub</a><a href="#/testlab">Test Lab</a><a href="#/proof">Proof</a><a href="#/checklist">Checklist</a><a href="#/docs">Docs</a>
       </div>
     </div>
-    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 2026-12-27.1710-ist</span> · <span class="mono" id="footer-commit">Source DarkFlamerDev/liqward (main; build stamp identifies this deployed version)</span> · <a href="https://github.com/DarkFlamerDev/liqward/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a></p>
+    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 2026-12-27.1807-ist</span> · <span class="mono" id="footer-commit">Source DarkFlamerDev/liqward (main; build stamp identifies this deployed version)</span> · <a href="https://github.com/DarkFlamerDev/liqward/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a></p>
   </div>
 </footer>
 <div class="update-bar" id="update-bar" role="status" hidden>
@@ -2341,14 +2341,14 @@ function setBackground(idx){
 /* ---------- router ---------- */
 var PAGES=[
  {id:"home",label:"Home",bg:2,title:"LiqWard — Blend Liquidation Guardian on Stellar"},
- {id:"judges",label:"For Judges",bg:2,title:"For Judges — LiqWard"},
+ {id:"judges",label:"How to test",bg:2,title:"How to test — LiqWard"},
  {id:"dashboard",label:"Dashboard",bg:0,title:"Dashboard — LiqWard"},
  {id:"testlab",label:"Test Lab",bg:3,title:"Test Lab · Get test XLM — LiqWard"},
  {id:"position",label:"Position",bg:6,title:"Position — LiqWard"},
  {id:"keeper",label:"Keeper",bg:8,title:"Keeper — LiqWard"},
  {id:"proof",label:"Rescue Proof",bg:1,title:"Rescue Proof — LiqWard"},
  {id:"video",label:"Demo",bg:9,title:"Demo Video — LiqWard"},
- {id:"checklist",label:"Judge Checklist",bg:5,title:"Judge Checklist — LiqWard"},
+ {id:"checklist",label:"Test Checklist",bg:5,title:"Test Checklist — LiqWard"},
  {id:"docs",label:"Docs / FAQ",bg:7,title:"Docs / FAQ — LiqWard"},
  {id:"engineering",label:"Engineering",bg:4,title:"Engineering — LiqWard"}
 ];
@@ -4598,7 +4598,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)poll
    tag and the footer stamp). An open tab periodically re-reads the live
    page's stamp; if a newer build is live it offers a reload, so no one
    keeps reviewing an old copy. Fails silently offline / in sandboxes. */
-var BUILD_ID="2026-12-27.1710-ist";
+var BUILD_ID="2026-12-27.1807-ist";
 var updateDismissed=false,updateShown=false,updateInFlight=false;
 function checkForUpdate(){
   if(document.hidden||updateDismissed||updateShown||updateInFlight)return;
