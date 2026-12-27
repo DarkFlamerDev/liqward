@@ -12,7 +12,7 @@ else if(s.indexOf("https://friendbot.stellar.org")===0){u="/api/friendbot"+s.sli
 <!-- Single live version: bump liqward-build (and BUILD_ID in the script + footer stamp) on every deploy.
      Open tabs compare this stamp against the live page and offer a reload when a newer build is live,
      so nobody — user, judge or agent — stays stuck reviewing an old copy. -->
-<meta name="liqward-build" content="2026-12-27.1057-ist">
+<meta name="liqward-build" content="2026-12-27.1116-ist">
 <script>try{var _t=localStorage.getItem("liqward-theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -235,7 +235,7 @@ details p{padding:0 0 14px;color:var(--muted);line-height:1.62;font-size:14px}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]) #theme-btn .icon-moon{display:block}:root:not([data-theme="dark"]) #theme-btn .icon-sun{display:none}}
 .toast{position:fixed;left:50%;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,80px);
   z-index:90;background:var(--panel2);border:1px solid rgba(46,230,168,.55);color:var(--ink);padding:11px 18px;border-radius:12px;
-  font-weight:700;font-size:13.5px;box-shadow:var(--shadow);transition:transform .35s cubic-bezier(.2,.9,.3,1.2),opacity .25s,visibility .25s;max-width:92vw;text-align:center;opacity:0;visibility:hidden;pointer-events:none}
+  font-weight:700;font-size:13px;box-shadow:var(--shadow);transition:transform .35s cubic-bezier(.2,.9,.3,1.2),opacity .25s,visibility .25s;max-width:min(92vw,520px);text-align:center;opacity:0;visibility:hidden;pointer-events:none}
 .toast.show{transform:translate(-50%,0);opacity:1;visibility:visible}
 body.update-open .toast{bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 .update-bar{position:fixed;left:50%;transform:translateX(-50%);z-index:95;
@@ -246,6 +246,12 @@ body.update-open .toast{bottom:calc(96px + max(env(safe-area-inset-bottom,0px),v
   font-size:13.5px;font-weight:700}
 .update-bar[hidden]{display:none}
 .update-bar .btn{min-height:44px}
+body.update-open{padding-bottom:calc(112px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+html{scroll-padding-bottom:120px}
+.tx-detail{margin-top:8px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:2px 10px}
+.tx-detail summary{min-height:36px;padding:7px 0;font-size:12.5px}
+.tx-detail .note{margin:0 0 10px}
+table.timeline .tx-result .skel{min-height:0;padding:8px}
 @media (max-width:620px){table{font-size:12.5px}td,th{padding:8px 6px}.pill{white-space:normal;text-align:center;line-height:1.35}table.timeline,table.timeline tbody,table.timeline tr,table.timeline td{display:block;width:100%}table.timeline tr:first-child{display:none}table.timeline tr{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:var(--panel2)}table.timeline td{border-bottom:0;padding:4px 0}table.timeline td:nth-child(2)::before{content:"Ledger ";color:var(--muted);font-weight:700}table.timeline .btn{margin:4px 6px 0 0}}
 @media (max-width:430px){.head-in{gap:8px;padding-left:12px;padding-right:12px}.brand{font-size:16px;gap:7px}.brand small{letter-spacing:.07em;font-size:8.5px}.logo{width:30px;height:30px}.menu-panel{grid-template-columns:1fr 1fr;padding-left:12px;padding-right:12px}.menu-panel a{padding:12px 10px;font-size:14px}}
 @media (prefers-reduced-motion:reduce){
@@ -1587,7 +1593,7 @@ table.timeline th:first-child,table.timeline td:first-child{min-width:128px}
   <div class="demo-intro page-intro card">
     <div class="kicker">Demo Video</div>
     <h2>Watch the live site being operated.</h2>
-    <p class="lede">A 1:59 narrated how-to tour with small toggleable subtitles, built from an actual full-screen recording of this website — step by step: Friendbot funding, the exact Blend USDC trustline, read-only rescue preflight, the simulator, proof verification, and Attack Lab. No rescue is submitted on camera; the live rescue is saved for the judge, and the proof itself is on the <a href="#/proof">Rescue Proof</a> page, verifiable live.</p>
+    <p class="lede" id="demo-lede">Demo video status is checked live below. If the recording file is not published yet, this page says so plainly instead of showing a stuck 0:00 player. Once the file loads, it is a narrated how-to tour with small toggleable subtitles, built from an actual full-screen recording of this website. No rescue is submitted on camera; the live rescue is saved for the judge, and the proof itself is on the <a href="#/proof">Rescue Proof</a> page, verifiable live.</p>
   </div>
   <div class="card" style="margin-top:20px;padding:14px">
     <video id="demo-video" controls preload="metadata" playsinline poster="assets/liqward-demo-v3-poster.png" style="width:100%;height:auto;display:block;border-radius:14px;background:#0f172a" aria-label="LiqWard live screen recording — operating the website">
@@ -1595,8 +1601,9 @@ table.timeline th:first-child,table.timeline td:first-child{min-width:128px}
       <track kind="captions" src="assets/liqward-demo-v3.vtt" srclang="en" label="English" default>
       Your browser cannot play this video. <a href="assets/liqward-demo-v3.mp4">Download the demo recording (MP4)</a> instead.
     </video>
+    <div id="demo-video-status" class="note warn" role="status" style="margin-top:10px"><strong>Checking demo video file…</strong> If it is not live yet, a pending message with a retry button will show here.</div>
     <div class="row" style="margin-top:10px"><button class="btn ghost small" id="video-playpause" type="button">Play / Pause</button> <button class="btn ghost small" id="video-restart" type="button">Restart</button> <button class="btn ghost small" id="video-fullscreen" type="button">Fullscreen</button> <button class="btn ghost small" id="video-subtitles" type="button" aria-pressed="true">Subtitles: On</button> <span class="mut small">Small English subtitles, on by default — toggle them off any time.</span></div>
-    <p style="margin:12px 4px 2px"><strong>Narrated how-to tour from an actual screen recording of this site (1:59, 1080p, small subtitles with an on/off button).</strong> Live judge position, Test Lab steps 1–5, simulator, 58-transaction proof verification and Attack Lab. The rescue shown is a read-only simulation — nothing is submitted on camera; run it yourself from the home page card, or verify the receipts on the Proof page.</p>
+    <p style="margin:12px 4px 2px" id="demo-caption"><strong>Video file status: checking…</strong> The tour covers the live judge position, Test Lab steps 1–5, simulator, 58-transaction proof verification and Attack Lab. The rescue shown is a read-only simulation — nothing is submitted on camera; run it yourself from the home page card, or verify the receipts on the Proof page.</p>
   </div>
 </section>
 
@@ -1736,7 +1743,7 @@ table.timeline th:first-child,table.timeline td:first-child{min-width:128px}
         <a href="https://stellar.expert/explorer/testnet/contract/CAPONT3FALOEOOZRZJUUTBXOYGOE33BFDNXVLGOTNCZI5SLQVD2W472R" target="_blank" rel="noopener">Judge contract (current)</a><a href="https://github.com/DarkFlamerDev/liqward" target="_blank" rel="noopener">GitHub</a><a href="#/testlab">Test Lab</a><a href="#/proof">Proof</a><a href="#/checklist">Checklist</a><a href="#/docs">Docs</a>
       </div>
     </div>
-    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 2026-12-27.1057-ist</span> · <span class="mono" id="footer-commit">Source DarkFlamerDev/liqward (main; build stamp identifies this deployed version)</span> · <a href="https://github.com/DarkFlamerDev/liqward/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a></p>
+    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 2026-12-27.1116-ist</span> · <span class="mono" id="footer-commit">Source DarkFlamerDev/liqward (main; build stamp identifies this deployed version)</span> · <a href="https://github.com/DarkFlamerDev/liqward/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a></p>
   </div>
 </footer>
 <div class="update-bar" id="update-bar" role="status" hidden>
@@ -2681,15 +2688,24 @@ $("#pos-lookup").addEventListener("click",function(){lookupAccount($("#pos-addr"
 
 /* ---------- test lab ---------- */
 var myAddr="";try{myAddr=sessionStorage.getItem("liqward-test-addr")||"";}catch(e){}
+var loadScriptCache={};
 function loadScriptOnce(src,test,integrity){
   if(test())return Promise.resolve(true);
-  return new Promise(function(resolve){
+  if(loadScriptCache[src])return loadScriptCache[src];
+  var pr=new Promise(function(resolve){
     var done=false,sc=document.createElement("script");
-    function finish(){if(!done){done=true;resolve(test());}}
+    function finish(){
+      if(done)return;done=true;
+      var ok=false;try{ok=!!test();}catch(e){}
+      if(!ok){delete loadScriptCache[src];if(sc.parentNode)sc.parentNode.removeChild(sc);}
+      resolve(ok);
+    }
     sc.src=src;if(integrity){sc.integrity=integrity;sc.crossOrigin="anonymous";}sc.onload=finish;sc.onerror=finish;
     setTimeout(finish,10000);
     document.head.appendChild(sc);
   });
+  loadScriptCache[src]=pr;
+  return pr;
 }
 function ensureSdk(){
   var test=function(){return !!(window.StellarSdk&&window.StellarSdk.Keypair);};
@@ -3969,12 +3985,22 @@ function renderKeeper(){
 renderKeeper();
 
 /* ---------- proof verification ---------- */
+function verifySummary(html){
+  if(/Verified live/.test(html))return "✓ Verified — receipt detail";
+  if(/does not match|not found/.test(html))return "⚠ Mismatch — detail";
+  return "⚠ Verification detail / retry";
+}
+function setVerifyHtml(btn,out,html){
+  var wrapped=(btn.closest&&btn.closest("table.timeline"))
+    ?'<details class="tx-detail"><summary>'+verifySummary(html)+'</summary>'+html+'</details>':html;
+  if(out.innerHTML!==wrapped)out.innerHTML=wrapped;
+}
 function propagateVerify(hash,html){
   $$("[data-verify-tx]").forEach(function(b){
     if(b.getAttribute("data-verify-tx")!==hash)return;
     var c=b.closest(".card");
     var o=b.parentElement.querySelector(".tx-result")||(c&&c.querySelector(".tx-result"));
-    if(o&&o.innerHTML!==html){o.innerHTML=html;bindRetry(o,function(){verifyTx(b);});}
+    if(o){setVerifyHtml(b,o,html);bindRetry(o,function(){verifyTx(b);});}
   });
 }
 var verifyInFlight={},verifiedRescues={};
@@ -3993,31 +4019,31 @@ function verifyTxInner(btn){
   var card=btn.closest(".card");
   var out=btn.parentElement.querySelector(".tx-result")||(card&&card.querySelector(".tx-result"));
   if(!out)return Promise.resolve(false);
-  btn.disabled=true;out.innerHTML=loadingHtml("Asking Horizon about this transaction…");
+  btn.disabled=true;out.innerHTML=(btn.closest&&btn.closest("table.timeline"))?'<div class="mut small" role="status">Checking Horizon…</div>':loadingHtml("Asking Horizon about this transaction…");
   var txUrl=HORIZON+"/transactions/"+hash;
   var explorer="https://stellar.expert/explorer/testnet/tx/"+hash;
   return fetchJson(txUrl,true,{ttl:300000})
     .then(function(res){
       btn.disabled=false;
       if(res.status===404){
-        out.innerHTML='<div class="note err"><strong>Transaction not found on Horizon testnet.</strong> That contradicts this page\'s record — treat the claim as unverified.'+errLinksHtml(txUrl,explorer)+'</div>';
-        propagateVerify(hash,out.innerHTML);return false;
+        var html404='<div class="note err"><strong>Transaction not found on Horizon testnet.</strong> That contradicts this page\'s record — treat the claim as unverified.'+errLinksHtml(txUrl,explorer)+'</div>';
+        setVerifyHtml(btn,out,html404);propagateVerify(hash,html404);return false;
       }
       if(!res.ok)throw new Error("Horizon returned "+res.status);
       var tx=res.j;
       var matches=(!expectLedger||tx.ledger===expectLedger)&&tx.successful===expectSuccess;
       if(!matches){
-        out.innerHTML='<div class="note err"><strong>Horizon record does not match this page.</strong> Horizon says successful: <span class="mono">'+esc(tx.successful)+'</span>, ledger: <span class="mono">'+esc(tx.ledger)+'</span>'
+        var htmlMis='<div class="note err"><strong>Horizon record does not match this page.</strong> Horizon says successful: <span class="mono">'+esc(tx.successful)+'</span>, ledger: <span class="mono">'+esc(tx.ledger)+'</span>'
           +(expectLedger?' — this page claims successful: <span class="mono">'+expectSuccess+'</span>, ledger: <span class="mono">'+expectLedger+'</span>':"")
           +'. Trust Horizon, not this page.'+errLinksHtml(txUrl,explorer)+'</div>';
-        propagateVerify(hash,out.innerHTML);return false;
+        setVerifyHtml(btn,out,htmlMis);propagateVerify(hash,htmlMis);return false;
       }
-      out.innerHTML='<div class="note '+(tx.successful?"ok":"warn")+'"><strong>Verified live on Stellar testnet — matches this page.</strong> Read <span class="mono">'+new Date().toLocaleTimeString()+'</span>.<br>'
+      var htmlOk='<div class="note '+(tx.successful?"ok":"warn")+'"><strong>Verified live on Stellar testnet — matches this page.</strong> Read <span class="mono">'+new Date().toLocaleTimeString()+'</span>.<br>'
         +'Successful: <span class="mono">'+esc(tx.successful)+'</span> · Ledger: <span class="mono">'+esc(tx.ledger)+'</span><br>'
         +'Created: <span class="mono">'+esc(tx.created_at)+'</span> · Operations: <span class="mono">'+esc(tx.operation_count)+'</span><br>'
         +'Source account: <span class="addr">'+esc(tx.source_account)+'</span>'
         +errLinksHtml(txUrl,explorer)+'</div>';
-      propagateVerify(hash,out.innerHTML);
+      setVerifyHtml(btn,out,htmlOk);propagateVerify(hash,htmlOk);
       verifiedRescues[hash]=true;
       var uniqueHashes={};
       $$("[data-verify-tx]").forEach(function(b){uniqueHashes[b.getAttribute("data-verify-tx")]=true;});
@@ -4029,10 +4055,10 @@ function verifyTxInner(btn){
     .catch(function(e){
       btn.disabled=false;
       if(e.message==="network"){
-        out.innerHTML=netErrHtml("Horizon",txUrl,explorer);
+        setVerifyHtml(btn,out,netErrHtml("Horizon",txUrl,explorer));
         bindRetry(out,function(){verifyTx(btn);});
       }else{
-        out.innerHTML='<div class="note err"><strong>Verification failed.</strong> '+esc(e.message)+'. No verdict without a live read — check outside this page:'+errLinksHtml(txUrl,explorer)+'</div>';
+        setVerifyHtml(btn,out,'<div class="note err"><strong>Verification failed.</strong> '+esc(e.message)+'. No verdict without a live read — check outside this page:'+errLinksHtml(txUrl,explorer)+'</div>');
       }
       return false;
     });
@@ -4215,13 +4241,40 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
    else fc.innerHTML='Source <a href="https://github.com/DarkFlamerDev/liqward" target="_blank" rel="noopener">DarkFlamerDev/liqward</a> (main; build stamp identifies this deployed version)';
  }).catch(function(){fc.innerHTML='Source <a href="https://github.com/DarkFlamerDev/liqward" target="_blank" rel="noopener">DarkFlamerDev/liqward</a> (main; build stamp identifies this deployed version)';});
  var vp=document.getElementById("video-playpause");
- if(vp)vp.addEventListener("click",function(){var v=document.querySelector("video");if(v){if(v.paused)v.play();else v.pause();}});
+ if(vp)vp.addEventListener("click",function(){var v=document.querySelector("video");if(v){if(v.paused){var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});}else v.pause();}});
  var dv=document.getElementById("demo-video"),vr=document.getElementById("video-restart"),vf=document.getElementById("video-fullscreen");
- if(vr&&dv)vr.addEventListener("click",function(){dv.currentTime=0;dv.play();});
+ if(vr&&dv)vr.addEventListener("click",function(){dv.currentTime=0;var pr=dv.play();if(pr&&pr.catch)pr.catch(function(){});});
  if(vf&&dv)vf.addEventListener("click",function(){if(dv.requestFullscreen)dv.requestFullscreen();else if(dv.webkitEnterFullscreen)dv.webkitEnterFullscreen();});
  if(dv)dv.addEventListener("timeupdate",function(){if(dv.duration&&dv.currentTime/dv.duration>=0.9)tick("demo");});
  var vs=document.getElementById("video-subtitles");
  if(vs&&dv)vs.addEventListener("click",function(){var tr=dv.textTracks&&dv.textTracks[0];if(!tr)return;var on=tr.mode!=="showing";tr.mode=on?"showing":"hidden";vs.setAttribute("aria-pressed",on?"true":"false");vs.textContent=on?"Subtitles: On":"Subtitles: Off";});
+ if(dv){
+  var dstat=document.getElementById("demo-video-status"),dlede=document.getElementById("demo-lede"),dcap=document.getElementById("demo-caption");
+  var dbtns=[vp,vr,vf,vs].filter(Boolean),demoTimer=null;
+  function demoSetBtns(on){dbtns.forEach(function(b){b.disabled=!on;});}
+  function demoPending(msg){
+   demoSetBtns(false);
+   if(dstat){dstat.hidden=false;dstat.innerHTML="<strong>Demo video pending.</strong> "+msg+' <button class="btn ghost small" id="demo-retry" type="button">Retry loading video</button>';
+    var rb=document.getElementById("demo-retry");
+    if(rb)rb.addEventListener("click",function(){if(dstat)dstat.innerHTML="<strong>Checking demo video file…</strong>";dv.load();demoArm();});}
+   if(dcap)dcap.innerHTML="<strong>Video file status: pending — not loaded yet.</strong> The tour will cover the live judge position, Test Lab steps 1–5, simulator, 58-transaction proof verification and Attack Lab once the recording file is live. Until then, verify the receipts on the Proof page.";
+  }
+  function demoReady(){
+   if(demoTimer)clearTimeout(demoTimer);
+   demoSetBtns(true);
+   if(dstat)dstat.hidden=true;
+   var dur=isFinite(dv.duration)&&dv.duration>0?Math.floor(dv.duration/60)+":"+String(Math.floor(dv.duration%60)).padStart(2,"0"):"";
+   if(dlede)dlede.textContent="A "+(dur?dur+" ":"")+"narrated how-to tour with small toggleable subtitles, built from an actual full-screen recording of this website — step by step: Friendbot funding, the exact Blend USDC trustline, read-only rescue preflight, the simulator, proof verification, and Attack Lab. No rescue is submitted on camera; the live rescue is saved for the judge, and the proof itself is on the Rescue Proof page, verifiable live.";
+   if(dcap)dcap.innerHTML="<strong>Narrated how-to tour from an actual screen recording of this site"+(dur?" ("+dur+", small subtitles with an on/off button)":"")+".</strong> Live judge position, Test Lab steps 1–5, simulator, 58-transaction proof verification and Attack Lab. The rescue shown is a read-only simulation — nothing is submitted on camera; run it yourself from the home page card, or verify the receipts on the Proof page.";
+  }
+  function demoArm(){if(demoTimer)clearTimeout(demoTimer);demoTimer=setTimeout(function(){if(dv.readyState<1)demoPending("The recording file has not loaded yet (it may not be published yet) — the 0:00 player is not a playing recording.");},7000);}
+  dv.addEventListener("loadedmetadata",demoReady);
+  dv.addEventListener("canplay",demoReady);
+  dv.addEventListener("error",function(){demoPending("The recording file could not be loaded (it may not be published yet) — no video is playing.");},true);
+  var dsrc=dv.querySelector("source");
+  if(dsrc)dsrc.addEventListener("error",function(){demoPending("The recording file could not be loaded (it may not be published yet) — no video is playing.");});
+  if(dv.readyState>=1)demoReady();else{demoSetBtns(false);demoArm();}
+ }
  var rl=document.getElementById("refusal-live");
  if(!rl)return;
  (async function(){
@@ -4378,7 +4431,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)poll
    tag and the footer stamp). An open tab periodically re-reads the live
    page's stamp; if a newer build is live it offers a reload, so no one
    keeps reviewing an old copy. Fails silently offline / in sandboxes. */
-var BUILD_ID="2026-12-27.1057-ist";
+var BUILD_ID="2026-12-27.1116-ist";
 var updateDismissed=false,updateShown=false,updateInFlight=false;
 function checkForUpdate(){
   if(document.hidden||updateDismissed||updateShown||updateInFlight)return;
