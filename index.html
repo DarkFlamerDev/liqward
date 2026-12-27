@@ -537,6 +537,50 @@ table.timeline th:first-child,table.timeline td:first-child{min-width:128px}
   table.timeline .tx-detail{padding:0 6px}
   table.timeline .tx-detail summary{font-size:11px}
 }
+
+/* Desktop-site QA: deliberate full-width reading flow; no ragged columns.
+   Dashboard long evidence panels must not share a row with unequal heights. */
+body{display:flex;flex-direction:column}
+#app.wrap{flex:1 0 auto;width:100%}
+footer{margin-top:auto}
+[data-page="dashboard"] .masonry{grid-template-columns:minmax(0,1fr)!important;align-items:stretch;gap:16px}
+[data-page="dashboard"] .masonry>.grid{display:contents}
+[data-page="dashboard"] .masonry>.card,[data-page="dashboard"] .masonry>.grid>.card,[data-page="dashboard"] .masonry>.grid>.grid.g2s{grid-column:1/-1!important;grid-row:auto!important;margin:0!important}
+[data-page="dashboard"] .card-sim{order:1}
+[data-page="dashboard"] .masonry .grid.g2s{order:2;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:stretch}
+[data-page="dashboard"] .masonry .grid.g2s>.card{grid-column:auto!important;grid-row:auto!important;align-self:stretch}
+[data-page="dashboard"] .card-how{order:3}
+[data-page="dashboard"] .card-risk{order:4}
+[data-page="dashboard"] #protection-envelope{order:5}
+[data-page="dashboard"] #attack-lab{order:6}
+[data-page="dashboard"] #emergency-exit{order:7}
+[data-page="dashboard"] #dual-keeper-race{order:8}
+[data-page="dashboard"] .card-live-lookup{order:9}
+[data-page="dashboard"] .risk-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+[data-page="dashboard"] .risk-scen{grid-column:1/-1}
+@media(max-width:760px){
+ [data-page="dashboard"] .masonry .grid.g2s{grid-template-columns:repeat(2,minmax(0,1fr))}
+ [data-page="dashboard"] .risk-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:340px){[data-page="dashboard"] .masonry .grid.g2s{grid-template-columns:minmax(0,1fr)!important}}
+@media(min-width:1101px){
+ [data-page="position"] .masonry{align-items:stretch}
+ [data-page="position"] .card-pool{display:flex;flex-direction:column}
+ [data-page="position"] .card-pool>.row{margin-top:auto!important;padding-top:12px}
+ [data-page="engineering"]>.grid.g2{align-items:stretch!important}
+ [data-page="engineering"]>.grid.g2>.card{display:flex;flex-direction:column}
+ [data-page="engineering"]>.grid.g2>.card .logbox{flex:1}
+ /* Full-width desktop tables use natural columns, not a squeezed scroll box.
+    Preserve mobile contained scrolling and the existing proof timeline. */
+ [data-page="dashboard"] table,[data-page="position"] table,[data-page="engineering"] table{display:table;table-layout:auto;width:100%;max-width:100%;box-shadow:none;padding-bottom:0}
+ [data-page="dashboard"] table>tbody,[data-page="position"] table>tbody,[data-page="engineering"] table>tbody{display:table-row-group;width:auto}
+ [data-page="dashboard"] table th,[data-page="dashboard"] table td,[data-page="position"] table th,[data-page="position"] table td,[data-page="engineering"] table th,[data-page="engineering"] table td{min-width:0;max-width:none}
+ [data-page="dashboard"] #protection-envelope td.mono{white-space:normal}
+ [data-page="dashboard"] #protection-envelope th{font-size:11px}
+ [data-page="engineering"] .eng-table th:first-child{width:5%}
+ [data-page="engineering"] .eng-table th:nth-child(2){width:24%}
+ [data-page="engineering"] .eng-table th:nth-child(3){width:19%}
+}
 </style>
 </head>
 <body>
