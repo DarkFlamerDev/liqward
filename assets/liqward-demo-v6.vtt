@@ -1,0 +1,246 @@
+WEBVTT - LiqWard demo captions
+
+1
+00:00:05.734 --> 00:00:08.307
+LiqWard holds a Blend position and a
+
+2
+00:00:08.307 --> 00:00:11.023
+reserve. When health falls, anyone can
+
+3
+00:00:11.023 --> 00:00:13.382
+trigger a repay that restores it,
+
+4
+00:00:13.382 --> 00:00:14.883
+within policy limits.
+
+5
+00:00:19.514 --> 00:00:22.209
+This is LiqWard, live on Stellar
+
+6
+00:00:22.209 --> 00:00:24.905
+testnet. Scroll down to the live
+
+7
+00:00:24.905 --> 00:00:28.021
+testnet position. No wallet is needed
+
+8
+00:00:28.021 --> 00:00:28.779
+to start.
+
+9
+00:00:29.483 --> 00:00:32.485
+Here is the live judge position. One
+
+10
+00:00:32.485 --> 00:00:35.405
+hundred XLM collateral, thirty USDC
+
+11
+00:00:35.405 --> 00:00:38.490
+debt, ten USDC reserve. Health factor
+
+12
+00:00:38.490 --> 00:00:41.076
+is below the one point two five
+
+13
+00:00:41.076 --> 00:00:43.578
+trigger, so a rescue is ready.
+
+14
+00:00:44.286 --> 00:00:47.356
+Step one, open the Test Lab. This demo
+
+15
+00:00:47.356 --> 00:00:49.779
+account is already funded with
+
+16
+00:00:49.779 --> 00:00:52.688
+Friendbot test XLM, so we only check
+
+17
+00:00:52.688 --> 00:00:55.273
+its balance. Never use a mainnet
+
+18
+00:00:55.273 --> 00:00:55.919
+account.
+
+19
+00:00:59.803 --> 00:01:02.347
+Step two, check the Blend USDC
+
+20
+00:01:02.347 --> 00:01:05.231
+trustline, with this exact issuer.
+
+21
+00:01:05.231 --> 00:01:08.199
+This account already has it. Circle
+
+22
+00:01:08.199 --> 00:01:11.337
+test USDC does not count. Without it,
+
+23
+00:01:11.337 --> 00:01:13.712
+the bounty cannot reach you.
+
+24
+00:01:14.415 --> 00:01:17.173
+Step three, type your caller address,
+
+25
+00:01:17.173 --> 00:01:19.932
+run preflight and simulate the rescue
+
+26
+00:01:19.932 --> 00:01:22.243
+on chain, read only. Nothing is
+
+27
+00:01:22.243 --> 00:01:24.778
+submitted here. The live rescue is
+
+28
+00:01:24.778 --> 00:01:26.269
+saved for the judge.
+
+29
+00:01:26.982 --> 00:01:29.722
+No wallet yet? Drag the XLM price
+
+30
+00:01:29.722 --> 00:01:32.628
+down. Below one point one five, the
+
+31
+00:01:32.628 --> 00:01:35.618
+verdict targets one point four five,
+
+32
+00:01:35.618 --> 00:01:38.441
+and the repay amount updates live.
+
+33
+00:01:39.915 --> 00:01:42.816
+On the Proof page, click verify. Fifty
+
+34
+00:01:42.816 --> 00:01:45.717
+eight transactions are rechecked live.
+
+35
+00:01:45.717 --> 00:01:48.618
+Each hash is looked up on Horizon, and
+
+36
+00:01:48.618 --> 00:01:50.985
+its ledger and success flag are
+
+37
+00:01:50.985 --> 00:01:53.810
+compared. Amounts are on the explorer
+
+38
+00:01:53.810 --> 00:01:54.497
+receipts.
+
+39
+00:01:55.200 --> 00:01:57.834
+Attack Lab fires hostile simulations:
+
+40
+00:01:57.834 --> 00:01:59.899
+exit with outstanding debt, a
+
+41
+00:01:59.899 --> 00:02:02.106
+non-owner action, and a missing
+
+42
+00:02:02.106 --> 00:02:04.812
+trustline. Unsafe actions are refused,
+
+43
+00:02:04.812 --> 00:02:07.375
+and anything unproven stays labelled
+
+44
+00:02:07.375 --> 00:02:09.155
+unverified, never passed.
+
+45
+00:02:12.386 --> 00:02:14.886
+The protection envelope shows the
+
+46
+00:02:14.886 --> 00:02:17.689
+graduated policy. Below one point two
+
+47
+00:02:17.689 --> 00:02:20.416
+five, rescue targets one point three
+
+48
+00:02:20.416 --> 00:02:23.067
+five. Below one point one five, the
+
+49
+00:02:23.067 --> 00:02:25.642
+emergency target is one point four
+
+50
+00:02:25.642 --> 00:02:27.839
+five, with caps and cooldown.
+
+51
+00:02:28.540 --> 00:02:31.480
+Emergency exit is read only here. The
+
+52
+00:02:31.480 --> 00:02:34.023
+owner can repay, get any overpay
+
+53
+00:02:34.023 --> 00:02:36.725
+refund, and close. Surplus already
+
+54
+00:02:36.725 --> 00:02:39.347
+inside the vault stays untouched,
+
+55
+00:02:39.347 --> 00:02:42.367
+verified in executed testnet receipts.
+
+56
+00:02:43.067 --> 00:02:45.803
+Limits are stated plainly. Contract
+
+57
+00:02:45.803 --> 00:02:48.540
+owned position, testnet only, first
+
+58
+00:02:48.540 --> 00:02:51.510
+caller wins. Open the judge checklist,
+
+59
+00:02:51.510 --> 00:02:53.934
+and verify everything yourself.
+
+60
+00:02:55.083 --> 00:02:59.102
+LiqWard. Try it, verify it, on Stellar
+
+61
+00:02:59.102 --> 00:02:59.948
+testnet.
+
