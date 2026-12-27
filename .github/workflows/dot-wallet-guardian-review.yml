@@ -1,0 +1,31 @@
+name: Dot wallet and Guardian exact candidate QA
+on:
+  push:
+    branches: ["dot/wallet-guardian-review"]
+permissions:
+  contents: read
+jobs:
+  cross-field:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: |
+          npm install --prefix /tmp/dot-cross --no-save --ignore-scripts playwright@1.62.1
+          /tmp/dot-cross/node_modules/.bin/playwright install --with-deps chromium --only-shell
+      - name: Six independent read-only UI race regressions
+        env:
+          NODE_PATH: /tmp/dot-cross/node_modules
+        run: node qa/cross-field-regression.cjs
+  guardian:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: node qa/guardian-rpc-regression.cjs

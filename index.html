@@ -925,7 +925,7 @@ footer{margin-top:auto}
       <td><a class="btn ghost small" href="https://github.com/DarkFlamerDev/liqward/blob/main/contracts/liqward-keeper-v2/src/test.rs" target="_blank" rel="noopener">test.rs</a> <a class="btn ghost small" href="https://github.com/DarkFlamerDev/liqward/actions/runs/51973833530" target="_blank" rel="noopener">Expanded test run</a></td>
     </tr>
     <tr>
-      <td><strong>Deployed WASM is reproducible from source</strong> — independent byte-for-byte rebuild of the pinned v3 proof source matches that deployed WASM (49,415 bytes, hash prefix <span class="mono">f9768e4c…</span>). Current source also contains an owner-exit surplus fix (31/31 Cargo tests), deployed on testnet 27 Dec 2026 as WASM 49,620 bytes, hash prefix <span class="mono">3fb50df2…</span>, with on-chain surplus proof on two fresh positions (exact repay and overpay, surplus 40 &gt; debt 30, surplus untouched, debt zero, close returned 100 XLM): <a href="https://github.com/DarkFlamerDev/liqward/blob/main/proof/owner-exit-surplus-proof-2026-12-27.json" target="_blank" rel="noopener">surplus proof JSON</a>. The current judge fixture runs this fixed WASM; the previous judge fixture (CCFV6D3S…, earlier WASM) is superseded history. Not a SEP-55 attestation and not an audit.</td>
+      <td><strong>Deployed WASM is reproducible from source</strong> — independent byte-for-byte rebuild of the pinned v3 proof source matches that deployed WASM (49,415 bytes, hash prefix <span class="mono">f9768e4c…</span>). Current source also contains an owner-exit surplus fix and the AGY contract fixes (44/44 Cargo tests), deployed on testnet 27 Dec 2026 as WASM 49,915 bytes, SHA-256 <span class="mono">4665d514…d1e</span>, with on-chain surplus proof on two fresh positions (exact repay and overpay, surplus 40 &gt; debt 30, surplus untouched, debt zero, close returned 100 XLM): <a href="https://github.com/DarkFlamerDev/liqward/blob/main/proof/owner-exit-surplus-proof-2026-12-27.json" target="_blank" rel="noopener">surplus proof JSON</a>. The current judge fixture CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX runs this WASM; the previous judge fixtures CAPONT3F… (49,620-byte WASM, hash prefix 3fb50df2…) and CCFV6D3S… are superseded history. Not a SEP-55 attestation and not an audit.</td>
       <td><a class="btn ghost small" href="https://stellar.expert/explorer/testnet/tx/919bc93516246fdb8d7c8eea8ed19f32eff01309eda3352b9b0eb95c2cbdd3bf" target="_blank" rel="noopener">WASM upload tx</a></td>
       <td><a class="btn ghost small" href="https://github.com/DarkFlamerDev/liqward/blob/main/proof/v3-reproducible-build-2026-12-26.json" target="_blank" rel="noopener">Rebuild proof JSON</a> <a class="btn ghost small" href="https://github.com/DarkFlamerDev/liqward/actions/runs/51967546563" target="_blank" rel="noopener">WASM equality run</a></td>
     </tr>
@@ -1781,7 +1781,7 @@ footer{margin-top:auto}
   <div class="grid g2" style="margin-top:16px;align-items:start">
     <div class="card">
       <div class="spread"><h3 style="margin:0">In-page integration tests</h3><span class="pill live">RUNS HERE</span></div>
-      <p class="mut small" style="margin-top:8px">Assertions against this page's own logic: rescue maths (HF 1.197, exact repay 34.00), address validation, HTML escaping, cache expiry, debounce, pagination, percentile maths and the job-queue concurrency cap. Contract unit tests live with the contract code, not in this page: the v3 proof contract (closed) (<span class="addr">CDUNDKOJLWKJRLXHYIO6SUEFHFRILSXMZLBMTQDEF54HGC2HRSYUQV2W</span>, 26 Dec 2026) passed the original <strong>22/22 Cargo tests</strong>; a separate expanded run executed <a href="https://github.com/DarkFlamerDev/liqward/actions/runs/51973833530" target="_blank" rel="noopener noreferrer">27 functional/security tests plus one known-limitation diagnostic</a>. <a href="https://github.com/DarkFlamerDev/liqward/actions/runs/51967546563" target="_blank" rel="noopener noreferrer">Independent byte-for-byte rebuild of the pinned v3 proof source</a> matches that deployed WASM (49,415 bytes); the owner-exit surplus fix in current source (31/31 Cargo tests) was deployed on testnet 27 Dec 2026 (WASM 49,620 bytes, hash prefix 3fb50df2…) and proven on-chain on two fresh positions with surplus above debt; the current judge fixture runs this fixed WASM. This is not an external security audit.</p>
+      <p class="mut small" style="margin-top:8px">Assertions against this page's own logic: rescue maths (HF 1.197, exact repay 34.00), address validation, HTML escaping, cache expiry, debounce, pagination, percentile maths and the job-queue concurrency cap. Contract unit tests live with the contract code, not in this page: the v3 proof contract (closed) (<span class="addr">CDUNDKOJLWKJRLXHYIO6SUEFHFRILSXMZLBMTQDEF54HGC2HRSYUQV2W</span>, 26 Dec 2026) passed the original <strong>22/22 Cargo tests</strong>; a separate expanded run executed <a href="https://github.com/DarkFlamerDev/liqward/actions/runs/51973833530" target="_blank" rel="noopener noreferrer">27 functional/security tests plus one known-limitation diagnostic</a>. <a href="https://github.com/DarkFlamerDev/liqward/actions/runs/51967546563" target="_blank" rel="noopener noreferrer">Independent byte-for-byte rebuild of the pinned v3 proof source</a> matches that deployed WASM (49,415 bytes); the owner-exit surplus fix was proven on-chain on two fresh positions with surplus above debt; current source with the AGY contract fixes (44/44 Cargo tests) was deployed on testnet 27 Dec 2026 as WASM 49,915 bytes, SHA-256 4665d514…d1e, and the current judge fixture CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX runs this WASM (previous fixtures CAPONT3F…/CCFV6D3S… are superseded history). This is not an external security audit.</p>
       <button class="btn primary" id="eng-test-btn" style="margin-top:14px">Run tests</button>
       <div id="eng-test-out" style="margin-top:14px"><div class="empty">Not run yet in this tab. Tap “Run tests” — results appear here, pass or fail, with counts.</div></div>
     </div>
@@ -2944,7 +2944,19 @@ if(myAddr&&!validAddr(myAddr)){myAddr="";try{sessionStorage.removeItem("liqward-
    PASS, so a stale success can never overwrite a newer state. */
 var testSeq={fund:0,blend:0,wallet:0};
 var walletPending=false;
+/* Dot 2026-12-27: replacing the wallet result DOM detaches #freighter-bal
+   but its generation/timer/onOk survived, so a pending wallet balance
+   read could still tick "balance" after a manual edit or a declined
+   reconnect. Retire that read explicitly on every wallet teardown. */
+function retireFreighterBalance(){
+  balGen["freighter-bal"]=(balGen["freighter-bal"]||0)+1;
+  if(balTimers["freighter-bal"]){clearInterval(balTimers["freighter-bal"]);delete balTimers["freighter-bal"];}
+  var fb=document.getElementById("freighter-bal");
+  if(fb){fb._balBusy=false;fb._balSnapshot=null;}
+  untick("balance");
+}
 function retireWalletShortcut(){
+  retireFreighterBalance();
   if(!connectedAddr&&!walletPending)return;
   var wasPending=walletPending&&!connectedAddr;
   connectedAddr="";walletPending=false;testSeq.wallet++;
@@ -3231,6 +3243,10 @@ $("#blend-check-btn").addEventListener("click",function(){
 });
 $("#freighter-btn").addEventListener("click",function(){
   var out=$("#freighter-result"),btn=this,seq=++testSeq.wallet;
+  /* Reconnect retires the previous wallet balance read BEFORE the loading
+     state replaces its DOM, and the old address stops counting as
+     connected until this attempt actually succeeds. */
+  retireFreighterBalance();connectedAddr="";
   walletPending=true;
   btn.disabled=true;out.innerHTML=loadingHtml("Loading the wallet connector…");
   ensureFreighter().then(function(){if(seq===testSeq.wallet)connectFreighter(out,btn,seq);}).catch(function(e){
@@ -3302,7 +3318,9 @@ function connectFreighter(out,btn,seq){
     out.innerHTML='<div class="note ok"><strong>Connected on Stellar Testnet (read-only).</strong> Wallet passphrase verified: <span class="mono">'+esc(got.passphrase)+'</span>. No signing was requested.</div><p class="addr" style="margin-top:10px">'+esc(addr)+'</p><div id="freighter-bal" style="margin-top:12px"></div>';
     connectedAddr=addr;
     setAllTestAddr(addr);
-    lookupAccount(addr,$("#freighter-bal"),function(){tick("balance");});
+    lookupAccount(addr,$("#freighter-bal"),function(){
+      if(seq===testSeq.wallet&&connectedAddr===addr)tick("balance");
+    });
   }).catch(function(e){
     if(seq!==testSeq.wallet)return;
     walletPending=false;btn.disabled=false;
@@ -4815,8 +4833,12 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
    var h=result.hf_info,conf=result.get_config,paused=result.is_paused,rv=result.get_reserve,spent=result.rolling_spent_24h,pos=result.get_positions;values.textContent="";
    var good=Object.values(result).filter(function(x){return x.ok}).length;
    if(!good){unavailable("All public RPC reads failed. No verified live data; try again later.");return;}
-   var hval=h&&h.ok?h.value:null,cfg=conf&&conf.ok?conf.value:null,closed=hval&&String(hval.debt_underlying)==="0";
-   var pausedTrue=paused&&paused.ok&&paused.value===true;
+   var hval=h&&h.ok?h.value:null,cfg=conf&&conf.ok?conf.value:null;
+   var debtRaw=hval?hval.debt_underlying:undefined,debtValid=false,debtBig=null;
+   try{if(debtRaw!==undefined&&debtRaw!==null&&!(typeof debtRaw==="string"&&!/^-?\d+$/.test(debtRaw.trim()))&&!(typeof debtRaw==="number"&&!Number.isInteger(debtRaw))){debtBig=BigInt(debtRaw);debtValid=debtBig>=0n;}}catch(e){debtValid=false;debtBig=null;}
+   var closed=debtValid&&debtBig===0n;
+   var pausedValid=!!(paused&&paused.ok&&typeof paused.value==="boolean");
+   var pausedTrue=pausedValid&&paused.value===true;
    var ledgerClose=Number(latest.closeTime),wallAge=Math.floor(Date.now()/1000)-ledgerClose;
    var ledgerFresh=Number.isFinite(wallAge)&&wallAge>=-5&&wallAge<=60;
    var xTs=hval?Number(hval.xlm_price_ts):NaN,uTs=hval?Number(hval.usdc_price_ts):NaN;
@@ -4832,11 +4854,11 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
       var entries=rawLiabilities instanceof Map?Array.from(rawLiabilities.entries()):Object.entries(rawLiabilities);
       var norm=entries.map(e=>[String(e[0]),BigInt(e[1])]);
       poolLiabilityDetail=norm.length===0?"0 entries":norm.map(e=>"index "+e[0]+" = "+exact(e[1],7)).join(", ");
-      poolIndexOk=closed?norm.length===0:(norm.length===1&&norm[0][0]==="3"&&norm[0][1]>0n);
+      poolIndexOk=debtValid&&(closed?norm.length===0:(norm.length===1&&norm[0][0]==="3"&&norm[0][1]>0n));
     }
    }catch(e){poolLiabilityDetail=null;poolIndexOk=false;}
    var poolDebtConsistent=!!hval&&poolLiabilityDetail!==null&&poolIndexOk;
-   var complete=good===6&&ledgerFresh&&poolDebtConsistent;
+   var complete=good===6&&ledgerFresh&&poolDebtConsistent&&debtValid&&pausedValid;
    var status="PARTIAL / UNVERIFIED";
    if(complete&&closed)status="CLOSED / IDLE (NO DEBT)";
    else if(complete&&pausedTrue)status="PAUSED";
