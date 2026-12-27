@@ -107,5 +107,6 @@
     "returnValue": "65625838",
     "minResourceFee": "43398"
   },
-  "note": "Judge fixture v2 live on fixed WASM: HF trigger 1.25 se neeche, reserve 10 USDC prefunded, rescue judge ke liye bacha hai (simulation only, submit nahi hua). Purana fixture CCFV6D3S6GKBO6UUSKM54KOTF6VCKMDWGWQCP2AC23C2JFXEHAO5ZYZD historical, untouched."
+  "note": "Judge fixture v2 live on fixed WASM: HF trigger 1.25 se neeche, reserve 10 USDC prefunded, rescue judge ke liye bacha hai (simulation only, submit nahi hua). Purana fixture CCFV6D3S6GKBO6UUSKM54KOTF6VCKMDWGWQCP2AC23C2JFXEHAO5ZYZD historical, untouched.",
+  "rollingCapNote": "Historical contract cap was 5000 USDC (50000000000 stroops). Current judge fixture v3 cap is 500 USDC."
 }

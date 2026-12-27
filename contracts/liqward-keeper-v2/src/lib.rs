@@ -181,7 +181,12 @@ enum DataKey {
     Paused,
     UsdcReserveIndex, // Blend reserve index of USDC in the pinned pool
     XlmReserveIndex,
-    SpendLog, // Vec<(timestamp, combined repay+bounty)> for rolling 24h cap
+    /// Vec<(timestamp, combined repay+bounty)> for exact trailing-24h rolling cap.
+    /// Hard bound: MIN_COOLDOWN_SECS (60s) caps live entries at 1,440 (~50.6 KiB at
+    /// ~36B/entry XDR estimate) and rescue prunes expired entries on every write.
+    /// Kept as per-entry (no storage redesign / no hourly or daily buckets) so
+    /// exact per-entry expiry semantics are preserved.
+    SpendLog,
 }
 
 fn get<T: soroban_sdk::TryFromVal<Env, soroban_sdk::Val> + soroban_sdk::IntoVal<Env, soroban_sdk::Val>>(
@@ -247,16 +252,38 @@ fn pool_submit(e: &Env, to: &Address, requests: Vec<BlendRequest>, pull_token: &
 }
 
 fn mul_div_floor(a: i128, b: i128, d: i128) -> i128 {
-    a.checked_mul(b).expect("overflow") / d
+    assert!(d > 0, "divisor must be positive");
+    a.checked_mul(b)
+        .expect("overflow")
+        .checked_div(d)
+        .expect("division overflow")
 }
 fn mul_div_ceil(a: i128, b: i128, d: i128) -> i128 {
+    assert!(d > 0, "divisor must be positive");
+    assert!(a >= 0 && b >= 0, "negative input");
     let n = a.checked_mul(b).expect("overflow");
-    (n + d - 1) / d
+    let q = n / d;
+    if n % d > 0 {
+        q.checked_add(1).expect("overflow")
+    } else {
+        q
+    }
 }
 fn pow10(n: u32) -> i128 {
+    assert!(n <= 38, "pow10 exponent overflow");
     let mut r: i128 = 1;
-    for _ in 0..n { r *= 10; }
+    for _ in 0..n {
+        r = r.checked_mul(10).expect("pow10 overflow");
+    }
     r
+}
+
+/// Clamp a raw scaled HF into `[0, u32::MAX]`.
+/// Negative values clamp to 0 (maximally unhealthy) rather than wrapping
+/// near `u32::MAX` and masking as healthy; `hf_info` is read-only and
+/// 0 is the fail-closed direction so the rescue path decides.
+fn clamp_hf(raw: i128) -> u32 {
+    raw.clamp(0, u32::MAX as i128) as u32
 }
 
 #[contract]
@@ -271,6 +298,18 @@ impl LiqWardKeeper {
     /// Naming an owner here obligates nobody: every fund-moving entry
     /// point still requires that owner's own signature.
     pub fn __constructor(e: Env, owner: Address, keeper: Address, pool: Address, usdc: Address, xlm: Address, usdc_reserve_index: u32, xlm_reserve_index: u32) {
+        if usdc == xlm || usdc_reserve_index == xlm_reserve_index {
+            panic_with_error!(&e, Error::InvalidConfig);
+        }
+        let usdc_res: Reserve = e.invoke_contract(&pool, &Symbol::new(&e, "get_reserve"), (usdc.clone(),).into_val(&e));
+        let xlm_res: Reserve = e.invoke_contract(&pool, &Symbol::new(&e, "get_reserve"), (xlm.clone(),).into_val(&e));
+        if usdc_res.asset != usdc
+            || xlm_res.asset != xlm
+            || usdc_res.config.index != usdc_reserve_index
+            || xlm_res.config.index != xlm_reserve_index
+        {
+            panic_with_error!(&e, Error::InvalidConfig);
+        }
         e.storage().instance().set(&DataKey::Owner, &owner);
         e.storage().instance().set(&DataKey::Keeper, &keeper);
         e.storage().instance().set(&DataKey::UsdcReserveIndex, &usdc_reserve_index);
@@ -399,8 +438,14 @@ impl LiqWardKeeper {
         let debt_under = mul_div_ceil(debt_shares, usdc_res.data.d_rate, 1_000_000_000_000);
         let liab_eff = mul_div_ceil(debt_under, 10_000_000, usdc_res.config.l_factor as i128);
         let liab_base = mul_div_ceil(usdc_pd.price, liab_eff, pow10(usdc_res.config.decimals));
-        let hf_scaled = if liab_base == 0 { u32::MAX }
-            else { mul_div_floor(coll_base, HF_SCALE as i128, liab_base) as u32 };
+        // Clamp into [0, u32::MAX] before casting so negative values fail
+        // closed to 0 (maximally unhealthy) and dust debt with large
+        // collateral cannot wrap/truncate below trigger_hf.
+        let hf_scaled = if liab_base == 0 {
+            u32::MAX
+        } else {
+            clamp_hf(mul_div_floor(coll_base, HF_SCALE as i128, liab_base))
+        };
         HfInfo { hf_scaled, coll_base, liab_base, debt_underlying: debt_under,
             collateral_underlying: coll_under, xlm_price: xlm_pd.price,
             usdc_price: usdc_pd.price, xlm_price_ts: xlm_pd.timestamp,
@@ -419,14 +464,18 @@ impl LiqWardKeeper {
     }
 
     /// True rolling trailing-24h spend: sum of combined repay+bounty
-    /// entries strictly younger than 24h. Each entry expires on its
-    /// own timestamp — there is no anchored day bucket to reset.
+    /// entries strictly younger than 24h (`ts + 86_400 > now`). Each entry
+    /// expires on its own timestamp — there is no anchored day bucket to
+    /// reset. Cooldown (min 60s) bounds SpendLog to at most 1,440 live
+    /// entries (~50.6 KiB at ~36B/entry XDR estimate); no storage-format
+    /// change is made here because the exact Soroban instance-entry byte
+    /// limit is unverified and exact per-entry expiry must be preserved.
     fn rolling_spent(e: &Env, now: u64) -> i128 {
         let log: Vec<(u64, i128)> = get(e, &DataKey::SpendLog).unwrap_or_else(|| Vec::new(e));
         let mut total: i128 = 0;
         for (ts, amt) in log.iter() {
             if ts.saturating_add(86_400) > now {
-                total += amt;
+                total = total.checked_add(amt).expect("rolling spend overflow");
             }
         }
         total
@@ -496,14 +545,17 @@ impl LiqWardKeeper {
         let repay = if needed > info.debt_underlying { info.debt_underlying } else { needed };
         // True rolling trailing-24h cap on COMBINED repay+bounty.
         let rolling = Self::rolling_spent(&e, now);
-        if rolling + repay > cfg.daily_cap {
+        let cap_remaining = cfg.daily_cap.checked_sub(rolling).unwrap_or(0);
+        if cap_remaining <= 0 || repay > cap_remaining {
             panic_with_error!(&e, Error::DailyCapExceeded);
         }
         // Bounty room: whatever is left under BOTH the reserve floor
         // (via spendable) and the rolling daily cap after the repay.
         // The bounty shrinks to fit; it can never push the combined
         // spend past the floor or the cap (Dot P0).
-        let bounty_room = core::cmp::min(spendable - repay, cfg.daily_cap - rolling - repay);
+        let reserve_room = spendable.checked_sub(repay).unwrap_or(0).max(0);
+        let cap_room = cap_remaining.checked_sub(repay).unwrap_or(0).max(0);
+        let bounty_room = core::cmp::min(reserve_room, cap_room);
         let me = e.current_contract_address();
         let vault_before = token::Client::new(&e, &usdc).balance(&me);
         let mut requests: Vec<BlendRequest> = vec![&e];
@@ -544,7 +596,10 @@ impl LiqWardKeeper {
                 log.push_back((ts, amt));
             }
         }
-        log.push_back((now, net_spent + bounty));
+        let combined_spend = net_spent
+            .checked_add(bounty)
+            .unwrap_or_else(|| panic_with_error!(&e, Error::InvalidAmount));
+        log.push_back((now, combined_spend));
         e.storage().instance().set(&DataKey::SpendLog, &log);
         extend_ttl(&e);
         e.events().publish((symbol_short!("rescue"), caller),

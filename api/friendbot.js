@@ -16,7 +16,7 @@ function prune(map,now,windowMs){
 async function readBody(r){
   if(!r.body||typeof r.body.getReader!=="function"){
     const body=await r.text();
-    if(body.length>MAX_BODY)throw new Error("upstream body too large");
+    if(Buffer.byteLength(body,"utf8")>MAX_BODY)throw new Error("upstream body too large");
     return body;
   }
   const reader=r.body.getReader();const chunks=[];let total=0;
@@ -42,15 +42,22 @@ module.exports=async(req,res)=>{
     return res.status(429).json({error:"funding already requested for this address in the last minute"});
   ipArr.push(now);ipHits.set(ip,ipArr);
   addrArr.push(now);addrHits.set(addr,addrArr);
-  const timeoutMs=Number(process.env.FRIENDBOT_TIMEOUT_MS)||15000;
+  const timeoutMs=Math.min(Number(process.env.FRIENDBOT_TIMEOUT_MS)||10000,10000);
   const c=new AbortController();const t=setTimeout(()=>c.abort(),timeoutMs);
   try{
     const r=await fetch("https://friendbot.stellar.org/?addr="+encodeURIComponent(addr),{signal:c.signal});
     /* Timer stays armed while the body is consumed (finally below). */
     const body=await readBody(r);
+    const ct=String(r.headers.get("content-type")||"");
+    if(!ct.includes("application/json")){
+      addrHits.delete(addr); /* failed attempt must not lock out retry */
+      return res.status(502).json({error:"friendbot returned non-JSON"});
+    }
+    if(r.status!==200)addrHits.delete(addr);
     res.setHeader("content-type","application/json; charset=utf-8");
     return res.status(r.status).send(body);
-  }catch(e){return res.status(502).json({error:"friendbot unreachable"});}
+  }catch(e){addrHits.delete(addr);
+    return res.status(502).json({error:"friendbot unreachable"});}
   finally{clearTimeout(t);}
 };
 module.exports._ipHits=ipHits;

@@ -30,7 +30,7 @@ function prune(map,now,windowMs){
 async function readBody(r){
   if(!r.body||typeof r.body.getReader!=="function"){
     const body=await r.text();
-    if(body.length>MAX_BODY)throw new Error("upstream body too large");
+    if(Buffer.byteLength(body,"utf8")>MAX_BODY)throw new Error("upstream body too large");
     return body;
   }
   const reader=r.body.getReader();const chunks=[];let total=0;
@@ -59,6 +59,9 @@ module.exports=async(req,res)=>{
   if(m&&m[1]&&!validStrKey(m[1]))
     return res.status(400).json({error:"account address fails StrKey checksum"});
   const qs=new URLSearchParams();
+  const paged=/^\/ledgers$/.test(path)||/\/effects$/.test(path);
+  if(!paged&&(req.query.order!==undefined||req.query.limit!==undefined))
+    return res.status(400).json({error:"order/limit not supported on this path"});
   if(req.query.order!==undefined){
     if(req.query.order!=="asc"&&req.query.order!=="desc")
       return res.status(400).json({error:"order must be asc or desc"});
@@ -71,7 +74,7 @@ module.exports=async(req,res)=>{
     qs.set("limit",String(limit));
   }
   const url="https://horizon-testnet.stellar.org"+path+(qs.toString()?"?"+qs:"");
-  const timeoutMs=Number(process.env.HORIZON_TIMEOUT_MS)||8000;
+  const timeoutMs=Math.min(Number(process.env.HORIZON_TIMEOUT_MS)||4000,5000);
   const deadline=Date.now()+timeoutMs*2+1000; /* total retry budget bound */
   for(let a=0;a<2;a++){
     const c=new AbortController();const t=setTimeout(()=>c.abort(),timeoutMs);
@@ -82,9 +85,16 @@ module.exports=async(req,res)=>{
       const body=await readBody(r);
       if((r.status===429||r.status>=500)&&a===0&&Date.now()<deadline){
         await new Promise(s=>setTimeout(s,600));continue;}
+      const ct=String(r.headers.get("content-type")||"");
+      if(!ct.includes("application/json")){
+        res.setHeader("content-type","application/json; charset=utf-8");
+        return res.status(502).json({error:"horizon returned non-JSON"});
+      }
       res.setHeader("content-type","application/json; charset=utf-8");
-      if(r.status===200)
-        res.setHeader("cache-control","public, s-maxage=15, stale-while-revalidate=60");
+      /* Only a finalized transaction is immutable; mutable reads
+         (ledgers, accounts, root) stay no-store at the edge too. */
+      if(r.status===200&&/^\/transactions\/[0-9a-f]{64}$/.test(path))
+        res.setHeader("cache-control","public, s-maxage=300, stale-while-revalidate=60");
       return res.status(r.status).send(body);
     }catch(e){
       if(a===0&&Date.now()<deadline)await new Promise(s=>setTimeout(s,600));

@@ -345,5 +345,6 @@
     },
     "suppliedUsdc": "150"
   },
-  "note": "Teen asal testnet proof runs 2026-12-27: signed rescue (ajnabi caller), emergency exit (owner), dual-keeper race. Judge fixture CAPONT3FALOEOOZRZJUUTBXOYGOE33BFDNXVLGOTNCZI5SLQVD2W472R untouched, uska rescue judge ke liye bacha hai."
+  "note": "Teen asal testnet proof runs 2026-12-27: signed rescue (ajnabi caller), emergency exit (owner), dual-keeper race. Judge fixture CAPONT3FALOEOOZRZJUUTBXOYGOE33BFDNXVLGOTNCZI5SLQVD2W472R untouched, uska rescue judge ke liye bacha hai.",
+  "rollingCapNote": "Historical contract cap was 5000 USDC (50000000000 stroops). Current judge fixture v3 cap is 500 USDC."
 }
