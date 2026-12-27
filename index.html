@@ -488,6 +488,8 @@ td .mono{white-space:nowrap} /* test-name identifiers stay intact; table scrolls
 .logbox{word-break:normal;overflow-wrap:break-word}
 table{box-shadow:inset -16px 0 12px -10px rgba(46,230,168,.30);border-radius:8px}
 table{display:block;overflow-x:auto;overflow-y:hidden;max-width:100%;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:thin;padding-bottom:6px}
+/* Real overflowing content is a named keyboard scroll target; inset focus stays visible in cards. */
+[data-liqward-scroll-tabstop]:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 table>tbody{display:table;width:100%;border-collapse:collapse}
 th,td{min-width:100px;max-width:380px}
 th:first-child,td:first-child{min-width:124px}
@@ -707,7 +709,7 @@ footer{margin-top:auto}
     <p class="mono small" style="margin-top:12px;word-break:break-all">Judge contract: CAPONT3FALOEOOZRZJUUTBXOYGOE33BFDNXVLGOTNCZI5SLQVD2W472R</p>
     <p class="mono small" id="judge-live-note" role="status" style="margin-top:8px">Reading live judge-contract state from testnet RPC…</p>
     <button class="btn ghost small" id="judge-refresh" type="button" style="margin-top:8px">Refresh live state</button>
-    <div class="grid g3" id="judge-steps" style="margin-top:12px;opacity:.55">
+    <div class="grid g3" id="judge-steps" style="margin-top:12px">
       <div><div class="step-num">1</div> <h3>Testnet wallet + Friendbot</h3> <p class="mut small">Use a fresh testnet-only wallet (never a mainnet seed). Claim test XLM for fees from <a href="https://friendbot.stellar.org" target="_blank" rel="noopener" style="font-weight:800">Friendbot</a> — verified working.</p></div>
       <div><div class="step-num">2</div> <h3>Add the Blend USDC trustline</h3> <p class="mut small">Asset <strong>USDC</strong>, issuer <span class="addr">GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56</span>. The trustline is required or the bounty transfer fails. No USDC purchase or faucet claim is needed — the reserve is prefunded. (Blend faucet claim flow: UNTESTED, and not needed here.)</p></div>
       <div><div class="step-num">3</div> <h3>Call rescue(caller)</h3> <p class="mut small">Call <strong>rescue</strong> on the judge contract with your wallet as caller (Stellar Lab or Soroban RPC). You supply no numbers: the contract reads the Blend position and fresh oracle prices on-chain, computes the minimum repay, and verifies HF after. The contract computes the exact repay at call time — see the live estimate in the note above (opened-at estimate was ~3.403 USDC, HF ~1.1969 → ~1.3501; live HF moves with the oracle).</p></div>
@@ -1468,7 +1470,7 @@ footer{margin-top:auto}
       <label class="f" for="kp-hf">Current health factor to test</label>
       <input type="number" id="kp-hf" value="1.197" step="0.001" min="0.5" max="3">
       <div id="kp-result" class="note" style="margin-top:18px"></div>
-      <p class="mut small" style="margin-top:12px">Preview maths uses the earlier off-chain position (debt 300 USDC), so repay = 300 × (1 − current HF ÷ target HF). This historical simplified calculator does not model V3 emergency band, +0.1% buffer, bounty, oracle freshness, cooldown or rolling budget. Settings are a preview only, not a transaction or contract config change. Before any real repayment, the exact Blend USDC trustline and balance must be verified on Horizon — Circle test USDC does not count, and Friendbot gives XLM only. Run the check in the <a href="#/testlab" style="font-weight:800">Test Lab, step 4</a>.</p>
+      <p class="mut small" style="margin-top:12px">Preview maths uses the earlier off-chain position (debt 300 USDC), so repay = 300 × (1 − current HF ÷ target HF). This illustrative calculator models the V3 emergency band (HF below 1.15 targets at least 1.45) and +0.1% repay buffer. It does not model bounty, live oracle freshness, cooldown or rolling budget. Settings are a preview only, not a transaction or contract config change. Before any real repayment, the exact Blend USDC trustline and balance must be verified on Horizon — Circle test USDC does not count, and Friendbot gives XLM only. Run the check in the <a href="#/testlab" style="font-weight:800">Test Lab, step 4</a>.</p>
     </div>
     <div class="grid" style="gap:12px">
       <div class="card card-build">
@@ -2361,7 +2363,6 @@ function setMenu(open){
   menuBtn.setAttribute("aria-expanded",open?"true":"false");
   menuBtn.setAttribute("aria-label",open?"Close menu":"Open menu");
 }
-document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href^="#/"]');if(!a||a.id==="skip-link")return;var id=(a.getAttribute("href")||"").replace(/^#\/?/,"").split("?")[0].split("/")[0].toLowerCase();if(!id)return;$$("[data-nav]").forEach(function(x){var on=x.getAttribute("data-nav")===id;x.classList.toggle("active",on);if(on)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current");});});
 menuBtn.addEventListener("click",function(){setMenu(!menuPanel.classList.contains("open"));});
 document.addEventListener("click",function(e){
   if(menuPanel.classList.contains("open")&&!menuPanel.contains(e.target)&&!menuBtn.contains(e.target))setMenu(false);
@@ -2407,6 +2408,59 @@ function route(){
   if(unknown)toast("That page does not exist — showing Home");
 }
 window.addEventListener("hashchange",route);
+
+/* Keyboard accessibility follows actual overflow, including dynamically populated tables.
+   Keep native table semantics and never add tab stops to hidden/non-scrolling content. */
+(function(){
+  var app=$("#app"),pending=false;
+  if(!app)return;
+  var selector="table,.note,.logbox,[style*='overflow']";
+  function removeOwned(el,marker,attr){
+    if(el.hasAttribute(marker)){el.removeAttribute(attr);el.removeAttribute(marker);}
+  }
+  function clearScroll(el){
+    removeOwned(el,"data-liqward-scroll-tabstop","tabindex");
+    removeOwned(el,"data-liqward-scroll-role","role");
+    removeOwned(el,"data-liqward-scroll-label","aria-label");
+  }
+  function nameScroll(el){
+    var card=el.closest(".card"),section=el.closest(".page");
+    var heading=card&&card.querySelector("h2,h3,h4");
+    if(!heading&&section)heading=section.querySelector("h1,h2,h3");
+    var title=heading?heading.textContent.trim().replace(/\s+/g," "):"";
+    var kind=el.tagName==="TABLE"?"table":el.classList.contains("logbox")?"log":"details";
+    return (title?title+" — ":"")+"Scrollable "+kind;
+  }
+  function refreshScroll(){
+    pending=false;
+    app.querySelectorAll(selector).forEach(function(el){
+      if(!el.closest(".page.on")||!el.getClientRects().length){clearScroll(el);return;}
+      var style=getComputedStyle(el),canScroll=/^(auto|scroll|overlay)$/;
+      var overflow=(canScroll.test(style.overflowX)&&el.scrollWidth>el.clientWidth+1)||
+        (canScroll.test(style.overflowY)&&el.scrollHeight>el.clientHeight+1);
+      if(!overflow){clearScroll(el);return;}
+      if(!el.hasAttribute("tabindex")){
+        el.setAttribute("tabindex","0");el.setAttribute("data-liqward-scroll-tabstop","");
+      }
+      if(el.tagName!=="TABLE"&&!el.hasAttribute("role")){
+        el.setAttribute("role","region");el.setAttribute("data-liqward-scroll-role","");
+      }
+      if(!el.hasAttribute("aria-label")&&!el.hasAttribute("aria-labelledby")){
+        el.setAttribute("aria-label",nameScroll(el));el.setAttribute("data-liqward-scroll-label","");
+      }
+    });
+  }
+  function scheduleScroll(){if(!pending){pending=true;requestAnimationFrame(refreshScroll);}}
+  var changes=new MutationObserver(scheduleScroll);
+  changes.observe(app,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["class","style","hidden"]});
+  if(typeof ResizeObserver==="function"){var sizes=new ResizeObserver(scheduleScroll);sizes.observe(app);}
+  window.addEventListener("resize",scheduleScroll);
+  window.addEventListener("hashchange",scheduleScroll);
+  app.addEventListener("load",scheduleScroll,true);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(scheduleScroll);
+  scheduleScroll();
+})();
+
 $("#skip-link").addEventListener("click",function(e){
   e.preventDefault();
   var main=$("#app");main.focus({preventScroll:true});
@@ -2471,11 +2525,24 @@ $$("[data-copy]").forEach(function(b){b.addEventListener("click",function(){
 
 /* ---------- Horizon helpers ---------- */
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-function normalizeAddr(a){return (a||"").replace(/\s+/g,"");}
+function normalizeAddr(a){return typeof a==="string"?a.replace(/\s+/g,""):"";}
 function validAddr(a){a=normalizeAddr(a);
   if(!/^G[A-Z2-7]{55}$/.test(a))return false;
-  try{if(window.StellarSdk&&window.StellarSdk.StrKey)return window.StellarSdk.StrKey.isValidEd25519PublicKey(a);}catch(e){}
-  return true;}
+  /* Stellar Ed25519 StrKey: version + 32 bytes + little-endian CRC16-XModem.
+     Validate locally even before the optional SDK loads or when it is offline. */
+  var alphabet="ABCDEFGHIJKLMNOPQRSTUVWXYZ234567",bytes=[],bits=0,acc=0;
+  for(var i=0;i<a.length;i++){
+    acc=(acc<<5)|alphabet.indexOf(a[i]);bits+=5;
+    if(bits>=8){bits-=8;bytes.push((acc>>>bits)&255);acc&=(1<<bits)-1;}
+  }
+  if(bytes.length!==35||bytes[0]!==48||bits!==0)return false;
+  var crc=0;
+  for(var j=0;j<33;j++){
+    crc^=bytes[j]<<8;
+    for(var k=0;k<8;k++)crc=((crc&0x8000)?(crc<<1)^0x1021:crc<<1)&0xffff;
+  }
+  return bytes[33]===(crc&255)&&bytes[34]===(crc>>>8);
+}
 function loadingHtml(msg){
   return '<div class="skel" role="status" aria-busy="true" aria-label="'+esc(msg)+'">'
     +'<div class="row"><span class="spin"></span><strong class="small">'+esc(msg)+'</strong></div>'
@@ -2484,6 +2551,17 @@ function loadingHtml(msg){
 /* Live reads: plain CORS GET (Horizon/Friendbot reflect any Origin), no credentials,
    12s timeout, up to 3 attempts on network failure so one hiccup is not "Failed to fetch".
    HTTP answers (404/429/...) are returned, never retried or hidden. */
+/* Cover the entire request including body consumption, even if abort is unavailable
+   or a stalled response implementation does not honour AbortSignal. */
+function boundedJsonRead(url,opts,ms,read){
+  var ac=window.AbortController?new AbortController():null,timer;
+  if(ac)opts.signal=ac.signal;
+  var deadline=new Promise(function(_,reject){
+    timer=setTimeout(function(){reject(new Error("network"));if(ac)ac.abort();},ms);
+  });
+  var work=Promise.resolve().then(function(){return fetch(url,opts);}).then(read);
+  return Promise.race([work,deadline]).finally(function(){clearTimeout(timer);});
+}
 var inflight={};
 function fetchJson(url,retryHttp,opts){
   opts=opts||{};
@@ -2503,21 +2581,21 @@ function fetchJson(url,retryHttp,opts){
   var attempt=function(n){
     var o={method:"GET",mode:"cors",credentials:"omit",cache:"no-store",
       referrerPolicy:"no-referrer",headers:{"Accept":"application/json"}};
-    var timer=null;
-    if(window.AbortController){var ac=new AbortController();o.signal=ac.signal;
-      timer=setTimeout(function(){ac.abort();},12000);}
-    return fetch(url,o).then(function(r){
-      if(timer)clearTimeout(timer);
-      if(retryHttp&&n<3&&(r.status===429||r.status>=500)){
-        return new Promise(function(res){setTimeout(res,n*900+Math.random()*300);}).then(function(){return attempt(n+1);});
-      }
-      return r.json().catch(function(){return {};}).then(function(j){
+    return boundedJsonRead(url,o,12000,function(r){
+      if(retryHttp&&n<3&&(r.status===429||r.status>=500))return {retryHttp:true};
+      return r.json().catch(function(){
+        if(r.ok)throw new Error("invalid JSON response");
+        return {};
+      }).then(function(j){
+        if(r.ok&&(!j||typeof j!=="object"||Array.isArray(j)))throw new Error("invalid JSON response");
         return {ok:r.ok,status:r.status,j:j};
       });
-    }).catch(function(e){
-      if(timer)clearTimeout(timer);
-      if(n<3)return new Promise(function(res){setTimeout(res,n*700+Math.random()*300);}).then(function(){return attempt(n+1);});
-      throw new Error("network");
+    }).then(function(res){
+      if(res.retryHttp)return new Promise(function(resolve){setTimeout(resolve,n*900+Math.random()*300);}).then(function(){return attempt(n+1);});
+      return res;
+    },function(e){
+      if(n<3)return new Promise(function(resolve){setTimeout(resolve,n*700+Math.random()*300);}).then(function(){return attempt(n+1);});
+      throw new Error(e.message==="invalid JSON response"?"invalid JSON response":"network");
     });
   };
   var pr=attempt(1).then(function(res){
@@ -2575,8 +2653,40 @@ function findBalance(data,code,issuer){
   });
   return hit;
 }
+/* Account JSON must identify this requested account, not merely be HTTP 200.
+   Keep missing optional trustline capacity fields visible but never inferred. */
+function validAccountData(data,addr){
+  if(!data||typeof data!=="object"||Array.isArray(data)||
+     (!data.account_id&&!data.id)||(data.account_id&&data.account_id!==addr)||(data.id&&data.id!==addr)||
+     typeof data.sequence!=="string"||!/^\d+$/.test(data.sequence)||!Array.isArray(data.balances))return false;
+  var nativeCount=0,seen=new Set();
+  return data.balances.every(function(b){
+    if(!b||typeof b!=="object"||typeof b.balance!=="string"||toStroops(b.balance)===null)return false;
+    var key;
+    if(b.asset_type==="native"){nativeCount++;key="native";}
+    else if(b.asset_type==="liquidity_pool_shares"){if(typeof b.liquidity_pool_id!=="string"||!b.liquidity_pool_id)return false;key="pool:"+b.liquidity_pool_id;}
+    else if(b.asset_type==="credit_alphanum4"||b.asset_type==="credit_alphanum12"){
+      if(typeof b.asset_code!=="string"||!b.asset_code||typeof b.asset_issuer!=="string"||!b.asset_issuer)return false;
+      key=b.asset_code+":"+b.asset_issuer;
+    }else return false;
+    if(seen.has(key))return false;seen.add(key);return true;
+  })&&nativeCount===1;
+}
+function blendLineCapacity(b){
+  if(!b||b.is_authorized!==true)return null;
+  var fields=[b.balance,b.selling_liabilities,b.buying_liabilities,b.limit];
+  if(fields.some(function(v){return typeof v!=="string";}))return null;
+  var f=fields.map(toStroops);
+  if(f.some(function(v){return v===null;})||f[1]>f[0]||f[0]+f[2]>f[3])return null;
+  return {spendable:f[0]-f[1],headroom:f[3]-f[0]-f[2]};
+}
+function capacityDescription(cap){
+  return '<strong>Spendable:</strong> <span class="mono">'+stroopsToStr(cap.spendable)+'</span> Blend USDC after selling liabilities. '
+    +'<strong>Receive headroom:</strong> <span class="mono">'+stroopsToStr(cap.headroom)+'</span> after buying liabilities.'
+    +(cap.headroom===0n?' No positive bounty can land until headroom becomes available.':' The actual bounty must fit this headroom; simulation still required.');
+}
 var BAL_PAGE_SIZE=8;
-function balancesHtml(data,addr,cached,page){
+function balancesHtml(data,addr,cached,page,snapshot){
   var blend=findBalance(data,"USDC",BLEND_USDC_ISSUER);
   var circle=findBalance(data,"USDC",CIRCLE_USDC_ISSUER);
   var all=(data.balances||[]).map(function(b){
@@ -2593,19 +2703,22 @@ function balancesHtml(data,addr,cached,page){
     return "<tr><td>"+asset+"</td><td class='mono'>"+esc(b.balance)+"</td></tr>";
   });
   var slice=pageSlice(all,page||1,BAL_PAGE_SIZE);
+  var cap=blendLineCapacity(blend);
   var verdict=blend&&blend.is_authorized===false
-    ? '<div class="note err" style="margin-top:10px"><strong>Exact Blend USDC:</strong> trustline present for the Blend issuer (<span class="addr">'+BLEND_USDC_ISSUER+'</span>), balance <span class="mono">'+esc(blend.balance)+'</span> — but this trustline is <strong>not authorized</strong> by the issuer. Token identity is correct; spend/receive ability is not: this account cannot receive a rescue bounty on it and cannot use this balance to repay until the issuer authorizes the trustline.</div>'
+    ? '<div class="note err" style="margin-top:10px"><strong>Exact Blend USDC:</strong> trustline present but not authorized by the issuer. It cannot receive a rescue bounty or be used to repay.</div>'
     : blend
-    ? (parseFloat(blend.balance)===0
-      ? '<div class="note warn" style="margin-top:10px"><strong>Exact Blend USDC:</strong> trustline present, balance <span class="mono">0</span> — this account can receive Blend USDC (a rescue bounty can land), but holds none for a manual repay. Calling rescue needs no USDC; the reserve pays.</div>'
-      : '<div class="note ok" style="margin-top:10px"><strong>Exact Blend USDC:</strong> trustline present, balance <span class="mono">'+esc(blend.balance)+'</span> (issuer <span class="addr">'+BLEND_USDC_ISSUER+'</span>). This is the only USDC that can repay a Blend position — re-check it immediately before any manual repayment.</div>')
-    : '<div class="note warn" style="margin-top:10px"><strong>Exact Blend USDC:</strong> no trustline for the Blend issuer (<span class="addr">'+BLEND_USDC_ISSUER+'</span>) on this account — add it before calling rescue, or the bounty transfer fails.</div>';
+    ? (cap
+      ? '<div class="note '+(cap.spendable===0n||cap.headroom===0n?'warn':'ok')+'" style="margin-top:10px"><strong>Exact Blend USDC:</strong> gross balance <span class="mono">'+esc(blend.balance)+'</span>. '+capacityDescription(cap)+'</div>'
+      : '<div class="note warn" style="margin-top:10px"><strong>Exact Blend USDC — UNVERIFIED capacity.</strong> Authorization, balance, liabilities, or limit are missing or inconsistent. Do not assume funds are spendable or a bounty can land.</div>')
+    : '<div class="note warn" style="margin-top:10px"><strong>Exact Blend USDC:</strong> no trustline for the Blend issuer (<span class="addr">'+BLEND_USDC_ISSUER+'</span>) on this account — a positive bounty transfer cannot land until that trustline is available.</div>';
   if(circle)verdict+='<div class="note err" style="margin-top:10px"><strong>Circle test USDC is not Blend USDC.</strong> This account holds <span class="mono">'+esc(circle.balance)+'</span> Circle test USDC (issuer <span class="addr">'+CIRCLE_USDC_ISSUER+'</span>). It does not count toward a Blend repayment, whatever the amount.</div>';
-  var banner=cached
-    ? '<div class="note warn"><strong>Cached read shown instantly</strong> · sequence '+esc(data.sequence)+' · refreshing from Horizon now…</div>'
-    : '<div class="note ok"><strong>Live from Horizon</strong> · sequence '+esc(data.sequence)
-      +' · read <span class="mono">'+new Date().toLocaleTimeString()+'</span> · auto-refreshes every 15s on this page'
-      +' <button class="btn ghost small" data-refresh-bal style="margin-left:6px">Refresh now</button></div>';
+  snapshot=snapshot||{readAt:Date.now(),cached:cached};
+  var stamp=snapshot.readAt===null?"unknown":esc(new Date(snapshot.readAt).toLocaleTimeString());
+  var banner='<div class="note '+(snapshot.stale||cached?'warn':'ok')+'"><strong>'
+    +(snapshot.stale?'STALE — last confirmed Horizon read':cached?'Cached Horizon read':'Live from Horizon')
+    +'</strong> · sequence '+esc(data.sequence)+' · read <span class="mono">'+stamp+'</span>'
+    +(snapshot.stale?' · '+esc(snapshot.message||"Refresh failed; no fresh account state."):cached?' · not a fresh live read':' · auto-refreshes every 15s on this page')
+    +' <button class="btn ghost small" data-refresh-bal style="margin-left:6px">Refresh now</button></div>';
   var pager=slice.pages>1
     ? '<div class="pager"><button class="btn ghost small" data-bal-prev'+(slice.page<=1?" disabled":"")+'>← Prev</button>'
       +'<span class="mono">Page '+slice.page+' of '+slice.pages+' · '+slice.total+' trustlines</span>'
@@ -2616,59 +2729,65 @@ function balancesHtml(data,addr,cached,page){
     +pager
     +'<a class="btn ghost small" style="margin-top:12px" target="_blank" rel="noopener" href="https://stellar.expert/explorer/testnet/account/'+esc(addr)+'">View account on explorer</a>';
 }
-function bindBalances(outEl,addr,data,cached,page,onRefresh){
+function bindBalances(outEl,addr,data,cached,page,onRefresh,snapshot){
   var rb=outEl.querySelector("[data-refresh-bal]");
   if(rb&&onRefresh)rb.addEventListener("click",onRefresh);
   var prev=outEl.querySelector("[data-bal-prev]"),next=outEl.querySelector("[data-bal-next]");
-  if(prev)prev.addEventListener("click",function(){
-    outEl.innerHTML=balancesHtml(data,addr,cached,page-1);
-    bindBalances(outEl,addr,data,cached,page-1,onRefresh);});
-  if(next)next.addEventListener("click",function(){
-    outEl.innerHTML=balancesHtml(data,addr,cached,page+1);
-    bindBalances(outEl,addr,data,cached,page+1,onRefresh);});
+  function go(p){
+    outEl._balPage=pageSlice(data.balances,p,BAL_PAGE_SIZE).page;
+    outEl.innerHTML=balancesHtml(data,addr,cached,outEl._balPage,snapshot);
+    bindBalances(outEl,addr,data,cached,outEl._balPage,onRefresh,snapshot);
+  }
+  if(prev)prev.addEventListener("click",function(){go(page-1);});
+  if(next)next.addEventListener("click",function(){go(page+1);});
 }
 var balTimers={},balGen={};
 function lookupAccount(addr,outEl,onOk,btn,isAuto,force){
   addr=normalizeAddr(addr);
   var key=outEl.id||"bal";
+  if(isAuto&&outEl._balBusy)return;
   if(!isAuto){balGen[key]=(balGen[key]||0)+1;
     if(balTimers[key]){clearInterval(balTimers[key]);delete balTimers[key];}}
   var myGen=balGen[key]||0;
-  if(!validAddr(addr)){outEl.innerHTML='<div class="note err">That does not look like a valid Stellar public address (56 characters, starting with G, checksum included). Check and try again.</div>';return;}
+  if(!validAddr(addr)){outEl._balBusy=false;outEl._balSnapshot=null;outEl.innerHTML='<div class="note err">That does not look like a valid Stellar public address (56 characters, starting with G, checksum included). Check and try again.</div>';return;}
   if(btn)btn.disabled=true;
+  if(!outEl._balSnapshot||outEl._balSnapshot.addr!==addr){outEl._balPage=1;outEl._balSnapshot=null;}
+  outEl._balBusy=true;
   var url=HORIZON+"/accounts/"+encodeURIComponent(addr);
   var explorer="https://stellar.expert/explorer/testnet/account/"+addr;
-  var peek=cachePeek(url);
-  var showedCached=false;
-  if(!isAuto&&peek&&peek.val.ok&&peek.ageMs<60000){
-    /* optimistic UI: last good read instantly, fresh read behind it */
-    showedCached=true;
-    outEl.innerHTML=balancesHtml(peek.val.j,addr,true,1);
-    bindBalances(outEl,addr,peek.val.j,true,1,null);
-  }else if(!isAuto){
-    outEl.innerHTML=loadingHtml("Reading account from Horizon testnet…");
+  function render(snapshot){
+    outEl._balSnapshot=snapshot;
+    outEl._balPage=pageSlice(snapshot.data.balances,outEl._balPage||1,BAL_PAGE_SIZE).page;
+    outEl.innerHTML=balancesHtml(snapshot.data,addr,snapshot.cached,outEl._balPage,snapshot);
+    bindBalances(outEl,addr,snapshot.data,snapshot.cached,outEl._balPage,function(){
+      lookupAccount(addr,outEl,onOk,btn,false,true);},snapshot);
   }
-  return fetchJson(url,true,{ttl:8000,force:!!force||showedCached})
+  if(!isAuto){
+    var peek=cachePeek(url);
+    if(peek&&peek.val.ok&&peek.ageMs<60000&&validAccountData(peek.val.j,addr)){
+      render({addr:addr,data:peek.val.j,readAt:peek.t,cached:true});
+    }else if(outEl._balSnapshot){
+      render(Object.assign({},outEl._balSnapshot,{cached:true}));
+    }else outEl.innerHTML=loadingHtml("Reading account from Horizon testnet…");
+  }
+  /* Account schema validated before caching. Every explicit/periodic refresh is real. */
+  return fetchJson(url,true,{force:true})
     .then(function(res){
-      if((balGen[key]||0)!==myGen)return; /* stale: newer lookup owns the button */
+      if((balGen[key]||0)!==myGen)return;
       if(btn)btn.disabled=false;
-      if(res.status===400){
-        outEl.innerHTML='<div class="note err"><strong>Horizon rejected that address.</strong> It is not a well-formed Stellar public key (checksum included). Re-copy it and try again.</div>';
-        return;
-      }
-      if(res.status===404){
-        outEl.innerHTML='<div class="note warn"><strong>Account not found on testnet yet.</strong> It may not be funded — an unfunded address does not exist on-chain. Fund it in the <a href="#/testlab" style="font-weight:800">Test Lab</a> first, then check again.'+errLinksHtml(url,explorer)+'</div>';
+      outEl._balBusy=false;
+      if(res.status===400||res.status===404){
+        outEl._balSnapshot=null;
+        outEl.innerHTML=res.status===400
+          ?'<div class="note err"><strong>Horizon rejected that address.</strong> Re-copy it and try again.</div>'
+          :'<div class="note warn"><strong>Account not found on testnet yet.</strong> It may not be funded — an unfunded address does not exist on-chain. Fund it in the <a href="#/testlab" style="font-weight:800">Test Lab</a> first, then check again.'+errLinksHtml(url,explorer)+'</div>';
         return;
       }
       if(!res.ok)throw new Error("Horizon returned "+res.status);
-      var sig=addr+"|"+res.j.sequence+"|"+JSON.stringify(res.j.balances||[]);
-      if(!isAuto||outEl._sig!==sig){
-        outEl._sig=sig;
-        outEl.innerHTML=balancesHtml(res.j,addr,false,1);
-        bindBalances(outEl,addr,res.j,false,1,function(){
-          lookupAccount(addr,outEl,null,null,false,true);});
-      }
-      if(onOk&&!isAuto)onOk(res.j);
+      if(!validAccountData(res.j,addr))throw new Error("Malformed or mismatched Horizon account response — UNVERIFIED");
+      if(!res.fromCache)cacheSet(url,res,8000);
+      render({addr:addr,data:res.j,readAt:res.fromCache?(res.cachedAt||null):Date.now(),cached:!!res.fromCache});
+      if(onOk&&!isAuto&&!res.fromCache)onOk(res.j);
       if(balTimers[key])clearInterval(balTimers[key]);
       balTimers[key]=setInterval(function(){
         if(document.hidden)return;
@@ -2678,9 +2797,13 @@ function lookupAccount(addr,outEl,onOk,btn,isAuto,force){
       },15000);
     })
     .catch(function(e){
-      if((balGen[key]||0)!==myGen)return; /* stale: newer lookup owns the button */
+      if((balGen[key]||0)!==myGen)return;
       if(btn)btn.disabled=false;
-      if(isAuto)return;
+      outEl._balBusy=false;
+      if(outEl._balSnapshot){
+        render(Object.assign({},outEl._balSnapshot,{stale:true,message:"Refresh failed: "+e.message}));
+        return;
+      }
       if(e.message==="network"){
         outEl.innerHTML=netErrHtml("Horizon",url,explorer);
         bindRetry(outEl,function(){lookupAccount(addr,outEl,onOk,btn,false,true);});
@@ -2811,6 +2934,7 @@ $("#pos-lookup").addEventListener("click",function(){lookupAccount($("#pos-addr"
 });
 
 /* ---------- test lab ---------- */
+var connectedAddr="";
 var myAddr="";try{myAddr=sessionStorage.getItem("liqward-test-addr")||"";}catch(e){}
 if(myAddr&&!validAddr(myAddr)){myAddr="";try{sessionStorage.removeItem("liqward-test-addr");}catch(e){}}
 var loadScriptCache={};
@@ -2855,7 +2979,7 @@ $("#gen-btn").addEventListener("click",function(){
       return;
     }
     var kp=window.StellarSdk.Keypair.random();
-    myAddr=kp.publicKey();try{sessionStorage.setItem("liqward-test-addr",myAddr);}catch(e){}
+    myAddr=kp.publicKey();connectedAddr="";try{sessionStorage.setItem("liqward-test-addr",myAddr);}catch(e){}
     var secret=kp.secret(),shown=false;
     $("#fund-addr").value=myAddr;$("#bal-addr").value=myAddr;$("#blend-addr").value=myAddr;
     $("#bal-explorer").href="https://stellar.expert/explorer/testnet/account/"+myAddr;
@@ -2961,6 +3085,8 @@ $("#bal-btn").addEventListener("click",function(){
 $("#blend-check-btn").addEventListener("click",function(){
   var addr=normalizeAddr($("#blend-addr").value),out=$("#blend-result"),btn=this;
   var rawAmt=$("#blend-amount").value.trim();
+  /* A new manual check must not leave an earlier confirmed checklist mark active. */
+  untick("blendusdc");
   if(!validAddr(addr)){out.innerHTML='<div class="note err">Enter a valid testnet address first (56 characters, starting with G) — or generate one in step 1.</div>';return;}
   if(!/^\d+(\.\d{1,7})?$/.test(rawAmt)||!(parseFloat(rawAmt)>0)||parseFloat(rawAmt)>1e9){
     $("#blend-amount").setAttribute("aria-invalid","true");
@@ -2970,7 +3096,7 @@ $("#blend-check-btn").addEventListener("click",function(){
   btn.disabled=true;
   out.innerHTML=loadingHtml("Checking the exact Blend USDC trustline and balance on Horizon…");
   var blendUrl=HORIZON+"/accounts/"+encodeURIComponent(addr);
-  fetchJson(blendUrl,true,{ttl:8000})
+  fetchJson(blendUrl,true,{force:true})
     .then(function(res){
       btn.disabled=false;
       if(res.status===404){
@@ -2979,22 +3105,28 @@ $("#blend-check-btn").addEventListener("click",function(){
       }
       if(!res.ok)throw new Error("Horizon returned "+res.status);
       var data=res.j;
+      if(!validAccountData(data,addr))throw new Error("Malformed or mismatched Horizon account response — UNVERIFIED");
+      if(!res.fromCache)cacheSet(blendUrl,res,8000);
       var blend=findBalance(data,"USDC",BLEND_USDC_ISSUER);
       var circle=findBalance(data,"USDC",CIRCLE_USDC_ISSUER);
-      var balS=blend?toStroops(blend.balance):0n;
+      var cap=blendLineCapacity(blend);
+      var balS=cap?cap.spendable:null;
       var needS=toStroops(rawAmt);
       var html="";
       if(blend&&blend.is_authorized===false){
         html+='<div class="note err"><strong>FAIL — Blend USDC trustline is NOT AUTHORIZED by the issuer.</strong> Balance <span class="mono">'+esc(blend.balance)+'</span> Blend USDC is frozen by the issuer: it cannot be received or spent, so a rescue bounty could not land and a manual repay of <span class="mono">'+fmtNum(need,7)+'</span> is not covered. The issuer must authorize the trustline first.</div>';
       }else if(!blend){
         html+='<div class="note err"><strong>FAIL — no exact Blend USDC.</strong> This account has no trustline for Blend reserve USDC (issuer <span class="addr">'+BLEND_USDC_ISSUER+'</span>, SAC <span class="addr">'+BLEND_USDC_SAC+'</span>), so it holds no Blend USDC and a rescue bounty could not land on it — add the trustline before calling rescue. A manual repay of <span class="mono">'+fmtNum(need,7)+'</span> is also not covered.</div>';
+      }else if(!cap){
+        html+='<div class="note warn"><strong>UNVERIFIED — exact Blend USDC capacity.</strong> Authorization, liabilities, balance or limit are missing or inconsistent. Do not assume spendable or receivable funds.</div>';
       }else if(balS===0n){
-        html+='<div class="note warn"><strong>Trustline present, balance zero.</strong> This account can receive Blend USDC (so a rescue bounty can land), but it holds none — a manual repay of <span class="mono">'+fmtNum(need,7)+'</span> is not covered. Calling rescue(caller) does not need this balance; the reserve pays.</div>';
-      }else if(balS===null||needS===null||balS<needS){
-        html+='<div class="note warn"><strong>FAIL — exact token, not enough of it.</strong> Blend USDC trustline present with balance <span class="mono">'+esc(blend.balance)+'</span>, but <span class="mono">'+fmtNum(need,7)+'</span> is needed'+(balS!==null&&needS!==null?' — short by <span class="mono">'+stroopsToStr(needS-balS)+'</span>':'')+'. Do not attempt a manual repayment until the exact Blend USDC balance covers it. Calling rescue(caller) does not need this balance.</div>';
+        html+='<div class="note warn"><strong>Trustline present, '+(toStroops(blend.balance)===0n?'balance zero':'spendable balance zero')+'.</strong> Manual repay of <span class="mono">'+stroopsToStr(needS)+'</span> is not covered. Calling rescue(caller) does not need this balance; the reserve pays.</div>';
+      }else if(balS<needS){
+        html+='<div class="note warn"><strong>FAIL — exact token, not enough of it.</strong> Blend USDC trustline present with gross balance <span class="mono">'+esc(blend.balance)+'</span>, but spendable balance is short by <span class="mono">'+stroopsToStr(needS-balS)+'</span> for a repay of <span class="mono">'+stroopsToStr(needS)+'</span>. Do not attempt a manual repayment until spendable funds cover it. Calling rescue(caller) does not need this balance; the reserve pays. Bounty receive headroom and fresh simulation are checked separately.</div>';
       }else{
-        html+='<div class="note ok"><strong>PASS — exact Blend USDC confirmed.</strong> Balance <span class="mono">'+esc(blend.balance)+'</span> under the Blend issuer (<span class="addr">'+BLEND_USDC_ISSUER+'</span>) covers the <span class="mono">'+fmtNum(need,7)+'</span> repay, with <span class="mono">'+stroopsToStr(balS-needS)+'</span> to spare. Re-check immediately before repaying — balances move.</div>';
+        html+='<div class="note '+(res.fromCache?'warn':'ok')+'"><strong>'+(res.fromCache?'Cached capacity estimate — not a fresh PASS.':'PASS — exact Blend USDC confirmed.')+'</strong> Spendable balance <span class="mono">'+stroopsToStr(balS)+'</span> covers the <span class="mono">'+stroopsToStr(needS)+'</span> manual repay, with <span class="mono">'+stroopsToStr(balS-needS)+'</span> to spare. Re-check immediately before repaying — balances and liabilities move.</div>';
       }
+      if(cap)html+='<div class="note '+(cap.headroom===0n?'warn':'')+'" style="margin-top:10px">'+capacityDescription(cap)+'</div>';
       if(circle)html+='<div class="note err" style="margin-top:10px"><strong>Circle test USDC ignored.</strong> This account also holds <span class="mono">'+esc(circle.balance)+'</span> Circle test USDC (issuer <span class="addr">'+CIRCLE_USDC_ISSUER+'</span>). That is not the Blend reserve token and was not counted above.</div>';
       html+='<div class="note" style="margin-top:10px">'+(res.fromCache
         ?'Cached Horizon result from <span class="mono">'+esc(res.cachedAt?new Date(res.cachedAt).toLocaleTimeString():"earlier in this tab")+'</span> (in-tab cache, up to 8s old — not a fresh live read)'
@@ -3002,7 +3134,7 @@ $("#blend-check-btn").addEventListener("click",function(){
         +' for <span class="addr">'+esc(addr)+'</span>. Friendbot gives XLM only; the <a href="https://testnet.blend.capital" target="_blank" rel="noopener" style="font-weight:800">testnet.blend.capital</a> test-assets faucet is <strong>UNTESTED</strong> — this check, not the banner, is the proof of funding.</div>';
       out.innerHTML=html;
       $("#bal-addr").value=addr;
-      if(blend&&blend.is_authorized!==false&&balS!==null&&needS!==null&&balS>=needS)tick("blendusdc");
+      if(!res.fromCache&&cap&&needS!==null&&balS>=needS)tick("blendusdc");
     })
     .catch(function(e){
       btn.disabled=false;
@@ -3018,14 +3150,15 @@ $("#blend-check-btn").addEventListener("click",function(){
 $("#freighter-btn").addEventListener("click",function(){
   var out=$("#freighter-result"),btn=this;
   btn.disabled=true;out.innerHTML=loadingHtml("Loading the wallet connector…");
-  Promise.race([ensureFreighter(),new Promise(function(res){setTimeout(function(){res(false);},10000);})])
-    .then(function(){connectFreighter(out,btn);});
+  ensureFreighter().then(function(){connectFreighter(out,btn);}).catch(function(e){
+    btn.disabled=false;out.innerHTML='<div class="note err">Wallet connector load failed. Try again.</div>';
+  });
 });
 function connectFreighter(out,btn){
   var api=window.freighterApi;
   var manual='<div class="note" style="margin-top:10px">No wallet needed: generate an account in step 1, or paste any testnet address into steps 2–4. Wallet connection reads your address; the only signature ever requested is the allowlisted rescue(caller) in step 5, testnet only.</div>';
   if(!api||!api.isConnected||!api.requestAccess||!api.getNetwork){
-    btn.disabled=true;btn.textContent="Wallet not detected — install, then reload";
+    btn.disabled=false;btn.textContent="Retry wallet connection";
     out.innerHTML='<div class="note warn"><strong>The wallet connector could not be loaded</strong> in this browser, so LiqWard cannot detect the Varial (formerly Freighter) extension. Install it from <a href="https://varialwallet.com/" target="_blank" rel="noopener" style="font-weight:800">varialwallet.com</a>, switch it to Testnet, then reload this page.</div>'+manual;
     return;
   }
@@ -3049,7 +3182,7 @@ function connectFreighter(out,btn){
       return null;
     }
     if(!conn.isConnected){
-      btn.disabled=true;btn.textContent="Wallet not detected — install, then reload";
+      btn.disabled=false;btn.textContent="Retry wallet connection";
       out.innerHTML='<div class="note warn"><strong>Varial (formerly Freighter) extension not detected in this browser.</strong> Install it from <a href="https://varialwallet.com/" target="_blank" rel="noopener" style="font-weight:800">varialwallet.com</a>, switch it to Testnet, then come back.</div>'+manual;
       return null;
     }
@@ -3079,6 +3212,7 @@ function connectFreighter(out,btn){
       return;
     }
     out.innerHTML='<div class="note ok"><strong>Connected on Stellar Testnet (read-only).</strong> Wallet passphrase verified: <span class="mono">'+esc(got.passphrase)+'</span>. No signing was requested.</div><p class="addr" style="margin-top:10px">'+esc(addr)+'</p><div id="freighter-bal" style="margin-top:12px"></div>';
+    connectedAddr=addr;
     $("#bal-addr").value=addr;$("#fund-addr").value=addr;$("#blend-addr").value=addr;
     lookupAccount(addr,$("#freighter-bal"),function(){tick("balance");});
   }).catch(function(e){
@@ -3098,7 +3232,7 @@ var SR_METHOD="rescue";
 var SR_RPC_URL="https://soroban-testnet.stellar.org";
 var SR_PASSPHRASE="Test SDF Network ; September 2015";
 var SR_TX_TIMEOUT_SEC=180;      /* prepared tx validity window */
-var SR_POLL_MS=2000, SR_POLL_MAX=30; /* ~60s of getTransaction polling */
+var SR_POLL_MS=2000, SR_POLL_MAX=30; /* 60s total elapsed polling budget */
 var SR={phase:"idle",caller:"",preparedTx:null,preparedXdr:"",seq:"",
         feeStroops:"",expiresAt:0,hash:"",busy:false,timer:null,attempt:0,
         preparedHash:"",maxTime:0};
@@ -3122,15 +3256,34 @@ function srSetPhase(phase,label,pillClass){
   var p=srEl("sr-phase");if(p){p.textContent=label;p.className="pill "+pillClass;}
   srSyncButtons();
 }
+function srExpiryDeadline(tx){
+  var max=tx&&tx.timeBounds?Number(tx.timeBounds.maxTime):0;
+  return Number.isSafeInteger(max)&&max>0&&Number.isSafeInteger(max*1000)?max*1000:0;
+}
+function srIsExpired(){
+  var deadline=srExpiryDeadline(SR.preparedTx);
+  return !deadline||Date.now()>=Math.min(deadline,SR.expiresAt);
+}
+function srBountyHeadroom(blend){
+  if(!blend||blend.is_authorized!==true)return {state:"FAIL",detail:"Missing or not authorized by issuer."};
+  var limit=toStroops(blend.limit),balance=toStroops(blend.balance),buying=toStroops(blend.buying_liabilities);
+  if(limit===null||balance===null||buying===null)return {state:"FAIL",detail:"Receive headroom UNKNOWN — limit, balance or buying liabilities missing or invalid."};
+  var room=limit-balance-buying;
+  var detail="Receive headroom "+stroopsToStr(room)+" USDC (limit minus balance and buying liabilities). ";
+  if(room<=0n)return {state:"FAIL",detail:detail+"Conservative block: no positive room for a bounty; a zero actual bounty is not assumed."};
+  if(room<1000000n)return {state:"WARN",detail:detail+"Below the full 0.1 USDC bounty cap; a smaller clamped bounty may fit. Fresh rescue simulation must pass before review."};
+  return {state:"PASS",detail:detail+"Room for the full 0.1 USDC bounty cap. Fresh rescue simulation still required."};
+}
 function srSyncButtons(){
   var confirm=srEl("sr-confirm"),ready=SR.phase==="review"&&!!SR.preparedTx
-    &&confirm&&confirm.checked&&!SR.busy&&Date.now()<SR.expiresAt;
+    &&confirm&&confirm.checked&&!SR.busy&&!srIsExpired();
   ["sr-sign-freighter"].forEach(function(id){
     var b=srEl(id);if(b)b.disabled=!ready;});
   var prep=srEl("sr-prepare");
   if(prep)prep.disabled=SR.busy||SR.phase==="pending"||SR.phase==="unverified";
   var caller=srEl("sr-caller");
-  if(caller)caller.disabled=SR.busy||SR.phase==="pending";
+  if(caller)caller.disabled=SR.busy||SR.phase==="pending"||SR.phase==="unverified";
+  var use=srEl("sr-use-generated");if(use)use.disabled=SR.busy||SR.phase==="pending"||SR.phase==="unverified";
 }
 function srInvalidate(reason){
   if(SR.timer){clearInterval(SR.timer);SR.timer=null;}
@@ -3233,6 +3386,10 @@ async function srPrepare(){
     }
     if(!acct.ok)throw new Error("Horizon account read returned HTTP "+acct.status);
     var data=acct.j,native=null;
+    if(!validAccountData(data,caller)||!Number.isSafeInteger(Number(data.subentry_count))||Number(data.subentry_count)<0||data.subentry_count===undefined||data.subentry_count===null){
+      add("Account exists on testnet","FAIL","Horizon account identity or account state is malformed or incomplete — UNVERIFIED. Retry preflight; no transaction was prepared.");
+      srRenderPreflight(rows,true);return;
+    }
     (data.balances||[]).forEach(function(b){if(b.asset_type==="native")native=b;});
     var blend=findBalance(data,"USDC",BLEND_USDC_ISSUER);
     var xlm=native?parseFloat(native.balance):0;
@@ -3248,9 +3405,10 @@ async function srPrepare(){
         "Missing — the bounty cannot land, so rescue would fail. Add a trustline for USDC issued by <span class=\"addr\">"+
         BLEND_USDC_ISSUER+"</span> in your wallet / Blend testnet app, then re-run preflight. This page does not sign trustline transactions (allowlist). Circle test USDC does not count.");
     }else{
-      add("Blend USDC trustline",blend.is_authorized===false?"FAIL":"PASS",
+      var room=srBountyHeadroom(blend);
+      add("Blend USDC trustline",room.state,
         "Present · balance <span class=\"mono\">"+esc(blend.balance)+"</span> Blend USDC (zero is fine — the reserve pays) · limit <span class=\"mono\">"+
-        esc(String(blend.limit||"UNKNOWN"))+"</span>"+(blend.is_authorized===false?" · NOT AUTHORIZED by issuer":""));
+        esc(String(blend.limit||"UNKNOWN"))+"</span> · "+esc(room.detail));
     }
     if(blocked){srRenderPreflight(rows,true);return;}
     /* Fresh simulation of rescue(caller), sourced by the caller. */
@@ -3306,8 +3464,8 @@ async function srPrepare(){
     SR.preparedTx=assembled;SR.preparedXdr=assembled.toXDR();
     SR.seq=String(assembled.sequence);SR.feeStroops=String(assembled.fee);
     SR.preparedHash=assembled.hash().toString("hex");
-    SR.maxTime=assembled.timeBounds?Number(assembled.timeBounds.maxTime):0;
-    SR.expiresAt=Date.now()+SR_TX_TIMEOUT_SEC*1000;
+    SR.expiresAt=srExpiryDeadline(assembled);SR.maxTime=SR.expiresAt/1000;
+    if(srIsExpired()){srInvalidate("");throw new Error("Prepared XDR has no valid future maxTime. Re-run preflight.");}
     srRenderPreflight(rows,false);
     srEl("sr-review").innerHTML=
       '<div class="note"><strong>Prepared transaction — review exactly what you will sign</strong>'
@@ -3320,7 +3478,7 @@ async function srPrepare(){
       +"<tr><td>Maximum fee (estimate)</td><td><span class=\"mono\">"+esc(srFmtStroops(SR.feeStroops))+"</span> · minimum resource fee <span class=\"mono\">"+esc(minResourceFee)+"</span> stroops</td></tr>"
       +"<tr><td>Resources (estimate)</td><td><span class=\"mono\">"+esc(resources)+"</span> · footprint "+esc(footprint)+" · auth entries "+esc(String(authCount))+"</td></tr>"
       +"<tr><td>Prepared XDR</td><td><span class=\"addr\">"+esc(SR.preparedXdr)+"</span></td></tr>"
-      +"<tr><td>Validity</td><td>Sign within <span class=\"mono\" id=\"sr-expiry\">"+SR_TX_TIMEOUT_SEC+"s</span> — after that, re-run preflight for a fresh simulation and sequence.</td></tr>"
+      +"<tr><td>Validity</td><td>Sign within <span class=\"mono\" id=\"sr-expiry\">"+Math.max(0,Math.ceil((SR.expiresAt-Date.now())/1000))+"s</span> — after that, re-run preflight for a fresh simulation and sequence.</td></tr>"
       +"</table></div>";
     srEl("sr-sign").hidden=false;
     srSetPhase("review","REVIEW BEFORE SIGNING","pend");
@@ -3328,7 +3486,7 @@ async function srPrepare(){
     SR.timer=setInterval(function(){
       var left=Math.ceil((SR.expiresAt-Date.now())/1000),e=srEl("sr-expiry");
       if(e)e.textContent=left>0?left+"s":"expired";
-      if(left<=0&&SR.phase==="review"){
+      if(left<=0&&SR.phase==="review"&&!SR.busy){
         srInvalidate("Prepared transaction expired before signing. Re-run preflight — a fresh simulation and sequence are required.");
         srSetPhase("idle","EXPIRED — RE-PREPARE","sim");
       }else srSyncButtons();
@@ -3381,7 +3539,7 @@ function srAssertSignedMatchesPrepared(S,preparedTx,signedTx){
 function srGuardSign(){
   if(SR.busy)return "Another signing/submission attempt is already in flight — double-submit blocked.";
   if(SR.phase!=="review"||!SR.preparedTx)return "No prepared transaction. Run preflight first.";
-  if(Date.now()>=SR.expiresAt)return "Prepared transaction expired. Re-run preflight.";
+  if(srIsExpired())return "Prepared transaction expired. Re-run preflight.";
   if(!srEl("sr-confirm").checked)return "Tick the review confirmation first.";
   return null;
 }
@@ -3390,7 +3548,7 @@ async function srSignWithFreighter(){
   SR.busy=true;srSyncButtons();
   srEl("sr-result").innerHTML=loadingHtml("Checking wallet network and address before asking it to sign…");
   try{
-    await srWithTimeout(ensureFreighter(),12000,"Wallet connector load");
+    await srWithTimeout(ensureFreighter(),22000,"Wallet connector load");
     var api=window.freighterApi;
     if(!api||!api.isConnected||!api.getNetwork||!api.requestAccess||!api.signTransaction)
       throw new Error("Varial/Freighter connector with signTransaction is not available in this browser");
@@ -3405,6 +3563,7 @@ async function srSignWithFreighter(){
     if(wErr(access))throw new Error(wErr(access));
     if(!access||access.address!==SR.caller)
       throw new Error("wallet address "+((access&&access.address)||"UNKNOWN")+" does not match the caller — signing blocked. Switch the wallet account or re-run preflight for that address.");
+    if(srIsExpired())throw new Error("prepared transaction expired before wallet signing — re-run preflight");
     srEl("sr-result").innerHTML=loadingHtml("Waiting for you to approve rescue(caller) in the wallet…");
     var signed=await srWithTimeout(api.signTransaction(SR.preparedXdr,
       {networkPassphrase:SR_PASSPHRASE,address:SR.caller}),120000,"Wallet signing");
@@ -3426,7 +3585,7 @@ async function srSignWithFreighter(){
       throw new Error("fresh simulation says contract state must be restored first — submission blocked");
     if(!S.rpc.Api.isSimulationSuccess(fresh))
       throw new Error("fresh simulation refused ("+String((fresh&&fresh.error)||"unknown").replace(/\s+/g," ").slice(0,300)+") — state changed since preflight, submission blocked, re-run preflight");
-    if(Date.now()>=SR.expiresAt)
+    if(srIsExpired())
       throw new Error("prepared transaction expired during signing — submission blocked, re-run preflight");
     await srSubmit(S,tx);
   }catch(e){
@@ -3478,10 +3637,12 @@ function srHashLinks(hash){
     +'<a class="btn ghost small" target="_blank" rel="noopener" href="'+HORIZON+"/transactions/"+esc(hash)+'">Raw Horizon tx</a></span>';
 }
 async function srPoll(S,rpc,hash){
-  for(var i=0;i<SR_POLL_MAX;i++){
-    await new Promise(function(res){setTimeout(res,SR_POLL_MS);});
+  var deadline=Date.now()+SR_POLL_MS*SR_POLL_MAX;
+  for(var i=0;i<SR_POLL_MAX&&Date.now()<deadline;i++){
+    await new Promise(function(res){setTimeout(res,Math.min(SR_POLL_MS,Math.max(0,deadline-Date.now())));});
+    var remaining=deadline-Date.now();if(remaining<=0)break;
     var got=null;
-    try{got=await srWithTimeout(rpc.getTransaction(hash),12000,"getTransaction");}
+    try{got=await srWithTimeout(rpc.getTransaction(hash),Math.min(12000,remaining),"getTransaction");}
     catch(e){continue; /* transient read failure: keep polling, claim nothing */}
     if(!got||got.status==="NOT_FOUND")continue;
     if(got.status==="SUCCESS"){
@@ -3567,11 +3728,13 @@ async function srReconcile(hash){
   if(typeof myAddr!=="undefined"&&myAddr&&!srEl("sr-caller").value)
     srEl("sr-caller").value=myAddr;
   srEl("sr-use-generated").addEventListener("click",function(){
-    var v=(typeof myAddr!=="undefined"&&myAddr)||normalizeAddr(srEl("fund-addr").value);
+    if(SR.busy||SR.phase==="pending"||SR.phase==="unverified")return;
+    var v=connectedAddr||myAddr||normalizeAddr(srEl("fund-addr").value);
     if(v){srEl("sr-caller").value=v;srInvalidate("Caller changed — run preflight for this address.");}
     else srEl("sr-preflight").innerHTML='<div class="note warn">No generated or connected address yet — generate one in step 1 or connect the wallet, then use this button.</div>';
   });
   srEl("sr-caller").addEventListener("input",function(){
+    if(SR.busy||SR.phase==="pending"||SR.phase==="unverified")return;
     if(SR.phase==="review")srInvalidate("Caller changed — prepared transaction discarded. Run preflight again.");
   });
   srEl("sr-confirm").addEventListener("change",srSyncButtons);
@@ -3983,6 +4146,11 @@ async function runAttackLab(){
   if(!btn||!sum)return;
   var my=++atkSeq;btn.disabled=true;
   sum.textContent="Running read-only simulations against testnet RPC…";
+  ATK.forEach(function(a){
+    var p=document.getElementById("atk-pill-"+a.key),o=document.getElementById("atk-out-"+a.key);
+    if(p){p.textContent="CHECKING";p.className="pill pend";}
+    if(o)o.textContent="Waiting for this run’s read-only simulation…";
+  });
   var verified=0,refused=0,controlOk=false;
   try{
     var ctx=await rpcCtx();
@@ -4030,13 +4198,28 @@ async function runAttackLab(){
     }
     if(my===atkSeq)sum.textContent="Done: "+verified+"/"+ATK.length+" rows matched expectation this run ("+refused+" refusals). Read-only simulations only — no transaction was submitted and no hash exists for these rows.";
   }catch(e){
-    if(my===atkSeq)sum.textContent="Attack lab could not reach testnet RPC — no refusal is claimed without a live answer. Retry.";
+    if(my===atkSeq){
+      sum.textContent="Attack lab could not reach testnet RPC — no refusal is claimed without a live answer. Retry.";
+      ATK.forEach(function(a){
+        var p=document.getElementById("atk-pill-"+a.key),o=document.getElementById("atk-out-"+a.key);
+        if(p){p.textContent="UNVERIFIED THIS RUN";p.className="pill pend";}
+        if(o)o.textContent="No verified read-only result for this run. Retry.";
+      });
+    }
   }finally{if(my===atkSeq)btn.disabled=false;}
 }
 var atkBtn=document.getElementById("atk-run");
 if(atkBtn)atkBtn.addEventListener("click",runAttackLab);
 
 /* ================= E. Emergency exit readiness (read-only) ================= */
+function readSnapshotMeta(reports){
+  var ledgers=reports.map(function(r){return r&&r.ok?Number(r.ledger):NaN;}).filter(function(n){return Number.isSafeInteger(n)&&n>0;});
+  var min=ledgers.length?Math.min.apply(null,ledgers):null,max=ledgers.length?Math.max.apply(null,ledgers):null;
+  var complete=ledgers.length===reports.length&&min===max;
+  return {complete:complete,where:min===null?"ledger unavailable":min===max?"ledger "+min:"ledgers "+min+"–"+max,
+    caveat:" (separate read-only calls; not atomic"+(ledgers.length<reports.length?"; incomplete":"")+")"};
+}
+function snapshotNonnegative(v){try{return v!==null&&v!==undefined&&BigInt(v)>=0n;}catch(e){return false;}}
 async function readExit(){
   var btn=document.getElementById("exit-read"),out=document.getElementById("exit-out"),pill=document.getElementById("exit-pill");
   if(!btn||!out)return;
@@ -4047,15 +4230,20 @@ async function readExit(){
     var hf=await simCall(ctx.S,ctx.rpc,ctx.source,JUDGE,"hf_info",[]);
     var paused=await simCall(ctx.S,ctx.rpc,ctx.source,JUDGE,"is_paused",[]);
     var reserve=await simCall(ctx.S,ctx.rpc,ctx.source,JUDGE,"get_reserve",[]);
-    if(!hf.ok||!hf.value)throw new Error("hf_info failed");
-    var debt=BigInt(hf.value.debt_underlying),coll=BigInt(hf.value.collateral_underlying);
-    var ledger=hf.ledger||paused.ledger||reserve.ledger;
-    if(debt>0n){
-      out.textContent="Judge fixture at ledger "+ledger+": debt "+fmtStroops(debt)+" USDC outstanding, collateral "+fmtStroops(coll)+" XLM, reserve "+(reserve.ok?fmtStroops(reserve.value)+" USDC":"unavailable")+", paused="+(paused.ok?String(paused.value):"unavailable")+". Exit state: Step 1 owner_repay of ≈"+fmtStroops(debt)+" USDC (live debt; interest accrues, re-read before signing, excess refunds to owner) would be required first; close_position right now would refuse #13 DebtOutstanding (verify in attack lab). NOT run on the judge fixture by design.";
+    var validHf=hf.ok&&hf.value&&snapshotNonnegative(hf.value.debt_underlying)&&snapshotNonnegative(hf.value.collateral_underlying);
+    var validPause=paused.ok&&typeof paused.value==="boolean",validReserve=reserve.ok&&snapshotNonnegative(reserve.value);
+    var meta=readSnapshotMeta([hf,paused,reserve]),complete=meta.complete&&validHf&&validPause&&validReserve;
+    var state="Judge fixture across "+meta.where+meta.caveat+": debt "+(validHf?fmtStroops(hf.value.debt_underlying)+" USDC":"unavailable")+
+      ", collateral "+(validHf?fmtStroops(hf.value.collateral_underlying)+" XLM":"unavailable")+", reserve "+(validReserve?fmtStroops(reserve.value)+" USDC":"unavailable")+", paused="+(validPause?String(paused.value):"unavailable")+". ";
+    if(!complete){
+      out.textContent=state+"Mixed or incomplete state; current exit readiness is unverified. Refresh together and re-read before reviewing any action.";
+      if(pill){pill.className="pill pend";pill.textContent="UNVERIFIED — MIXED OR INCOMPLETE";}
+    }else if(BigInt(hf.value.debt_underlying)>0n){
+      out.textContent=state+"Exit state: Step 1 owner_repay of ≈"+fmtStroops(hf.value.debt_underlying)+" USDC (live debt; interest accrues, re-read before signing, excess refunds to owner) would be required first; close_position right now would refuse #13 DebtOutstanding (verify in attack lab). NOT run on the judge fixture by design.";
       if(pill){pill.className="pill pend";pill.textContent="DEBT OUTSTANDING — EXIT NOT RUN";}
     }else{
-      out.textContent="Judge fixture at ledger "+ledger+": debt is zero, collateral "+fmtStroops(coll)+" XLM, paused="+(paused.ok?String(paused.value):"unavailable")+". Exit state: owner could sign close_position as a separate reviewed step. This panel does not sign or submit it.";
-      if(pill){pill.className="pill live";pill.textContent="ZERO DEBT — CLOSE READY (OWNER SIGNS)";}
+      out.textContent=state+"Exit state: the observed debt is zero. The owner may prepare a separate reviewed close_position step; re-read and simulate before signing. This panel does not sign or submit it.";
+      if(pill){pill.className="pill pend";pill.textContent="ZERO DEBT — REVIEW OWNER CLOSE";}
     }
   }catch(e){
     out.textContent="Exit readiness could not be read from testnet RPC — no current state is claimed. Retry.";
@@ -4077,14 +4265,16 @@ async function readRace(){
     var reserve=await simCall(ctx.S,ctx.rpc,ctx.source,JUDGE,"get_reserve",[]);
     var rolling=await simCall(ctx.S,ctx.rpc,ctx.source,JUDGE,"rolling_spent_24h",[]);
     var cfg=await simCall(ctx.S,ctx.rpc,ctx.source,JUDGE,"get_config",[]);
-    if(!hf.ok||!hf.value)throw new Error("hf_info failed");
-    var hfScaled=Number(hf.value.hf_scaled);
-    out.textContent="Pre-race snapshot at ledger "+(hf.ledger||"?")+": HF "+(hfScaled/10000).toFixed(4)
-      +" · debt "+fmtStroops(hf.value.debt_underlying)+" USDC · reserve "+(reserve.ok?fmtStroops(reserve.value)+" USDC":"unavailable")
-      +" · rolling 24h spent "+(rolling.ok?fmtStroops(rolling.value)+" USDC":"unavailable")
-      +(cfg.ok&&cfg.value?" · cooldown "+String(cfg.value.cooldown_secs)+"s · bounty "+String(cfg.value.bounty_bps)+" bps capped "+fmtStroops(cfg.value.max_bounty)+" USDC":"")
-      +". Judge-fixture snapshot only — the proven two-caller race above ran on a separate position.";
-    if(pill){pill.className="pill pend";pill.textContent="SNAPSHOT READ";}
+    var validHf=hf.ok&&hf.value&&snapshotNonnegative(hf.value.hf_scaled)&&snapshotNonnegative(hf.value.debt_underlying);
+    var validReserve=reserve.ok&&snapshotNonnegative(reserve.value),validRolling=rolling.ok&&snapshotNonnegative(rolling.value);
+    var validCfg=cfg.ok&&cfg.value&&[cfg.value.cooldown_secs,cfg.value.bounty_bps,cfg.value.max_bounty].every(snapshotNonnegative);
+    var meta=readSnapshotMeta([hf,reserve,rolling,cfg]),complete=meta.complete&&validHf&&validReserve&&validRolling&&validCfg;
+    out.textContent="Pre-race snapshot across "+meta.where+meta.caveat+": HF "+(validHf?(Number(hf.value.hf_scaled)/10000).toFixed(4):"unavailable")
+      +" · debt "+(validHf?fmtStroops(hf.value.debt_underlying)+" USDC":"unavailable")+" · reserve "+(validReserve?fmtStroops(reserve.value)+" USDC":"unavailable")
+      +" · rolling 24h spent "+(validRolling?fmtStroops(rolling.value)+" USDC":"unavailable")
+      +(validCfg?" · cooldown "+String(cfg.value.cooldown_secs)+"s · bounty "+String(cfg.value.bounty_bps)+" bps capped "+fmtStroops(cfg.value.max_bounty)+" USDC":" · configuration unavailable")
+      +(complete?".":". Mixed or incomplete reads; snapshot unverified.")+" Judge-fixture snapshot only — the proven two-caller race above ran on a separate position.";
+    if(pill){pill.className="pill pend";pill.textContent=complete?"SNAPSHOT READ":"UNVERIFIED — MIXED OR INCOMPLETE";}
   }catch(e){
     out.textContent="Pre-race snapshot could not be read from testnet RPC — no current state is claimed. Retry.";
     if(pill){pill.className="pill pend";pill.textContent="UNVERIFIED";}
@@ -4155,13 +4345,20 @@ function propagateVerify(hash,html){
   });
 }
 var verifyInFlight={};
+var activeVerifyBatch=null;
 function invalidateVerifyAllStatus(){var st=document.getElementById("verify-all-status");if(st&&/match Horizon/.test(st.textContent))st.textContent="Earlier Verify-all result invalidated by a failed re-check — run Verify all again.";}
-function verifyTx(btn){
+function verifyTx(btn,batchRun){
   var h0=btn.getAttribute("data-verify-tx");
   if(verifyInFlight[h0])return verifyInFlight[h0];
   var pr=verifyTxInner(btn);
   verifyInFlight[h0]=pr;
   pr.then(function(){delete verifyInFlight[h0];},function(){delete verifyInFlight[h0];});
+  var batch=activeVerifyBatch;
+  if(!batchRun&&batch&&Object.prototype.hasOwnProperty.call(batch.results,h0)){
+    batch.pending[h0]=true;
+    pr.then(function(ok){batch.results[h0]=!!ok;delete batch.pending[h0];},
+      function(){batch.results[h0]=false;delete batch.pending[h0];});
+  }
   return pr;
 }
 function verifyTxInner(btn){
@@ -4187,11 +4384,13 @@ function verifyTxInner(btn){
         setVerifyHtml(btn,out,html404);propagateVerify(hash,html404);return false;
       }
       if(!res.ok)throw new Error("Horizon returned "+res.status);
-      var tx=res.j;
-      var matches=(!expectLedger||tx.ledger===expectLedger)&&tx.successful===expectSuccess;
+      var tx=res.j||{};
+      var hashMatches=typeof tx.hash==="string"&&tx.hash===hash;
+      var matches=hashMatches&&(!expectLedger||tx.ledger===expectLedger)&&tx.successful===expectSuccess;
       if(!matches){
         untick("proof");untick("contract");invalidateVerifyAllStatus();
         var htmlMis='<div class="note err"><strong>Horizon record does not match this page.</strong> Horizon says successful: <span class="mono">'+esc(tx.successful)+'</span>, ledger: <span class="mono">'+esc(tx.ledger)+'</span>'
+          +'. Requested transaction hash '+(hashMatches?'matches':'is missing or does not match')+' the response.'
           +(expectLedger?' — this page claims successful: <span class="mono">'+expectSuccess+'</span>, ledger: <span class="mono">'+expectLedger+'</span>':"")
           +'. Trust Horizon, not this page.'+errLinksHtml(txUrl,explorer)+'</div>';
         setVerifyHtml(btn,out,htmlMis);propagateVerify(hash,htmlMis);return false;
@@ -4244,19 +4443,25 @@ if(verifyAllBtn)verifyAllBtn.addEventListener("click",function(){
     if(!seen[hash]){seen[hash]=true;btns.push(b);}
   });
   var status=$("#verify-all-status"),done=0,passed=0,gen=window.verifyAllGen||0;
+  var batch={results:Object.create(null),pending:Object.create(null)};
+  activeVerifyBatch=batch;
   untick("proof");untick("contract"); /* batch start clears earlier auto-ticks; only a complete current batch re-ticks */
   verifyAllBtn.disabled=true;
   status.textContent="Checking 0 / "+btns.length+" on Horizon…";
   logEvent("info","verify_all_start",{count:btns.length,concurrency:3});
   runQueue(btns,function(b){
-    return verifyTx(b).then(function(ok){
-      done++;if(ok)passed++;
-      status.textContent="Checking "+done+" / "+btns.length+" on Horizon…";
+    return verifyTx(b,true).then(function(ok){
+      done++;
+      batch.results[b.getAttribute("data-verify-tx")]=!!ok;
+      if(gen===(window.verifyAllGen||0))status.textContent="Checking "+done+" / "+btns.length+" on Horizon…";
       return ok;
     });
   },3).then(function(){
     verifyAllBtn.disabled=false;
+    if(activeVerifyBatch===batch)activeVerifyBatch=null;
     if(gen!==(window.verifyAllGen||0)){status.textContent="Reset during check — batch results discarded, run Verify all again.";return;}
+    if(Object.keys(batch.pending).length){untick("proof");untick("contract");status.textContent="Verify-all unverified: a manual re-check is still pending — run Verify all again.";return;}
+    passed=btns.filter(function(b){return batch.results[b.getAttribute("data-verify-tx")]===true;}).length;
     if(passed===btns.length&&btns.length>0){tick("proof");tick("contract");}
     else{untick("proof");untick("contract");}
     status.textContent=passed+" / "+btns.length+" match Horizon · checked "+new Date().toLocaleTimeString();
@@ -4285,8 +4490,8 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
  async function read(){
   var my=++readSeq;if(btn)btn.disabled=true;
   st.textContent="READING LIVE STATE…";st.className="pill sim";
-  var jt0=document.getElementById("judge-title"),jb0=document.getElementById("judge-bounty"),js0=document.getElementById("judge-steps");
-  if(jt0)jt0.textContent="Checking live rescue readiness…";if(jb0)jb0.textContent="—";if(js0)js0.style.opacity=".55";
+  var jt0=document.getElementById("judge-title"),jb0=document.getElementById("judge-bounty");
+  if(jt0)jt0.textContent="Checking live rescue readiness…";if(jb0)jb0.textContent="—";
   note.textContent="Reading live judge-contract state from testnet RPC…";
   var lo0=document.getElementById("live-oracle");if(lo0)lo0.textContent="Reading live oracle price and timestamp from testnet RPC…";
   try{
@@ -4306,11 +4511,12 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
     call(cid,"hf_info"),call(cid,"get_reserve"),call(cid,"get_config"),
     call(cid,"is_paused"),call(cid,"rolling_spent_24h"),
     call(pool,"get_positions",[S.Address.fromString(cid).toScVal()]),
-    call(cid,"rescue",[S.Address.fromString(owner).toScVal()])
+    call(cid,"rescue",[S.Address.fromString(owner).toScVal()]),
+    call(pool,"get_reserve",[S.Address.fromString(BLEND_USDC_SAC).toScVal()])
    ]);
    var latest=await rpc.getLatestLedger();if(my!==readSeq)return;
    function val(i){return jobs[i].status==="fulfilled"?jobs[i].value:null;}
-   var hv=val(0),rv=val(1),cfg=val(2),paused=val(3),rolling=val(4),pos=val(5),simOk=jobs[6].status==="fulfilled";
+   var hv=val(0),rv=val(1),cfg=val(2),paused=val(3),rolling=val(4),pos=val(5),simOk=jobs[6].status==="fulfilled",usdcReserve=val(7);
    var simErr=simOk?"":String(jobs[6].reason&&jobs[6].reason.message||jobs[6].reason||"");
    if(!hv||rv===null||!cfg)throw new Error("core reads failed");
    var close=Number(latest.closeTime),nowSec=Math.floor(Date.now()/1000),wallAge=nowSec-close;
@@ -4323,19 +4529,34 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
    var hf=Number(hv.hf_scaled),debt=big(hv.debt_underlying),trigger=Number(cfg.trigger_hf);
    var emergency=hf<Number(cfg.emergency_trigger_hf);
    var target=emergency?Number(cfg.emergency_target_hf):Number(cfg.target_hf);
-   /* Estimated repay to target (+0.1% buffer) and bounty, mirroring the contract. */
-   var need=null;
-   if(debt!==null&&debt>0n&&hf>0&&target>hf){
-     var repayEst=Number(debt)/1e7*(1-hf/target)*1.001;
-     var bountyEst=Math.min(repayEst*Number(cfg.bounty_bps)/10000,Number(cfg.max_bounty)/1e7);
-     need=repayEst+bountyEst;
-   }
-   var reserve=Number(rv)/1e7,floor=Number(cfg.reserve_floor)/1e7;
-   var spendable=emergency?reserve:reserve-floor;
-   var reserveOk=need!==null&&spendable>=need;
-   var rollingNum=rolling===null?null:Number(rolling)/1e7;
-   var capRoom=rollingNum===null?null:Number(cfg.daily_cap)/1e7-rollingNum;
-   var capOk=capRoom!==null&&need!==null&&capRoom>=need;
+   /* Exact integer rounding of the contract's target repay; bounty is optional
+      and clamps to remaining reserve and rolling cap after full repay. Live
+      simulation remains the deciding check, never a transaction guarantee. */
+   var need=null,bountyEst=null,repay=null,needed=null,estimateOk=false,reserveOk=false,capOk=false,repayCapOk=false;
+   var reserve=big(rv),floor=big(cfg.reserve_floor),daily=big(cfg.daily_cap),spent=rolling===null?null:big(rolling);
+   var capRoom=daily!==null&&spent!==null?daily-spent:null;
+   if(capRoom!==null&&capRoom<0n)capRoom=0n;
+   var spendable=reserve!==null&&floor!==null?(emergency?reserve:reserve-floor):null;
+   try{
+     var coll=big(hv.coll_base),price=big(hv.usdc_price),lf=big(usdcReserve.config.l_factor),dec=big(usdcReserve.config.decimals);
+     var maxRepay=big(cfg.max_repay),bps=big(cfg.bounty_bps),maxBounty=big(cfg.max_bounty);
+     if([coll,price,lf,dec,maxRepay,bps,maxBounty,debt,spendable,capRoom].some(function(v){return v===null;})||
+        price<=0n||lf<=0n||dec<0n||dec>18n||coll<0n||debt<=0n||target<=hf||hf<=0||maxRepay<0n||bps<0n||maxBounty<0n)
+       throw new Error("estimate inputs unavailable");
+     var debtMax=((coll*10000n/BigInt(target))*lf/10000000n)*(10n**dec)/price;
+     if(debt<=debtMax)throw new Error("no target repay");
+     needed=((debt-debtMax)*1001n+999n)/1000n;
+     repay=needed<debt?needed:debt;
+     reserveOk=needed>0n&&needed<=spendable;
+     repayCapOk=needed<=maxRepay;
+     capOk=repay<=capRoom;
+     if(reserveOk&&capOk&&repayCapOk){
+       bountyEst=[repay*bps/10000n,maxBounty,spendable-repay,capRoom-repay,reserve-repay].reduce(function(a,b){return a<b?a:b;});
+       if(bountyEst<0n)bountyEst=0n;
+       need=repay+bountyEst;
+     }
+     estimateOk=true;
+   }catch(e){estimateOk=false;}
    /* Index-specific pool cross-check: Blend USDC is reserve index 3, so a
       debt position must show exactly one positive liability entry, keyed "3";
       a debt-free position must show zero liability entries. */
@@ -4352,7 +4573,7 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
    }catch(e){poolOk=false;poolState="missing";}
    var simLedgerMin=simLedgers.length?Math.min.apply(null,simLedgers):null,
        simLedgerMax=simLedgers.length?Math.max.apply(null,simLedgers):null;
-   var ledgerBound=simLedgers.length>=6&&simLedgerMax-simLedgerMin<=2
+   var ledgerBound=simLedgers.length===(simOk?8:7)&&simLedgerMax-simLedgerMin<=2
      &&latest.sequence>=simLedgerMax&&latest.sequence-simLedgerMax<=2;
    document.getElementById("judge-hf").textContent=debt===0n?"No debt":fmt(hf,4);
    document.getElementById("judge-pos").textContent=fmt(hv.collateral_underlying,7)+" XLM / "+fmt(hv.debt_underlying,7)+" USDC";
@@ -4367,21 +4588,22 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
    else if(poolState==="missing")reason="POOL POSITION READ UNAVAILABLE — NOT READY";
    else if(!poolOk)reason="POOL CROSS-CHECK INCONSISTENT — NOT READY";
    else if(!ledgerBound)reason="READ LEDGERS NOT BOUND TOGETHER — NOT READY";
+   else if(!estimateOk)reason="TARGET REPAY ESTIMATE UNVERIFIED — NOT READY";
+   else if(!repayCapOk)reason="PER-RESCUE CAP EXCEEDED — NOT READY";
    else if(!reserveOk)reason="INSUFFICIENT RESERVE — NOT READY";
    else if(!capOk)reason="ROLLING 24H CAP FULL — NOT READY";
    else if(!simOk)reason=/CooldownActive|Error\(Contract, #8\)|#8\b/.test(simErr)?"COOLDOWN ACTIVE — NOT READY":"RESCUE SIMULATION BLOCKED — NOT READY";
    var ready=reason===null;
-   var jt=document.getElementById("judge-title"),jb=document.getElementById("judge-bounty"),js=document.getElementById("judge-steps");
+   var jt=document.getElementById("judge-title"),jb=document.getElementById("judge-bounty");
    if(jt)jt.textContent=ready?"Run the rescue yourself":"Rescue not ready right now — do not call yet";
-   if(jb)jb.textContent=ready&&need!==null?"~"+(need-(Number(debt)/1e7*(1-hf/target)*1.001)).toFixed(4)+" USDC":"—";
-   if(js)js.style.opacity=ready?"1":".55";
+   if(jb)jb.textContent=ready&&bountyEst!==null?"~"+fmt(bountyEst,7)+" USDC":"—";
    st.textContent=ready?"READY FOR SIMULATION ACCOUNT · HF "+fmt(hf,4)+" BELOW TRIGGER "+fmt(trigger,4):reason;
    st.className="pill "+(ready?"live":"warn");
    var lo=document.getElementById("live-oracle");
    if(lo)lo.textContent="Live oracle: XLM $"+fmt(hv.xlm_price,7)+" · USDC $"+fmt(hv.usdc_price,7)+" · price timestamp "+new Date(Math.min(xTs,uTs)*1000).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})+" IST · age "+(future?"future-stamped":softFuture?skew+"s ahead of ledger close (clock skew)":age+"s now ("+ageAtClose+"s at ledger close)")+" at ledger "+latest.sequence+".";
    note.textContent="Live reads bound to simulation ledgers "+(simLedgerMin===null?"unavailable":simLedgerMin+"–"+simLedgerMax)+", latest ledger "+latest.sequence+" (closed "+wallAge+"s ago) · oracle age "+(future?"future-stamped":softFuture?skew+"s ahead of ledger close (clock skew; simulation is the deciding check)":age+"s now ("+ageAtClose+"s at ledger close)")+" · reserve "+fmt(rv,7)+" USDC"
-     +(ready&&need!==null?" · estimated repay+bounty ~"+need.toFixed(4)+" USDC":" · repay/bounty estimate not claimed while NOT READY")
-     +(rollingNum!==null?" · rolling 24h cap remaining "+capRoom.toFixed(4)+" USDC (cap "+fmtNum(Number(cfg.daily_cap)/1e7)+" − spent "+rollingNum.toFixed(4)+")":" · rolling 24h cap remaining unavailable")
+     +(ready&&need!==null?" · estimated maximum repay+bounty ~"+fmt(need,7)+" USDC":" · repay/bounty estimate not claimed while NOT READY")
+     +(capRoom!==null?" · rolling 24h cap remaining "+fmt(capRoom,7)+" USDC (cap "+fmt(daily,7)+" − spent "+fmt(spent,7)+")":" · rolling 24h cap remaining unavailable")
      +" · debt "+fmt(hv.debt_underlying,7)+" USDC · "
      +(ready?"read-only rescue simulation succeeded for the team simulation source account (the owner account, which holds the Blend USDC trustline). Your own wallet and trustline were NOT checked by this pill. READY means the contract gates pass right now for that account — an actual rescue by you still needs your funded source account, your Blend USDC trustline to receive the bounty, and inclusion while prices stay fresh, so READY is not a guarantee that every caller succeeds. Test Lab step 5 preflight checks your caller properly.":"do not call rescue and do not rely on the opened-at numbers; a gate above blocks rescue right now."+(poolState==="missing"?" The pool position read itself was unavailable — that is a missing read, not a proven inconsistency; retry refresh.":poolState==="inconsistent"?" The pool read succeeded but disagrees with the contract debt — treat as inconsistent until a fresh read agrees.":""));
    lastOk=Date.now();
@@ -4412,7 +4634,20 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
  var dv=document.getElementById("demo-video"),vr=document.getElementById("video-restart"),vf=document.getElementById("video-fullscreen");
  if(vr&&dv)vr.addEventListener("click",function(){dv.currentTime=0;var pr=dv.play();if(pr&&pr.catch)pr.catch(function(){});});
  if(vf&&dv)vf.addEventListener("click",function(){if(dv.requestFullscreen)dv.requestFullscreen();else if(dv.webkitEnterFullscreen)dv.webkitEnterFullscreen();});
- if(dv)dv.addEventListener("timeupdate",function(){if(dv.duration&&dv.currentTime/dv.duration>=0.9)tick("demo");});
+ if(dv){
+  // Native played ranges represent actual playback; seeking or replaying the same section does not count twice.
+  function verifyDemoWatched(){
+    var duration=dv.duration,ranges=dv.played,watched=0;
+    if(!Number.isFinite(duration)||duration<=0||!ranges)return;
+    for(var i=0;i<ranges.length;i++){
+      var start=Math.max(0,ranges.start(i)),end=Math.min(duration,ranges.end(i));
+      if(Number.isFinite(start)&&Number.isFinite(end)&&end>start)watched+=end-start;
+    }
+    if(watched/duration>=0.9)tick("demo");
+  }
+  dv.addEventListener("timeupdate",verifyDemoWatched);
+  dv.addEventListener("ended",verifyDemoWatched);
+ }
  var vs=document.getElementById("video-subtitles");
  if(vs&&dv)vs.addEventListener("click",function(){var tr=dv.textTracks&&dv.textTracks[0];if(!tr)return;var on=tr.mode!=="showing";tr.mode=on?"showing":"hidden";vs.setAttribute("aria-pressed",on?"true":"false");vs.textContent=on?"Subtitles: On":"Subtitles: Off";});
  if(dv){
@@ -4538,9 +4773,10 @@ var netState={seq:null,closedAt:null,latency:null,ok:false,fails:0,updatedAt:nul
 function renderNet(){
   var bar=$("#netbar"),txt=$("#net-text");
   if(!bar||!txt)return;
-  bar.classList.toggle("ok",netState.ok);
-  bar.classList.toggle("bad",!netState.ok&&netState.fails>=2);
   var retryBtn=$("#net-retry"),ageNow=netState.closedAt?Math.round((Date.now()-netState.closedAt)/1000):null;
+  var stale=ageNow!==null&&ageNow>30;
+  bar.classList.toggle("ok",netState.ok&&!stale);
+  bar.classList.toggle("bad",!netState.ok&&netState.fails>=2);
   if(retryBtn)retryBtn.hidden=!(netState.fails>=1||(ageNow!==null&&ageNow>20));
   if(netState.seq){
     var ago=netState.closedAt?Math.max(0,Math.round((Date.now()-netState.closedAt)/1000)):null;
@@ -4565,24 +4801,27 @@ function pollNet(manual){
   var wait=breaker.openUntil-Date.now();
   if(wait>0&&!manual){scheduleNet(Math.min(wait+250,30000));renderNet();return;}
   netInFlight=true;
-  var t0=performance.now(),timer=null,opts={method:"GET",mode:"cors",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",headers:{"Accept":"application/json"}};
-  if(window.AbortController){var ac=new AbortController();opts.signal=ac.signal;timer=setTimeout(function(){ac.abort();},8000);}
-  fetch(HORIZON+"/ledgers?order=desc&limit=1",opts).then(function(r){
-    if(timer)clearTimeout(timer);
+  var t0=performance.now(),opts={method:"GET",mode:"cors",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",headers:{"Accept":"application/json"}};
+  boundedJsonRead(HORIZON+"/ledgers?order=desc&limit=1",opts,8000,function(r){
     if(!r.ok)throw new Error("HTTP "+r.status);
     return r.json();
   }).then(function(j){
     var rec=j&&j._embedded&&j._embedded.records&&j._embedded.records[0];
-    if(!rec)throw new Error("empty");
-    netState.seq=rec.sequence;
-    netState.closedAt=Date.parse(rec.closed_at)||null;
+    var seq=rec&&Number(rec.sequence),closedAt=rec&&Date.parse(rec.closed_at);
+    if(!rec||!Number.isSafeInteger(seq)||seq<=0||!Number.isFinite(closedAt))throw new Error("invalid ledger");
+    if(netState.seq!==null&&netState.seq!==undefined&&seq<netState.seq){
+      /* Horizon can lag the latest independently verified RPC ledger. Never roll
+         the last confirmed ledger backwards when an older HTTP response arrives. */
+      netState.ok=false;netState.fails++;netInFlight=false;renderNet();scheduleNet(6000);return;
+    }
+    netState.seq=seq;
+    netState.closedAt=closedAt;
     netState.latency=Math.round(performance.now()-t0);
     recordLatency(netState.latency);
     breakerNote(true);
     netState.ok=true;netState.fails=0;netState.updatedAt=Date.now();netInFlight=false;renderNet();
     scheduleNet(6000);
   }).catch(function(){
-    if(timer)clearTimeout(timer);
     breakerNote(false);
     netState.ok=false;netState.fails++;netInFlight=false;renderNet();
     scheduleNet(Math.min(30000,6000*Math.pow(2,Math.min(netState.fails,3))));
