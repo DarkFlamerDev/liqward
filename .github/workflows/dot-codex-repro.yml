@@ -1,0 +1,22 @@
+name: Dot CODEX 12 issue repro on dc5254
+on:
+  push:
+    branches: ["dot/dc5254-codex-repro"]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: |
+          npm install --prefix /tmp/dot-cross --no-save --ignore-scripts playwright@1.62.1
+          /tmp/dot-cross/node_modules/.bin/playwright install --with-deps chromium --only-shell
+      - name: Test exact dc5254 candidate only, all external requests mocked or blocked
+        env:
+          NODE_PATH: /tmp/dot-cross/node_modules
+        run: node qa/codex-repro.cjs
