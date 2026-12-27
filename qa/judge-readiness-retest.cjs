@@ -65,4 +65,19 @@ for(const width of [360,768,1366,1440]) {const c=await safeContext(b);const p=aw
  report('actual read-only Attack Lab completed with honest diagnostics',/Done: 11\/11 rows matched/.test(sum)&&rows.length===11&&!rows.some(t=>/timeout|network|no ledger returned/i.test(t)&&/VERIFIED REFUSAL/.test(t)),{sum,rows});
  }catch(e){report('actual read-only Attack Lab completed',false,String(e))}finally{await c.close()}
 }
+
+ {const c=await safeContext(b),p=await c.newPage();try{
+ await p.goto(BASE+'#/video',{waitUntil:'domcontentloaded'});const v=p.locator('#demo-video');
+ const src=await v.locator('source').getAttribute('src');const track=v.locator('track[kind=captions]');const trackSrc=await track.count()?await track.getAttribute('src'):null;
+ const asset=await p.request.get(new URL(src,BASE).href,{headers:{Range:'bytes=0-63'},timeout:15000});
+ report('actual demo MP4 range response',([200,206].includes(asset.status())&&/video\/mp4/.test(asset.headers()['content-type']||'')),{src,status:asset.status(),type:asset.headers()['content-type'],range:asset.headers()['content-range']});
+ if(trackSrc){const z=await p.request.get(new URL(trackSrc,BASE).href,{timeout:10000});const body=await z.text();report('actual WebVTT resource',z.ok()&&/^WEBVTT/.test(body)&&/\d{2}:\d{2}:\d{2}\.\d{3} -->/.test(body),{status:z.status(),length:body.length});
+ await p.waitForFunction(()=>document.querySelector('#demo-video')?.textTracks?.length>0,null,{timeout:5000});
+ let first=await v.evaluate(e=>e.textTracks[0].mode);await p.locator('#video-subtitles').click();let off=await v.evaluate(e=>e.textTracks[0].mode);await p.locator('#video-subtitles').click();let on=await v.evaluate(e=>e.textTracks[0].mode);report('actual subtitle track mode changes',first==='showing'&&off==='disabled'&&on==='showing',{first,off,on});
+ }else report('actual WebVTT resource',false,'no caption track');
+ if([200,206].includes(asset.status())&&/video\/mp4/.test(asset.headers()['content-type']||'')){
+ await v.evaluate(e=>{e.muted=true});await p.locator('#video-playpause').click();await p.waitForFunction(()=>{let e=document.querySelector('#demo-video');return e.readyState>=2&&Number.isFinite(e.duration)&&e.duration>30&&e.currentTime>0.5},null,{timeout:15000});
+ const info=await v.evaluate(e=>({ready:e.readyState,duration:e.duration,w:e.videoWidth,h:e.videoHeight,playhead:e.currentTime,paused:e.paused,cues:e.textTracks[0]?.cues?.length||0}));report('actual media decoded and progressed',info.ready>=2&&info.w>=1920&&info.h>=1080&&info.duration>30&&info.playhead>0.5&&info.cues>0,info);await v.evaluate(e=>e.pause());
+ }else report('actual media decoded and progressed',false,'MP4 missing or not video/mp4; control click is not playback');
+ }catch(e){report('actual media or caption check',false,String(e))}finally{await c.close()}}
  }finally{await b.close()} const summary={checks:checks.length,failed:checks.filter(x=>!x.pass)};console.log('JUDGE_SUMMARY '+JSON.stringify(summary));fs.writeFileSync('judge-readiness-audit.json',JSON.stringify({summary,checks},null,2));})().catch(e=>{console.error(e);process.exitCode=1});
