@@ -50,7 +50,7 @@ jobs:
               });
               let debt = c.hf_info().debt_underlying;
               let result = c.try_rescue(&owner);
-              assert!(matches!(result, Err(Ok(Error::DailyCapExceeded))), "{:?}",result);
+              assert!(matches!(result, Err(Ok(e)) if e == soroban_sdk::Error::from_contract_error(17)), "{:?}",result);
               assert_eq!(c.get_reserve(),50_0000000);
               assert_eq!(c.hf_info().debt_underlying,debt);
               assert_eq!(c.rolling_spent_24h(),i128::MAX-1);
@@ -71,7 +71,8 @@ jobs:
                   e.storage().instance().set(&DataKey::SpendLog,&log);
                   size
               });
-              eprintln!("DOT_SPENDLOG_VECTOR_XDR_BYTES={}",size);
+              extern crate std;
+              std::eprintln!("DOT_SPENDLOG_VECTOR_XDR_BYTES={}",size);
               assert_eq!(c.rolling_spent_24h(),1440);
               e.ledger().set_timestamp(first+86_399);
               assert_eq!(c.rolling_spent_24h(),1440);
@@ -87,7 +88,7 @@ jobs:
               c.open_position(&owner,&100_0000000,&30_0000000);
               for price in [0i128,-1] {
                 MockOracleClient::new(&e,&oracle).set_price(&xlm,&price,&1_800_000_000u64);
-                assert!(matches!(c.try_rescue(&owner),Err(Ok(Error::PriceMissing))));
+                assert!(matches!(c.try_rescue(&owner),Err(Ok(e)) if e == soroban_sdk::Error::from_contract_error(15)));
                 assert_eq!(c.get_reserve(),50_0000000);
                 assert_eq!(c.rolling_spent_24h(),0);
               }
