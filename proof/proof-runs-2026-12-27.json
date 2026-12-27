@@ -1,0 +1,349 @@
+{
+  "network": "stellar-testnet",
+  "phase": "proof-runs-2026-12-27",
+  "owner": "GDCM2A3N4RI4LWXHE5IHUQKMFH67RTVPZNSHEEHFO22ALYJM4MIFGLFR",
+  "pool": "CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF",
+  "usdcSac": "CAQCFVLOBK5GIULPNZRGATJJMIZL5BSP7X5YJVMGCPTUEPFM4AVSRCJU",
+  "xlmSac": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+  "wasmBytes": 49620,
+  "wasmSha256": "3fb50df2162c85dbfd8f8e06d2259ba5bd084f57d301971a9a5b3e5065368016",
+  "judgeFixtureUntouched": "CAPONT3FALOEOOZRZJUUTBXOYGOE33BFDNXVLGOTNCZI5SLQVD2W472R",
+  "config": {
+    "triggerBps": 12500,
+    "targetBps": 13500,
+    "capStroops": "1000000000",
+    "cooldownSec": 60,
+    "emergencyTriggerBps": 11500,
+    "emergencyTargetBps": 14500,
+    "reserveFloorStroops": "0",
+    "bountyBps": 100,
+    "bountyCapStroops": "1000000",
+    "oracleMaxAgeSec": 1800,
+    "rollingCapStroops": "50000000000"
+  },
+  "position": {
+    "collateralXlm": "100",
+    "debtUsdc": "30",
+    "reserveUsdc": "10"
+  },
+  "runs": {
+    "signedRescue": {
+      "txs": {
+        "rescueCreate": {
+          "hash": "b208ae62e48ede8fa153e1118c8bae2e1c4ca602f663e39541b9fe29b1512d82",
+          "ledger": 6468739,
+          "status": "SUCCESS",
+          "horizonStatus": "SUCCESS",
+          "createdAt": "2026-12-27T10:29:15Z"
+        },
+        "rescueSetConfig": {
+          "hash": "9a8e139809a11c61146f011283d0af89ae86655cf4bef7daafd0ee25d8777240",
+          "ledger": 6468740,
+          "status": "SUCCESS",
+          "horizonStatus": "SUCCESS",
+          "createdAt": "2026-12-27T10:29:20Z"
+        },
+        "rescueDepositReserve10": {
+          "hash": "99703138dc1361726bf670db924f6dc522b10df7878ffdaa5627ac1d3bc92444",
+          "ledger": 6468741,
+          "status": "SUCCESS",
+          "horizonStatus": "SUCCESS",
+          "createdAt": "2026-12-27T10:29:25Z"
+        },
+        "rescueOpen100x30": {
+          "hash": "111b8895413fe5f75e6b7afb7d7a3023e562fa3f5c7cdf23108dcb2ff533cad8",
+          "ledger": 6468742,
+          "status": "SUCCESS",
+          "horizonStatus": "SUCCESS",
+          "createdAt": "2026-12-27T10:29:30Z"
+        },
+        "callerTrustline": {
+          "hash": "aa4bb062447a8472c93ea6dd69be0c19b077a2633aefda2c443e1bbf07b4791c",
+          "status": "SUCCESS",
+          "horizonStatus": "SUCCESS",
+          "ledger": 6468744,
+          "createdAt": "2026-12-27T10:29:40Z"
+        },
+        "rescueSigned": {
+          "hash": "8d1840c36c827324c440d08ed897360bf44288291fe007f925f1b4cb26f01073",
+          "ledger": 6468745,
+          "status": "SUCCESS",
+          "horizonStatus": "SUCCESS",
+          "createdAt": "2026-12-27T10:29:45Z"
+        }
+      },
+      "contractId": "CBUPY26X3IY62EKTP3WAP27LEYO3VJURVTJFBT2J3Q2YP67EG2DGLPD2",
+      "stateAtOpen": {
+        "ledger": 6468742,
+        "hfScaled": 11969,
+        "hf": 1.1969,
+        "debtUnderlying": "300000001",
+        "collateralUnderlying": "999999997",
+        "reserve": "100000000",
+        "vaultUsdc": "100000000"
+      },
+      "caller": {
+        "address": "GBM5WHVLA4NWYPDMNQGK2HVJ5AMVJKMAB6TNM7BP66J4JHNEQOCIEC3O",
+        "friendbotStatus": 200
+      },
+      "callerUsdcBefore": "0",
+      "stateBeforeRescue": {
+        "ledger": 6468744,
+        "hfScaled": 11970,
+        "hf": 1.197,
+        "debtUnderlying": "300000036",
+        "collateralUnderlying": "1000000575",
+        "reserve": "100000000",
+        "vaultUsdc": "100000000"
+      },
+      "rescueSimulation": {
+        "ok": true,
+        "ledger": 6468744,
+        "returnValue": "65625778"
+      },
+      "rescueReturnNetSpent": "65625837",
+      "stateAfterRescue": {
+        "ledger": 6468745,
+        "hfScaled": 13501,
+        "hf": 1.3501,
+        "debtUnderlying": "265966228",
+        "collateralUnderlying": "1000000864",
+        "reserve": "65625837",
+        "vaultUsdc": "65625837"
+      },
+      "callerUsdcAfter": "340338",
+      "bountyReceived": "340338",
+      "result": "SUCCESS"
+    },
+    "emergencyExit": {
+      "txs": {
+        "exitCreate": {
+          "hash": "6b5c8c8d3f9768005d924ac4acab30a20ff6d0f6880b87f1539074bcfbd29544",
+          "ledger": 6468746,
+          "status": "SUCCESS",
+          "horizonStatus": "SUCCESS",
+          "createdAt": "2026-12-27T10:29:50Z"
+        },
+        "exitSetConfig": {
+          "hash": "4e7bd90b7ff6b658d1dde4adda6a5f3df11c83f1d280783539b290775f0304cf",
+          "ledger": 6468747,
+          "status": "SUCCESS",
+          "horizonStatus": "SUCCESS",
+          "createdAt": "2026-12-27T10:29:55Z"
+        },
+        "exitDepositReserve10": {
+          "hash": "bbcfb2ec136dbbaac416e117aa2fb259b622dfab433301625d89b15a7eab51e5",
+          "ledger": 6468748,
+          "status": "SUCCESS",
+          "horizonStatus": "SUCCESS",
+          "createdAt": "2026-12-27T10:30:00Z"
+        },
+        "exitOpen100x30": {
+          "hash": "0e91110d23cbb6bcbcaeb787fdf98baccb7223dd352b063c483ea625def19e64",
+          "ledger": 6468749,
+          "status": "SUCCESS",
+          "horizonStatus": "SUCCESS",
+          "createdAt": "2026-12-27T10:30:05Z"
+        },
+        "exitOwnerRepay": {
+          "hash": "01b8e72fb2a768025e4f5d1727e21b85d10babee107a7672d090d6dacb1e1e47",
+          "ledger": 6468750,
+          "status": "FAILED",
+          "horizonStatus": "FAILED",
+          "createdAt": "2026-12-27T10:30:10Z"
+        },
+        "exitOwnerRepayRetry": {
+          "hash": "dc085ee4e350dd046825ea84795e2e18fdd489a252571eab1d923206a3295d30",
+          "ledger": 6468764,
+          "status": "SUCCESS",
+          "horizonStatus": "SUCCESS",
+          "createdAt": "2026-12-27T10:31:20Z"
+        },
+        "exitClose100": {
+          "hash": "4acd41c163e1fcf467dedf4cac7132f89ff7d62b7dd85aa5e65c40a194d929af",
+          "ledger": 6468765,
+          "status": "SUCCESS",
+          "horizonStatus": "SUCCESS",
+          "createdAt": "2026-12-27T10:31:25Z"
+        }
+      },
+      "contractId": "CB4BCBJTMKAFKMOZJPSIPMUDHNDEBCWQSP4WIJ42GAP4XDQDRFT3X2RX",
+      "stateAtOpen": {
+        "ledger": 6468749,
+        "hfScaled": 11969,
+        "hf": 1.1969,
+        "debtUnderlying": "300000001",
+        "collateralUnderlying": "999999997",
+        "reserve": "100000000",
+        "vaultUsdc": "100000000"
+      },
+      "stateBeforeExit": {
+        "ledger": 6468749,
+        "hfScaled": 11969,
+        "hf": 1.1969,
+        "debtUnderlying": "300000001",
+        "collateralUnderlying": "999999997",
+        "reserve": "100000000",
+        "vaultUsdc": "100000000"
+      },
+      "result": "SUCCESS",
+      "stateBeforeExitRetry": {
+        "ledger": 6468763,
+        "hfScaled": 11970,
+        "hf": 1.197,
+        "debtUnderlying": "300000241",
+        "collateralUnderlying": "1000004043",
+        "reserve": "100000000",
+        "vaultUsdc": "100000000"
+      },
+      "netSpent": "300000258",
+      "stateAfterRepay": {
+        "ledger": 6468764,
+        "hfScaled": 4294967295,
+        "hf": 429496.7295,
+        "debtUnderlying": "0",
+        "collateralUnderlying": "1000004332",
+        "reserve": "100000000",
+        "vaultUsdc": "100000000"
+      },
+      "stateAfterClose": {
+        "ledger": 6468765,
+        "hfScaled": 4294967295,
+        "hf": 429496.7295,
+        "debtUnderlying": "0",
+        "collateralUnderlying": "4617",
+        "reserve": "100000000",
+        "vaultUsdc": "100000000"
+      },
+      "note": "Pehla owner_repay tx 01b8e72fb2a768025e4f5d1727e21b85d10babee107a7672d090d6dacb1e1e47 on-chain FAILED hua tha (simulation pass tha); retry SUCCESS. Dono hash record me hain."
+    },
+    "dualKeeperRace": {
+      "txs": {
+        "raceCreate": {
+          "hash": "f3ba8a65b7ae4eeef095d799d7fb6068060c3b74cbd25af3b9018d36401738c8",
+          "ledger": 6468751,
+          "status": "SUCCESS",
+          "horizonStatus": "SUCCESS",
+          "createdAt": "2026-12-27T10:30:15Z"
+        },
+        "raceSetConfig": {
+          "hash": "df57f54189e738defd41e974af884bd1fdbed1aaa7cedd6dc154503521580057",
+          "ledger": 6468752,
+          "status": "SUCCESS",
+          "horizonStatus": "SUCCESS",
+          "createdAt": "2026-12-27T10:30:20Z"
+        },
+        "raceDepositReserve10": {
+          "hash": "e13bdd1b4d436aa406512e6c0e07fd9a0c89c221c876382d7aa922b0c0829536",
+          "ledger": 6468753,
+          "status": "SUCCESS",
+          "horizonStatus": "SUCCESS",
+          "createdAt": "2026-12-27T10:30:25Z"
+        },
+        "raceOpen100x30": {
+          "hash": "128dda7b7ffe2590698f671a67b30abf22d21e9b134945a5e19060deac2ffc09",
+          "ledger": 6468754,
+          "status": "SUCCESS",
+          "horizonStatus": "SUCCESS",
+          "createdAt": "2026-12-27T10:30:30Z"
+        },
+        "keeper1Trustline": {
+          "hash": "70e0ee1658ea2ee1da8912c21ba23d06ba4bb205c1587ceb7e6de290f27b2cf0",
+          "status": "SUCCESS",
+          "horizonStatus": "SUCCESS",
+          "ledger": 6468756,
+          "createdAt": "2026-12-27T10:30:40Z"
+        },
+        "keeper2Trustline": {
+          "hash": "7fc4e580f2e6676345cfcf0feb5610e0c8f6578ea32ca27242c521b47b240d97",
+          "status": "SUCCESS",
+          "horizonStatus": "SUCCESS",
+          "ledger": 6468758,
+          "createdAt": "2026-12-27T10:30:50Z"
+        },
+        "raceKeeper1": {
+          "hash": "b49e4410ff883c38948345e6d3bff34ebb9860bd93cb9dd76f64d5fcd16dfe84",
+          "ledger": 6468759,
+          "status": "FAILED",
+          "horizonStatus": "FAILED",
+          "createdAt": "2026-12-27T10:30:55Z"
+        },
+        "raceKeeper2": {
+          "hash": "d5d03a7ffac2c59f889d04924f23e9ec462627023c6353da10fe9d3a1a44f0fd",
+          "ledger": 6468759,
+          "status": "SUCCESS",
+          "horizonStatus": "SUCCESS",
+          "createdAt": "2026-12-27T10:30:55Z"
+        }
+      },
+      "contractId": "CCGMGWCGRPEJIUVI3CYNB23ZXHQZ5FPKYAODQ2M33G3BGDJL3O6AU3JA",
+      "stateAtOpen": {
+        "ledger": 6468754,
+        "hfScaled": 11969,
+        "hf": 1.1969,
+        "debtUnderlying": "300000001",
+        "collateralUnderlying": "999999996",
+        "reserve": "100000000",
+        "vaultUsdc": "100000000"
+      },
+      "keeper1": {
+        "address": "GDTIZBQUHDKWAL3UQMXNFCBK7IFVS6KKJGCYLNEU7OQKOHYC7U4V7Q3R",
+        "friendbotStatus": 200
+      },
+      "keeper2": {
+        "address": "GCKDDGXGEVANIQGXQKD6N2YEIGYX3IX3TG6OIYMUP2Q3DXC4XZRZIGYX",
+        "friendbotStatus": 200
+      },
+      "keeper1UsdcBefore": "0",
+      "keeper2UsdcBefore": "0",
+      "stateBeforeRace": {
+        "ledger": 6468758,
+        "hfScaled": 11970,
+        "hf": 1.197,
+        "debtUnderlying": "300000070",
+        "collateralUnderlying": "1000001152",
+        "reserve": "100000000",
+        "vaultUsdc": "100000000"
+      },
+      "winner": "keeper2",
+      "stateAfterRace": {
+        "ledger": 6468759,
+        "hfScaled": 13501,
+        "hf": 1.3501,
+        "debtUnderlying": "265966381",
+        "collateralUnderlying": "1000001441",
+        "reserve": "65625957",
+        "vaultUsdc": "65625957"
+      },
+      "keeper1UsdcAfter": "0",
+      "keeper2UsdcAfter": "340337",
+      "keeper1Bounty": "0",
+      "keeper2Bounty": "340337",
+      "result": "SUCCESS"
+    }
+  },
+  "bindings": {
+    "reserveList": [
+      "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+      "CAZAQB3D7KSLSNOSQKYD2V4JP5V2Y3B4RDJZRLBFCCIXDCTE3WHSY3UE",
+      "CAP5AMC2OHNVREO66DFIN6DHJMPOBAJ2KCDDIMFBR7WWJH5RZBFM3UEI",
+      "CAQCFVLOBK5GIULPNZRGATJJMIZL5BSP7X5YJVMGCPTUEPFM4AVSRCJU"
+    ],
+    "usdcIndex": 3,
+    "xlmIndex": 0
+  },
+  "priorAttempt": "Pehli koshish me teen fresh contract bane lekin open_position Blend error 1207 (pool USDC liquidity kam, borrow 3 OK / 5 fail naapa) par ruka; woh contract chhod diye gaye: CCIGQYYWGBJHB2DILYEGVS2AZZJ32TW5THR6QR67OTPGW24BBP4IIBIE, CDQTTZVEZC3LERZXXR3THWLJRS3NYTF6GLDUBE3P4HSKU6SMVHNG3TSV, CCLWEI5UR3Q4SYEIX3OKURQU5TCBUXQFT6SWQSJTKWMAZGG4OYAGT3P7. Judge fixture untouched raha.",
+  "liquiditySupply": {
+    "txs": {
+      "ownerSupply150Usdc": {
+        "hash": "2f4912bd5efb3be118871ddb39a40d500d494a392a6eabc10ccc4ed3c07c81c5",
+        "ledger": 6468738,
+        "status": "SUCCESS",
+        "horizonStatus": "SUCCESS",
+        "createdAt": "2026-12-27T10:29:10Z"
+      }
+    },
+    "suppliedUsdc": "150"
+  },
+  "note": "Teen asal testnet proof runs 2026-12-27: signed rescue (ajnabi caller), emergency exit (owner), dual-keeper race. Judge fixture CAPONT3FALOEOOZRZJUUTBXOYGOE33BFDNXVLGOTNCZI5SLQVD2W472R untouched, uska rescue judge ke liye bacha hai."
+}
