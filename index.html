@@ -12,7 +12,7 @@ else if(s.indexOf("https://friendbot.stellar.org")===0){u="/api/friendbot"+s.sli
 <!-- Single live version: bump liqward-build (and BUILD_ID in the script + footer stamp) on every deploy.
      Open tabs compare this stamp against the live page and offer a reload when a newer build is live,
      so nobody — user, judge or agent — stays stuck reviewing an old copy. -->
-<meta name="liqward-build" content="2026-12-27.1012-ist">
+<meta name="liqward-build" content="2026-12-27.1031-ist">
 <script>try{var _t=localStorage.getItem("liqward-theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -397,6 +397,7 @@ html,body{max-width:100%;overflow-x:clip}
 *,*::before,*::after{min-width:0}
 .wrap,.head-in,.netbar,main,section,.card,.hero,.demo-intro,details{max-width:100%}
 img,video,canvas{max-width:100%}
+video::cue{font-size:15px;line-height:1.35;background:rgba(2,6,23,.82);color:#f8fafc}
 p,h1,h2,h3,td,th,li,summary,.lede,.addr,.mono,.pill,.badge{overflow-wrap:anywhere}
 table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
 table.timeline{display:table}
@@ -445,6 +446,7 @@ details:not([open])>*:not(summary){display:none!important}
  [data-page="proof"] table.timeline td:nth-child(2),[data-page="proof"] table.timeline th:nth-child(2){width:90px;white-space:nowrap}
  [data-page="proof"] table.timeline td:nth-child(3),[data-page="proof"] table.timeline th:nth-child(3){width:140px}
  [data-page="proof"] table.timeline td:nth-child(4),[data-page="proof"] table.timeline th:nth-child(4){width:185px}
+} /* end @media(min-width:1101px) — brace was missing, trapping every rule below inside desktop-only scope */
 
 
 /* Page-intro contrast cards — owner requested text on solid surfaces. */
@@ -455,6 +457,46 @@ details:not([open])>*:not(summary){display:none!important}
 .btn.pulse{animation:btnpulse 2.4s ease-in-out infinite;transition:transform .15s ease}
 .btn.pulse:hover{transform:translateY(-1px)}
 @media (prefers-reduced-motion:reduce){.btn.pulse{animation:none;transition:none}.btn.pulse:hover{transform:none}}
+
+/* P0 readability 27 Dec (Dot/Mark screenshots): words, numbers, times, button
+   labels and pills must never fragment into 1-3 character pieces. Root cause
+   was global overflow-wrap:anywhere (columns could shrink below the longest
+   word) plus squeezed auto/fixed table columns. Fix: normal word wrapping
+   everywhere (break-word only splits a word that alone exceeds its line),
+   break-anywhere kept ONLY for addresses/hashes (.addr, .logbox), table
+   columns get real min-widths and wide tables scroll inside their card
+   instead of crushing. No font shrinking, no hidden overflow. */
+p,h1,h2,h3,h4,li,summary,.lede,.mono,.badge,.stat-num,.note,td,th{overflow-wrap:break-word;word-break:normal;hyphens:none}
+.addr{overflow-wrap:anywhere;word-break:break-all}
+.pill,.btn{overflow-wrap:normal;word-break:normal;flex:none;max-width:100%}
+.pill{text-align:center;line-height:1.4}
+td.mono,th.mono{white-space:nowrap}
+td .mono{white-space:nowrap} /* test-name identifiers stay intact; table scrolls instead */
+.note{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin}
+.note .mono{white-space:nowrap}
+.logbox{word-break:normal;overflow-wrap:break-word}
+table{box-shadow:inset -16px 0 12px -10px rgba(46,230,168,.30);border-radius:8px}
+table{display:block;overflow-x:auto;overflow-y:hidden;max-width:100%;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:thin;padding-bottom:6px}
+table>tbody{display:table;width:100%;border-collapse:collapse}
+th,td{min-width:100px;max-width:380px}
+th:first-child,td:first-child{min-width:124px}
+.eng-table th:first-child,.eng-table td:first-child{min-width:44px}
+.eng-table th:nth-child(2),.eng-table td:nth-child(2){min-width:176px}
+table.timeline th:first-child,table.timeline td:first-child{min-width:128px}
+[data-page="keeper"] table,[data-page="testlab"] table,[data-page="proof"] table{display:block;table-layout:auto;width:auto}
+@media (max-width:1100px){
+  /* visible scroll hint on contained wide tables */
+  table{box-shadow:inset -16px 0 12px -10px rgba(46,230,168,.38);border-radius:8px}
+  table::-webkit-scrollbar{height:8px}
+  table::-webkit-scrollbar-thumb{background:rgba(46,230,168,.45);border-radius:99px}
+  table::-webkit-scrollbar-track{background:rgba(127,147,190,.18);border-radius:99px}
+}
+@media (max-width:620px){
+  /* timeline stays stacked labelled cards on phones */
+  table.timeline{display:block;overflow-x:visible;box-shadow:none}
+  table.timeline>tbody{display:block;width:auto}
+  table.timeline td,table.timeline th{min-width:0;max-width:none}
+}
 </style>
 </head>
 <body>
@@ -574,7 +616,7 @@ details:not([open])>*:not(summary){display:none!important}
       <div><div class="stat-num">Closed / idle now</div><div class="stat-lbl">Debt repaid to zero and 100 XLM returned on close (ledger 6452105). A separate judge-ready position is live now — see the card above</div></div>
     </div>
     <p class="mut small" style="margin-top:12px">Oracle at rescue: Blend pool SEP-40 oracle, XLM $0.42 / USDC $1.00 recorded in the deploy record (price timestamp 26 Dec 2026, 16:52:40 IST before, 16:52:50 IST after). Contract guard: prices older than 1,800 seconds (30 minutes) or future-stamped are rejected, and freshness is re-checked after the repay. Repay/bounty split verified against Horizon (Dot QA, 45/45 proof rows matched (assisted + superseded + v2 + v3); Phase 1 rows below verified 13/13 against Horizon).</p>
-    <p class="mono small" id="receipt-home-text" style="margin-top:10px;word-break:break-all">LiqWard v3 rescue receipt — HF 1.1969 to 1.3501 · repay 3.4033881 USDC + bounty 0.0340338 USDC = 3.4374219 USDC total · reserve 10 to 6.5625781 USDC · ledger 6452102 · tx 31c4166a4826b5a4447af28cb8139d93e256f5a0595e42444f4d9007a89735ad · contract CDUNDKOJLWKJRLXHYIO6SUEFHFRILSXMZLBMTQDEF54HGC2HRSYUQV2W · Stellar testnet</p>
+    <p class="mono small" id="receipt-home-text" style="margin-top:10px">LiqWard v3 rescue receipt — HF 1.1969 to 1.3501 · repay 3.4033881 USDC + bounty 0.0340338 USDC = 3.4374219 USDC total · reserve 10 to 6.5625781 USDC · ledger 6452102 · tx 31c4166a4826b5a4447af28cb8139d93e256f5a0595e42444f4d9007a89735ad · contract CDUNDKOJLWKJRLXHYIO6SUEFHFRILSXMZLBMTQDEF54HGC2HRSYUQV2W · Stellar testnet</p>
     <div class="row" style="margin-top:12px"><button class="btn ghost small" data-copy="receipt-home-text">Copy receipt</button>
     <a class="btn ghost small" href="https://stellar.expert/explorer/testnet/tx/31c4166a4826b5a4447af28cb8139d93e256f5a0595e42444f4d9007a89735ad" target="_blank" rel="noopener">Open rescue tx</a>
     <a class="btn ghost small" href="#/proof">Full proof timeline</a></div>
@@ -704,7 +746,7 @@ details:not([open])>*:not(summary){display:none!important}
     <tr>
       <td class="mono">1:40–2:00</td>
       <td>Skim the limits, then optionally start the video or the checklist.</td>
-      <td><a href="#/docs" style="font-weight:800">Docs / FAQ</a> · <a href="#/video" style="font-weight:800">Demo Video (2:02)</a> · <a href="#/checklist" style="font-weight:800">Judge Checklist</a></td>
+      <td><a href="#/docs" style="font-weight:800">Docs / FAQ</a> · <a href="#/video" style="font-weight:800">Demo Video (1:59)</a> · <a href="#/checklist" style="font-weight:800">Judge Checklist</a></td>
       <td>Testnet only; contract-owned position only; no always-on keeper; caller needs a Blend USDC trustline; exact Blend USDC issuer <span class="addr">GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56</span> (Circle test USDC does not count); Blend faucet claim flow UNTESTED and not needed. The video is a screen recording of this site — no rescue is executed on camera.</td>
       <td>Every limit you would ask about is already written down, with the same numbers as the proof page.</td>
     </tr>
@@ -776,7 +818,7 @@ details:not([open])>*:not(summary){display:none!important}
       <td><a class="btn ghost small" href="https://github.com/DarkFlamerDev/liqward/blob/main/proof/v3-reproducible-build-2026-12-26.json" target="_blank" rel="noopener">Rebuild proof JSON</a> <a class="btn ghost small" href="https://github.com/DarkFlamerDev/liqward/actions/runs/51967546563" target="_blank" rel="noopener">WASM equality run</a></td>
     </tr>
     <tr>
-      <td><strong>Demo video is a real screen recording</strong> — 2:02 narrated tour of this site being operated, captions burned in. No rescue is executed on camera; the rescue proof is the transaction record above.</td>
+      <td><strong>Demo video is a real screen recording</strong> — 1:59 narrated how-to tour of this site being operated, small subtitles with on/off toggle. No rescue is executed on camera; the rescue proof is the transaction record above.</td>
       <td><span class="pill pend">NO EXPLORER RECORD — VIDEO ONLY</span> <a href="#/video" style="font-weight:800">Watch it</a></td>
       <td><a class="btn ghost small" href="https://github.com/DarkFlamerDev/liqward/tree/main/assets" target="_blank" rel="noopener">Video assets in repo</a></td>
     </tr>
@@ -926,7 +968,7 @@ details:not([open])>*:not(summary){display:none!important}
     <tr><th scope="col">Criterion</th><th scope="col">Evidence, and where it lives</th><th scope="col">Honest limit</th></tr>
     <tr>
       <td><strong>Working — 30</strong></td>
-      <td>Live judge position open now (<a class="btn ghost small" href="https://stellar.expert/explorer/testnet/contract/CAPONT3FALOEOOZRZJUUTBXOYGOE33BFDNXVLGOTNCZI5SLQVD2W472R" target="_blank" rel="noopener">contract</a>, opened ledger 6464022) with live RPC state on <a href="#/home" style="font-weight:800">Home</a>; two stranger-triggered rescues (ledgers 6452102, 6457295); refund + collateral-return proof; 58-tx self-verify timeline on <a href="#/proof" style="font-weight:800">Proof</a>; no-wallet simulator on <a href="#/dashboard" style="font-weight:800">Dashboard</a>; account/funding/exact-token checks in <a href="#/testlab" style="font-weight:800">Test Lab</a>; 2:02 screen-recorded <a href="#/video" style="font-weight:800">demo</a>.</td>
+      <td>Live judge position open now (<a class="btn ghost small" href="https://stellar.expert/explorer/testnet/contract/CAPONT3FALOEOOZRZJUUTBXOYGOE33BFDNXVLGOTNCZI5SLQVD2W472R" target="_blank" rel="noopener">contract</a>, opened ledger 6464022) with live RPC state on <a href="#/home" style="font-weight:800">Home</a>; two stranger-triggered rescues (ledgers 6452102, 6457295); refund + collateral-return proof; 58-tx self-verify timeline on <a href="#/proof" style="font-weight:800">Proof</a>; no-wallet simulator on <a href="#/dashboard" style="font-weight:800">Dashboard</a>; account/funding/exact-token checks in <a href="#/testlab" style="font-weight:800">Test Lab</a>; 1:59 screen-recorded <a href="#/video" style="font-weight:800">demo</a>.</td>
       <td>Testnet only. No always-on keeper, so a rescue still needs a caller; no wallet signing in the web app (Lab/RPC route); Blend faucet flow UNTESTED; first caller wins the live position.</td>
     </tr>
     <tr>
@@ -965,7 +1007,7 @@ details:not([open])>*:not(summary){display:none!important}
     <div class="spread"><h3 style="margin:0">Closed v3 proof contract · live read (historical)</h3><span class="pill sim" id="guardian-rpc-state">NOT READ</span></div>
     <p class="mut small" style="margin:8px 0">Actual read-only Soroban RPC calls to the <strong>closed</strong> v3 proof contract — historical, not the live judge position on the Home page, so expect CLOSED / IDLE here. Independent of the simulator. No wallet, signature or transaction submission. Refresh for current values.</p>
     <button class="btn primary small" id="guardian-rpc-refresh" type="button">Read live guardian state</button>
-    <p class="mono small" id="guardian-rpc-time" style="margin-top:12px;overflow-wrap:anywhere" role="status">Not yet checked.</p>
+    <p class="mono small" id="guardian-rpc-time" style="margin-top:12px" role="status">Not yet checked.</p>
     <div id="guardian-rpc-values" class="note" style="margin-top:12px">Current state not yet read.</div>
   </div>
   <div class="masonry" style="margin-top:20px">
@@ -1083,7 +1125,7 @@ details:not([open])>*:not(summary){display:none!important}
     <button class="btn ghost small" id="exit-read" type="button">Read judge-fixture exit readiness (read-only)</button>
     <span class="pill sim" id="exit-pill">NOT READ</span>
   </div>
-  <p class="mono small" id="exit-out" role="status" style="margin-top:10px;overflow-wrap:anywhere">Not read yet. This button only simulates view calls — it cannot repay, close, or sign.</p>
+  <p class="mono small" id="exit-out" role="status" style="margin-top:10px">Not read yet. This button only simulates view calls — it cannot repay, close, or sign.</p>
   <div class="note warn" style="margin-top:12px"><strong>Honest status:</strong> the exit path is proven on-chain on <em>separate team positions</em> — v3 proof contract owner overpay refund (ledger 6452104) and 100 XLM collateral returned on close (ledger 6452105), plus cargo tests <span class="mono">owner_repay_then_close_exit_path</span>, <span class="mono">close_position_only_when_debt_zero</span>, <span class="mono">owner_repay_overpay_refund_goes_to_owner</span> <span class="pill sim">UNIT / MOCK</span>. It will <strong>not</strong> be run on the judge fixture — that would destroy the position judges are meant to rescue. A fresh separate-position exit run for this panel is <span class="pill pend">PENDING</span>; until it happens, no new exit hash is claimed here.</div>
 </div>
 
@@ -1110,7 +1152,7 @@ details:not([open])>*:not(summary){display:none!important}
     <button class="btn ghost small" id="race-read" type="button">Read pre-race snapshot (read-only)</button>
     <span class="pill sim" id="race-pill">NOT READ</span>
   </div>
-  <p class="mono small" id="race-out" role="status" style="margin-top:10px;overflow-wrap:anywhere">Not read yet. A snapshot is preparation only — it is not a race result.</p>
+  <p class="mono small" id="race-out" role="status" style="margin-top:10px">Not read yet. A snapshot is preparation only — it is not a race result.</p>
 </div>
 
       <div class="card card-live-lookup">
@@ -1419,7 +1461,7 @@ details:not([open])>*:not(summary){display:none!important}
       <tr><td>Position status now</td><td class="mono">closed / idle — debt zero, 100 XLM returned (ledger 6452105)</td></tr>
       <tr><td>Transaction</td><td><span class="addr">31c4166a4826b5a4447af28cb8139d93e256f5a0595e42444f4d9007a89735ad</span></td></tr>
     </table>
-    <p class="mono small" id="receipt-proof-text" style="margin-top:10px;word-break:break-all">LiqWard v3 rescue receipt — HF 1.1969 to 1.3501 · repay 3.4033881 USDC + bounty 0.0340338 USDC = 3.4374219 USDC total · reserve 10 to 6.5625781 USDC · ledger 6452102 · tx 31c4166a4826b5a4447af28cb8139d93e256f5a0595e42444f4d9007a89735ad · contract CDUNDKOJLWKJRLXHYIO6SUEFHFRILSXMZLBMTQDEF54HGC2HRSYUQV2W · Stellar testnet</p>
+    <p class="mono small" id="receipt-proof-text" style="margin-top:10px">LiqWard v3 rescue receipt — HF 1.1969 to 1.3501 · repay 3.4033881 USDC + bounty 0.0340338 USDC = 3.4374219 USDC total · reserve 10 to 6.5625781 USDC · ledger 6452102 · tx 31c4166a4826b5a4447af28cb8139d93e256f5a0595e42444f4d9007a89735ad · contract CDUNDKOJLWKJRLXHYIO6SUEFHFRILSXMZLBMTQDEF54HGC2HRSYUQV2W · Stellar testnet</p>
     <div class="row" style="margin-top:12px"><button class="btn ghost small" data-copy="receipt-proof-text">Copy receipt</button>
     <a class="btn ghost small" href="https://stellar.expert/explorer/testnet/tx/31c4166a4826b5a4447af28cb8139d93e256f5a0595e42444f4d9007a89735ad" target="_blank" rel="noopener">Open rescue tx</a></div>
     <p class="mut small" style="margin-top:12px"><strong>Previous v2 receipt (superseded):</strong> HF 1.1970 → 1.3501 · repay 3.4033637 + bounty 0.0340336 = 3.4373973 USDC · reserve 10 → 6.5626027 USDC · ledger 6450875 · tx <span class="addr">8c33138084ffb5134663dbcf73f9aec844051211c809e10790c925bdf9efc321</span> · closed at ledger 6450878 (100 XLM returned). The assisted 34 USDC rescue below is earlier history.</p>
@@ -1543,15 +1585,16 @@ details:not([open])>*:not(summary){display:none!important}
   <div class="demo-intro page-intro card">
     <div class="kicker">Demo Video</div>
     <h2>Watch the live site being operated.</h2>
-    <p class="lede">A 2:02 narrated tour with burned-in captions, built from an actual screen recording of this website — guided try, live guardian state read from testnet RPC, proof verification, and the judge-ready position. No new rescue is executed on camera; the rescue proof itself is on the <a href="#/proof">Rescue Proof</a> page, verifiable live.</p>
+    <p class="lede">A 1:59 narrated how-to tour with small toggleable subtitles, built from an actual full-screen recording of this website — step by step: Friendbot funding, the exact Blend USDC trustline, read-only rescue preflight, the simulator, proof verification, and Attack Lab. No rescue is submitted on camera; the live rescue is saved for the judge, and the proof itself is on the <a href="#/proof">Rescue Proof</a> page, verifiable live.</p>
   </div>
   <div class="card" style="margin-top:20px;padding:14px">
-    <video id="demo-video" controls preload="metadata" playsinline poster="assets/liqward-live-demo-poster.png" style="width:100%;height:auto;display:block;border-radius:14px;background:#0f172a" aria-label="LiqWard live screen recording — operating the website">
-      <source src="assets/liqward-live-demo.mp4" type="video/mp4">
-      Your browser cannot play this video. <a href="assets/liqward-live-demo.mp4">Download the live demo recording (MP4)</a> instead.
+    <video id="demo-video" controls preload="metadata" playsinline poster="assets/liqward-demo-v3-poster.png" style="width:100%;height:auto;display:block;border-radius:14px;background:#0f172a" aria-label="LiqWard live screen recording — operating the website">
+      <source src="assets/liqward-demo-v3.mp4" type="video/mp4">
+      <track kind="captions" src="assets/liqward-demo-v3.vtt" srclang="en" label="English" default>
+      Your browser cannot play this video. <a href="assets/liqward-demo-v3.mp4">Download the demo recording (MP4)</a> instead.
     </video>
-    <div class="row" style="margin-top:10px"><button class="btn ghost small" id="video-playpause" type="button">Play / Pause</button> <button class="btn ghost small" id="video-restart" type="button">Restart</button> <button class="btn ghost small" id="video-fullscreen" type="button">Fullscreen</button> <span class="mut small">Captions are burned into the picture (always visible, size fixed in the recording).</span></div>
-    <p style="margin:12px 4px 2px"><strong>Narrated tour from an actual screen recording of this site (2:02, captions burned in — always on, no toggle).</strong> Home, guided try, live RPC guardian state, Proof verification and the judge-ready position (HF 1.1969, ledger 6464022). No rescue is executed on camera — run it yourself from the home page card, or verify ledgers 6452102 / 6457295 on the Proof page.</p>
+    <div class="row" style="margin-top:10px"><button class="btn ghost small" id="video-playpause" type="button">Play / Pause</button> <button class="btn ghost small" id="video-restart" type="button">Restart</button> <button class="btn ghost small" id="video-fullscreen" type="button">Fullscreen</button> <button class="btn ghost small" id="video-subtitles" type="button" aria-pressed="true">Subtitles: On</button> <span class="mut small">Small English subtitles, on by default — toggle them off any time.</span></div>
+    <p style="margin:12px 4px 2px"><strong>Narrated how-to tour from an actual screen recording of this site (1:59, 1080p, small subtitles with an on/off button).</strong> Live judge position, Test Lab steps 1–5, simulator, 58-transaction proof verification and Attack Lab. The rescue shown is a read-only simulation — nothing is submitted on camera; run it yourself from the home page card, or verify the receipts on the Proof page.</p>
   </div>
 </section>
 
@@ -1691,7 +1734,7 @@ details:not([open])>*:not(summary){display:none!important}
         <a href="https://stellar.expert/explorer/testnet/contract/CAPONT3FALOEOOZRZJUUTBXOYGOE33BFDNXVLGOTNCZI5SLQVD2W472R" target="_blank" rel="noopener">Judge contract (current)</a><a href="https://github.com/DarkFlamerDev/liqward" target="_blank" rel="noopener">GitHub</a><a href="#/testlab">Test Lab</a><a href="#/proof">Proof</a><a href="#/checklist">Checklist</a><a href="#/docs">Docs</a>
       </div>
     </div>
-    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 2026-12-27.1012-ist</span> · <span class="mono" id="footer-commit">Source DarkFlamerDev/liqward (main; build stamp identifies this deployed version)</span> · <a href="https://github.com/DarkFlamerDev/liqward/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a></p>
+    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 2026-12-27.1031-ist</span> · <span class="mono" id="footer-commit">Source DarkFlamerDev/liqward (main; build stamp identifies this deployed version)</span> · <a href="https://github.com/DarkFlamerDev/liqward/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a></p>
   </div>
 </footer>
 <div class="update-bar" id="update-bar" role="status" hidden>
@@ -4153,6 +4196,8 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
  var dv=document.getElementById("demo-video"),vr=document.getElementById("video-restart"),vf=document.getElementById("video-fullscreen");
  if(vr&&dv)vr.addEventListener("click",function(){dv.currentTime=0;dv.play();});
  if(vf&&dv)vf.addEventListener("click",function(){if(dv.requestFullscreen)dv.requestFullscreen();else if(dv.webkitEnterFullscreen)dv.webkitEnterFullscreen();});
+ var vs=document.getElementById("video-subtitles");
+ if(vs&&dv)vs.addEventListener("click",function(){var tr=dv.textTracks&&dv.textTracks[0];if(!tr)return;var on=tr.mode!=="showing";tr.mode=on?"showing":"hidden";vs.setAttribute("aria-pressed",on?"true":"false");vs.textContent=on?"Subtitles: On":"Subtitles: Off";});
  var rl=document.getElementById("refusal-live");
  if(!rl)return;
  (async function(){
@@ -4307,7 +4352,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)poll
    tag and the footer stamp). An open tab periodically re-reads the live
    page's stamp; if a newer build is live it offers a reload, so no one
    keeps reviewing an old copy. Fails silently offline / in sandboxes. */
-var BUILD_ID="2026-12-27.1012-ist";
+var BUILD_ID="2026-12-27.1031-ist";
 var updateDismissed=false,updateShown=false,updateInFlight=false;
 function checkForUpdate(){
   if(document.hidden||updateDismissed||updateShown||updateInFlight)return;

@@ -1,0 +1,210 @@
+WEBVTT - LiqWard demo captions
+
+1
+00:00:00.000 --> 00:00:02.372
+This is LiqWard, a liquidation guardian
+
+2
+00:00:02.372 --> 00:00:04.805
+for Blend on Stellar testnet. Judges can
+
+3
+00:00:04.805 --> 00:00:07.177
+try it in two minutes, and no wallet is
+
+4
+00:00:07.177 --> 00:00:08.150
+needed to start.
+
+5
+00:00:08.950 --> 00:00:11.159
+Here is the live judge position: one
+
+6
+00:00:11.159 --> 00:00:13.307
+hundred XLM collateral, thirty USDC
+
+7
+00:00:13.307 --> 00:00:15.393
+debt, and ten USDC reserve. Health
+
+8
+00:00:15.393 --> 00:00:17.848
+factor sits below the one point two five
+
+9
+00:00:17.848 --> 00:00:19.689
+trigger, so a rescue is ready.
+
+10
+00:00:20.489 --> 00:00:22.820
+Step one, open the Test Lab. Create a
+
+11
+00:00:22.820 --> 00:00:25.151
+fresh testnet account in your wallet,
+
+12
+00:00:25.151 --> 00:00:27.670
+then fund it with Friendbot test XLM for
+
+13
+00:00:27.670 --> 00:00:29.812
+fees. Never use a mainnet account.
+
+14
+00:00:30.612 --> 00:00:32.972
+Step two, add a trustline for Blend USDC
+
+15
+00:00:32.972 --> 00:00:35.333
+with this exact issuer. Circle test USDC
+
+16
+00:00:35.333 --> 00:00:37.575
+does not count. Without the trustline,
+
+17
+00:00:37.575 --> 00:00:39.227
+the bounty cannot reach you.
+
+18
+00:00:40.027 --> 00:00:42.168
+Step three, paste your caller address
+
+19
+00:00:42.168 --> 00:00:44.308
+and run preflight. This simulates the
+
+20
+00:00:44.308 --> 00:00:46.506
+rescue on chain, read only. Nothing is
+
+21
+00:00:46.506 --> 00:00:48.820
+submitted in this video; the live rescue
+
+22
+00:00:48.820 --> 00:00:50.151
+is saved for the judge.
+
+23
+00:00:50.951 --> 00:00:53.352
+No wallet yet? Use the simulator. Drag
+
+24
+00:00:53.352 --> 00:00:55.563
+the XLM price down and watch health
+
+25
+00:00:55.563 --> 00:00:57.837
+factor, repay amount, and the rescue
+
+26
+00:00:57.837 --> 00:00:59.101
+verdict update live.
+
+27
+00:00:59.901 --> 00:01:02.183
+On the Proof page, one button rechecks
+
+28
+00:01:02.183 --> 00:01:04.405
+fifty eight transactions live against
+
+29
+00:01:04.405 --> 00:01:06.687
+Horizon, successes and failures alike.
+
+30
+00:01:06.687 --> 00:01:08.909
+Every receipt shows its ledger, hash,
+
+31
+00:01:08.909 --> 00:01:09.630
+and amounts.
+
+32
+00:01:10.430 --> 00:01:12.940
+Attack Lab fires hostile simulations:
+
+33
+00:01:12.940 --> 00:01:15.247
+stale oracle, wrong token, missing
+
+34
+00:01:15.247 --> 00:01:17.826
+trustline. Unsafe rescues are refused,
+
+35
+00:01:17.826 --> 00:01:20.065
+and anything unproven is labelled
+
+36
+00:01:20.065 --> 00:01:21.761
+unverified, never passed.
+
+37
+00:01:22.561 --> 00:01:24.606
+The protection envelope shows the
+
+38
+00:01:24.606 --> 00:01:26.899
+graduated policy. Below one point two
+
+39
+00:01:26.899 --> 00:01:29.130
+five, rescue targets one point three
+
+40
+00:01:29.130 --> 00:01:31.300
+five. Below one point one five, the
+
+41
+00:01:31.300 --> 00:01:33.779
+emergency target is one point four five,
+
+42
+00:01:33.779 --> 00:01:35.204
+with caps and cooldown.
+
+43
+00:01:36.004 --> 00:01:38.657
+Emergency exit stays read only here. The
+
+44
+00:01:38.657 --> 00:01:41.045
+owner can repay, receive any overpay
+
+45
+00:01:41.045 --> 00:01:43.301
+refund, and close. Surplus already
+
+46
+00:01:43.301 --> 00:01:45.755
+inside the vault stays untouched, and
+
+47
+00:01:45.755 --> 00:01:47.347
+that is proven on chain.
+
+48
+00:01:48.147 --> 00:01:50.429
+Limits are stated plainly: contract
+
+49
+00:01:50.429 --> 00:01:52.710
+owned position, testnet only, first
+
+50
+00:01:52.710 --> 00:01:55.188
+caller wins. Open the judge checklist,
+
+51
+00:01:55.188 --> 00:01:57.730
+follow the steps, and verify everything
+
+52
+00:01:57.730 --> 00:01:58.317
+yourself.
+
