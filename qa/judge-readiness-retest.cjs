@@ -135,8 +135,8 @@ for(const width of [360,768,1366,1440]) {const c=await safeContext(b);const p=aw
  }catch(e){report('new simulator QA harness',false,String(e))}finally{await c.close()}}
  {const c=await safeContext(b),p=await c.newPage();let mode='good',failed='',n=0,map={};try{
  await c.addInitScript(()=>{const real=Date.now.bind(Date);window.qaShift=0;Date.now=()=>real()+window.qaShift;});
- await p.route('https://horizon-testnet.stellar.org/transactions/**',r=>{
- const hash=new URL(r.request().url()).pathname.split('/').pop();if(!map[hash])return r.continue();n++;
+ await p.route('**/api/horizon?*',r=>{
+ const path=new URL(r.request().url()).searchParams.get('path')||'';const hash=path.match(/(?:^|\/)transactions\/([a-f0-9]{64})$/i)?.[1];if(!map[hash])return r.continue();n++;
  if(mode==='down'||hash===failed)return r.fulfill({status:404,contentType:'application/json',body:'{"title":"QA injected unavailable"}'});
  return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(map[hash])});
  });
@@ -144,11 +144,11 @@ for(const width of [360,768,1366,1440]) {const c=await safeContext(b);const p=aw
  map=await p.locator('[data-verify-tx]').evaluateAll(xs=>Object.fromEntries(xs.map(e=>[e.dataset.verifyTx,{ledger:Number(e.dataset.expectLedger),successful:e.dataset.expectSuccess==='true',created_at:'2026-12-26T00:00:00Z',operation_count:1,source_account:'MOCK QA ACCOUNT'}])));
  const run=async()=>{await p.locator('#verify-all').click();await p.waitForFunction(()=>/match Horizon|matched|unavailable/i.test(document.querySelector('#verify-all-status').innerText)&&!document.querySelector('#verify-all').disabled,null,{timeout:120000});return await p.locator('#verify-all-status').innerText()};
  const first=await run(),n1=n;mode='down';const retry=await run(),n2=n;
- report('MOCK explicit Verify all cannot falsely refresh cached verification during outage',!/58\s*\/\s*58 match Horizon/.test(retry)||/cached|not live/i.test(retry),{first,n1,retry,additionalRequests:n2-n1});
+ report('MOCK Horizon proxy intercepted all 58 initial receipts',n1===58&&/58\s*\/\s*58/.test(first),{n1,first});report('MOCK explicit Verify all cannot falsely refresh cached verification during outage',n1===58&&(!/58\s*\/\s*58 match Horizon/.test(retry)||/cached|not live/i.test(retry)),{first,n1,retry,additionalRequests:n2-n1});
  }catch(e){report('new cache QA harness',false,String(e))}finally{await c.close()}}
  {const c=await safeContext(b),p=await c.newPage();let failed='',map={};try{
  await c.addInitScript(()=>{const real=Date.now.bind(Date);window.qaShift=0;Date.now=()=>real()+window.qaShift;});
- await p.route('https://horizon-testnet.stellar.org/transactions/**',r=>{const hash=new URL(r.request().url()).pathname.split('/').pop();if(!map[hash])return r.continue();if(hash===failed)return r.fulfill({status:404,contentType:'application/json',body:'{}'});return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(map[hash])});});
+ await p.route('**/api/horizon?*',r=>{const path=new URL(r.request().url()).searchParams.get('path')||'';const hash=path.match(/(?:^|\/)transactions\/([a-f0-9]{64})$/i)?.[1];if(!map[hash])return r.continue();if(hash===failed)return r.fulfill({status:404,contentType:'application/json',body:'{}'});return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(map[hash])});});
  await p.goto(BASE+'#/proof',{waitUntil:'domcontentloaded'});
  map=await p.locator('[data-verify-tx]').evaluateAll(xs=>Object.fromEntries(xs.map(e=>[e.dataset.verifyTx,{ledger:Number(e.dataset.expectLedger),successful:e.dataset.expectSuccess==='true',created_at:'2026-12-26T00:00:00Z',operation_count:1,source_account:'MOCK QA ACCOUNT'}])));
  const hs=Object.keys(map);const run=async()=>{await p.locator('#verify-all').click();await p.waitForFunction(()=>/match Horizon|matched/i.test(document.querySelector('#verify-all-status').innerText)&&!document.querySelector('#verify-all').disabled,null,{timeout:120000});return await p.locator('#verify-all-status').innerText()};
