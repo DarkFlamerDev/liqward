@@ -3122,7 +3122,7 @@ $("#blend-check-btn").addEventListener("click",function(){
       }else if(balS===0n){
         html+='<div class="note warn"><strong>Trustline present, '+(toStroops(blend.balance)===0n?'balance zero':'spendable balance zero')+'.</strong> Manual repay of <span class="mono">'+stroopsToStr(needS)+'</span> is not covered. Calling rescue(caller) does not need this balance; the reserve pays.</div>';
       }else if(balS<needS){
-        html+='<div class="note warn"><strong>FAIL — exact token, not enough of it.</strong> Blend USDC trustline present with gross balance <span class="mono">'+esc(blend.balance)+'</span>, but spendable balance is short by <span class="mono">'+stroopsToStr(needS-balS)+'</span> for a repay of <span class="mono">'+stroopsToStr(needS)+'</span>. Do not attempt a manual repayment until spendable funds cover it.</div>';
+        html+='<div class="note warn"><strong>FAIL — exact token, not enough of it.</strong> Blend USDC trustline present with gross balance <span class="mono">'+esc(blend.balance)+'</span>, but spendable balance is short by <span class="mono">'+stroopsToStr(needS-balS)+'</span> for a repay of <span class="mono">'+stroopsToStr(needS)+'</span>. Do not attempt a manual repayment until spendable funds cover it. Calling rescue(caller) does not need this balance; the reserve pays. Bounty receive headroom and fresh simulation are checked separately.</div>';
       }else{
         html+='<div class="note '+(res.fromCache?'warn':'ok')+'"><strong>'+(res.fromCache?'Cached capacity estimate — not a fresh PASS.':'PASS — exact Blend USDC confirmed.')+'</strong> Spendable balance <span class="mono">'+stroopsToStr(balS)+'</span> covers the <span class="mono">'+stroopsToStr(needS)+'</span> manual repay, with <span class="mono">'+stroopsToStr(balS-needS)+'</span> to spare. Re-check immediately before repaying — balances and liabilities move.</div>';
       }
@@ -3386,6 +3386,10 @@ async function srPrepare(){
     }
     if(!acct.ok)throw new Error("Horizon account read returned HTTP "+acct.status);
     var data=acct.j,native=null;
+    if(!validAccountData(data,caller)||!Number.isSafeInteger(Number(data.subentry_count))||Number(data.subentry_count)<0||data.subentry_count===undefined||data.subentry_count===null){
+      add("Account exists on testnet","FAIL","Horizon account identity or account state is malformed or incomplete — UNVERIFIED. Retry preflight; no transaction was prepared.");
+      srRenderPreflight(rows,true);return;
+    }
     (data.balances||[]).forEach(function(b){if(b.asset_type==="native")native=b;});
     var blend=findBalance(data,"USDC",BLEND_USDC_ISSUER);
     var xlm=native?parseFloat(native.balance):0;
