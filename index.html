@@ -2365,6 +2365,9 @@ function setMenu(open){
   menuBtn.setAttribute("aria-label",open?"Close menu":"Open menu");
 }
 menuBtn.addEventListener("click",function(){setMenu(!menuPanel.classList.contains("open"));});
+menuPanel.addEventListener("click",function(e){
+  if(e.target.closest&&e.target.closest("a[data-nav]"))setMenu(false);
+});
 document.addEventListener("click",function(e){
   if(menuPanel.classList.contains("open")&&!menuPanel.contains(e.target)&&!menuBtn.contains(e.target))setMenu(false);
 });
@@ -2988,6 +2991,25 @@ function retireBalance(outId,btnId,tickId){
    not fire "input", so every such update goes through here. Changing a
    field retires that field's in-flight read, timer, result and tick
    first — a stale PASS for address A can never land on address B. */
+/* CODEX 2026-12-28: the balance field is independent once the user edits
+   it by hand — Blend/funding auto-fill must not overwrite their address.
+   Explicit actions (generate/connect/receipt button) still set it. The
+   explorer link always mirrors the balance field (root when blank). */
+var balManual=false;
+function syncBalExplorer(){
+  var el=document.getElementById("bal-addr"),link=document.getElementById("bal-explorer");
+  if(!el||!link)return;
+  var addr=normalizeAddr(el.value);
+  link.href=validAddr(addr)?"https://stellar.expert/explorer/testnet/account/"+addr
+    :"https://stellar.expert/explorer/testnet";
+}
+function setBalAddrAuto(addr){
+  var el=document.getElementById("bal-addr");
+  if(el&&balManual&&normalizeAddr(el.value)&&normalizeAddr(el.value)!==normalizeAddr(addr)){
+    syncBalExplorer();return;
+  }
+  setTestAddr("bal-addr",addr);
+}
 function setTestAddr(id,addr){
   var el=document.getElementById(id);if(!el)return;
   if(normalizeAddr(el.value)!==normalizeAddr(addr)){
@@ -2996,12 +3018,14 @@ function setTestAddr(id,addr){
     else if(id==="blend-addr")retireBlend();
   }
   el.value=addr;
+  if(id==="bal-addr")syncBalExplorer();
 }
 function setAllTestAddr(addr){
+  balManual=false;
   ["fund-addr","bal-addr","blend-addr"].forEach(function(id){setTestAddr(id,addr);});
 }
 [["fund-addr",retireFund],
- ["bal-addr",function(){retireBalance("bal-result","bal-btn","balance");}],
+ ["bal-addr",function(){balManual=true;retireBalance("bal-result","bal-btn","balance");syncBalExplorer();}],
  ["blend-addr",retireBlend],
  ["blend-amount",retireBlend],
  ["dash-addr",function(){retireBalance("dash-result","dash-lookup",null);}],
@@ -3082,15 +3106,15 @@ $("#gen-btn").addEventListener("click",function(){
     toast("Testnet account generated");
   });
 });
-if(myAddr){["fund-addr","bal-addr","blend-addr"].forEach(function(id){var el=document.getElementById(id);if(el&&!el.value)setTestAddr(id,myAddr);});
+if(myAddr){["fund-addr","bal-addr","blend-addr"].forEach(function(id){var el=document.getElementById(id);if(el&&!el.value)setTestAddr(id,myAddr);});syncBalExplorer();
   var gr=$("#gen-result");if(gr)gr.innerHTML='<div class="note warn"><strong>Restored from this browser session:</strong> <span class="addr">'+esc(myAddr)+'</span><br>Only the public address was kept. The secret key was never stored — if you did not save it, generate a new account (you will be asked first).</div>';}
 function showFunded(addr,hash,out){
   out.innerHTML='<div class="note ok"><strong>Funded — confirmed on Horizon.</strong> Friendbot sent test XLM only (no USDC). Receipt tx: <span class="addr">'+esc(hash)+'</span></div>'
     +'<div class="row" style="margin-top:12px"><a class="btn ghost small" target="_blank" rel="noopener" href="https://stellar.expert/explorer/testnet/tx/'+esc(hash)+'">View funding tx</a>'
     +'<button class="btn ghost small" id="fund-check">Check balance now</button></div>';
-  setTestAddr("bal-addr",addr);
-  $("#bal-explorer").href="https://stellar.expert/explorer/testnet/account/"+addr;
-  var fc=$("#fund-check");if(fc)fc.addEventListener("click",function(){$("#bal-btn").click();});
+  setBalAddrAuto(addr);
+  var fc=$("#fund-check");if(fc)fc.addEventListener("click",function(){
+    balManual=false;setTestAddr("bal-addr",addr);$("#bal-btn").click();});
   tick("fund");
 }
 $("#fund-btn").addEventListener("click",function(){
@@ -3142,8 +3166,9 @@ $("#fund-btn").addEventListener("click",function(){
             +'<span class="row" style="margin-top:10px"><button class="btn ghost small" id="fund-check2">Check balance now</button>'
             +'<a class="btn ghost small" target="_blank" rel="noopener" href="'+explorer+'">Open on explorer</a>'
             +'<a class="btn ghost small" target="_blank" rel="noopener" href="'+accountUrl+'">Raw Horizon response</a></span></div>';
-          setTestAddr("bal-addr",addr);
-          var fc=$("#fund-check2");if(fc)fc.addEventListener("click",function(){$("#bal-btn").click();});
+          setBalAddrAuto(addr);
+          var fc=$("#fund-check2");if(fc)fc.addEventListener("click",function(){
+            balManual=false;setTestAddr("bal-addr",addr);$("#bal-btn").click();});
           /* already-exists is not a Friendbot funding — no auto-tick here */
         }else if(res2.status===404){
           out.innerHTML='<div class="note err"><strong>Friendbot could not fund this address</strong>'+(detail?': '+esc(detail):'')+'. The account was not found on Horizon either, so nothing was funded. Try again in a few seconds.'+errLinksHtml(friendbotUrl,explorer)+'</div>';
@@ -3226,7 +3251,7 @@ $("#blend-check-btn").addEventListener("click",function(){
         :'Checked live on Horizon testnet at <span class="mono">'+new Date().toLocaleTimeString()+'</span>')
         +' for <span class="addr">'+esc(addr)+'</span>. Friendbot gives XLM only; the <a href="https://testnet.blend.capital" target="_blank" rel="noopener" style="font-weight:800">testnet.blend.capital</a> test-assets faucet is <strong>UNTESTED</strong> — this check, not the banner, is the proof of funding.</div>';
       out.innerHTML=html;
-      setTestAddr("bal-addr",addr);
+      setBalAddrAuto(addr);
       if(!res.fromCache&&cap&&needS!==null&&balS>=needS)tick("blendusdc");
     })
     .catch(function(e){
@@ -3837,11 +3862,12 @@ async function srReconcile(hash){
   srEl("sr-use-generated").addEventListener("click",function(){
     if(SR.busy||SR.phase==="pending"||SR.phase==="unverified")return;
     var v=connectedAddr||myAddr||normalizeAddr(srEl("fund-addr").value);
-    if(v){srEl("sr-caller").value=v;srInvalidate("Caller changed — run preflight for this address.");}
+    if(v){srEl("sr-caller").value=v;srEl("sr-preflight").innerHTML="";srInvalidate("Caller changed — run preflight for this address.");}
     else srEl("sr-preflight").innerHTML='<div class="note warn">No generated or connected address yet — generate one in step 1 or connect the wallet, then use this button.</div>';
   });
   srEl("sr-caller").addEventListener("input",function(){
     if(SR.busy||SR.phase==="pending"||SR.phase==="unverified")return;
+    srEl("sr-preflight").innerHTML="";
     if(SR.phase==="review")srInvalidate("Caller changed — prepared transaction discarded. Run preflight again.");
   });
   srEl("sr-confirm").addEventListener("change",srSyncButtons);
@@ -4818,6 +4844,10 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
  var owner="GDCM2A3N4RI4LWXHE5IHUQKMFH67RTVPZNSHEEHFO22ALYJM4MIFGLFR";
  var pool="CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF";
  function exact(v,places){if(v===undefined||v===null)return "Unavailable";try{var b=BigInt(v),neg=b<0n,scale=10n**BigInt(places);if(neg)b=-b;var whole=b/scale,frac=String(b%scale).padStart(places,"0").replace(/0+$/,"");return (neg?"-":"")+whole.toString()+(frac?"."+frac:"");}catch(e){return "Unavailable";}}
+ /* Numeric ScVal guard: only bigint, digit-only string, or safe integral
+    number is a number. Bool/array/object/blank/padded values are malformed
+    (BigInt(true)=1n, BigInt([])=0n, Number("")=0 must never verify state). */
+ function scBig(v){if(typeof v==="bigint")return v;if(typeof v==="string"&&/^-?\d+$/.test(v))return BigInt(v);if(typeof v==="number"&&Number.isSafeInteger(v))return BigInt(v);return null;}
  function add(label,val){var row=document.createElement("div");row.style.cssText="padding:7px 0;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line)";var name=document.createElement("span"),v=document.createElement("strong");name.textContent=label;v.textContent=val;v.style.overflowWrap="anywhere";row.append(name,v);values.append(row);}
  function unavailable(message){state.className="pill warn";state.textContent="UNAVAILABLE";time.textContent=new Date().toISOString()+" · no live state confirmed";values.textContent=message;}
  async function refresh(){
@@ -4834,17 +4864,19 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
    var good=Object.values(result).filter(function(x){return x.ok}).length;
    if(!good){unavailable("All public RPC reads failed. No verified live data; try again later.");return;}
    var hval=h&&h.ok?h.value:null,cfg=conf&&conf.ok?conf.value:null;
-   var debtRaw=hval?hval.debt_underlying:undefined,debtValid=false,debtBig=null;
-   try{if(debtRaw!==undefined&&debtRaw!==null&&!(typeof debtRaw==="string"&&!/^-?\d+$/.test(debtRaw.trim()))&&!(typeof debtRaw==="number"&&!Number.isInteger(debtRaw))){debtBig=BigInt(debtRaw);debtValid=debtBig>=0n;}}catch(e){debtValid=false;debtBig=null;}
+   var debtBig=hval?scBig(hval.debt_underlying):null,debtValid=debtBig!==null&&debtBig>=0n;
    var closed=debtValid&&debtBig===0n;
    var pausedValid=!!(paused&&paused.ok&&typeof paused.value==="boolean");
    var pausedTrue=pausedValid&&paused.value===true;
    var ledgerClose=Number(latest.closeTime),wallAge=Math.floor(Date.now()/1000)-ledgerClose;
    var ledgerFresh=Number.isFinite(wallAge)&&wallAge>=-5&&wallAge<=60;
-   var xTs=hval?Number(hval.xlm_price_ts):NaN,uTs=hval?Number(hval.usdc_price_ts):NaN;
-   var age=ledgerClose-Math.min(xTs,uTs),maxAge=cfg?Number(cfg.max_price_age_secs):NaN;
+   var xB=hval?scBig(hval.xlm_price_ts):null,uB=hval?scBig(hval.usdc_price_ts):null;
+   var xTs=xB===null?NaN:Number(xB),uTs=uB===null?NaN:Number(uB);
+   var maxB=cfg?scBig(cfg.max_price_age_secs):null,maxAge=maxB===null?NaN:Number(maxB);
+   var age=ledgerClose-Math.min(xTs,uTs);
    var isFresh=ledgerFresh&&Number.isFinite(xTs)&&Number.isFinite(uTs)&&xTs>0&&uTs>0&&xTs<=ledgerClose&&uTs<=ledgerClose&&Number.isFinite(maxAge)&&maxAge>=0&&age<=maxAge;
-   var hf=hval?Number(hval.hf_scaled):NaN,validHf=Number.isFinite(hf)&&hf>0&&hf!==4294967295;
+   var hfBig=hval?scBig(hval.hf_scaled):null,hf=hfBig===null?NaN:Number(hfBig),validHf=hfBig!==null&&hfBig>0n&&hfBig!==4294967295n;
+   var triggerBig=cfg?scBig(cfg.trigger_hf):null,triggerValid=triggerBig!==null&&triggerBig>0n;
    /* Index-specific: Blend USDC is reserve index 3 — debt means exactly one
       positive liability entry keyed "3"; no debt means zero entries. */
    var poolLiabilityDetail=null,poolIndexOk=false;
@@ -4852,7 +4884,7 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
     var rawLiabilities=pos&&pos.ok&&pos.value?pos.value.liabilities:null;
     if(rawLiabilities&&typeof rawLiabilities==="object"&&!Array.isArray(rawLiabilities)){
       var entries=rawLiabilities instanceof Map?Array.from(rawLiabilities.entries()):Object.entries(rawLiabilities);
-      var norm=entries.map(e=>[String(e[0]),BigInt(e[1])]);
+      var norm=entries.map(e=>{var b=scBig(e[1]);if(b===null)throw Error("malformed liability value");return [String(e[0]),b];});
       poolLiabilityDetail=norm.length===0?"0 entries":norm.map(e=>"index "+e[0]+" = "+exact(e[1],7)).join(", ");
       poolIndexOk=debtValid&&(closed?norm.length===0:(norm.length===1&&norm[0][0]==="3"&&norm[0][1]>0n));
     }
@@ -4862,7 +4894,7 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
    var status="PARTIAL / UNVERIFIED";
    if(complete&&closed)status="CLOSED / IDLE (NO DEBT)";
    else if(complete&&pausedTrue)status="PAUSED";
-   else if(complete&&hval&&cfg&&isFresh&&validHf&&paused&&paused.ok&&Number.isFinite(Number(cfg.trigger_hf)))status=hf<Number(cfg.trigger_hf)?"AT RISK":"ABOVE TRIGGER";
+   else if(complete&&hval&&cfg&&isFresh&&validHf&&paused&&paused.ok&&triggerValid)status=hfBig<triggerBig?"AT RISK":"ABOVE TRIGGER";
    state.textContent=status;state.className="pill "+(status==="ABOVE TRIGGER"||status==="CLOSED / IDLE (NO DEBT)"?"sim":"warn");
    var ls=Object.values(result).filter(x=>x.ok&&x.ledger).map(x=>x.ledger);
    time.textContent=new Date().toISOString()+" · "+good+"/6 RPC methods · observed ledger "+(ls.length?Math.min.apply(null,ls)+"–"+Math.max.apply(null,ls):latest.sequence)+" · "+(ledgerFresh?"ledger age "+wallAge+"s":"STALE/UNVERIFIED LEDGER")+" · separate reads, not atomic";
