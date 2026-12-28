@@ -25,7 +25,7 @@ async function wallet(){
  }
 }
 async function guardian(){
- const src=cut('/* Independent read-only live Guardian RPC panel','/* ---------- live network status (Horizon');
+ const src=cut('function srWithTimeout(','function srFmtStroops(')+cut('/* Independent read-only live Guardian RPC panel','/* ---------- live network status (Horizon');
  const cases=[['valid',{}],['missing latest.sequence',{seq:undefined}],['missing method ledger',{methodLedger:undefined}],['distant method ledger',{methods:{get_reserve:100}}],['null reserve',{reserve:null}],['negative reserve',{reserve:-1n}],['boolean reserve',{reserve:true}],['negative rolling spend',{spent:-1n}],['missing collateral',{collateral:undefined}]];
  for(const [name,p] of cases){let click;const el=()=>({textContent:'',className:'',style:{},append(){},addEventListener(n,f){click=f}});const nodes=Object.fromEntries(['guardian-rpc-refresh','guardian-rpc-state','guardian-rpc-time','guardian-rpc-values'].map(x=>[x,el()]));const now=Math.floor(Date.now()/1000),get=(k,d)=>Object.prototype.hasOwnProperty.call(p,k)?p[k]:d;
  const results={hf_info:{debt_underlying:300000000n,collateral_underlying:get('collateral',1000000000n),hf_scaled:13500n,xlm_price_ts:now-5,usdc_price_ts:now-5,xlm_price:4200000n},get_config:{trigger_hf:12500n,target_hf:13500n,max_price_age_secs:1800n},get_reserve:get('reserve',100000000n),rolling_spent_24h:get('spent',0n),is_paused:false,get_positions:{liabilities:{'3':290000000n}}};

@@ -63,7 +63,7 @@ jobs:
         run: |
           node <<'NODE'
           const assert=require("node:assert/strict"),fs=require("node:fs");
-          const html=fs.readFileSync("index.html","utf8"),i=html.indexOf("/* Independent read-only live Guardian RPC panel."),j=html.indexOf("/* ---------- live network status",i);assert(i>=0&&j>i);const code=html.slice(i,j);
+          const html=fs.readFileSync("index.html","utf8"),i=html.indexOf("/* Independent read-only live Guardian RPC panel."),j=html.indexOf("/* ---------- live network status",i);assert(i>=0&&j>i);const si=html.indexOf("function srWithTimeout("),sj=html.indexOf("function srFmtStroops(",si);assert(si>=0&&sj>si);const code=html.slice(si,sj)+html.slice(i,j);
           
           async function check(code, spec){
            const n=()=>({textContent:"",className:"",style:{},children:[],append(...a){this.children.push(...a)},addEventListener(k,f){this.handler=f}});
