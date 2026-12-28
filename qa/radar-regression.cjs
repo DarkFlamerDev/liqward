@@ -11,7 +11,7 @@ for(const width of [320,390,1366])for(const theme of ['light','dark']){
   const p=await c.newPage();let errors=[];p.on('pageerror',e=>errors.push(String(e)));
   await p.goto(pathToFileURL(path.resolve('index.html')).href+'#/dashboard',{waitUntil:'domcontentloaded'});
   await p.locator('[data-page=dashboard].on').waitFor({state:'visible'});
-  async function read(){return p.evaluate(()=>{let t=id=>document.getElementById(id)?.textContent.trim(),v=id=>document.getElementById(id)?.value;return {zone:t('radar-zone'),note:t('radar-zone-note'),trigger:t('radar-trigger'),triggerNote:t('radar-trigger-note'),distance:t('radar-distance'),time:t('radar-time'),timeNote:t('radar-time-note'),rateLabel:t('radar-rate-val'),slider:v('radar-rate'),number:v('radar-rate-num'),valid:document.getElementById('radar-rate-num').validity.valid,invalid:document.getElementById('radar-rate-num').getAttribute('aria-invalid'),hf:t('sim-hf'),liq:t('risk-liq'),debt:t('sim-debt'),rescueDisabled:document.getElementById('sim-rescue').disabled,verdict:t('sim-verdict'),overflow:document.documentElement.scrollWidth>innerWidth}})}
+  async function read(){return p.evaluate(()=>{let t=id=>document.getElementById(id)?.textContent.trim(),v=id=>document.getElementById(id)?.value;return {zone:t('radar-zone'),note:t('radar-zone-note'),trigger:t('radar-trigger'),triggerNote:t('radar-trigger-note'),distance:t('radar-distance'),time:t('radar-time'),timeNote:t('radar-time-note'),rateLabel:t('radar-rate-val'),rateNote:t('radar-rate-note'),slider:v('radar-rate'),number:v('radar-rate-num'),valid:document.getElementById('radar-rate-num').validity.valid,invalid:document.getElementById('radar-rate-num').getAttribute('aria-invalid'),hf:t('sim-hf'),liq:t('risk-liq'),debt:t('sim-debt'),rescueDisabled:document.getElementById('sim-rescue').disabled,verdict:t('sim-verdict'),overflow:document.documentElement.scrollWidth>innerWidth}})}
   async function setp(value){await p.locator('#sim-price').fill(String(value));return read()}
   async function setr(value){await p.locator('#radar-rate-num').fill(String(value));return read()}
   let d=await read();check(prefix+'initial independent formula',d.zone==='DANGER'&&d.trigger==='$0.439'&&d.distance==='16.5%'&&d.time==='≈5.9 days',d);
@@ -23,14 +23,28 @@ for(const width of [320,390,1366])for(const theme of ['light','dark']){
   for(const r of [1,3,5,10]){await p.locator('.radar-preset[data-rate="'+r+'"]').click();d=await read();let days=Math.log((300/(.95*1000*.90))/.42)/Math.log(1-r/100);let expected=days<1?'≈'+(days*24).toFixed(1)+' hours':days<30?'≈'+days.toFixed(1)+' days':'≈'+Math.round(days)+' days';check(prefix+'preset '+r,+d.slider===r&&+d.number===r&&d.time===expected&&d.invalid===null,d)}
   await p.locator('#radar-rate').fill('0.5');d=await read();check(prefix+'slider to field sync',+d.slider===.5&&+d.number===.5&&d.rateLabel==='0.5%/day'&&d.invalid===null,d);
   d=await setr('2.3');check(prefix+'typed in-range rate aligns visible slider',+d.slider===+d.number&&d.rateLabel==='2.3%/day',d);
-  d=await setr('25');check(prefix+'typed outside slider range explains slider mismatch',+d.number===25&&/25\.0%/.test(d.timeNote)&&(+d.slider===25||/outside|range|typed|custom/i.test(d.timeNote+' '+d.rateLabel)),d);
-  for(const r of ['','0','-1','100','101']){d=await setr(r);check(prefix+'invalid rate '+JSON.stringify(r),d.time==='—'&&d.invalid==='true'&&d.zone==='DANGER',d)}
+  d=await setr('25');check(prefix+'typed outside slider range explains slider mismatch',+d.number===25&&/25\.0%/.test(d.timeNote)&&(+d.slider===25||/outside|range|typed|custom/i.test(d.timeNote+' '+d.rateLabel+' '+d.rateNote)),d);
+  for(const r of ['','0','-1','100','101','1e-18','99.99']){d=await setr(r);check(prefix+'invalid rate '+JSON.stringify(r),d.time==='—'&&d.invalid==='true'&&d.zone==='DANGER',d)}
   d=await setr('0.01');check(prefix+'rate below input min fails validation or is displayed accurately',d.time==='—'||(d.rateLabel.includes('0.01')&&d.timeNote.includes('0.01')),d);
   d=await setr('99.95');check(prefix+'near 100 not displayed as rounded 100',d.time==='—'||!(/100\.0%/.test(d.rateLabel)||/100\.0%/.test(d.timeNote)),d);
   await p.locator('.radar-preset[data-rate="3"]').click();d=await read();check(prefix+'recover invalid then preset',d.invalid===null&&d.valid&&d.time==='≈5.9 days',d);
   await p.locator('#sim-budget').fill('0');d=await read();check(prefix+'reserve insufficient honest callability',d.rescueDisabled&&!/would be callable|anyone may call/i.test(d.note+' '+d.triggerNote),d);
   await p.locator('#sim-budget').fill('100');await p.locator('#sim-rescue').click();d=await read();check(prefix+'simulated rescue updates debt and trigger',Number(d.debt)<300&&d.zone==='SAFE'&&d.trigger!=='$0.439'&&d.rescueDisabled,d);
   await p.locator('#sim-reset').click();d=await read();check(prefix+'reset recomputes radar',d.zone==='DANGER'&&d.debt==='300.00'&&d.trigger==='$0.439'&&d.time==='≈5.9 days',d);
+  // Real user actions reach threshold-rounding cases after rescue; no synthetic state.
+  const edges=[[.354,.305,1.25,'DANGER'],[.359,.334,1.35,'WATCH'],[.381,.302,1.15,'DANGER'],[.412,.305,1,'DANGER']];
+  for(const [first,next,threshold,zone] of edges){
+    await p.locator('#sim-reset').click();await setp(first);
+    await p.locator('#sim-rescue').click();d=await setp(next);
+    const exact=Number(await p.evaluate(()=>typeof simHF==='function'?simHF(Number(document.querySelector('#sim-price').value)):NaN));
+    check(prefix+'reachable threshold display '+threshold,Number.isFinite(exact)&&exact<threshold&&d.zone===zone&&(Number(d.hf)<threshold||d.hf.includes('<'+threshold.toFixed(3)))&&!d.note.includes('HF '+threshold.toFixed(3)+' is'),{exact,shown:d.hf,zone:d.zone,note:d.note,first,next});
+  }
+  await p.locator('#sim-reset').click();await setp(.405);await p.locator('#sim-rescue').click();await setp(.30);d=await setr('99.9');
+  check(prefix+'under-one-minute and positive distance accurately labelled',!/^≈1 min$/.test(d.time)&&d.distance!=='0.0%'&&d.zone==='DANGER',{actualApproxSeconds:2.12136556699,actualDistancePercent:.016959064327,d});
+  await p.locator('#sim-reset').click();await p.locator('.radar-preset[data-rate="3"]').click();await p.locator('#sim-rescue').click();d=await read();
+  let intro=await p.locator('#predictive-radar p').first().innerText();
+  check(prefix+'after rescue intro reflects new debt or explicitly labels initial position',+d.debt<300&&(!/1,000 XLM \/ 300 USDC/.test(intro)||/initial|starting|recorded|before rescue/i.test(intro)),{debt:d.debt,intro});
+  await p.locator('#sim-reset').click();d=await read();
   check(prefix+'no document overflow or runtime errors',!d.overflow&&errors.length===0,{errors,overflow:d.overflow});
   await c.close();
 }

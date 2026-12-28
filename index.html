@@ -359,7 +359,8 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
 [data-page="dashboard"] .masonry .grid.g2s{order:2;margin:0}
 [data-page="dashboard"] .card-how{order:3}
 [data-page="dashboard"] .card-risk{order:4;grid-column:1/-1}
-[data-page="dashboard"] .card-live-lookup{order:5;grid-column:1/-1}
+[data-page="dashboard"] .card-radar{order:5;grid-column:1/-1}
+[data-page="dashboard"] .card-live-lookup{order:10;grid-column:1/-1}
 .risk-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.5fr);gap:16px;margin-top:14px;align-items:start}
 .risk-grid .sim-ts{font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--muted);white-space:nowrap}
 @media (max-width:900px){.risk-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.risk-scen{grid-column:1/-1}}
@@ -552,11 +553,12 @@ footer{margin-top:auto}
 [data-page="dashboard"] .masonry .grid.g2s>.card{grid-column:auto!important;grid-row:auto!important;align-self:stretch}
 [data-page="dashboard"] .card-how{order:3}
 [data-page="dashboard"] .card-risk{order:4}
-[data-page="dashboard"] #protection-envelope{order:5}
-[data-page="dashboard"] #attack-lab{order:6}
-[data-page="dashboard"] #emergency-exit{order:7}
-[data-page="dashboard"] #dual-keeper-race{order:8}
-[data-page="dashboard"] .card-live-lookup{order:9}
+[data-page="dashboard"] .card-radar{order:5}
+[data-page="dashboard"] #protection-envelope{order:6}
+[data-page="dashboard"] #attack-lab{order:7}
+[data-page="dashboard"] #emergency-exit{order:8}
+[data-page="dashboard"] #dual-keeper-race{order:9}
+[data-page="dashboard"] .card-live-lookup{order:10}
 [data-page="dashboard"] .risk-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
 [data-page="dashboard"] .risk-scen{grid-column:1/-1}
 @media(max-width:760px){
@@ -1182,9 +1184,9 @@ footer{margin-top:auto}
       </div>
       <div class="card card-radar" id="predictive-radar">
         <div class="spread"><h3 style="margin:0">Predictive Radar — how close, and how soon?</h3><span class="pill sim">SIMULATED · APPROXIMATION</span></div>
-        <p class="mut small" style="margin-top:8px">An early-warning view of the same simulated position above (1,000 XLM / 300 USDC, factors 0.90 / 0.95). It follows the price slider — drag it and the radar moves. <strong>Zones:</strong> <span class="pill live">SAFE</span> HF at or above the 1.35 target · <span class="pill pend">WATCH</span> HF 1.25 to below 1.35 (above the rescue trigger, below target) · <span class="pill bad">DANGER</span> HF below the 1.25 trigger (rescue callable; below 1.15 is the emergency band, below 1.0 is liquidation territory). The time estimate is only as good as the fall rate you assume below — it is an assumption you choose, <strong>not a prediction</strong>.</p>
+        <p class="mut small" style="margin-top:8px">An early-warning view of the same simulated position above (1,000 XLM / 300 USDC, factors 0.90 / 0.95). It follows the price slider — drag it and the radar moves. <strong>Zones:</strong> <span class="pill live">SAFE</span> HF at or above the 1.35 target · <span class="pill pend">WATCH</span> HF 1.25 to below 1.35 (above the rescue trigger, below target) · <span class="pill bad">DANGER</span> HF below the 1.25 trigger (the rescue zone — callable only while HF is at or above 1.0 and the simulated reserve covers the repay; below 1.15 is the emergency band, below 1.0 is liquidation territory and too late). The time estimate is only as good as the fall rate you assume below — it is an assumption you choose, <strong>not a prediction</strong>.</p>
         <label class="f" for="radar-rate">Assumed XLM fall rate (% per day, compounded) — <span class="mono" id="radar-rate-val">3.0%/day</span></label>
-        <input type="range" id="radar-rate" min="0.5" max="20" step="0.5" value="3" aria-label="Assumed XLM fall rate in percent per day">
+        <input type="range" id="radar-rate" min="0.5" max="20" step="0.1" value="3" aria-label="Assumed XLM fall rate in percent per day">
         <div class="gauge-lbls"><span>0.5%/day slow slide</span><span>3%/day</span><span>20%/day crash</span></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px" role="group" aria-label="Fall rate presets">
           <button class="btn ghost small radar-preset" type="button" data-rate="1">1%/day</button>
@@ -1192,7 +1194,7 @@ footer{margin-top:auto}
           <button class="btn ghost small radar-preset" type="button" data-rate="5">5%/day</button>
           <button class="btn ghost small radar-preset" type="button" data-rate="10">10%/day</button>
         </div>
-        <label class="f" for="radar-rate-num" style="margin-top:12px">Or type a fall rate (% per day, above 0 and below 100)</label>
+        <label class="f" for="radar-rate-num" style="margin-top:12px">Or type a fall rate (% per day, 0.1 to 99.9, one decimal — the slider above covers 0.5 to 20)</label>
         <input type="number" id="radar-rate-num" value="3" step="0.1" min="0.1" max="99.9" inputmode="decimal">
         <p class="mut small" id="radar-rate-note" style="margin-top:6px" role="status">Time estimate uses your assumed rate only. <span class="pill sim">SIMULATED</span></p>
         <div class="risk-grid">
@@ -2871,34 +2873,52 @@ function simReserveInput(){var el=$("#sim-budget"),b=parseFloat(el.value);/* ste
 function radarRateInput(){
   var el=$("#radar-rate-num");if(!el)return null;
   var r=parseFloat(el.value);
-  return (el.value.trim()!==""&&isFinite(r)&&r>0&&r<100)?r:null;
+  /* Typed rate must match the field's own limits exactly (0.1–99.9, one
+     decimal): 0.01 and 99.95 are rejected, never silently rounded into
+     the display while a different value drives the maths. */
+  return (el.value.trim()!==""&&el.validity.valid&&isFinite(r)&&r>=0.1&&r<=99.9
+    &&Math.abs(r*10-Math.round(r*10))<1e-9)?r:null;
 }
 function renderRadar(price,hf,liqPrice,fallPct){
   var zoneEl=$("#radar-zone");if(!zoneEl)return;
   var triggerPrice=liqPrice*sim.trigger; /* HF scales linearly with price */
+  /* Callable only in the same state the simulator button allows: HF in
+     [1.0, trigger) AND a valid simulated reserve covering the full repay.
+     Too late (HF<1) or reserve short/zero/invalid must never claim anyone
+     may call rescue() — the button is blocked in exactly those states. */
+  var reserve=simReserveInput(),need=simNeed(price);
+  var reserveShort=reserve===null||Math.round(reserve*1e7)<simNeedStroops(price);
+  var callable=hf>=1&&hf<sim.trigger&&!reserveShort;
   var zone,zoneColor,zoneNote;
   if(hf>=sim.target){zone="SAFE";zoneColor="var(--mint-ink)";zoneNote="HF "+hf.toFixed(3)+" is at or above the 1.35 target.";}
   else if(hf>=sim.trigger){zone="WATCH";zoneColor="var(--amber-ink)";zoneNote="HF "+hf.toFixed(3)+" is above the 1.25 trigger but below the 1.35 target — rescue is not callable yet.";}
+  else if(hf<1){zone="DANGER";zoneColor="var(--red-ink)";zoneNote="HF "+hf.toFixed(3)+" is below 1.0 — liquidation territory. Too late in this simulation: rescue is not callable here, raise the price or reset.";}
+  else if(reserveShort){zone="DANGER";zoneColor="var(--red-ink)";zoneNote="HF "+hf.toFixed(3)+" is below the 1.25 trigger, but the simulated reserve "+(reserve===null?"is blank or invalid":"is "+simFmt(reserve)+" USDC")+" and one rescue needs "+simFmt(need)+" USDC — rescue is blocked in this simulation until the reserve covers the repay.";}
   else if(hf>=1.15){zone="DANGER";zoneColor="var(--red-ink)";zoneNote="HF "+hf.toFixed(3)+" is below the 1.25 trigger — rescue would be callable.";}
-  else if(hf>=1){zone="DANGER";zoneColor="var(--red-ink)";zoneNote="HF "+hf.toFixed(3)+" is in the emergency band (below 1.15) — rescue targets 1.45.";}
-  else{zone="DANGER";zoneColor="var(--red-ink)";zoneNote="HF "+hf.toFixed(3)+" is below 1.0 — liquidation territory in a real Blend position.";}
+  else{zone="DANGER";zoneColor="var(--red-ink)";zoneNote="HF "+hf.toFixed(3)+" is in the emergency band (below 1.15) — rescue targets 1.45 and would be callable.";}
   zoneEl.textContent=zone;zoneEl.style.color=zoneColor;
   $("#radar-zone-note").textContent=zoneNote;
   $("#radar-trigger").textContent="$"+triggerPrice.toFixed(3);
-  $("#radar-trigger-note").textContent=price<triggerPrice
+  $("#radar-trigger-note").textContent=hf<1
+    ?"Slider price is already below the liquidation price — too late in this simulation, rescue is not callable here."
+    :callable
     ?"Slider price is already below the trigger price — anyone may call rescue() in this simulation."
-    :"Below this slider price, anyone may call rescue().";
+    :(hf<sim.trigger
+      ?"Slider price is below the trigger price, but the simulated reserve does not cover the "+simFmt(need)+" USDC repay — rescue is blocked in this simulation."
+      :"Below this slider price, rescue becomes callable while HF stays at or above 1.0 and the simulated reserve covers the repay.");
   var distEl=$("#radar-distance");
   distEl.textContent=fallPct>0?fallPct.toFixed(1)+"%":"Already below";
   distEl.style.color=fallPct<=0?"var(--red-ink)":fallPct<10?"var(--amber-ink)":"var(--mint-ink)";
   var rate=radarRateInput(),timeEl=$("#radar-time"),timeNote=$("#radar-time-note"),rateNote=$("#radar-rate-note");
   if(rate===null){
     timeEl.textContent="—";timeEl.style.color="";
-    timeNote.textContent="Enter a valid fall rate above 0 and below 100 (% per day) to see the time estimate.";
-    rateNote.textContent="That fall rate is blank or invalid — enter a number above 0 and below 100 (% per day). The zone, trigger price and distance above still update with the price slider.";
+    timeNote.textContent="Enter a valid fall rate from 0.1 to 99.9 (% per day, one decimal) to see the time estimate.";
+    rateNote.textContent="That fall rate is blank or invalid — enter a number from 0.1 to 99.9 (% per day, one decimal). The zone, trigger price and distance above still update with the price slider.";
     return;
   }
-  rateNote.innerHTML="Time estimate uses your assumed rate only. <span class=\"pill sim\">SIMULATED</span>";
+  rateNote.innerHTML=(rate<0.5||rate>20)
+    ?"Custom typed rate "+rate.toFixed(1)+"%/day is outside the slider range (0.5–20%/day), so the slider is pinned at its nearest end — the time estimate uses your typed "+rate.toFixed(1)+"%/day. <span class=\"pill sim\">SIMULATED</span>"
+    :"Time estimate uses your assumed rate only. <span class=\"pill sim\">SIMULATED</span>";
   if(price<=liqPrice){
     timeEl.textContent="Already there";timeEl.style.color="var(--red-ink)";
     timeNote.textContent="Slider price is at or below the liquidation price, so there is no time left to estimate.";
@@ -3023,7 +3043,10 @@ $("#radar-rate-num").addEventListener("input",function(){
   var r=radarRateInput();
   if(r!==null){
     this.removeAttribute("aria-invalid");
-    if(r>=0.5&&r<=20)$("#radar-rate").value=r;
+    /* Slider step is 0.1, same as the typed field, so an in-range typed
+       rate (e.g. 2.3) lands on the slider exactly; a custom rate outside
+       0.5–20 pins the slider at its nearest end and the note explains it. */
+    $("#radar-rate").value=Math.max(0.5,Math.min(20,r));
     $("#radar-rate-val").textContent=r.toFixed(1)+"%/day";
   }else{
     this.setAttribute("aria-invalid","true");
@@ -3706,8 +3729,16 @@ async function srPrepare(){
     var simRetval=sim&&sim.result?sim.result.retval:undefined;
     var simRetvalDecoded=null,simRetvalOk=!!simRetval&&typeof simRetval==="object";
     if(simRetvalOk){
-      try{simRetvalDecoded=srJsonSafe(S.scValToNative(simRetval));}
-      catch(e){simRetvalOk=false;}
+      try{
+        var simRetvalNative=S.scValToNative(simRetval);
+        /* rescue() returns the new reserve as i128: false, -1 or any
+           non-integer/negative decoded return is malformed — block
+           before review, never prepare a transaction on it. */
+        if(!((typeof simRetvalNative==="bigint"&&simRetvalNative>=0n)
+          ||(typeof simRetvalNative==="number"&&Number.isSafeInteger(simRetvalNative)&&simRetvalNative>=0)))
+          simRetvalOk=false;
+        else simRetvalDecoded=srJsonSafe(simRetvalNative);
+      }catch(e){simRetvalOk=false;}
     }
     if(typeof simLedger!=="number"||!Number.isSafeInteger(simLedger)||simLedger<=0||!simRetvalOk){
       add("Fresh rescue(caller) simulation","FAIL",
@@ -4840,6 +4871,11 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
    var latest=await rpc.getLatestLedger();if(my!==readSeq)return;
    function val(i){return jobs[i].status==="fulfilled"?jobs[i].value:null;}
    var hv=val(0),rv=val(1),cfg=val(2),paused=val(3),rolling=val(4),pos=val(5),simOk=jobs[6].status==="fulfilled",usdcReserve=val(7);
+   /* rescue() returns the new reserve as i128: a fulfilled simulation
+      whose decoded return is false, negative or otherwise not a
+      nonnegative integer is malformed — never READY on it. */
+   var simRet=val(6),simRetB=big(simRet),simRetOk=simRetB!==null&&simRetB>=0n
+     &&(typeof simRet==="bigint"||(typeof simRet==="number"&&Number.isSafeInteger(simRet)));
    var simErr=simOk?"":String(jobs[6].reason&&jobs[6].reason.message||jobs[6].reason||"");
    if(!hv||rv===null||!cfg)throw new Error("core reads failed");
    var closeB=big(latest.closeTime),close=closeB===null?NaN:Number(closeB),nowSec=Math.floor(Date.now()/1000),wallAge=nowSec-close;
@@ -4935,6 +4971,7 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
    else if(!repayCapOk)reason="PER-RESCUE CAP EXCEEDED — NOT READY";
    else if(!reserveOk)reason="INSUFFICIENT RESERVE — NOT READY";
    else if(!capOk)reason="ROLLING 24H CAP FULL — NOT READY";
+   else if(simOk&&!simRetOk)reason="RESCUE RETURN MALFORMED — NOT READY";
    else if(!simOk)reason=/CooldownActive|Error\(Contract, #8\)|#8\b/.test(simErr)?"COOLDOWN ACTIVE — NOT READY":"RESCUE SIMULATION BLOCKED — NOT READY";
    var ready=reason===null;
    var jt=document.getElementById("judge-title"),jb=document.getElementById("judge-bounty");
