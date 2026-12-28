@@ -1114,7 +1114,7 @@ footer{margin-top:auto}
   <div class="page-intro card">
   <div class="kicker">Dashboard</div>
   <h2>Health-factor simulator</h2>
-  <p class="lede">It opens at the recorded assisted-rescue moment — XLM at $0.42 (<strong>recorded price, not live</strong>), health factor 1.197, minimum repay 34.00 USDC (34.034 USDC with the 0.1% buffer). Drag the price and watch the trigger and repay change. <span class="pill sim">SIMPLIFIED DEMO</span> — uses the Blend TestnetV2 reserve factors (XLM collateral factor 0.90, USDC liability factor 0.95) on the recorded 1,000 XLM / 300 USDC position; no funds move here. <strong>Scale note:</strong> the simulator is 10× the live judge position (1,000 XLM / 300 USDC / 100 reserve vs 100 / 30 / 10) so the numbers are easy to read — the HF maths is identical.</p>
+  <p class="lede">It opens at the recorded assisted-rescue moment — XLM at $0.42 (<strong>recorded price, not live</strong>), health factor 1.197, minimum repay 34.00 USDC (34.034 USDC with the 0.1% buffer). Drag the price and watch the trigger and repay change. <span class="pill sim">SIMPLIFIED DEMO</span> — uses the Blend TestnetV2 reserve factors (XLM collateral factor 0.90, USDC liability factor 0.95) on the starting recorded position (1,000 XLM collateral / 300 USDC debt — the debt falls after a simulated rescue); no funds move here. <strong>Scale note:</strong> the simulator is 10× the live judge position (1,000 XLM / 300 USDC / 100 reserve vs 100 / 30 / 10) so the numbers are easy to read — the HF maths is identical.</p>
   </div>
 
   <div class="card" id="guardian-live-card" style="margin-top:16px">
@@ -1184,7 +1184,7 @@ footer{margin-top:auto}
       </div>
       <div class="card card-radar" id="predictive-radar">
         <div class="spread"><h3 style="margin:0">Predictive Radar — how close, and how soon?</h3><span class="pill sim">SIMULATED · APPROXIMATION</span></div>
-        <p class="mut small" style="margin-top:8px">An early-warning view of the same simulated position above (1,000 XLM / 300 USDC, factors 0.90 / 0.95). It follows the price slider — drag it and the radar moves. <strong>Zones:</strong> <span class="pill live">SAFE</span> HF at or above the 1.35 target · <span class="pill pend">WATCH</span> HF 1.25 to below 1.35 (above the rescue trigger, below target) · <span class="pill bad">DANGER</span> HF below the 1.25 trigger (the rescue zone — callable only while HF is at or above 1.0 and the simulated reserve covers the repay; below 1.15 is the emergency band, below 1.0 is liquidation territory and too late). The time estimate is only as good as the fall rate you assume below — it is an assumption you choose, <strong>not a prediction</strong>.</p>
+        <p class="mut small" style="margin-top:8px">An early-warning view of the same simulated position above (starting recorded position: 1,000 XLM collateral / 300 USDC debt, factors 0.90 / 0.95; the debt falls after a simulated rescue). It follows the price slider — drag it and the radar moves. <strong>Zones:</strong> <span class="pill live">SAFE</span> HF at or above the 1.35 target · <span class="pill pend">WATCH</span> HF 1.25 to below 1.35 (above the rescue trigger, below target) · <span class="pill bad">DANGER</span> HF below the 1.25 trigger (the rescue zone — callable only while HF is at or above 1.0 and the simulated reserve covers the repay; below 1.15 is the emergency band, below 1.0 is liquidation territory and too late). The time estimate is only as good as the fall rate you assume below — it is an assumption you choose, <strong>not a prediction</strong>.</p>
         <label class="f" for="radar-rate">Assumed XLM fall rate (% per day, compounded) — <span class="mono" id="radar-rate-val">3.0%/day</span></label>
         <input type="range" id="radar-rate" min="0.5" max="20" step="0.1" value="3" aria-label="Assumed XLM fall rate in percent per day">
         <div class="gauge-lbls"><span>0.5%/day slow slide</span><span>3%/day</span><span>20%/day crash</span></div>
@@ -1508,7 +1508,7 @@ footer{margin-top:auto}
       <label class="f" for="kp-hf">Current health factor to test</label>
       <input type="number" id="kp-hf" value="1.197" step="0.001" min="0.001" max="3">
       <div id="kp-result" class="note" style="margin-top:18px"></div>
-      <p class="mut small" style="margin-top:12px">Preview maths uses the earlier off-chain position (debt 300 USDC), so repay = 300 × (1 − current HF ÷ target HF). This illustrative calculator models the V3 emergency band (HF below 1.15 targets at least 1.45) and +0.1% repay buffer. It does not model bounty, live oracle freshness, cooldown or rolling budget. Settings are a preview only, not a transaction or contract config change. Before any real repayment, the exact Blend USDC trustline and balance must be verified on Horizon — Circle test USDC does not count, and Friendbot gives XLM only. Run the check in the <a href="#/testlab" style="font-weight:800">Test Lab, step 4</a>.</p>
+      <p class="mut small" style="margin-top:12px">Preview maths uses the earlier off-chain position (starting recorded debt 300 USDC), so repay = 300 × (1 − current HF ÷ target HF). This illustrative calculator models the V3 emergency band (HF below 1.15 targets at least 1.45) and +0.1% repay buffer. It does not model bounty, live oracle freshness, cooldown or rolling budget. Settings are a preview only, not a transaction or contract config change. Before any real repayment, the exact Blend USDC trustline and balance must be verified on Horizon — Circle test USDC does not count, and Friendbot gives XLM only. Run the check in the <a href="#/testlab" style="font-weight:800">Test Lab, step 4</a>.</p>
     </div>
     <div class="grid" style="gap:12px">
       <div class="card card-build">
@@ -2856,6 +2856,17 @@ function lookupAccount(addr,outEl,onOk,btn,isAuto,force){
 /* ---------- dashboard simulator ---------- */
 var sim={coll:1000,debt:300,cf:0.90,lf:0.95,trigger:1.25,target:1.35,reserve:100,rescued:false};
 function simHF(price){return (sim.coll*price*sim.cf)/(sim.debt/sim.lf);}
+/* Threshold-aware HF display: plain toFixed(3) can round across a
+   threshold (HF 1.249840 -> "1.250" yet below the 1.25 trigger), making
+   the number contradict the zone/verdict beside it. When rounding would
+   cross a threshold the value is actually below, show "<1.250" instead. */
+window.hfFmt=function(hf){
+  var thresholds=[1,1.15,1.25,1.35],shown=hf.toFixed(3);
+  for(var i=0;i<thresholds.length;i++){
+    if(hf<thresholds[i]&&parseFloat(shown)>=thresholds[i])return "<"+thresholds[i].toFixed(3);
+  }
+  return shown;
+};
 function simTarget(price){return simHF(price)<1.15?1.45:sim.target;} /* emergency band: HF<1.15 targets 1.45, like the contract */
 function simRepay(price){return Math.max(0,sim.debt-(sim.coll*price*sim.cf*sim.lf/simTarget(price)));}
 /* Required amount in integer stroops, rounded UP: the displayed need is
@@ -2890,12 +2901,12 @@ function renderRadar(price,hf,liqPrice,fallPct){
   var reserveShort=reserve===null||Math.round(reserve*1e7)<simNeedStroops(price);
   var callable=hf>=1&&hf<sim.trigger&&!reserveShort;
   var zone,zoneColor,zoneNote;
-  if(hf>=sim.target){zone="SAFE";zoneColor="var(--mint-ink)";zoneNote="HF "+hf.toFixed(3)+" is at or above the 1.35 target.";}
-  else if(hf>=sim.trigger){zone="WATCH";zoneColor="var(--amber-ink)";zoneNote="HF "+hf.toFixed(3)+" is above the 1.25 trigger but below the 1.35 target — rescue is not callable yet.";}
-  else if(hf<1){zone="DANGER";zoneColor="var(--red-ink)";zoneNote="HF "+hf.toFixed(3)+" is below 1.0 — liquidation territory. Too late in this simulation: rescue is not callable here, raise the price or reset.";}
-  else if(reserveShort){zone="DANGER";zoneColor="var(--red-ink)";zoneNote="HF "+hf.toFixed(3)+" is below the 1.25 trigger, but the simulated reserve "+(reserve===null?"is blank or invalid":"is "+simFmt(reserve)+" USDC")+" and one rescue needs "+simFmt(need)+" USDC — rescue is blocked in this simulation until the reserve covers the repay.";}
-  else if(hf>=1.15){zone="DANGER";zoneColor="var(--red-ink)";zoneNote="HF "+hf.toFixed(3)+" is below the 1.25 trigger — rescue would be callable.";}
-  else{zone="DANGER";zoneColor="var(--red-ink)";zoneNote="HF "+hf.toFixed(3)+" is in the emergency band (below 1.15) — rescue targets 1.45 and would be callable.";}
+  if(hf>=sim.target){zone="SAFE";zoneColor="var(--mint-ink)";zoneNote="HF "+hfFmt(hf)+" is at or above the 1.35 target.";}
+  else if(hf>=sim.trigger){zone="WATCH";zoneColor="var(--amber-ink)";zoneNote="HF "+hfFmt(hf)+" is above the 1.25 trigger but below the 1.35 target — rescue is not callable yet.";}
+  else if(hf<1){zone="DANGER";zoneColor="var(--red-ink)";zoneNote="HF "+hfFmt(hf)+" is below 1.0 — liquidation territory. Too late in this simulation: rescue is not callable here, raise the price or reset.";}
+  else if(reserveShort){zone="DANGER";zoneColor="var(--red-ink)";zoneNote="HF "+hfFmt(hf)+" is below the 1.25 trigger, but the simulated reserve "+(reserve===null?"is blank or invalid":"is "+simFmt(reserve)+" USDC")+" and one rescue needs "+simFmt(need)+" USDC — rescue is blocked in this simulation until the reserve covers the repay.";}
+  else if(hf>=1.15){zone="DANGER";zoneColor="var(--red-ink)";zoneNote="HF "+hfFmt(hf)+" is below the 1.25 trigger — rescue would be callable.";}
+  else{zone="DANGER";zoneColor="var(--red-ink)";zoneNote="HF "+hfFmt(hf)+" is in the emergency band (below 1.15) — rescue targets 1.45 and would be callable.";}
   zoneEl.textContent=zone;zoneEl.style.color=zoneColor;
   $("#radar-zone-note").textContent=zoneNote;
   $("#radar-trigger").textContent="$"+triggerPrice.toFixed(3);
@@ -2907,7 +2918,7 @@ function renderRadar(price,hf,liqPrice,fallPct){
       ?"Slider price is below the trigger price, but the simulated reserve does not cover the "+simFmt(need)+" USDC repay — rescue is blocked in this simulation."
       :"Below this slider price, rescue becomes callable while HF stays at or above 1.0 and the simulated reserve covers the repay.");
   var distEl=$("#radar-distance");
-  distEl.textContent=fallPct>0?fallPct.toFixed(1)+"%":"Already below";
+  distEl.textContent=fallPct>0?(fallPct<0.05?"<0.1%":fallPct.toFixed(1)+"%"):"Already below";
   distEl.style.color=fallPct<=0?"var(--red-ink)":fallPct<10?"var(--amber-ink)":"var(--mint-ink)";
   var rate=radarRateInput(),timeEl=$("#radar-time"),timeNote=$("#radar-time-note"),rateNote=$("#radar-rate-note");
   if(rate===null){
@@ -2927,7 +2938,7 @@ function renderRadar(price,hf,liqPrice,fallPct){
   /* compounded daily fall: price*(1-r)^days = liqPrice */
   var days=Math.log(liqPrice/price)/Math.log(1-rate/100);
   var label;
-  if(days<1){var hrs=days*24;label="≈"+(hrs<1?Math.max(1,Math.round(hrs*60))+" min":hrs.toFixed(1)+" hours");}
+  if(days<1){var mins=days*1440;label=mins<1?"<1 min":mins<59.5?"≈"+Math.round(mins)+" min":"≈"+(days*24).toFixed(1)+" hours";}
   else if(days<30){label="≈"+days.toFixed(1)+" days";}
   else{label="≈"+Math.round(days)+" days";}
   timeEl.textContent=label;
@@ -2939,7 +2950,7 @@ function renderSim(){
   var hf=simHF(price),repay=simRepay(price),need=simNeed(price),reserve=simReserveInput();
   if(reserve!==null)sim.reserve=reserve;
   $("#sim-price-val").textContent="$"+price.toFixed(3);
-  $("#sim-hf").textContent=hf.toFixed(3);
+  $("#sim-hf").textContent=hfFmt(hf);
   var sgt=$("#sim-gauge-target");if(sgt)sgt.textContent="trigger 1.25 · target "+simTarget(price).toFixed(2)+(hf<1.15?" (emergency)":"");
   $("#sim-hf").style.color=hf<1?"var(--red-ink)":hf<sim.trigger?"var(--amber-ink)":"var(--mint-ink)";
   var pct=Math.max(0,Math.min(100,(hf-0.8)/(1.8-0.8)*100));
@@ -2951,7 +2962,7 @@ function renderSim(){
   var liqPrice=sim.debt/(sim.lf*sim.coll*sim.cf); /* HF=1 solved for price */
   var fallPct=(price-liqPrice)/price*100;
   $("#risk-liq").textContent="$"+liqPrice.toFixed(3);
-  $("#risk-fall").textContent=fallPct>0?fallPct.toFixed(1)+"%":"Already below";
+  $("#risk-fall").textContent=fallPct>0?(fallPct<0.05?"<0.1%":fallPct.toFixed(1)+"%"):"Already below";
   $("#risk-fall").style.color=fallPct<=0?"var(--red-ink)":fallPct<10?"var(--amber-ink)":"var(--mint-ink)";
   $("#risk-fall-label").textContent=fallPct>0?"Further XLM fall to liquidation":"Already below liquidation price";
   $("#risk-fall-note").textContent=fallPct<0
@@ -2976,7 +2987,7 @@ function renderSim(){
   [10,20,30].forEach(function(drop){
     var sp=price*(1-drop/100),shf=simHF(sp);
     $("#scen-price-"+drop).textContent="$"+sp.toFixed(3);
-    $("#scen-hf-"+drop).textContent=shf.toFixed(3);
+    $("#scen-hf-"+drop).textContent=hfFmt(shf);
     var st=$("#scen-status-"+drop);
     if(shf<1){st.className="pill bad";st.textContent="Liquidation";}
     else if(shf<sim.trigger){st.className="pill pend";st.textContent="Trigger fired";}
@@ -3000,7 +3011,7 @@ function renderSim(){
       v.className="note err";v.innerHTML="<strong>Reserve too low.</strong> One simulated rescue here needs <strong>"+simFmt(need)+" USDC</strong> (minimum repay "+simFmt(repay)+" + 0.1% buffer), you have <strong>"+simFmt(reserve)+" USDC</strong> — short by <strong>"+simFmt((simNeedStroops(price)-Math.round(reserve*1e7))/1e7)+" USDC</strong>. The real contract rejects before funds move in this state; this simulation does the same, so no debt or reserve changes.";
       btn.disabled=true;btn.textContent="Reserve too low — need "+simFmt(need)+", have "+simFmt(reserve)+" USDC";
     }else{
-      v.className="note warn";v.innerHTML="<strong>HF "+hf.toFixed(3)+" is below the 1.25 trigger.</strong> Anyone may call rescue() now; it repays <strong>"+simFmt(need)+" USDC</strong> (minimum repay "+simFmt(repay)+" + 0.1% buffer) to restore HF "+simTarget(price).toFixed(2)+", from your simulated reserve of "+simFmt(reserve)+" USDC.";
+      v.className="note warn";v.innerHTML="<strong>HF "+hfFmt(hf)+" is below the 1.25 trigger.</strong> Anyone may call rescue() now; it repays <strong>"+simFmt(need)+" USDC</strong> (minimum repay "+simFmt(repay)+" + 0.1% buffer) to restore HF "+simTarget(price).toFixed(2)+", from your simulated reserve of "+simFmt(reserve)+" USDC.";
       btn.disabled=false;btn.textContent="Run simulated rescue — repay "+simFmt(need)+" USDC (simulated)";
     }
   }else if(hf<sim.target){
@@ -3009,7 +3020,7 @@ function renderSim(){
     btn.disabled=true;btn.textContent="Rescue not callable yet — HF is above the trigger";
   }else{
     $("#sim-status").textContent=sim.rescued?"Rescued — safe":"Safe";
-    v.className="note ok";v.innerHTML="<strong>HF "+hf.toFixed(3)+" — position is safe.</strong> Drag the price down to crash it and watch the trigger fire at 1.25.";
+    v.className="note ok";v.innerHTML="<strong>HF "+hfFmt(hf)+" — position is safe.</strong> Drag the price down to crash it and watch the trigger fire at 1.25.";
     btn.disabled=true;btn.textContent="Position safe — no rescue needed";
   }
 }
@@ -3023,7 +3034,7 @@ $("#sim-rescue").addEventListener("click",function(){
   sim.reserve=Math.round((sim.reserve-need)*1e7)/1e7;
   $("#sim-budget").value=sim.reserve.toFixed(7);sim.rescued=true;
   renderSim();tick("sim");
-  toast("Simulated rescue: repaid "+simFmt(need)+" USDC (incl. 0.1% buffer) · HF restored to "+simHF(price).toFixed(3));
+  toast("Simulated rescue: repaid "+simFmt(need)+" USDC (incl. 0.1% buffer) · HF restored to "+hfFmt(simHF(price)));
 });
 $("#sim-reset").addEventListener("click",function(){
   sim.debt=300;sim.reserve=100;sim.rescued=false;$("#sim-price").value=0.42;$("#sim-budget").value=100;$("#sim-budget").removeAttribute("aria-invalid");renderSim();toast("Simulator reset — recorded rescue moment: XLM $0.42 (recorded, not live), HF 1.197");
@@ -4648,7 +4659,7 @@ function renderKeeper(){
   var liq=hf<1?" <strong>Warning: HF is below 1.0 — liquidation territory.</strong> A real position here may already be in a liquidation auction; the trigger exists to act before this point.":"";
   if(hf>=trigger){
     out.className="note ok";
-    out.innerHTML="<strong>No fire.</strong> HF "+hf.toFixed(3)+" is at or above the "+trigger.toFixed(2)+" trigger. Keeper keeps watching.";
+    out.innerHTML="<strong>No fire.</strong> HF "+hfFmt(hf)+" is at or above the "+trigger.toFixed(2)+" trigger. Keeper keeps watching.";
     return true;
   }
   /* Emergency band: HF below 1.15 restores toward 1.45 on-chain, even when
@@ -4658,7 +4669,7 @@ function renderKeeper(){
   var repay=300*(1-hf/effTarget);
   var repayBuffered=repay*1.001; /* documented 0.1% rounding buffer */
   var emergency=effTarget>target
-    ?" <strong>Emergency band applies:</strong> HF "+hf.toFixed(3)+" is below 1.15, so the contract restores toward <strong>1.45</strong>, not the preview target "+target.toFixed(2)+" — that is why this number is larger than a normal-band estimate."
+    ?" <strong>Emergency band applies:</strong> HF "+hfFmt(hf)+" is below 1.15, so the contract restores toward <strong>1.45</strong>, not the preview target "+target.toFixed(2)+" — that is why this number is larger than a normal-band estimate."
     :"";
   var cap=100, spendable=Math.min(reserve,cap);
   if(repayBuffered>spendable+1e-9){
@@ -4668,7 +4679,7 @@ function renderKeeper(){
     return false;
   }
   out.className="note warn";
-  out.innerHTML="<strong>Illustrative preview — simplified minimum, not an on-chain quote.</strong> HF "+hf.toFixed(3)+" &lt; trigger "+trigger.toFixed(2)+". Simplified minimum repay: <strong>"+fmtCeil2(repay)+" Blend USDC</strong> toward HF "+effTarget.toFixed(2)+" ("+fmtCeil2(repayBuffered)+" with the 0.1% buffer, before bounty). The contract validates actual oracle prices, reserve, cap, cooldown and post-repay HF on-chain; no transaction sent."+emergency+liq;
+  out.innerHTML="<strong>Illustrative preview — simplified minimum, not an on-chain quote.</strong> HF "+hfFmt(hf)+" &lt; trigger "+trigger.toFixed(2)+". Simplified minimum repay: <strong>"+fmtCeil2(repay)+" Blend USDC</strong> toward HF "+effTarget.toFixed(2)+" ("+fmtCeil2(repayBuffered)+" with the 0.1% buffer, before bounty). The contract validates actual oracle prices, reserve, cap, cooldown and post-repay HF on-chain; no transaction sent."+emergency+liq;
   return true;
 }
 ["kp-trigger","kp-target","kp-reserve","kp-hf"].forEach(function(id){
@@ -5554,7 +5565,7 @@ if(RM)drawFrame(performance.now());else rafId=requestAnimationFrame(loop);
    var ph=RM?1:((now-t0)%5200)/5200,sw=ph<.5?ph*2:(1-ph)*2;
    var hf=1.197+(1.35-1.197)*sw;
    ctx.fillStyle=ink;ctx.beginPath();ctx.arc(x(hf),gy,7,0,6.283);ctx.fill();
-   ctx.font="bold 15px system-ui,sans-serif";ctx.fillText("EXAMPLE HF "+hf.toFixed(3),x(hf),gy-44);
+   ctx.font="bold 15px system-ui,sans-serif";ctx.fillText("EXAMPLE HF "+(window.hfFmt?window.hfFmt(hf):hf.toFixed(3)),x(hf),gy-44);
  }
  function loop(now){draw(now);
    var home=document.querySelector('[data-page="home"]');
