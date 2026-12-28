@@ -1,4 +1,4 @@
-name: Dot exact production regression 1747
+name: Dot exact production regression 1827
 on:
   push:
     branches: ["dot/combined-regression-dec27"]
@@ -64,7 +64,7 @@ jobs:
               }
               await show(p,'video');
               const video=await p.evaluate(()=>({src:document.getElementById('demo-video-embed')?.src,title:document.getElementById('demo-video-embed')?.title,manual:JSON.parse(localStorage.getItem('liqward-checklist')||'{}').demo||null}));
-              record('embed has title and visit not proof of watching '+width+' '+theme,!!video.title&&video.src?.includes('2g9V0Gc9jpc')&&video.manual===null,video);
+              record('embed has title and visit not proof of watching '+width+' '+theme,!!video.title&&video.src?.includes('v0SjBNnmHfo')&&video.manual===null,video);
               await c.close();
             }
           }finally{await browser.close()}
