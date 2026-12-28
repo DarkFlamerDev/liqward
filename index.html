@@ -3301,24 +3301,30 @@ function connectFreighter(out,btn,seq){
   }
   btn.disabled=true;
   out.innerHTML=loadingHtml("Detecting the Varial (formerly Freighter) extension…");
+  /* Early-exit sentinel: detection already rendered its own final message
+     (locked/error or extension not detected). It must stay distinct from a
+     getNetwork() result — a null/undefined NETWORK is wrong/unreadable and
+     retries below, but an early exit must never be overwritten by that
+     wrong-network message. */
+  var EARLY_EXIT={earlyExit:true};
   withTimeout(api.isConnected(),6000,"Wallet detection").then(function(conn){
-    if(seq!==testSeq.wallet)return null;
+    if(seq!==testSeq.wallet)return EARLY_EXIT;
     if(walletErr(conn)){
       /* Transient wallet error (locked/busy): show it and keep the button
          enabled so the user can retry — never permanently disable. */
       btn.disabled=false;
       out.innerHTML='<div class="note err"><strong>Wallet detection hit an error:</strong> '+esc(walletErr(conn))+'. Unlock the extension, make sure it is on Testnet, then try Connect again.</div>'+manual;
-      return null;
+      return EARLY_EXIT;
     }
-    if(!conn.isConnected){
+    if(!conn||!conn.isConnected){
       btn.disabled=false;btn.textContent="Retry wallet connection";
       out.innerHTML='<div class="note warn"><strong>Varial (formerly Freighter) extension not detected in this browser.</strong> Install it from <a href="https://varialwallet.com/" target="_blank" rel="noopener" style="font-weight:800">varialwallet.com</a>, switch it to Testnet, then come back.</div>'+manual;
-      return null;
+      return EARLY_EXIT;
     }
     out.innerHTML=loadingHtml("Extension found. Checking the wallet network before reading the address…");
     return withTimeout(api.getNetwork(),8000,"Network check");
   }).then(function(net){
-    if(seq!==testSeq.wallet)return null;net=net||{};
+    if(seq!==testSeq.wallet||net===EARLY_EXIT)return null;net=net||{};
     var TESTNET_PASSPHRASE="Test SDF Network ; September 2015";
     var passphrase=net.networkPassphrase||net.passphrase;
     if(walletErr(net)||passphrase!==TESTNET_PASSPHRASE){
@@ -3445,6 +3451,10 @@ function srAssertAllowlist(S,tx,caller){
   if(tx.operations.length!==1)deny("expected exactly 1 operation, got "+tx.operations.length);
   var op=tx.operations[0];
   if(op.type!=="invokeHostFunction")deny("operation is "+op.type+", not invokeHostFunction");
+  /* Operation-level source must not smuggle an alternate signer/source:
+     absent (inherits tx source) or exactly the caller, nothing else. */
+  if(op.source!==undefined&&op.source!==null&&op.source!==caller)
+    deny("operation source is not the caller");
   var fn=op.func;
   if(!fn||!fn.switch||fn.switch().name!=="hostFunctionTypeInvokeContract")
     deny("host function is not a contract invocation");
@@ -3521,16 +3531,27 @@ async function srPrepare(){
     }
     if(!acct.ok)throw new Error("Horizon account read returned HTTP "+acct.status);
     var data=acct.j,native=null;
-    if(!validAccountData(data,caller)||!Number.isSafeInteger(Number(data.subentry_count))||Number(data.subentry_count)<0||data.subentry_count===undefined||data.subentry_count===null){
+    (data&&data.balances||[]).forEach(function(b){if(b&&b.asset_type==="native")native=b;});
+    /* Typed account state, fail closed: subentry_count must be a positive
+       safe integer (false/"1"/0 are malformed here — a Blend trustline is
+       itself a subentry), and native selling_liabilities must be a typed
+       nonnegative amount not exceeding the native balance. Missing or
+       negative liabilities must never inflate estimated availability. */
+    var nativeBalance=native&&typeof native.balance==="string"?toStroops(native.balance):null;
+    var nativeSelling=native&&typeof native.selling_liabilities==="string"
+      ?toStroops(native.selling_liabilities):null;
+    if(!validAccountData(data,caller)
+      ||typeof data.subentry_count!=="number"||!Number.isSafeInteger(data.subentry_count)
+      ||data.subentry_count<=0
+      ||nativeBalance===null||nativeSelling===null||nativeSelling>nativeBalance){
       add("Account exists on testnet","FAIL","Horizon account identity or account state is malformed or incomplete — UNVERIFIED. Retry preflight; no transaction was prepared.");
       srRenderPreflight(rows,true);return;
     }
-    (data.balances||[]).forEach(function(b){if(b.asset_type==="native")native=b;});
     var blend=findBalance(data,"USDC",BLEND_USDC_ISSUER);
-    var xlm=native?parseFloat(native.balance):0;
-    var subentries=Number(data.subentry_count||0);
+    var xlm=Number(nativeBalance)/10000000;
+    var subentries=data.subentry_count;
     var minReserve=(2+subentries)*0.5; /* estimate: 0.5 XLM base reserve */
-    var available=xlm-minReserve-(native?parseFloat(native.selling_liabilities||"0"):0);
+    var available=Number(nativeBalance-nativeSelling)/10000000-minReserve;
     add("Account exists on testnet","PASS","Sequence <span class=\"mono\">"+esc(String(data.sequence||"UNKNOWN"))+"</span> · "+subentries+" subentries");
     add("Test XLM for fees",available>0?"PASS":(xlm>0?"WARN":"FAIL"),
       "<span class=\"mono\">"+esc(native?native.balance:"0")+"</span> XLM gross · estimated available above minimum reserve ~<span class=\"mono\">"+
@@ -3567,6 +3588,20 @@ async function srPrepare(){
         "</span>. Common gates: HF healthy, cooldown, stale oracle, paused, reserve/cap. This is the contract's live answer, not a page error.");
       srRenderPreflight(rows,true);return;
     }
+    /* A "successful" simulation without a valid positive ledger or a
+       decodable return ScVal is malformed — fail closed, never review. */
+    var simLedger=sim?sim.latestLedger:undefined;
+    var simRetval=sim&&sim.result?sim.result.retval:undefined;
+    var simRetvalDecoded=null,simRetvalOk=!!simRetval&&typeof simRetval==="object";
+    if(simRetvalOk){
+      try{simRetvalDecoded=srJsonSafe(S.scValToNative(simRetval));}
+      catch(e){simRetvalOk=false;}
+    }
+    if(typeof simLedger!=="number"||!Number.isSafeInteger(simLedger)||simLedger<=0||!simRetvalOk){
+      add("Fresh rescue(caller) simulation","FAIL",
+        "Simulation response is malformed or incomplete (missing/invalid latest ledger or return value) — UNVERIFIED. No transaction was prepared; re-run preflight.");
+      srRenderPreflight(rows,true);return;
+    }
     var assembled=S.rpc.assembleTransaction(tx,sim).build();
     srAssertAllowlist(S,assembled,caller);
     /* Fee / resource estimate, labelled as estimate. */
@@ -3582,13 +3617,9 @@ async function srPrepare(){
       footprint=fp.readOnly().length+" read-only / "+fp.readWrite().length+" read-write entries";
     }catch(e){/* resources stay UNKNOWN, never invented */}
     var authCount=sim.result&&sim.result.auth?sim.result.auth.length:"UNKNOWN";
-    var retval="UNKNOWN";
-    if(sim.result&&sim.result.retval){
-      try{retval=srJsonSafe(S.scValToNative(sim.result.retval));}catch(e){}
-    }
     add("Fresh rescue(caller) simulation","PASS",
-      "Succeeded at ledger <span class=\"mono\">"+esc(String(sim.latestLedger||"UNKNOWN"))+
-      "</span> · simulated return value <span class=\"mono\">"+esc(retval)+
+      "Succeeded at ledger <span class=\"mono\">"+esc(String(simLedger))+
+      "</span> · simulated return value <span class=\"mono\">"+esc(simRetvalDecoded)+
       "</span> (decoded estimate only — the confirmed return value is read back after inclusion)");
     var feeXlm=Number(assembled.fee)/1e7;
     add("Fee coverage (estimate)",available>=feeXlm?"PASS":"FAIL",
