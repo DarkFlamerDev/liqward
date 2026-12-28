@@ -2,7 +2,7 @@
 
 The Dashboard includes a **Predictive Radar** panel (SIMULATED): warning zone SAFE (HF ≥ 1.35) / WATCH (1.25–1.35) / DANGER (HF < 1.25), trigger price $0.439, distance to liquidation, and a time-to-liquidation estimate from a user-assumed daily fall rate. The slider price is not an oracle and the rate is the user's assumption, not a forecast.
 
-**Testnet prototype — not submitted yet, nothing on mainnet.** The English-language [live website](https://liqward.vercel.app/) serves a single 3:40 narrated screen recording (v8, YouTube unlisted embed) with optional English captions. The video shows live site interaction and read-only rescue simulation; no rescue is submitted on camera. Actual signed testnet rescue, owner exit and dual-keeper race records are linked below.
+**Testnet prototype — submitted to Stellar Hacks: Full Orbit, nothing on mainnet.** Live website: https://liqward-rkwok777s-projects.vercel.app — Demo video: https://youtu.be/v0SjBNnmHfo (3:40, English captions). The English-language live website serves the narrated screen recording (YouTube unlisted embed) with optional English captions. The video shows live site interaction and read-only rescue simulation; no rescue is submitted on camera. Actual signed testnet rescue, owner exit and dual-keeper race records are linked below.
 
 **Testnet prototype.** LiqWard owns a Blend lending position in a Soroban guardian contract. When the position becomes unhealthy, a permissionless caller can ask the guardian to repay the calculated amount from its reserve. The contract reads the Blend position and oracle itself, enforces the configured limits and checks the resulting health factor. It does not promise to prevent every liquidation.
 
