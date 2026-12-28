@@ -844,7 +844,7 @@ footer{margin-top:auto}
     <tr>
       <td class="mono">0:30–1:00</td>
       <td>Drag the XLM price slider down from the recorded $0.42 and watch HF, liquidation price and runway move.</td>
-      <td><a href="#/dashboard" style="font-weight:800">Dashboard</a> — Position simulator + Risk runway</td>
+      <td><a href="#/dashboard" style="font-weight:800">Dashboard</a> — Position simulator + Risk runway + Predictive Radar</td>
       <td>Everything here is labelled <span class="pill sim">SIMULATED</span>: recorded 1,000 XLM / 300 USDC position (10× the judge position, same HF maths), Blend factors 0.90 / 0.95, minimum repay 34.00 USDC, 34.034 with the 0.1% buffer. Honest limit: the simulator models the emergency band (below HF 1.15 it targets 1.45, like the contract) but not the bounty, cooldown or rolling cap.</td>
       <td>HF crosses 1.25, the verdict flips to trigger-fired with an exact repay figure, and a too-low reserve budget is refused instead of partially spent.</td>
     </tr>
@@ -1179,6 +1179,41 @@ footer{margin-top:auto}
             </table>
           </div>
         </div>
+      </div>
+      <div class="card card-radar" id="predictive-radar">
+        <div class="spread"><h3 style="margin:0">Predictive Radar — how close, and how soon?</h3><span class="pill sim">SIMULATED · APPROXIMATION</span></div>
+        <p class="mut small" style="margin-top:8px">An early-warning view of the same simulated position above (1,000 XLM / 300 USDC, factors 0.90 / 0.95). It follows the price slider — drag it and the radar moves. <strong>Zones:</strong> <span class="pill live">SAFE</span> HF at or above the 1.35 target · <span class="pill pend">WATCH</span> HF 1.25 to below 1.35 (above the rescue trigger, below target) · <span class="pill bad">DANGER</span> HF below the 1.25 trigger (rescue callable; below 1.15 is the emergency band, below 1.0 is liquidation territory). The time estimate is only as good as the fall rate you assume below — it is an assumption you choose, <strong>not a prediction</strong>.</p>
+        <label class="f" for="radar-rate">Assumed XLM fall rate (% per day, compounded) — <span class="mono" id="radar-rate-val">3.0%/day</span></label>
+        <input type="range" id="radar-rate" min="0.5" max="20" step="0.5" value="3" aria-label="Assumed XLM fall rate in percent per day">
+        <div class="gauge-lbls"><span>0.5%/day slow slide</span><span>3%/day</span><span>20%/day crash</span></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px" role="group" aria-label="Fall rate presets">
+          <button class="btn ghost small radar-preset" type="button" data-rate="1">1%/day</button>
+          <button class="btn ghost small radar-preset" type="button" data-rate="3">3%/day</button>
+          <button class="btn ghost small radar-preset" type="button" data-rate="5">5%/day</button>
+          <button class="btn ghost small radar-preset" type="button" data-rate="10">10%/day</button>
+        </div>
+        <label class="f" for="radar-rate-num" style="margin-top:12px">Or type a fall rate (% per day, above 0 and below 100)</label>
+        <input type="number" id="radar-rate-num" value="3" step="0.1" min="0.1" max="99.9" inputmode="decimal">
+        <p class="mut small" id="radar-rate-note" style="margin-top:6px" role="status">Time estimate uses your assumed rate only. <span class="pill sim">SIMULATED</span></p>
+        <div class="risk-grid">
+          <div>
+            <div class="stat-num" id="radar-zone">DANGER</div>
+            <div class="stat-lbl">Warning zone at the slider price <span class="pill sim">SIMULATED</span> <span class="sim-ts"></span><br><span id="radar-zone-note">HF 1.197 is below the 1.25 trigger — rescue would be callable.</span></div>
+          </div>
+          <div>
+            <div class="stat-num" id="radar-trigger">$0.439</div>
+            <div class="stat-lbl">Trigger price (HF = 1.25) <span class="pill sim">SIMULATED</span> <span class="sim-ts"></span><br><span id="radar-trigger-note">Below this slider price, anyone may call rescue().</span></div>
+          </div>
+          <div>
+            <div class="stat-num" id="radar-distance">16.5%</div>
+            <div class="stat-lbl">Distance to liquidation price <span class="pill sim">SIMULATED</span> <span class="sim-ts"></span><br>Further fall from the slider price to the liquidation price (HF = 1.0).</div>
+          </div>
+          <div>
+            <div class="stat-num" id="radar-time">≈5.9 days</div>
+            <div class="stat-lbl">Estimated time to liquidation <span class="pill sim">SIMULATED</span> <span class="sim-ts"></span><br><span id="radar-time-note">At an assumed 3.0%/day fall, compounded — your assumption, not a forecast.</span></div>
+          </div>
+        </div>
+        <div class="note warn" style="margin-top:12px"><strong>Assumptions, plainly:</strong> slider price, not the oracle; one collateral, one debt; no interest, fees or oracle deviation; the fall rate is a number you pick to explore “what if”, so the time estimate changes with it and says nothing about what XLM will actually do. The real contract recomputes HF on-chain from the actual Blend position and fresh oracle prices — this panel never overrides that. <span class="pill sim">SIMULATED · APPROXIMATION</span></div>
       </div>
       <!-- C. PROTECTION ENVELOPE -->
 <div class="card" id="protection-envelope" style="margin-top:16px">
@@ -2830,6 +2865,55 @@ function simNeedStroops(price){return Math.ceil(simRepay(price)*1.001*1e7-1e-6);
 function simNeed(price){return simNeedStroops(price)/1e7;} /* minimum repay + 0.1% buffer, stroop-rounded up; caller bounty is not modelled in this simulator */
 function simFmt(n){return n.toFixed(7).replace(/(\.\d*?)0+$/,"$1").replace(/\.$/,"");}
 function simReserveInput(){var el=$("#sim-budget"),b=parseFloat(el.value);/* step=0.0000001: >7dp (e.g. 100.00000001) is stepMismatch — reject in render AND click handler, both call this */return (el.value.trim()!==""&&el.validity.valid&&isFinite(b)&&b>=0&&b<=1000000)?b:null;}
+/* Predictive Radar: early-warning zones + time-to-liquidation estimate.
+   Same simulated position/formula as the runway; the fall rate is a user
+   assumption, never a forecast. Invalid rate -> clear message, no crash. */
+function radarRateInput(){
+  var el=$("#radar-rate-num");if(!el)return null;
+  var r=parseFloat(el.value);
+  return (el.value.trim()!==""&&isFinite(r)&&r>0&&r<100)?r:null;
+}
+function renderRadar(price,hf,liqPrice,fallPct){
+  var zoneEl=$("#radar-zone");if(!zoneEl)return;
+  var triggerPrice=liqPrice*sim.trigger; /* HF scales linearly with price */
+  var zone,zoneColor,zoneNote;
+  if(hf>=sim.target){zone="SAFE";zoneColor="var(--mint-ink)";zoneNote="HF "+hf.toFixed(3)+" is at or above the 1.35 target.";}
+  else if(hf>=sim.trigger){zone="WATCH";zoneColor="var(--amber-ink)";zoneNote="HF "+hf.toFixed(3)+" is above the 1.25 trigger but below the 1.35 target — rescue is not callable yet.";}
+  else if(hf>=1.15){zone="DANGER";zoneColor="var(--red-ink)";zoneNote="HF "+hf.toFixed(3)+" is below the 1.25 trigger — rescue would be callable.";}
+  else if(hf>=1){zone="DANGER";zoneColor="var(--red-ink)";zoneNote="HF "+hf.toFixed(3)+" is in the emergency band (below 1.15) — rescue targets 1.45.";}
+  else{zone="DANGER";zoneColor="var(--red-ink)";zoneNote="HF "+hf.toFixed(3)+" is below 1.0 — liquidation territory in a real Blend position.";}
+  zoneEl.textContent=zone;zoneEl.style.color=zoneColor;
+  $("#radar-zone-note").textContent=zoneNote;
+  $("#radar-trigger").textContent="$"+triggerPrice.toFixed(3);
+  $("#radar-trigger-note").textContent=price<triggerPrice
+    ?"Slider price is already below the trigger price — anyone may call rescue() in this simulation."
+    :"Below this slider price, anyone may call rescue().";
+  var distEl=$("#radar-distance");
+  distEl.textContent=fallPct>0?fallPct.toFixed(1)+"%":"Already below";
+  distEl.style.color=fallPct<=0?"var(--red-ink)":fallPct<10?"var(--amber-ink)":"var(--mint-ink)";
+  var rate=radarRateInput(),timeEl=$("#radar-time"),timeNote=$("#radar-time-note"),rateNote=$("#radar-rate-note");
+  if(rate===null){
+    timeEl.textContent="—";timeEl.style.color="";
+    timeNote.textContent="Enter a valid fall rate above 0 and below 100 (% per day) to see the time estimate.";
+    rateNote.textContent="That fall rate is blank or invalid — enter a number above 0 and below 100 (% per day). The zone, trigger price and distance above still update with the price slider.";
+    return;
+  }
+  rateNote.innerHTML="Time estimate uses your assumed rate only. <span class=\"pill sim\">SIMULATED</span>";
+  if(price<=liqPrice){
+    timeEl.textContent="Already there";timeEl.style.color="var(--red-ink)";
+    timeNote.textContent="Slider price is at or below the liquidation price, so there is no time left to estimate.";
+    return;
+  }
+  /* compounded daily fall: price*(1-r)^days = liqPrice */
+  var days=Math.log(liqPrice/price)/Math.log(1-rate/100);
+  var label;
+  if(days<1){var hrs=days*24;label="≈"+(hrs<1?Math.max(1,Math.round(hrs*60))+" min":hrs.toFixed(1)+" hours");}
+  else if(days<30){label="≈"+days.toFixed(1)+" days";}
+  else{label="≈"+Math.round(days)+" days";}
+  timeEl.textContent=label;
+  timeEl.style.color=days<1?"var(--red-ink)":days<7?"var(--amber-ink)":"var(--mint-ink)";
+  timeNote.textContent="At an assumed "+rate.toFixed(1)+"%/day fall, compounded — your assumption, not a forecast. From the slider price to the liquidation price.";
+}
 function renderSim(){
   var price=parseFloat($("#sim-price").value);
   var hf=simHF(price),repay=simRepay(price),need=simNeed(price),reserve=simReserveInput();
@@ -2879,6 +2963,7 @@ function renderSim(){
     else if(shf<sim.target){st.className="pill pend";st.textContent="Watching";}
     else{st.className="pill live";st.textContent="Safe";}
   });
+  renderRadar(price,hf,liqPrice,fallPct);
   var ts="computed "+new Date().toLocaleTimeString([],{hour12:false})+" local";
   document.querySelectorAll(".sim-ts").forEach(function(el){el.textContent=ts;});
   var v=$("#sim-verdict"),btn=$("#sim-rescue");
@@ -2927,6 +3012,33 @@ $("#sim-budget").addEventListener("input",function(){
   if(simReserveInput()!==null){this.removeAttribute("aria-invalid");}
   else{this.setAttribute("aria-invalid","true");}
   renderSim();
+});
+$("#radar-rate").addEventListener("input",function(){
+  $("#radar-rate-num").value=this.value;
+  $("#radar-rate-num").removeAttribute("aria-invalid");
+  $("#radar-rate-val").textContent=parseFloat(this.value).toFixed(1)+"%/day";
+  renderSim();
+});
+$("#radar-rate-num").addEventListener("input",function(){
+  var r=radarRateInput();
+  if(r!==null){
+    this.removeAttribute("aria-invalid");
+    if(r>=0.5&&r<=20)$("#radar-rate").value=r;
+    $("#radar-rate-val").textContent=r.toFixed(1)+"%/day";
+  }else{
+    this.setAttribute("aria-invalid","true");
+    $("#radar-rate-val").textContent="invalid rate";
+  }
+  renderSim();
+});
+document.querySelectorAll(".radar-preset").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    var r=parseFloat(btn.getAttribute("data-rate"));
+    $("#radar-rate").value=r;$("#radar-rate-num").value=r;
+    $("#radar-rate-num").removeAttribute("aria-invalid");
+    $("#radar-rate-val").textContent=r.toFixed(1)+"%/day";
+    renderSim();
+  });
 });
 renderSim();
 $("#dash-lookup").addEventListener("click",function(){lookupAccount($("#dash-addr").value,$("#dash-result"),null,this);});
