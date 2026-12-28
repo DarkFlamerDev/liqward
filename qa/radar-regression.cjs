@@ -36,8 +36,8 @@ for(const width of [320,390,1366])for(const theme of ['light','dark']){
   for(const [first,next,threshold,zone] of edges){
     await p.locator('#sim-reset').click();await setp(first);
     await p.locator('#sim-rescue').click();d=await setp(next);
-    const exact=Number(await p.evaluate(()=>typeof simHF==='function'?simHF(Number(document.querySelector('#sim-price').value)):NaN));
-    check(prefix+'reachable threshold display '+threshold,Number.isFinite(exact)&&exact<threshold&&d.zone===zone&&(Number(d.hf)<threshold||d.hf.includes('<'+threshold.toFixed(3)))&&!d.note.includes('HF '+threshold.toFixed(3)+' is'),{exact,shown:d.hf,zone:d.zone,note:d.note,first,next});
+    const target=(1000*first*.9)/(300/.95)<1.15?1.45:1.35; const repay=Math.ceil((300-1000*first*.9*.95/target)*1.001*1e7-1e-6)/1e7; const debt=Math.round((300-repay)*1e7)/1e7;const exact=1000*next*.9/(debt/.95);
+    check(prefix+'reachable threshold display '+threshold,Number.isFinite(exact)&&Math.abs(Number(d.debt)-debt)<.005001&&exact<threshold&&d.zone===zone&&(Number(d.hf)<threshold||d.hf.includes('<'+threshold.toFixed(3)))&&!d.note.includes('HF '+threshold.toFixed(3)+' is'),{exact,shown:d.hf,zone:d.zone,note:d.note,first,next});
   }
   await p.locator('#sim-reset').click();await setp(.405);await p.locator('#sim-rescue').click();await setp(.30);d=await setr('99.9');
   check(prefix+'under-one-minute and positive distance accurately labelled',!/^≈1 min$/.test(d.time)&&d.distance!=='0.0%'&&d.zone==='DANGER',{actualApproxSeconds:2.12136556699,actualDistancePercent:.016959064327,d});
