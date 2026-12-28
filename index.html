@@ -12,7 +12,7 @@ else if(s.indexOf("https://friendbot.stellar.org")===0){u="/api/friendbot"+s.sli
 <!-- Single live version: bump liqward-build (and BUILD_ID in the script + footer stamp) on every deploy.
      Open tabs compare this stamp against the live page and offer a reload when a newer build is live,
      so nobody — user, judge or agent — stays stuck reviewing an old copy. -->
-<meta name="liqward-build" content="2026-12-28.1819-ist">
+<meta name="liqward-build" content="2026-12-28.1827-ist">
 <script>try{var _t=localStorage.getItem("liqward-theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -249,6 +249,7 @@ body.update-open .toast{bottom:calc(26px + var(--update-bar-h,64px) + max(env(sa
   font-size:13.5px;font-weight:700}
 .update-bar[hidden]{display:none}
 .btn[hidden]{display:none}
+.row[hidden]{display:none}
 .update-bar .btn{min-height:44px}
 body.update-open{padding-bottom:calc(32px + var(--update-bar-h,64px) + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 html{scroll-padding-bottom:120px}
@@ -1884,7 +1885,7 @@ footer{margin-top:auto}
         <a href="https://stellar.expert/explorer/testnet/contract/CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX" target="_blank" rel="noopener">Judge contract (current)</a><a href="https://github.com/DarkFlamerDev/liqward" target="_blank" rel="noopener">GitHub</a><a href="#/testlab">Test Lab</a><a href="#/proof">Proof</a><a href="#/checklist">Checklist</a><a href="#/docs">Docs</a>
       </div>
     </div>
-    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 2026-12-28.1819-ist</span> · <span class="mono" id="footer-commit">Source DarkFlamerDev/liqward (main; build stamp identifies this deployed version)</span> · <a href="https://github.com/DarkFlamerDev/liqward/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a></p>
+    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 2026-12-28.1827-ist</span> · <span class="mono" id="footer-commit">Source DarkFlamerDev/liqward (main; build stamp identifies this deployed version)</span> · <a href="https://github.com/DarkFlamerDev/liqward/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a></p>
   </div>
 </footer>
 <div class="update-bar" id="update-bar" role="status" hidden>
@@ -4635,9 +4636,18 @@ async function readExit(){
   if(pill){pill.className="pill sim";pill.textContent="READING…";}
   try{
     var ctx=await rpcCtx();
-    var hf=await simCall(ctx.S,ctx.rpc,ctx.source,JUDGE,"hf_info",[]);
-    var paused=await simCall(ctx.S,ctx.rpc,ctx.source,JUDGE,"is_paused",[]);
-    var reserve=await simCall(ctx.S,ctx.rpc,ctx.source,JUDGE,"get_reserve",[]);
+    /* Parallel batch; one whole-batch retry after 750 ms when reads land on
+       mixed ledgers or fail transiently. Persistent failure stays unverified. */
+    async function exitBatch(){return Promise.all([
+      simCall(ctx.S,ctx.rpc,ctx.source,JUDGE,"hf_info",[]),
+      simCall(ctx.S,ctx.rpc,ctx.source,JUDGE,"is_paused",[]),
+      simCall(ctx.S,ctx.rpc,ctx.source,JUDGE,"get_reserve",[])]);}
+    var batch=await exitBatch();
+    if(!readSnapshotMeta(batch).complete||batch.some(function(r){return !r.ok;})){
+      await new Promise(function(res){setTimeout(res,750);});
+      batch=await exitBatch();
+    }
+    var hf=batch[0],paused=batch[1],reserve=batch[2];
     var validHf=hf.ok&&hf.value&&snapshotNonnegative(hf.value.debt_underlying)&&snapshotNonnegative(hf.value.collateral_underlying);
     var validPause=paused.ok&&typeof paused.value==="boolean",validReserve=reserve.ok&&snapshotNonnegative(reserve.value);
     var meta=readSnapshotMeta([hf,paused,reserve]),complete=meta.complete&&validHf&&validPause&&validReserve;
@@ -4669,10 +4679,19 @@ async function readRace(){
   if(pill){pill.className="pill sim";pill.textContent="READING…";}
   try{
     var ctx=await rpcCtx();
-    var hf=await simCall(ctx.S,ctx.rpc,ctx.source,JUDGE,"hf_info",[]);
-    var reserve=await simCall(ctx.S,ctx.rpc,ctx.source,JUDGE,"get_reserve",[]);
-    var rolling=await simCall(ctx.S,ctx.rpc,ctx.source,JUDGE,"rolling_spent_24h",[]);
-    var cfg=await simCall(ctx.S,ctx.rpc,ctx.source,JUDGE,"get_config",[]);
+    /* Parallel batch; one whole-batch retry after 750 ms on mixed ledgers
+       or transient failure. Persistent failure stays unverified. */
+    async function raceBatch(){return Promise.all([
+      simCall(ctx.S,ctx.rpc,ctx.source,JUDGE,"hf_info",[]),
+      simCall(ctx.S,ctx.rpc,ctx.source,JUDGE,"get_reserve",[]),
+      simCall(ctx.S,ctx.rpc,ctx.source,JUDGE,"rolling_spent_24h",[]),
+      simCall(ctx.S,ctx.rpc,ctx.source,JUDGE,"get_config",[])]);}
+    var batch=await raceBatch();
+    if(!readSnapshotMeta(batch).complete||batch.some(function(r){return !r.ok;})){
+      await new Promise(function(res){setTimeout(res,750);});
+      batch=await raceBatch();
+    }
+    var hf=batch[0],reserve=batch[1],rolling=batch[2],cfg=batch[3];
     var validHf=hf.ok&&hf.value&&snapshotNonnegative(hf.value.hf_scaled)&&snapshotNonnegative(hf.value.debt_underlying);
     var validReserve=reserve.ok&&snapshotNonnegative(reserve.value),validRolling=rolling.ok&&snapshotNonnegative(rolling.value);
     var validCfg=cfg.ok&&cfg.value&&[cfg.value.cooldown_secs,cfg.value.bounty_bps,cfg.value.max_bounty].every(snapshotNonnegative);
@@ -5129,10 +5148,32 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
    if(!await ensureSdk())throw new Error("Stellar SDK unavailable");
    var S=window.StellarSdk;
    if(!S.rpc||!S.rpc.Server)throw new Error("Soroban RPC SDK unavailable");
-   var rpc=new S.rpc.Server("https://soroban-testnet.stellar.org",{allowHttp:false}),src=await rpc.getAccount(owner),latest=await rpc.getLatestLedger();
+   var rpc=new S.rpc.Server("https://soroban-testnet.stellar.org",{allowHttp:false}),src=await rpc.getAccount(owner);
    var jobs=[["hf_info",contractId,[]],["get_reserve",contractId,[]],["get_config",contractId,[]],["rolling_spent_24h",contractId,[]],["is_paused",contractId,[]],["get_positions",pool,[S.Address.fromString(contractId).toScVal()]]];
-   var result={};
-   await Promise.all(jobs.map(async function(j){try{var a=new S.Account(owner,src.sequenceNumber()),tx=new S.TransactionBuilder(a,{networkPassphrase:S.Networks.TESTNET,fee:"100"}).addOperation(new S.Contract(j[1]).call.apply(new S.Contract(j[1]),[j[0]].concat(j[2]))).setTimeout(30).build();var resp=await rpc.simulateTransaction(tx);if(!S.rpc.Api.isSimulationSuccess(resp)||!resp.result||!resp.result.retval)throw Error(resp.error||"No return value");result[j[0]]={ok:true,ledger:resp.latestLedger,value:S.scValToNative(resp.result.retval)};}catch(e){result[j[0]]={ok:false,error:String(e.message||e)};}}));
+   /* Reference ledger is read AFTER all six simulations so it cannot lag
+      behind them. One whole-batch retry after 750 ms on transient failure
+      or mixed ledgers; persistent failure stays unverified. */
+   async function guardianBatch(){
+     var out={};
+     await Promise.all(jobs.map(async function(j){try{var a=new S.Account(owner,src.sequenceNumber()),tx=new S.TransactionBuilder(a,{networkPassphrase:S.Networks.TESTNET,fee:"100"}).addOperation(new S.Contract(j[1]).call.apply(new S.Contract(j[1]),[j[0]].concat(j[2]))).setTimeout(30).build();var resp=await rpc.simulateTransaction(tx);if(!S.rpc.Api.isSimulationSuccess(resp)||!resp.result||!resp.result.retval)throw Error(resp.error||"No return value");out[j[0]]={ok:true,ledger:resp.latestLedger,value:S.scValToNative(resp.result.retval)};}catch(e){out[j[0]]={ok:false,error:String(e.message||e)};}}));
+     var ref=await rpc.getLatestLedger();
+     return {result:out,latest:ref};
+   }
+   function batchCoherent(b){
+     var vals=Object.values(b.result),ok=vals.filter(function(x){return x.ok;});
+     if(ok.length!==6)return false;
+     var ls=ok.map(function(x){return x.ledger;});
+     return ls.every(function(v){return Number.isSafeInteger(v)&&v>0;})
+       &&Math.max.apply(null,ls)-Math.min.apply(null,ls)<=2
+       &&Number.isSafeInteger(b.latest.sequence)&&b.latest.sequence>0
+       &&Math.abs(b.latest.sequence-Math.max.apply(null,ls))<=2;
+   }
+   var batch=await guardianBatch();
+   if(!batchCoherent(batch)){
+     await new Promise(function(res){setTimeout(res,750);});
+     batch=await guardianBatch();
+   }
+   var result=batch.result,latest=batch.latest;
    var h=result.hf_info,conf=result.get_config,paused=result.is_paused,rv=result.get_reserve,spent=result.rolling_spent_24h,pos=result.get_positions;values.textContent="";
    var good=Object.values(result).filter(function(x){return x.ok}).length;
    if(!good){unavailable("All public RPC reads failed. No verified live data; try again later.");return;}
@@ -5277,7 +5318,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)poll
    tag and the footer stamp). An open tab periodically re-reads the live
    page's stamp; if a newer build is live it offers a reload, so no one
    keeps reviewing an old copy. Fails silently offline / in sandboxes. */
-var BUILD_ID="2026-12-28.1819-ist";
+var BUILD_ID="2026-12-28.1827-ist";
 var updateDismissed=false,updateShown=false,updateInFlight=false;
 function checkForUpdate(){
   if(document.hidden||updateDismissed||updateShown||updateInFlight)return;
