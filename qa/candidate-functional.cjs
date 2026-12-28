@@ -104,7 +104,7 @@ for(const width of [360,768,1366,1440]) {const c=await safeContext(b);const p=aw
  await p.getByRole('link',{name:'Docs / FAQ',exact:true}).first().click();await p.locator('#docs-search').fill('permissionless');await p.waitForTimeout(350);const found=await p.locator('#docs-list details:visible').count();await p.locator('#docs-search').fill('zzzznotfoundxyz');await p.waitForTimeout(350);const no=await p.locator('#docs-list details:visible').count();report('actual FAQ debounce filters and empty state',found>0&&found<16&&no===0,{found,no});
  }catch(e){report('actual real user animation and controls',false,String(e))}finally{await c.close()}}
  {const c=await safeContext(b),p=await c.newPage();try{
- await p.route('**/*?liqward-build-check=*',r=>r.fulfill({status:200,contentType:'text/html',body:'<meta name="liqward-build" content="2026-12-27.9999-ist">'}));
+ await p.route('**/*?liqward-build-check=*',r=>r.fulfill({status:200,contentType:'text/html',body:'<meta name="liqward-build" content="2026-12-29.0000-ist">'}));
  await p.goto(BASE+'#/home',{waitUntil:'domcontentloaded'});await p.locator('#update-bar').waitFor({state:'visible',timeout:35000});
  await p.locator('[data-copy="receipt-home-text"]').click();await p.locator('.toast.show').waitFor({state:'visible',timeout:5000});await p.waitForTimeout(400);
  const rects=await p.evaluate(()=>{const a=document.querySelector('.toast').getBoundingClientRect(),bb=document.querySelector('#update-bar').getBoundingClientRect();return {toastBottom:a.bottom,barTop:bb.top,barHeight:bb.height,toastVisible:document.querySelector('.toast').classList.contains('show')}});
@@ -194,7 +194,7 @@ for(const width of [360,768,1366,1440]) {const c=await safeContext(b);const p=aw
   await Promise.all([320,360,390,412].flatMap(width=>['light','dark'].map(theme=>[width,theme])).map(async ([width,theme])=>{
  const c=await safeContext(b);const p=await c.newPage();try{
  await p.setViewportSize({width,height:844});await p.emulateMedia({colorScheme:theme,reducedMotion:'reduce'});
- await p.route('**/*?liqward-build-check=*',r=>r.fulfill({status:200,contentType:'text/html',body:'<meta name="liqward-build" content="2026-12-27.9999-ist">'}));
+ await p.route('**/*?liqward-build-check=*',r=>r.fulfill({status:200,contentType:'text/html',body:'<meta name="liqward-build" content="2026-12-29.0000-ist">'}));
  await p.goto(BASE+'#/home',{waitUntil:'domcontentloaded'});await p.locator('#update-bar').waitFor({state:'visible',timeout:35000});
  await p.locator('[data-copy="receipt-home-text"]').click();await p.locator('.toast.show').waitFor({state:'visible',timeout:5000});await p.waitForTimeout(400);
  const rects=await p.evaluate(()=>{const a=document.querySelector('.toast').getBoundingClientRect(),bb=document.querySelector('#update-bar').getBoundingClientRect();return{toastBottom:a.bottom,barTop:bb.top,barHeight:bb.height,toastVisible:document.querySelector('.toast').classList.contains('show'),theme:document.documentElement.dataset.theme|| (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}});
