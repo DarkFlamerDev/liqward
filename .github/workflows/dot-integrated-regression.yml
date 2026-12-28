@@ -1,4 +1,4 @@
-name: Dot combined candidate regression 37d0b23
+name: Dot combined candidate regression b87d18d
 on:
   push:
     branches: ["dot/combined-regression-dec27"]

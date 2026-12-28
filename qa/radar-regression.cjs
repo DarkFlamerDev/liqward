@@ -31,6 +31,11 @@ for(const width of [320,390,1366])for(const theme of ['light','dark']){
   await p.locator('#sim-budget').fill('0');d=await read();check(prefix+'reserve insufficient honest callability',d.rescueDisabled&&!/would be callable|anyone may call/i.test(d.note+' '+d.triggerNote),d);
   await p.locator('#sim-budget').fill('100');await p.locator('#sim-rescue').click();d=await read();check(prefix+'simulated rescue updates debt and trigger',Number(d.debt)<300&&d.zone==='SAFE'&&d.trigger!=='$0.439'&&d.rescueDisabled,d);
   await p.locator('#sim-reset').click();d=await read();check(prefix+'reset recomputes radar',d.zone==='DANGER'&&d.debt==='300.00'&&d.trigger==='$0.439'&&d.time==='≈5.9 days',d);
+  await p.locator('#sim-reset').click();
+  for(const [price,want] of [[.350,'0 rescues — too late'],[.351,'1 rescue'],[.420,'2 rescues']]){
+    d=await setp(price);const result=await p.locator('#risk-runway').innerText();
+    check(prefix+'runway eligible count at price '+price,result===want&&(price!==.350||d.rescueDisabled),{result,want,disabled:d.rescueDisabled,zone:d.zone,verdict:d.verdict});
+  }
   // Real user actions reach threshold-rounding cases after rescue; no synthetic state.
   const edges=[[.354,.305,1.25,'DANGER'],[.359,.334,1.35,'WATCH'],[.381,.302,1.15,'DANGER'],[.412,.305,1,'DANGER']];
   for(const [first,next,threshold,zone] of edges){

@@ -2985,6 +2985,9 @@ function renderSim(){
   if(reserve===null){
     $("#risk-runway").textContent="—";
     $("#risk-runway-note").textContent="Enter a valid reserve budget between 0 and 1,000,000 USDC — one rescue here needs "+simFmt(need)+" USDC (minimum repay + 0.1% buffer).";
+  }else if(hf<1){
+    $("#risk-runway").textContent="0 rescues — too late";
+    $("#risk-runway-note").textContent="HF is below 1.0 — liquidation territory, so a rescue here would be too late and no rescue count applies, whatever the reserve budget ("+simFmt(reserve)+" USDC). Raise the price above the liquidation price or reset.";
   }else if(need>0&&hf<sim.trigger){
     var runway=Math.floor(Math.round(reserve*1e7)/simNeedStroops(price));
     $("#risk-runway").textContent=runway+(runway===1?" rescue":" rescues");
