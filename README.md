@@ -108,7 +108,7 @@ Expected exact hash: `f9768e4c2bd0df24522186d23a580858083d83d27f34390a4a4b27fe5d
 
 ## Build provenance
 
-Current judge fixture v2 runs the fixed WASM above (49,620 bytes, SHA-256 `3fb50df2…68016`); the closed v3 proof contract runs the earlier reproducible WASM (`f9768e4c…`, 49,415 bytes). The two are labelled separately everywhere; neither is mainnet. Final hackathon submission has **not** been made yet.
+Current judge fixture v3 (`CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX`) runs the AGY-fix WASM (49,915 bytes, SHA-256 `4665d514…cd5d1e`, cargo test 44/44). The previous judge fixture v2 (`CAPONT3FALOEOOZRZJUUTBXOYGOE33BFDNXVLGOTNCZI5SLQVD2W472R`, 49,620 bytes, SHA-256 `3fb50df2…68016`) is historical/superseded and untouched; the closed v3 proof contract ran the earlier reproducible WASM (`f9768e4c…`, 49,415 bytes). Each is labelled separately everywhere; none is mainnet. Final hackathon submission has **not** been made yet.
 
 ## Licence
 

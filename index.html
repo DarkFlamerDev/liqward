@@ -12,7 +12,7 @@ else if(s.indexOf("https://friendbot.stellar.org")===0){u="/api/friendbot"+s.sli
 <!-- Single live version: bump liqward-build (and BUILD_ID in the script + footer stamp) on every deploy.
      Open tabs compare this stamp against the live page and offer a reload when a newer build is live,
      so nobody — user, judge or agent — stays stuck reviewing an old copy. -->
-<meta name="liqward-build" content="2026-12-28.1758-ist">
+<meta name="liqward-build" content="2026-12-28.1816-ist">
 <script>try{var _t=localStorage.getItem("liqward-theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -248,6 +248,7 @@ body.update-open .toast{bottom:calc(26px + var(--update-bar-h,64px) + max(env(sa
   background:var(--panel2);border:1px solid rgba(46,230,168,.6);box-shadow:var(--shadow);
   font-size:13.5px;font-weight:700}
 .update-bar[hidden]{display:none}
+.btn[hidden]{display:none}
 .update-bar .btn{min-height:44px}
 body.update-open{padding-bottom:calc(32px + var(--update-bar-h,64px) + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 html{scroll-padding-bottom:120px}
@@ -1742,7 +1743,7 @@ footer{margin-top:auto}
       <iframe id="demo-video-embed" title="LiqWard live screen recording — operating the website" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
     </div>
     <div id="demo-video-status" class="note warn" role="status" style="margin-top:10px"><strong>Demo video coming soon.</strong> A fresh recording is being prepared and will play here. Until then, verify the receipts on the Proof page.</div>
-    <div class="row" style="margin-top:10px"><span class="mut small">Small English subtitles via the player's CC button — toggle them on or off any time.</span> <a id="demo-video-ytlink" class="btn ghost small" href="#" target="_blank" rel="noopener" hidden>Watch on YouTube</a></div>
+    <div class="row" id="demo-video-row" style="margin-top:10px" hidden><span class="mut small">Small English subtitles via the player's CC button — toggle them on or off any time.</span> <a id="demo-video-ytlink" class="btn ghost small" href="#" target="_blank" rel="noopener" hidden>Watch on YouTube</a></div>
     <p style="margin:12px 4px 2px" id="demo-caption"><strong>3:40 narrated how-to tour from an actual screen recording of this site (small subtitles, CC toggle).</strong> The tour covers the live judge position, Test Lab steps 1–5, simulator, 58-transaction proof check (hash, ledger and success flag compared live; amounts sit on the explorer receipts) and Attack Lab. The rescue shown is a read-only simulation — nothing is submitted on camera; run it yourself from the home page card, or verify the receipts on the Proof page.</p>
   </div>
 </section>
@@ -1883,7 +1884,7 @@ footer{margin-top:auto}
         <a href="https://stellar.expert/explorer/testnet/contract/CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX" target="_blank" rel="noopener">Judge contract (current)</a><a href="https://github.com/DarkFlamerDev/liqward" target="_blank" rel="noopener">GitHub</a><a href="#/testlab">Test Lab</a><a href="#/proof">Proof</a><a href="#/checklist">Checklist</a><a href="#/docs">Docs</a>
       </div>
     </div>
-    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 2026-12-28.1758-ist</span> · <span class="mono" id="footer-commit">Source DarkFlamerDev/liqward (main; build stamp identifies this deployed version)</span> · <a href="https://github.com/DarkFlamerDev/liqward/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a></p>
+    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 2026-12-28.1816-ist</span> · <span class="mono" id="footer-commit">Source DarkFlamerDev/liqward (main; build stamp identifies this deployed version)</span> · <a href="https://github.com/DarkFlamerDev/liqward/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a></p>
   </div>
 </footer>
 <div class="update-bar" id="update-bar" role="status" hidden>
@@ -5083,10 +5084,10 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
  if(demb&&DEMO_YT_ID){
   demb.src="https://www.youtube-nocookie.com/embed/"+DEMO_YT_ID+"?rel=0&cc_load_policy=1";
   if(dstat2)dstat2.hidden=true;
-  if(dyt){dyt.href="https://youtu.be/"+DEMO_YT_ID;dyt.hidden=false;}
+  if(dyt){dyt.href="https://youtu.be/"+DEMO_YT_ID;dyt.hidden=false;}var drow=document.getElementById("demo-video-row");if(drow)drow.hidden=false;
   if(dlede2)dlede2.textContent="A 3:40 narrated how-to tour with small toggleable subtitles (CC button), built from an actual full-screen recording of this website — step by step: Friendbot funding, the exact Blend USDC trustline, read-only rescue preflight, the simulator, Predictive Radar, proof verification, and Attack Lab. No rescue is submitted on camera; the live rescue is saved for the judge, and the proof itself is on the Rescue Proof page, verifiable live.";
  }
- if(!DEMO_YT_ID){var dw=document.getElementById("demo-video-wrap");if(dw)dw.hidden=true;var dc=document.getElementById("demo-caption");if(dc)dc.hidden=true;}
+ if(!DEMO_YT_ID){var dw=document.getElementById("demo-video-wrap");if(dw)dw.hidden=true;var dc=document.getElementById("demo-caption");if(dc)dc.hidden=true;var dr=document.getElementById("demo-video-row");if(dr)dr.hidden=true;var dy2=document.getElementById("demo-video-ytlink");if(dy2)dy2.hidden=true;}
  var rl=document.getElementById("refusal-live");
  if(!rl)return;
  (async function(){
@@ -5276,7 +5277,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)poll
    tag and the footer stamp). An open tab periodically re-reads the live
    page's stamp; if a newer build is live it offers a reload, so no one
    keeps reviewing an old copy. Fails silently offline / in sandboxes. */
-var BUILD_ID="2026-12-28.1758-ist";
+var BUILD_ID="2026-12-28.1816-ist";
 var updateDismissed=false,updateShown=false,updateInFlight=false;
 function checkForUpdate(){
   if(document.hidden||updateDismissed||updateShown||updateInFlight)return;
