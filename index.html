@@ -2867,6 +2867,18 @@ window.hfFmt=function(hf){
   }
   return shown;
 };
+/* rescue() returns the new reserve as i128. Strict gate, checked BEFORE
+   trusting the decoded value: the ScVal itself must be scvI128 (a u32
+   return decoding to a positive JS number is malformed here), and the
+   native value must be a bigint inside the i128 range 0..2^127-1.
+   JS number/object/null/false/negative/above-max all fail closed. */
+window.rescueRetvalOk=function(retval,native){
+  try{
+    return !!retval&&typeof retval.switch==="function"
+      &&retval.switch().name==="scvI128"
+      &&typeof native==="bigint"&&native>=0n&&native<=(1n<<127n)-1n;
+  }catch(e){return false;}
+};
 function simTarget(price){return simHF(price)<1.15?1.45:sim.target;} /* emergency band: HF<1.15 targets 1.45, like the contract */
 function simRepay(price){return Math.max(0,sim.debt-(sim.coll*price*sim.cf*sim.lf/simTarget(price)));}
 /* Required amount in integer stroops, rounded UP: the displayed need is
@@ -3738,19 +3750,20 @@ async function srPrepare(){
        decodable return ScVal is malformed — fail closed, never review. */
     var simLedger=sim?sim.latestLedger:undefined;
     var simRetval=sim&&sim.result?sim.result.retval:undefined;
-    var simRetvalDecoded=null,simRetvalOk=!!simRetval&&typeof simRetval==="object";
-    if(simRetvalOk){
-      try{
+    var simRetvalDecoded=null,simRetvalOk=false;
+    /* Strict i128 gate BEFORE decode: retval must be scvI128 and decode
+       to a bigint in 0..2^127-1. A u32/JS-number, object, null, false,
+       negative or above-i128-max return is malformed — block before
+       review, never prepare a transaction on it. */
+    try{
+      if(simRetval&&typeof simRetval.switch==="function"
+        &&simRetval.switch().name==="scvI128"){
         var simRetvalNative=S.scValToNative(simRetval);
-        /* rescue() returns the new reserve as i128: false, -1 or any
-           non-integer/negative decoded return is malformed — block
-           before review, never prepare a transaction on it. */
-        if(!((typeof simRetvalNative==="bigint"&&simRetvalNative>=0n)
-          ||(typeof simRetvalNative==="number"&&Number.isSafeInteger(simRetvalNative)&&simRetvalNative>=0)))
-          simRetvalOk=false;
-        else simRetvalDecoded=srJsonSafe(simRetvalNative);
-      }catch(e){simRetvalOk=false;}
-    }
+        if(window.rescueRetvalOk(simRetval,simRetvalNative)){
+          simRetvalOk=true;simRetvalDecoded=srJsonSafe(simRetvalNative);
+        }
+      }
+    }catch(e){simRetvalOk=false;}
     if(typeof simLedger!=="number"||!Number.isSafeInteger(simLedger)||simLedger<=0||!simRetvalOk){
       add("Fresh rescue(caller) simulation","FAIL",
         "Simulation response is malformed or incomplete (missing/invalid latest ledger or return value) — UNVERIFIED. No transaction was prepared; re-run preflight.");
@@ -4863,13 +4876,21 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
    if(!await ensureSdk())throw new Error("sdk");
    var S=window.StellarSdk,rpc=new S.rpc.Server("https://soroban-testnet.stellar.org",{allowHttp:false});
    var src=await rpc.getAccount(owner);
-   var simLedgers=[];
+   var simLedgers=[],rescueRetval=null;
    async function call(contract,m,args){
     var a=new S.Account(owner,src.sequenceNumber());
     var tx=new S.TransactionBuilder(a,{networkPassphrase:S.Networks.TESTNET,fee:"100"}).addOperation(new S.Contract(contract).call.apply(new S.Contract(contract),[m].concat(args||[]))).setTimeout(30).build();
     var r=await rpc.simulateTransaction(tx);
     if(!S.rpc.Api.isSimulationSuccess(r)||!r.result||!r.result.retval)throw new Error(m+":"+(r.error||"simulation failed"));
     if(r.latestLedger!==undefined)simLedgers.push(r.latestLedger);
+    if(m==="rescue"){
+      /* Strict i128 gate BEFORE decode (see rescueRetvalOk): a non-i128
+         ScVal (e.g. u32 decoding to a positive JS number) returns null
+         here so simRetOk below fails and READY is never claimed. */
+      rescueRetval=r.result.retval;
+      var sw=null;try{sw=rescueRetval.switch().name;}catch(e){}
+      if(sw!=="scvI128")return null;
+    }
     return S.scValToNative(r.result.retval);
    }
    var jobs=await Promise.allSettled([
@@ -4885,8 +4906,7 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
    /* rescue() returns the new reserve as i128: a fulfilled simulation
       whose decoded return is false, negative or otherwise not a
       nonnegative integer is malformed — never READY on it. */
-   var simRet=val(6),simRetB=big(simRet),simRetOk=simRetB!==null&&simRetB>=0n
-     &&(typeof simRet==="bigint"||(typeof simRet==="number"&&Number.isSafeInteger(simRet)));
+   var simRet=val(6),simRetOk=window.rescueRetvalOk(rescueRetval,simRet);
    var simErr=simOk?"":String(jobs[6].reason&&jobs[6].reason.message||jobs[6].reason||"");
    if(!hv||rv===null||!cfg)throw new Error("core reads failed");
    var closeB=big(latest.closeTime),close=closeB===null?NaN:Number(closeB),nowSec=Math.floor(Date.now()/1000),wallAge=nowSec-close;
