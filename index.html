@@ -12,7 +12,7 @@ else if(s.indexOf("https://friendbot.stellar.org")===0){u="/api/friendbot"+s.sli
 <!-- Single live version: bump liqward-build (and BUILD_ID in the script + footer stamp) on every deploy.
      Open tabs compare this stamp against the live page and offer a reload when a newer build is live,
      so nobody — user, judge or agent — stays stuck reviewing an old copy. -->
-<meta name="liqward-build" content="2026-12-28.1851-ist">
+<meta name="liqward-build" content="2026-12-28.1918-ist">
 <script>try{var _t=localStorage.getItem("liqward-theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -1885,7 +1885,7 @@ footer{margin-top:auto}
         <a href="https://stellar.expert/explorer/testnet/contract/CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX" target="_blank" rel="noopener">Judge contract (current)</a><a href="https://github.com/DarkFlamerDev/liqward" target="_blank" rel="noopener">GitHub</a><a href="#/testlab">Test Lab</a><a href="#/proof">Proof</a><a href="#/checklist">Checklist</a><a href="#/docs">Docs</a>
       </div>
     </div>
-    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 2026-12-28.1851-ist</span> · <span class="mono" id="footer-commit">Source DarkFlamerDev/liqward (main; build stamp identifies this deployed version)</span> · <a href="https://github.com/DarkFlamerDev/liqward/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a></p>
+    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 2026-12-28.1918-ist</span> · <span class="mono" id="footer-commit">Source DarkFlamerDev/liqward (main; build stamp identifies this deployed version)</span> · <a href="https://github.com/DarkFlamerDev/liqward/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a></p>
   </div>
 </footer>
 <div class="update-bar" id="update-bar" role="status" hidden>
@@ -4659,7 +4659,7 @@ function snapshotNonnegative(v){
 }
 async function readExit(){
   var btn=document.getElementById("exit-read"),out=document.getElementById("exit-out"),pill=document.getElementById("exit-pill");
-  if(!btn||!out)return;
+  if(!btn||!out||btn.disabled)return;
   btn.disabled=true;out.textContent="Reading judge-fixture state via read-only simulation…";
   if(pill){pill.className="pill sim";pill.textContent="READING…";}
   try{
@@ -4706,7 +4706,7 @@ if(exitBtn)exitBtn.addEventListener("click",readExit);
 /* ================= F. Dual-keeper race snapshot (read-only) ================= */
 async function readRace(){
   var btn=document.getElementById("race-read"),out=document.getElementById("race-out"),pill=document.getElementById("race-pill");
-  if(!btn||!out)return;
+  if(!btn||!out||btn.disabled)return;
   btn.disabled=true;out.textContent="Reading pre-race snapshot via read-only simulation…";
   if(pill){pill.className="pill sim";pill.textContent="READING…";}
   try{
@@ -5180,6 +5180,7 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
  function add(label,val){var row=document.createElement("div");row.style.cssText="padding:7px 0;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line)";var name=document.createElement("span"),v=document.createElement("strong");name.textContent=label;v.textContent=val;v.style.overflowWrap="anywhere";row.append(name,v);values.append(row);}
  function unavailable(message){state.className="pill warn";state.textContent="UNAVAILABLE";time.textContent=new Date().toISOString()+" · no live state confirmed";values.textContent=message;}
  async function refresh(){
+  if(btn.disabled)return;
   btn.disabled=true;values.textContent="Reading actual testnet contract state…";state.textContent="CHECKING";state.className="pill sim";
   try{
    /* Fresh loader per attempt: SDK check, new RPC server, fresh source
@@ -5363,7 +5364,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)poll
    tag and the footer stamp). An open tab periodically re-reads the live
    page's stamp; if a newer build is live it offers a reload, so no one
    keeps reviewing an old copy. Fails silently offline / in sandboxes. */
-var BUILD_ID="2026-12-28.1851-ist";
+var BUILD_ID="2026-12-28.1918-ist";
 var updateDismissed=false,updateShown=false,updateInFlight=false;
 function checkForUpdate(){
   if(document.hidden||updateDismissed||updateShown||updateInFlight)return;
