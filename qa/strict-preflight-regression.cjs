@@ -1,0 +1,22 @@
+'use strict';
+// Deterministic mocked preflight only; no actual SDK signing, submission, or network calls.
+const fs=require('node:fs'),crypto=require('node:crypto'),s=fs.readFileSync(process.argv[2]||'index.html','utf8');
+function cut(a,b){const i=s.indexOf(a),j=s.indexOf(b,i+1);if(i<0||j<0)throw Error('missing slice '+a);return s.slice(i,j)}
+const src=cut("function toStroops","function blendLineCapacity")+cut("function srJsonSafe","/* Signed-vs-prepared binding");
+const caller="GBMRCWGDDTO6M6OKAMKN7ZZYSDWEKDLXOT5RGQGMOFBDLRLEHKGLGBGM",other="GDCM2A3N4RI4LWXHE5IHUQKMFH67RTVPZNSHEEHFO22ALYJM4MIFGLFR",issuer="GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56",network="Test SDF Network ; September 2015",id="CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX";
+const cases=[["control",{},true],["explicit matching op source",{source:caller},true],["missing native selling liabilities",{missingLiab:true},false],["boolean subentry_count",{sub:false},false],["wrong op source",{source:other},false],["missing sim ledger",{ledger:undefined},false],["missing retval",{retval:undefined},false],["negative native selling liabilities",{liab:"-100.0000000"},false],["native liabilities exceed balance",{liab:"101.0000000"},false],["numeric native liabilities",{liab:0},false],["boolean simulation ledger",{ledger:true},false],["zero simulation ledger",{ledger:0},false]];
+(async()=>{const rows=[];
+for(const [name,change,want] of cases){
+ const get=(k,d)=>Object.prototype.hasOwnProperty.call(change,k)?change[k]:d;
+ const native={asset_type:"native",balance:"100.0000000",selling_liabilities:get("liab","0.0000000")};if(change.missingLiab)delete native.selling_liabilities;
+ const data={id:caller,account_id:caller,sequence:"1",subentry_count:get("sub",1),balances:[native,{asset_type:"credit_alphanum4",asset_code:"USDC",asset_issuer:issuer,balance:"0.0000000",selling_liabilities:"0.0000000",buying_liabilities:"0.0000000",limit:"100.0000000",is_authorized:true}]};
+ const tx={source:caller,networkPassphrase:network,operations:[{type:"invokeHostFunction",source:get("source",undefined),func:{switch:()=>({name:"hostFunctionTypeInvokeContract"}),invokeContract:()=>({contractAddress:()=>id,functionName:()=>"rescue",args:()=>[caller]})}}],fee:"100",sequence:"2",timeBounds:{minTime:"0",maxTime:String(Math.floor(Date.now()/1000)+180)},toXDR:()=>"mock",hash:()=>({toString:()=>"a".repeat(64)})};
+ const sim={latestLedger:get("ledger",123),result:{retval:get("retval",{val:1}),auth:[]},minResourceFee:"50"};
+ const sdk={Networks:{TESTNET:network},StrKey:{isValidEd25519PublicKey:()=>true},rpc:{Server:class{getNetwork(){return {passphrase:network}}getAccount(){return {sequenceNumber:()=>"1"}}simulateTransaction(){return sim}},Api:{isSimulationSuccess:()=>true},assembleTransaction:()=>({build:()=>tx})},Account:class{},TransactionBuilder:class{addOperation(){return this}setTimeout(){return this}build(){return tx}},Contract:class{call(){return {}}},Address:{fromString:()=>({toScVal:()=>caller}),fromScAddress:v=>({toString:()=>v})},scValToNative:v=>v?.val??v};
+ const el={},SR={phase:"idle",busy:false,attempt:0};const env={SR,SR_PASSPHRASE:network,SR_CONTRACT:id,SR_METHOD:"rescue",SR_RPC_URL:"https://fixture.invalid",SR_TX_TIMEOUT_SEC:180,BLEND_USDC_ISSUER:issuer,HORIZON:"https://fixture.invalid",window:{StellarSdk:sdk},fetchJson:async u=>({ok:true,status:200,j:u.endsWith("/")?{network_passphrase:network}:data}),srWithTimeout:async p=>p,ensureSdk:async()=>true,srEl:k=>el[k]??={value:k==="sr-caller"?caller:"",hidden:true,disabled:false},normalizeAddr:s=>s,validAddr:()=>true,esc:String,loadingHtml:String,srFmtStroops:String,errLinksHtml:()=>"",setInterval:()=>1,clearInterval:()=>{}};
+ await new Function(...Object.keys(env),src+";return srPrepare()")(...Object.values(env));
+ const actual=SR.phase==="review"&&!!SR.preparedTx,blocked=SR.phase==="idle"&&!SR.preparedTx&&el["sr-sign"]?.hidden===true;
+ const row={name,phase:SR.phase,prepared:!!SR.preparedTx,pass:want?actual:blocked,output:el["sr-preflight"]?.innerHTML?.slice(0,180)};rows.push(row);console.log('STRICT_PREPARE '+JSON.stringify(row))
+}
+const summary={sourceSha:crypto.createHash('sha1').update('blob '+Buffer.byteLength(s)).update(Buffer.from([0])).update(s).digest('hex'),total:rows.length,passed:rows.filter(x=>x.pass).length,failed:rows.filter(x=>!x.pass).map(x=>x.name)};console.log('STRICT_PREPARE_SUMMARY '+JSON.stringify(summary));if(summary.failed.length)process.exitCode=1;
+})().catch(e=>{console.error(e);process.exitCode=1});
