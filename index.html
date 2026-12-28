@@ -12,7 +12,7 @@ else if(s.indexOf("https://friendbot.stellar.org")===0){u="/api/friendbot"+s.sli
 <!-- Single live version: bump liqward-build (and BUILD_ID in the script + footer stamp) on every deploy.
      Open tabs compare this stamp against the live page and offer a reload when a newer build is live,
      so nobody — user, judge or agent — stays stuck reviewing an old copy. -->
-<meta name="liqward-build" content="2026-12-28.1743-ist">
+<meta name="liqward-build" content="2026-12-28.1747-ist">
 <script>try{var _t=localStorage.getItem("liqward-theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -1757,7 +1757,7 @@ footer{margin-top:auto}
   <div class="grid" style="gap:12px;margin-top:20px" id="check-list"></div>
   <div class="card" style="margin-top:16px">
     <div class="spread">
-      <div><div class="stat-num" id="check-score">0 / 11</div><div class="stat-lbl">Steps verified by you, saved in this browser</div></div>
+      <div><div class="stat-num" id="check-score">0 / 12</div><div class="stat-lbl">Steps verified by you, saved in this browser</div></div>
       <span class="row"><button class="btn ghost" id="check-reset" type="button">Reset progress</button> <a class="btn primary" href="#/testlab">Start in the Test Lab</a></span>
     </div>
   </div>
@@ -1883,7 +1883,7 @@ footer{margin-top:auto}
         <a href="https://stellar.expert/explorer/testnet/contract/CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX" target="_blank" rel="noopener">Judge contract (current)</a><a href="https://github.com/DarkFlamerDev/liqward" target="_blank" rel="noopener">GitHub</a><a href="#/testlab">Test Lab</a><a href="#/proof">Proof</a><a href="#/checklist">Checklist</a><a href="#/docs">Docs</a>
       </div>
     </div>
-    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 2026-12-28.1743-ist</span> · <span class="mono" id="footer-commit">Source DarkFlamerDev/liqward (main; build stamp identifies this deployed version)</span> · <a href="https://github.com/DarkFlamerDev/liqward/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a></p>
+    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 2026-12-28.1747-ist</span> · <span class="mono" id="footer-commit">Source DarkFlamerDev/liqward (main; build stamp identifies this deployed version)</span> · <a href="https://github.com/DarkFlamerDev/liqward/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a></p>
   </div>
 </footer>
 <div class="update-bar" id="update-bar" role="status" hidden>
@@ -2511,7 +2511,8 @@ var CHECKS=[
  {id:"account",title:"Create a testnet account",desc:"In the Test Lab, generate a keypair in your browser. The secret key is hidden until you reveal it, and shown only to you.",href:"#/testlab",cta:"Open Test Lab"},
  {id:"fund",title:"Claim 10,000 test XLM from Friendbot",desc:"One click funds the account from Stellar's official faucet. Friendbot gives XLM only — no USDC. Success shows only after Horizon confirms the receipt.",href:"#/testlab",cta:"Fund account"},
  {id:"balance",title:"Read the live balance from Horizon",desc:"See the funded XLM balance read from horizon-testnet.stellar.org. If the live read is blocked, use the raw Horizon and explorer links in the error message.",href:"#/testlab",cta:"Check balance"},
- {id:"blendusdc",title:"Run the exact Blend USDC balance check",desc:"In Test Lab step 4, check an address against the exact Blend USDC issuer before any repayment. Confirm generic Circle test USDC is labelled NOT Blend and never counts toward the repay amount.",href:"#/testlab",cta:"Run exact check"},
+ {id:"blendusdc",title:"Manual repay coverage — exact Blend USDC",desc:"In Test Lab step 4, this ticks only when a fresh (non-cached) Horizon read shows spendable exact Blend USDC (exact issuer, after selling liabilities) covering the full amount checked — one stroop short does not tick. A zero balance does not tick this, and that is expected for a rescue caller: the reserve pays. Generic Circle test USDC is labelled NOT Blend and never counts.",href:"#/testlab",cta:"Run exact check"},
+ {id:"callerready",title:"Caller-ready trustline for the rescue bounty (zero balance is fine)",desc:"Separate from manual repay coverage: this ticks only when a fresh (non-cached) Horizon read in Test Lab step 4 shows an authorized trustline for the exact Blend USDC issuer with positive bounty receive headroom (limit minus balance and buying liabilities). Zero spendable balance still ticks this. It does not by itself prove rescue eligibility — the fresh step-5 preflight simulation and the contract gates (health factor, reserve, caps, cooldown, oracle freshness) still decide before signing.",href:"#/testlab",cta:"Check caller readiness"},
  {id:"proof",title:"Verify every rescue — failed attempts included",desc:"On the Proof page, verify the assisted rescue (34 USDC) and the current contract rescue live via Horizon, and check the full timeline: every first attempt FAILED with hashes and ledgers shown, reasons UNKNOWN, and the previous contract labelled superseded.",href:"#/proof",cta:"Open proof"},
  {id:"contract",title:"Verify the Soroban contract and its rescue",desc:"Current live judge contract CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX (home page card). Historical v3 proof contract CDUNDKOJLWKJRLXHYIO6SUEFHFRILSXMZLBMTQDEF54HGC2HRSYUQV2W (closed): open it on the testnet explorer, then the permissionless stranger rescue at ledger 6452102: 100 XLM collateral, 30 USDC borrowed, exact repay plus bounded bounty from the reserve, reserve 10 to 6.5625781 USDC, HF 1.1969 to 1.3501 computed on-chain from the Blend position and fresh oracle prices (max price age 1800s), graduated policy (emergency below 1.15 to 1.45), cooldown 60s, cargo test 22/22 pass, owner_repay exit while paused, overpay excess refunded to the owner (ledger 6452104), debt zero, 100 XLM returned on close (ledger 6452105), position closed/idle now. Confirm the limits too: contract-owned position only (Blend auth), caller wallet needs a Blend USDC trustline for the bounty, testnet only.",href:"https://stellar.expert/explorer/testnet/contract/CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX",cta:"Verify judge contract"},
  {id:"sim",title:"Run the crash simulator rescue",desc:"The Dashboard opens at the recorded assisted-rescue moment (XLM $0.42 recorded, not live; HF 1.197). Run the simulated rescue and confirm it repays 34.034 USDC (minimum 34.00 + 0.1% buffer) and restores HF 1.35; then set your own reserve budget in the What-a-rescue-would-do preview and check the runway.",href:"#/dashboard",cta:"Open simulator"},
@@ -2723,6 +2724,25 @@ function capacityDescription(cap){
   return '<strong>Spendable:</strong> <span class="mono">'+stroopsToStr(cap.spendable)+'</span> Blend USDC after selling liabilities. '
     +'<strong>Receive headroom:</strong> <span class="mono">'+stroopsToStr(cap.headroom)+'</span> after buying liabilities.'
     +(cap.headroom===0n?' No positive bounty can land until headroom becomes available.':' The actual bounty must fit this headroom; simulation still required.');
+}
+/* Two separate verdicts, never merged (2026-12-28 zero-balance fix):
+   manual repay coverage needs spendable >= the full checked amount
+   (exact-amount gate, one stroop short fails); caller readiness needs
+   only an authorized exact-issuer trustline with positive bounty
+   receive headroom — zero spendable balance is fine because the
+   contract reserve pays the repay. cap is non-null only for an
+   authorized exact-issuer line with consistent balance/liabilities/
+   limit (blendLineCapacity), and a wrong-issuer line never reaches
+   here (findBalance matches the exact issuer). Neither verdict ticks
+   from a cached/stale read: fresh must be true. Caller readiness is
+   trustline-side only — fresh step-5 preflight simulation and the
+   contract gates still decide rescue eligibility before signing. */
+function blendVerdicts(blend,cap,needS,fresh){
+  var exact=!!(blend&&blend.is_authorized===true&&cap);
+  return {
+    manualCovered:!!(fresh&&exact&&needS!==null&&cap.spendable>=needS),
+    callerReady:!!(fresh&&exact&&cap.headroom>0n)
+  };
 }
 var BAL_PAGE_SIZE=8;
 function balancesHtml(data,addr,cached,page,snapshot){
@@ -3136,7 +3156,7 @@ function retireFund(){
   if(out)out.innerHTML="";if(btn)btn.disabled=false;
 }
 function retireBlend(){
-  testSeq.blend++;untick("blendusdc");
+  testSeq.blend++;untick("blendusdc");untick("callerready");
   var out=$("#blend-result"),btn=$("#blend-check-btn");
   if(out)out.innerHTML="";if(btn)btn.disabled=false;
 }
@@ -3363,8 +3383,8 @@ $("#bal-btn").addEventListener("click",function(){
 $("#blend-check-btn").addEventListener("click",function(){
   var addr=normalizeAddr($("#blend-addr").value),out=$("#blend-result"),btn=this,seq=++testSeq.blend;
   var rawAmt=$("#blend-amount").value.trim();
-  /* A new manual check must not leave an earlier confirmed checklist mark active. */
-  untick("blendusdc");
+  /* A new check must not leave earlier confirmed checklist marks active. */
+  untick("blendusdc");untick("callerready");
   if(!validAddr(addr)){out.innerHTML='<div class="note err">Enter a valid testnet address first (56 characters, starting with G) — or generate one in step 1.</div>';return;}
   if(!/^\d+(\.\d{1,7})?$/.test(rawAmt)||!(parseFloat(rawAmt)>0)||parseFloat(rawAmt)>1e9){
     $("#blend-amount").setAttribute("aria-invalid","true");
@@ -3405,6 +3425,22 @@ $("#blend-check-btn").addEventListener("click",function(){
       }else{
         html+='<div class="note '+(res.fromCache?'warn':'ok')+'"><strong>'+(res.fromCache?'Cached capacity estimate — not a fresh PASS.':'PASS — exact Blend USDC confirmed.')+'</strong> Spendable balance <span class="mono">'+stroopsToStr(balS)+'</span> covers the <span class="mono">'+stroopsToStr(needS)+'</span> manual repay, with <span class="mono">'+stroopsToStr(balS-needS)+'</span> to spare. Re-check immediately before repaying — balances and liabilities move.</div>';
       }
+      var verdicts=blendVerdicts(blend,cap,needS,!res.fromCache);
+      html+='<div class="note '+(verdicts.manualCovered?'ok':'warn')+'" style="margin-top:10px"><strong>Manual repay coverage: '+(verdicts.manualCovered?'PASS':'NOT COVERED')+'.</strong> '
+        +(verdicts.manualCovered
+          ?'Spendable exact Blend USDC covers the full <span class="mono">'+stroopsToStr(needS)+'</span> checked. Checklist step ticked.'
+          :(res.fromCache?'Cached read — not a fresh verdict, nothing ticked. Re-run for a live read.'
+            :'Spendable exact Blend USDC does not cover the full <span class="mono">'+stroopsToStr(needS)+'</span> checked, so that checklist step stays unticked. This does not block calling rescue(caller) — the reserve pays.'))
+        +'</div>';
+      html+='<div class="note '+(verdicts.callerReady?'ok':'warn')+'" style="margin-top:10px"><strong>Caller-ready trustline: '+(verdicts.callerReady?'PASS':'NOT READY')+'.</strong> '
+        +(verdicts.callerReady
+          ?'Authorized exact-issuer Blend USDC trustline with <span class="mono">'+stroopsToStr(cap.headroom)+'</span> bounty receive headroom on a fresh Horizon read — zero spendable balance is fine. Checklist step ticked. Fresh step-5 preflight simulation and the contract gates still decide rescue eligibility before signing.'
+          :(res.fromCache?'Cached read — not a fresh verdict, nothing ticked. Re-run for a live read.'
+            :(!blend?'No exact-issuer Blend USDC trustline, so a rescue bounty could not land.'
+              :blend.is_authorized!==true?'Exact-issuer trustline is not authorized by the issuer, so a rescue bounty could not land.'
+              :!cap?'Trustline capacity is UNVERIFIED (missing or inconsistent authorization, balance, liabilities or limit) — do not assume a bounty can land.'
+              :'No bounty receive headroom (trustline full after buying liabilities), so no positive bounty could land until headroom opens.')))
+        +'</div>';
       if(cap)html+='<div class="note '+(cap.headroom===0n?'warn':'')+'" style="margin-top:10px">'+capacityDescription(cap)+'</div>';
       if(circle)html+='<div class="note err" style="margin-top:10px"><strong>Circle test USDC ignored.</strong> This account also holds <span class="mono">'+esc(circle.balance)+'</span> Circle test USDC (issuer <span class="addr">'+CIRCLE_USDC_ISSUER+'</span>). That is not the Blend reserve token and was not counted above.</div>';
       html+='<div class="note" style="margin-top:10px">'+(res.fromCache
@@ -3413,7 +3449,8 @@ $("#blend-check-btn").addEventListener("click",function(){
         +' for <span class="addr">'+esc(addr)+'</span>. Friendbot gives XLM only; the <a href="https://testnet.blend.capital" target="_blank" rel="noopener" style="font-weight:800">testnet.blend.capital</a> test-assets faucet is <strong>UNTESTED</strong> — this check, not the banner, is the proof of funding.</div>';
       out.innerHTML=html;
       setBalAddrAuto(addr);
-      if(!res.fromCache&&cap&&needS!==null&&balS>=needS)tick("blendusdc");
+      if(verdicts.manualCovered)tick("blendusdc");
+      if(verdicts.callerReady)tick("callerready");
     })
     .catch(function(e){
       if(seq!==testSeq.blend)return;
@@ -5238,7 +5275,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)poll
    tag and the footer stamp). An open tab periodically re-reads the live
    page's stamp; if a newer build is live it offers a reload, so no one
    keeps reviewing an old copy. Fails silently offline / in sandboxes. */
-var BUILD_ID="2026-12-28.1743-ist";
+var BUILD_ID="2026-12-28.1747-ist";
 var updateDismissed=false,updateShown=false,updateInFlight=false;
 function checkForUpdate(){
   if(document.hidden||updateDismissed||updateShown||updateInFlight)return;
