@@ -1,4 +1,4 @@
-name: Dot combined candidate regression fcf99de
+name: Dot combined candidate regression e82d0c3
 on:
   push:
     branches: ["dot/combined-regression-dec27"]
@@ -233,3 +233,24 @@ jobs:
             node "$t" index.html || rc=1
           done
           exit "$rc"
+
+  radar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: |
+          npm install --prefix /tmp/dot-radar --no-save --ignore-scripts playwright@1.62.1
+          /tmp/dot-radar/node_modules/.bin/playwright install --with-deps chromium --only-shell
+      - name: Real browser predictive radar regression, no network writes
+        env:
+          NODE_PATH: /tmp/dot-radar/node_modules
+        run: node qa/radar-regression.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: radar-regression
+          path: radar-regression.json
