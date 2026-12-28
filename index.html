@@ -12,7 +12,7 @@ else if(s.indexOf("https://friendbot.stellar.org")===0){u="/api/friendbot"+s.sli
 <!-- Single live version: bump liqward-build (and BUILD_ID in the script + footer stamp) on every deploy.
      Open tabs compare this stamp against the live page and offer a reload when a newer build is live,
      so nobody — user, judge or agent — stays stuck reviewing an old copy. -->
-<meta name="liqward-build" content="2026-12-27.2035-ist">
+<meta name="liqward-build" content="2026-12-28.1747-ist">
 <script>try{var _t=localStorage.getItem("liqward-theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -860,7 +860,7 @@ footer{margin-top:auto}
     <tr>
       <td class="mono">1:40–2:00</td>
       <td>Skim the limits, then optionally start the video or the checklist.</td>
-      <td><a href="#/docs" style="font-weight:800">Docs / FAQ</a> · <a href="#/video" style="font-weight:800">Demo Video (3:01)</a> · <a href="#/checklist" style="font-weight:800">Test Checklist</a></td>
+      <td><a href="#/docs" style="font-weight:800">Docs / FAQ</a> · <a href="#/video" style="font-weight:800">Demo Video (3:40)</a> · <a href="#/checklist" style="font-weight:800">Test Checklist</a></td>
       <td>Testnet only; contract-owned position only; no always-on keeper; caller needs a Blend USDC trustline; exact Blend USDC issuer <span class="addr">GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56</span> (Circle test USDC does not count); Blend faucet claim flow UNTESTED and not needed. The video is a screen recording of this site — no rescue is executed on camera.</td>
       <td>Every limit you would ask about is already written down, with the same numbers as the proof page.</td>
     </tr>
@@ -932,7 +932,7 @@ footer{margin-top:auto}
       <td><a class="btn ghost small" href="https://github.com/DarkFlamerDev/liqward/blob/main/proof/v3-reproducible-build-2026-12-26.json" target="_blank" rel="noopener">Rebuild proof JSON</a> <a class="btn ghost small" href="https://github.com/DarkFlamerDev/liqward/actions/runs/51967546563" target="_blank" rel="noopener">WASM equality run</a></td>
     </tr>
     <tr>
-      <td><strong>Demo video is a real screen recording</strong> — 3:01 narrated how-to tour of this site being operated, small subtitles with on/off toggle. No rescue is executed on camera; the rescue proof is the transaction record above.</td>
+      <td><strong>Demo video is a real screen recording</strong> — 3:40 narrated how-to tour of this site being operated, small subtitles with on/off toggle. No rescue is executed on camera; the rescue proof is the transaction record above.</td>
       <td><span class="pill pend">NO EXPLORER RECORD — VIDEO ONLY</span> <a href="#/video" style="font-weight:800">Watch it</a></td>
       <td><a class="btn ghost small" href="https://github.com/DarkFlamerDev/liqward/tree/main/assets" target="_blank" rel="noopener">Video assets in repo</a></td>
     </tr>
@@ -1082,7 +1082,7 @@ footer{margin-top:auto}
     <tr><th scope="col">Criterion</th><th scope="col">Evidence, and where it lives</th><th scope="col">Honest limit</th></tr>
     <tr>
       <td><strong>Working — 30</strong></td>
-      <td>Live judge position open now (<a class="btn ghost small" href="https://stellar.expert/explorer/testnet/contract/CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX" target="_blank" rel="noopener">contract</a>, opened ledger 6472797) with live RPC state on <a href="#/home" style="font-weight:800">Home</a>; two stranger-triggered rescues (ledgers 6452102, 6457295); refund + collateral-return proof; 58-tx self-verify timeline on <a href="#/proof" style="font-weight:800">Proof</a>; no-wallet simulator on <a href="#/dashboard" style="font-weight:800">Dashboard</a>; account/funding/exact-token checks in <a href="#/testlab" style="font-weight:800">Test Lab</a>; 3:01 screen-recorded <a href="#/video" style="font-weight:800">demo</a>.</td>
+      <td>Live judge position open now (<a class="btn ghost small" href="https://stellar.expert/explorer/testnet/contract/CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX" target="_blank" rel="noopener">contract</a>, opened ledger 6472797) with live RPC state on <a href="#/home" style="font-weight:800">Home</a>; two stranger-triggered rescues (ledgers 6452102, 6457295); refund + collateral-return proof; 58-tx self-verify timeline on <a href="#/proof" style="font-weight:800">Proof</a>; no-wallet simulator on <a href="#/dashboard" style="font-weight:800">Dashboard</a>; account/funding/exact-token checks in <a href="#/testlab" style="font-weight:800">Test Lab</a>; 3:40 screen-recorded <a href="#/video" style="font-weight:800">demo</a>.</td>
       <td>Testnet only. No always-on keeper, so a rescue still needs a caller; wallet signing allowlisted to rescue(caller) on the judge contract, testnet only (Test Lab step 5); Blend faucet flow UNTESTED; first caller wins the live position.</td>
     </tr>
     <tr>
@@ -1738,14 +1738,12 @@ footer{margin-top:auto}
     <p class="lede" id="demo-lede">Demo video status is checked live below. If the recording file is not published yet, this page says so plainly instead of showing a stuck 0:00 player. Once the file loads, it is a narrated how-to tour with small toggleable subtitles, built from an actual full-screen recording of this website. No rescue is submitted on camera; the live rescue is saved for the judge, and the proof itself is on the <a href="#/proof">Rescue Proof</a> page, verifiable live.</p>
   </div>
   <div class="card" style="margin-top:20px;padding:14px">
-    <video id="demo-video" controls preload="metadata" playsinline poster="assets/liqward-demo-v6-poster.png" style="width:100%;height:auto;display:block;border-radius:14px;background:#0f172a" aria-label="LiqWard live screen recording — operating the website">
-      <source src="assets/liqward-demo-v6.mp4" type="video/mp4">
-      <track kind="captions" src="assets/liqward-demo-v6.vtt" srclang="en" label="English" default>
-      Your browser cannot play this video. <a href="assets/liqward-demo-v6.mp4">Download the demo recording (MP4)</a> instead.
-    </video>
-    <div id="demo-video-status" class="note warn" role="status" style="margin-top:10px"><strong>Checking demo video file…</strong> If it is not live yet, a pending message with a retry button will show here.</div>
-    <div class="row" style="margin-top:10px"><button class="btn ghost small" id="video-playpause" type="button">Play / Pause</button> <button class="btn ghost small" id="video-restart" type="button">Restart</button> <button class="btn ghost small" id="video-fullscreen" type="button">Fullscreen</button> <button class="btn ghost small" id="video-subtitles" type="button" aria-pressed="true">Subtitles: On</button> <span class="mut small">Small English subtitles, on by default — toggle them off any time.</span></div>
-    <p style="margin:12px 4px 2px" id="demo-caption"><strong>Video file status: checking…</strong> The tour covers the live judge position, Test Lab steps 1–5, simulator, 58-transaction proof check (hash, ledger and success flag compared live; amounts sit on the explorer receipts) and Attack Lab. The rescue shown is a read-only simulation — nothing is submitted on camera; run it yourself from the home page card, or verify the receipts on the Proof page.</p>
+    <div id="demo-video-wrap" style="position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#0f172a">
+      <iframe id="demo-video-embed" title="LiqWard live screen recording — operating the website" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    </div>
+    <div id="demo-video-status" class="note warn" role="status" style="margin-top:10px"><strong>Demo video upload pending.</strong> The 3:40 recording is being published on YouTube (unlisted) and will play here via a privacy-enhanced embed. Until then, verify the receipts on the Proof page.</div>
+    <div class="row" style="margin-top:10px"><span class="mut small">Small English subtitles via the player's CC button — toggle them on or off any time.</span> <a id="demo-video-ytlink" class="btn ghost small" href="#" target="_blank" rel="noopener" hidden>Watch on YouTube</a></div>
+    <p style="margin:12px 4px 2px" id="demo-caption"><strong>3:40 narrated how-to tour from an actual screen recording of this site (small subtitles, CC toggle).</strong> The tour covers the live judge position, Test Lab steps 1–5, simulator, 58-transaction proof check (hash, ledger and success flag compared live; amounts sit on the explorer receipts) and Attack Lab. The rescue shown is a read-only simulation — nothing is submitted on camera; run it yourself from the home page card, or verify the receipts on the Proof page.</p>
   </div>
 </section>
 
@@ -1759,7 +1757,7 @@ footer{margin-top:auto}
   <div class="grid" style="gap:12px;margin-top:20px" id="check-list"></div>
   <div class="card" style="margin-top:16px">
     <div class="spread">
-      <div><div class="stat-num" id="check-score">0 / 11</div><div class="stat-lbl">Steps verified by you, saved in this browser</div></div>
+      <div><div class="stat-num" id="check-score">0 / 12</div><div class="stat-lbl">Steps verified by you, saved in this browser</div></div>
       <span class="row"><button class="btn ghost" id="check-reset" type="button">Reset progress</button> <a class="btn primary" href="#/testlab">Start in the Test Lab</a></span>
     </div>
   </div>
@@ -1885,7 +1883,7 @@ footer{margin-top:auto}
         <a href="https://stellar.expert/explorer/testnet/contract/CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX" target="_blank" rel="noopener">Judge contract (current)</a><a href="https://github.com/DarkFlamerDev/liqward" target="_blank" rel="noopener">GitHub</a><a href="#/testlab">Test Lab</a><a href="#/proof">Proof</a><a href="#/checklist">Checklist</a><a href="#/docs">Docs</a>
       </div>
     </div>
-    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 2026-12-27.2035-ist</span> · <span class="mono" id="footer-commit">Source DarkFlamerDev/liqward (main; build stamp identifies this deployed version)</span> · <a href="https://github.com/DarkFlamerDev/liqward/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a></p>
+    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 2026-12-28.1747-ist</span> · <span class="mono" id="footer-commit">Source DarkFlamerDev/liqward (main; build stamp identifies this deployed version)</span> · <a href="https://github.com/DarkFlamerDev/liqward/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a></p>
   </div>
 </footer>
 <div class="update-bar" id="update-bar" role="status" hidden>
@@ -2513,7 +2511,8 @@ var CHECKS=[
  {id:"account",title:"Create a testnet account",desc:"In the Test Lab, generate a keypair in your browser. The secret key is hidden until you reveal it, and shown only to you.",href:"#/testlab",cta:"Open Test Lab"},
  {id:"fund",title:"Claim 10,000 test XLM from Friendbot",desc:"One click funds the account from Stellar's official faucet. Friendbot gives XLM only — no USDC. Success shows only after Horizon confirms the receipt.",href:"#/testlab",cta:"Fund account"},
  {id:"balance",title:"Read the live balance from Horizon",desc:"See the funded XLM balance read from horizon-testnet.stellar.org. If the live read is blocked, use the raw Horizon and explorer links in the error message.",href:"#/testlab",cta:"Check balance"},
- {id:"blendusdc",title:"Run the exact Blend USDC balance check",desc:"In Test Lab step 4, check an address against the exact Blend USDC issuer before any repayment. Confirm generic Circle test USDC is labelled NOT Blend and never counts toward the repay amount.",href:"#/testlab",cta:"Run exact check"},
+ {id:"blendusdc",title:"Manual repay coverage — exact Blend USDC",desc:"In Test Lab step 4, this ticks only when a fresh (non-cached) Horizon read shows spendable exact Blend USDC (exact issuer, after selling liabilities) covering the full amount checked — one stroop short does not tick. A zero balance does not tick this, and that is expected for a rescue caller: the reserve pays. Generic Circle test USDC is labelled NOT Blend and never counts.",href:"#/testlab",cta:"Run exact check"},
+ {id:"callerready",title:"Caller-ready trustline for the rescue bounty (zero balance is fine)",desc:"Separate from manual repay coverage: this ticks only when a fresh (non-cached) Horizon read in Test Lab step 4 shows an authorized trustline for the exact Blend USDC issuer with positive bounty receive headroom (limit minus balance and buying liabilities). Zero spendable balance still ticks this. It does not by itself prove rescue eligibility — the fresh step-5 preflight simulation and the contract gates (health factor, reserve, caps, cooldown, oracle freshness) still decide before signing.",href:"#/testlab",cta:"Check caller readiness"},
  {id:"proof",title:"Verify every rescue — failed attempts included",desc:"On the Proof page, verify the assisted rescue (34 USDC) and the current contract rescue live via Horizon, and check the full timeline: every first attempt FAILED with hashes and ledgers shown, reasons UNKNOWN, and the previous contract labelled superseded.",href:"#/proof",cta:"Open proof"},
  {id:"contract",title:"Verify the Soroban contract and its rescue",desc:"Current live judge contract CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX (home page card). Historical v3 proof contract CDUNDKOJLWKJRLXHYIO6SUEFHFRILSXMZLBMTQDEF54HGC2HRSYUQV2W (closed): open it on the testnet explorer, then the permissionless stranger rescue at ledger 6452102: 100 XLM collateral, 30 USDC borrowed, exact repay plus bounded bounty from the reserve, reserve 10 to 6.5625781 USDC, HF 1.1969 to 1.3501 computed on-chain from the Blend position and fresh oracle prices (max price age 1800s), graduated policy (emergency below 1.15 to 1.45), cooldown 60s, cargo test 22/22 pass, owner_repay exit while paused, overpay excess refunded to the owner (ledger 6452104), debt zero, 100 XLM returned on close (ledger 6452105), position closed/idle now. Confirm the limits too: contract-owned position only (Blend auth), caller wallet needs a Blend USDC trustline for the bounty, testnet only.",href:"https://stellar.expert/explorer/testnet/contract/CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX",cta:"Verify judge contract"},
  {id:"sim",title:"Run the crash simulator rescue",desc:"The Dashboard opens at the recorded assisted-rescue moment (XLM $0.42 recorded, not live; HF 1.197). Run the simulated rescue and confirm it repays 34.034 USDC (minimum 34.00 + 0.1% buffer) and restores HF 1.35; then set your own reserve budget in the What-a-rescue-would-do preview and check the runway.",href:"#/dashboard",cta:"Open simulator"},
@@ -2725,6 +2724,25 @@ function capacityDescription(cap){
   return '<strong>Spendable:</strong> <span class="mono">'+stroopsToStr(cap.spendable)+'</span> Blend USDC after selling liabilities. '
     +'<strong>Receive headroom:</strong> <span class="mono">'+stroopsToStr(cap.headroom)+'</span> after buying liabilities.'
     +(cap.headroom===0n?' No positive bounty can land until headroom becomes available.':' The actual bounty must fit this headroom; simulation still required.');
+}
+/* Two separate verdicts, never merged (2026-12-28 zero-balance fix):
+   manual repay coverage needs spendable >= the full checked amount
+   (exact-amount gate, one stroop short fails); caller readiness needs
+   only an authorized exact-issuer trustline with positive bounty
+   receive headroom — zero spendable balance is fine because the
+   contract reserve pays the repay. cap is non-null only for an
+   authorized exact-issuer line with consistent balance/liabilities/
+   limit (blendLineCapacity), and a wrong-issuer line never reaches
+   here (findBalance matches the exact issuer). Neither verdict ticks
+   from a cached/stale read: fresh must be true. Caller readiness is
+   trustline-side only — fresh step-5 preflight simulation and the
+   contract gates still decide rescue eligibility before signing. */
+function blendVerdicts(blend,cap,needS,fresh){
+  var exact=!!(blend&&blend.is_authorized===true&&cap);
+  return {
+    manualCovered:!!(fresh&&exact&&needS!==null&&cap.spendable>=needS),
+    callerReady:!!(fresh&&exact&&cap.headroom>0n)
+  };
 }
 var BAL_PAGE_SIZE=8;
 function balancesHtml(data,addr,cached,page,snapshot){
@@ -3138,7 +3156,7 @@ function retireFund(){
   if(out)out.innerHTML="";if(btn)btn.disabled=false;
 }
 function retireBlend(){
-  testSeq.blend++;untick("blendusdc");
+  testSeq.blend++;untick("blendusdc");untick("callerready");
   var out=$("#blend-result"),btn=$("#blend-check-btn");
   if(out)out.innerHTML="";if(btn)btn.disabled=false;
 }
@@ -3365,8 +3383,8 @@ $("#bal-btn").addEventListener("click",function(){
 $("#blend-check-btn").addEventListener("click",function(){
   var addr=normalizeAddr($("#blend-addr").value),out=$("#blend-result"),btn=this,seq=++testSeq.blend;
   var rawAmt=$("#blend-amount").value.trim();
-  /* A new manual check must not leave an earlier confirmed checklist mark active. */
-  untick("blendusdc");
+  /* A new check must not leave earlier confirmed checklist marks active. */
+  untick("blendusdc");untick("callerready");
   if(!validAddr(addr)){out.innerHTML='<div class="note err">Enter a valid testnet address first (56 characters, starting with G) — or generate one in step 1.</div>';return;}
   if(!/^\d+(\.\d{1,7})?$/.test(rawAmt)||!(parseFloat(rawAmt)>0)||parseFloat(rawAmt)>1e9){
     $("#blend-amount").setAttribute("aria-invalid","true");
@@ -3407,6 +3425,22 @@ $("#blend-check-btn").addEventListener("click",function(){
       }else{
         html+='<div class="note '+(res.fromCache?'warn':'ok')+'"><strong>'+(res.fromCache?'Cached capacity estimate — not a fresh PASS.':'PASS — exact Blend USDC confirmed.')+'</strong> Spendable balance <span class="mono">'+stroopsToStr(balS)+'</span> covers the <span class="mono">'+stroopsToStr(needS)+'</span> manual repay, with <span class="mono">'+stroopsToStr(balS-needS)+'</span> to spare. Re-check immediately before repaying — balances and liabilities move.</div>';
       }
+      var verdicts=blendVerdicts(blend,cap,needS,!res.fromCache);
+      html+='<div class="note '+(verdicts.manualCovered?'ok':'warn')+'" style="margin-top:10px"><strong>Manual repay coverage: '+(verdicts.manualCovered?'PASS':'NOT COVERED')+'.</strong> '
+        +(verdicts.manualCovered
+          ?'Spendable exact Blend USDC covers the full <span class="mono">'+stroopsToStr(needS)+'</span> checked. Checklist step ticked.'
+          :(res.fromCache?'Cached read — not a fresh verdict, nothing ticked. Re-run for a live read.'
+            :'Spendable exact Blend USDC does not cover the full <span class="mono">'+stroopsToStr(needS)+'</span> checked, so that checklist step stays unticked. This does not block calling rescue(caller) — the reserve pays.'))
+        +'</div>';
+      html+='<div class="note '+(verdicts.callerReady?'ok':'warn')+'" style="margin-top:10px"><strong>Caller-ready trustline: '+(verdicts.callerReady?'PASS':'NOT READY')+'.</strong> '
+        +(verdicts.callerReady
+          ?'Authorized exact-issuer Blend USDC trustline with <span class="mono">'+stroopsToStr(cap.headroom)+'</span> bounty receive headroom on a fresh Horizon read — zero spendable balance is fine. Checklist step ticked. Fresh step-5 preflight simulation and the contract gates still decide rescue eligibility before signing.'
+          :(res.fromCache?'Cached read — not a fresh verdict, nothing ticked. Re-run for a live read.'
+            :(!blend?'No exact-issuer Blend USDC trustline, so a rescue bounty could not land.'
+              :blend.is_authorized!==true?'Exact-issuer trustline is not authorized by the issuer, so a rescue bounty could not land.'
+              :!cap?'Trustline capacity is UNVERIFIED (missing or inconsistent authorization, balance, liabilities or limit) — do not assume a bounty can land.'
+              :'No bounty receive headroom (trustline full after buying liabilities), so no positive bounty could land until headroom opens.')))
+        +'</div>';
       if(cap)html+='<div class="note '+(cap.headroom===0n?'warn':'')+'" style="margin-top:10px">'+capacityDescription(cap)+'</div>';
       if(circle)html+='<div class="note err" style="margin-top:10px"><strong>Circle test USDC ignored.</strong> This account also holds <span class="mono">'+esc(circle.balance)+'</span> Circle test USDC (issuer <span class="addr">'+CIRCLE_USDC_ISSUER+'</span>). That is not the Blend reserve token and was not counted above.</div>';
       html+='<div class="note" style="margin-top:10px">'+(res.fromCache
@@ -3415,7 +3449,8 @@ $("#blend-check-btn").addEventListener("click",function(){
         +' for <span class="addr">'+esc(addr)+'</span>. Friendbot gives XLM only; the <a href="https://testnet.blend.capital" target="_blank" rel="noopener" style="font-weight:800">testnet.blend.capital</a> test-assets faucet is <strong>UNTESTED</strong> — this check, not the banner, is the proof of funding.</div>';
       out.innerHTML=html;
       setBalAddrAuto(addr);
-      if(!res.fromCache&&cap&&needS!==null&&balS>=needS)tick("blendusdc");
+      if(verdicts.manualCovered)tick("blendusdc");
+      if(verdicts.callerReady)tick("callerready");
     })
     .catch(function(e){
       if(seq!==testSeq.blend)return;
@@ -5043,53 +5078,13 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
    if(j&&j.sha)fc.innerHTML='GitHub main <a href="https://github.com/DarkFlamerDev/liqward/commit/'+j.sha+'" target="_blank" rel="noopener">'+j.sha.slice(0,12)+'</a> (repository HEAD — may be ahead of this deployed build; build stamp above identifies the deployed version)';
    else fc.innerHTML='Source <a href="https://github.com/DarkFlamerDev/liqward" target="_blank" rel="noopener">DarkFlamerDev/liqward</a> (main; build stamp identifies this deployed version)';
  }).catch(function(){fc.innerHTML='Source <a href="https://github.com/DarkFlamerDev/liqward" target="_blank" rel="noopener">DarkFlamerDev/liqward</a> (main; build stamp identifies this deployed version)';});
- var vp=document.getElementById("video-playpause");
- if(vp)vp.addEventListener("click",function(){var v=document.querySelector("video");if(v){if(v.paused){var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});}else v.pause();}});
- var dv=document.getElementById("demo-video"),vr=document.getElementById("video-restart"),vf=document.getElementById("video-fullscreen");
- if(vr&&dv)vr.addEventListener("click",function(){dv.currentTime=0;var pr=dv.play();if(pr&&pr.catch)pr.catch(function(){});});
- if(vf&&dv)vf.addEventListener("click",function(){if(dv.requestFullscreen)dv.requestFullscreen();else if(dv.webkitEnterFullscreen)dv.webkitEnterFullscreen();});
- if(dv){
-  // Native played ranges represent actual playback; seeking or replaying the same section does not count twice.
-  function verifyDemoWatched(){
-    var duration=dv.duration,ranges=dv.played,watched=0;
-    if(!Number.isFinite(duration)||duration<=0||!ranges)return;
-    for(var i=0;i<ranges.length;i++){
-      var start=Math.max(0,ranges.start(i)),end=Math.min(duration,ranges.end(i));
-      if(Number.isFinite(start)&&Number.isFinite(end)&&end>start)watched+=end-start;
-    }
-    if(watched/duration>=0.9)tick("demo");
-  }
-  dv.addEventListener("timeupdate",verifyDemoWatched);
-  dv.addEventListener("ended",verifyDemoWatched);
- }
- var vs=document.getElementById("video-subtitles");
- if(vs&&dv)vs.addEventListener("click",function(){var tr=dv.textTracks&&dv.textTracks[0];if(!tr)return;var on=tr.mode!=="showing";tr.mode=on?"showing":"hidden";vs.setAttribute("aria-pressed",on?"true":"false");vs.textContent=on?"Subtitles: On":"Subtitles: Off";});
- if(dv){
-  var dstat=document.getElementById("demo-video-status"),dlede=document.getElementById("demo-lede"),dcap=document.getElementById("demo-caption");
-  var dbtns=[vp,vr,vf,vs].filter(Boolean),demoTimer=null;
-  function demoSetBtns(on){dbtns.forEach(function(b){b.disabled=!on;});}
-  function demoPending(msg){
-   demoSetBtns(false);
-   if(dstat){dstat.hidden=false;dstat.innerHTML="<strong>Demo video pending.</strong> "+msg+' <button class="btn ghost small" id="demo-retry" type="button">Retry loading video</button>';
-    var rb=document.getElementById("demo-retry");
-    if(rb)rb.addEventListener("click",function(){if(dstat)dstat.innerHTML="<strong>Checking demo video file…</strong>";dv.load();demoArm();});}
-   if(dcap)dcap.innerHTML="<strong>Video file status: pending — not loaded yet.</strong> The tour will cover the live judge position, Test Lab steps 1–5, simulator, 58-transaction proof check (hash, ledger and success flag compared live; amounts sit on the explorer receipts) and Attack Lab once the recording file is live. Until then, verify the receipts on the Proof page.";
-  }
-  function demoReady(){
-   if(demoTimer)clearTimeout(demoTimer);
-   demoSetBtns(true);
-   if(dstat)dstat.hidden=true;
-   var dur=isFinite(dv.duration)&&dv.duration>0?Math.floor(dv.duration/60)+":"+String(Math.floor(dv.duration%60)).padStart(2,"0"):"";
-   if(dlede)dlede.textContent="A "+(dur?dur+" ":"")+"narrated how-to tour with small toggleable subtitles, built from an actual full-screen recording of this website — step by step: Friendbot funding, the exact Blend USDC trustline, read-only rescue preflight, the simulator, proof verification, and Attack Lab. No rescue is submitted on camera; the live rescue is saved for the judge, and the proof itself is on the Rescue Proof page, verifiable live.";
-   if(dcap)dcap.innerHTML="<strong>Narrated how-to tour from an actual screen recording of this site"+(dur?" ("+dur+", small subtitles with an on/off button)":"")+".</strong> Live judge position, Test Lab steps 1–5, simulator, 58-transaction proof check (hash, ledger and success flag compared live; amounts sit on the explorer receipts) and Attack Lab. The rescue shown is a read-only simulation — nothing is submitted on camera; run it yourself from the home page card, or verify the receipts on the Proof page.";
-  }
-  function demoArm(){if(demoTimer)clearTimeout(demoTimer);demoTimer=setTimeout(function(){if(dv.readyState<1)demoPending("The recording file has not loaded yet (it may not be published yet) — the 0:00 player is not a playing recording.");},7000);}
-  dv.addEventListener("loadedmetadata",demoReady);
-  dv.addEventListener("canplay",demoReady);
-  dv.addEventListener("error",function(){demoPending("The recording file could not be loaded (it may not be published yet) — no video is playing.");},true);
-  var dsrc=dv.querySelector("source");
-  if(dsrc)dsrc.addEventListener("error",function(){demoPending("The recording file could not be loaded (it may not be published yet) — no video is playing.");});
-  if(dv.readyState>=1)demoReady();else{demoSetBtns(false);demoArm();}
+ var DEMO_YT_ID="2g9V0Gc9jpc";
+ var demb=document.getElementById("demo-video-embed"),dstat2=document.getElementById("demo-video-status"),dyt=document.getElementById("demo-video-ytlink"),dlede2=document.getElementById("demo-lede");
+ if(demb&&DEMO_YT_ID){
+  demb.src="https://www.youtube-nocookie.com/embed/"+DEMO_YT_ID+"?rel=0&cc_load_policy=1";
+  if(dstat2)dstat2.hidden=true;
+  if(dyt){dyt.href="https://youtu.be/"+DEMO_YT_ID;dyt.hidden=false;}
+  if(dlede2)dlede2.textContent="A 3:40 narrated how-to tour with small toggleable subtitles (CC button), built from an actual full-screen recording of this website — step by step: Friendbot funding, the exact Blend USDC trustline, read-only rescue preflight, the simulator, Predictive Radar, proof verification, and Attack Lab. No rescue is submitted on camera; the live rescue is saved for the judge, and the proof itself is on the Rescue Proof page, verifiable live.";
  }
  var rl=document.getElementById("refusal-live");
  if(!rl)return;
@@ -5280,7 +5275,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)poll
    tag and the footer stamp). An open tab periodically re-reads the live
    page's stamp; if a newer build is live it offers a reload, so no one
    keeps reviewing an old copy. Fails silently offline / in sandboxes. */
-var BUILD_ID="2026-12-27.2035-ist";
+var BUILD_ID="2026-12-28.1747-ist";
 var updateDismissed=false,updateShown=false,updateInFlight=false;
 function checkForUpdate(){
   if(document.hidden||updateDismissed||updateShown||updateInFlight)return;

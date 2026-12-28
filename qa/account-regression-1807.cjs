@@ -19,9 +19,12 @@ async function run(source) {
  async function step(l,amt,resPatch={}){ticks=[];result={ok:true,status:200,j:account(l),...resPatch};nodes["#blend-amount"].value=amt;next.call(nodes["#blend-check-btn"]);await Promise.resolve();await Promise.resolve();return nodes["#blend-result"].innerHTML}
  ok("checksum rejects altered valid-shape key",api.validAddr(valid)&&!api.validAddr(valid.slice(0,-1)+"A"));
  let h=await step(line({selling_liabilities:"8.0000000"}),"5");
- ok("spendable liability shortfall",!ticks.length&&h.includes("short by")&&h.includes(">3<"));
- h=await step(line({balance:"5.0000000"}),"5.0000001");ok("one stroop short",!ticks.length&&h.includes("0.0000001"));
- h=await step(line({balance:"5.0000000"}),"5.0000000");ok("one stroop exact",ticks.length===1&&h.includes("PASS"));
+ ok("spendable liability shortfall",ticks.length===1&&ticks.includes("callerready")&&!ticks.includes("blendusdc")&&h.includes("short by")&&h.includes(">3<"));
+ h=await step(line({balance:"5.0000000"}),"5.0000001");ok("one stroop short",ticks.length===1&&ticks.includes("callerready")&&!ticks.includes("blendusdc")&&h.includes("0.0000001"));
+ h=await step(line({balance:"5.0000000"}),"5.0000000");ok("one stroop exact",ticks.length===2&&ticks.includes("callerready")&&ticks.includes("blendusdc")&&h.includes("PASS"));
+ h=await step(line({balance:"0"}),"1");ok("zero balance authorized and positive headroom ticks callerready only",ticks.length===1&&ticks.includes("callerready")&&!ticks.includes("blendusdc")&&h.includes("Caller-ready trustline: PASS")&&h.includes("Manual repay coverage: NOT COVERED"));
+ h=await step(line({asset_issuer:"circle",balance:"10"}),"1");ok("wrong issuer does not tick either step",!ticks.length&&h.includes("no exact Blend USDC"));
+ h=await step(line({balance:"0",limit:"0.0000001"}),"1");ok("one-stroop headroom ticks callerready only",ticks.length===1&&ticks.includes("callerready")&&h.includes("0.0000001"));
  h=await step(line({limit:"0",balance:"0"}),"1");ok("zero headroom not receivable",!ticks.length&&h.includes("headroom")&&!h.includes("can receive Blend USDC"));
  h=await step(line({balance:"5",buying_liabilities:"5",limit:"10"}),"1");ok("buying liabilities consume exact receive headroom",h.includes("headroom:</strong> <span class=\"mono\">0</span>")&&h.includes("No positive bounty"));
  h=await step(line({buying_liabilities:undefined}),"1");ok("missing liabilities unverified",!ticks.length&&h.includes("UNVERIFIED"));

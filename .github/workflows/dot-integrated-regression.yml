@@ -1,4 +1,4 @@
-name: Dot combined candidate regression b87d18d
+name: Dot exact production regression 1747
 on:
   push:
     branches: ["dot/combined-regression-dec27"]
@@ -63,15 +63,8 @@ jobs:
                 record('real keyboard scroll '+theme,before.scroll>before.client&&before.tab==='0'&&!!before.label&&after.focused&&after.left>0,{before,after});
               }
               await show(p,'video');
-              const video=await p.evaluate(()=>{
-                const v=document.getElementById('demo-video');let pos=0,played=[];
-                for(const [k,get] of Object.entries({duration:()=>180,currentTime:()=>pos,played:()=>({length:played.length,start:i=>played[i][0],end:i=>played[i][1]})}))Object.defineProperty(v,k,{configurable:true,get});
-                let result=[];
-                function fire(p,r,ev='timeupdate'){pos=p;played=r;v.dispatchEvent(new Event(ev));result.push(JSON.parse(localStorage.getItem('liqward-checklist')||'{}').demo||null)}
-                fire(175,[]);fire(180,[],'ended');fire(175,[[0,12],[170,175]]);fire(165,[[0,165]]);
-                return result;
-              });
-              record('seek not proof of watching '+width+' '+theme,video[0]===null&&video[1]===null&&video[2]===null&&video[3]==='auto',video);
+              const video=await p.evaluate(()=>({src:document.getElementById('demo-video-embed')?.src,title:document.getElementById('demo-video-embed')?.title,manual:JSON.parse(localStorage.getItem('liqward-checklist')||'{}').demo||null}));
+              record('embed has title and visit not proof of watching '+width+' '+theme,!!video.title&&video.src?.includes('2g9V0Gc9jpc')&&video.manual===null,video);
               await c.close();
             }
           }finally{await browser.close()}
