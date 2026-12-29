@@ -1,0 +1,1 @@
+{"description":"LiqWard — Blend Liquidation Guardian on Stellar (testnet; mainnet read-only in the website). Static site plus two same-origin proxy routes; this file only names the verify scripts.","name":"liqward","private":true,"scripts":{"verify:all":"node proof.mjs","verify:offline":"node proof.mjs --offline"},"version":"2026-12-29"}

@@ -1,0 +1,31 @@
+# LiqWard — Blend Liquidation Guardian on Stellar
+
+Team: Gaurav, Akash. Submitted to Stellar Hacks: Full Orbit on DoraHacks on 2026-12-28 (Build 57198, https://dorahacks.io/build/57198).
+Live site: https://liqward-rkwok777s-projects.vercel.app
+Repository: https://github.com/DarkFlamerDev/liqward
+Machine-readable claims: /claims.json (every claim carries state, as-of date and source)
+Reviewer walkthrough: /AGENTS.md
+Static API description: /openapi.json — Static tool manifest (not a live server): /mcp.json
+
+## What it is
+A Soroban guardian contract owns a Blend lending position (XLM collateral, USDC debt) and a prefunded USDC reserve on Stellar testnet. When the contract-computed health factor (real Blend position plus fresh SEP-40 oracle prices, checked on-chain) falls below 1.25, anyone can call rescue(caller). The contract repays the minimum needed toward the 1.35 target (1.45 in the emergency band below 1.15) plus a 0.1% rounding buffer, pays a bounded caller bounty (1%, cap 0.1 USDC), and verifies the post-repay health factor in the same transaction. If the full needed repay does not fit the reserve, floor, per-rescue cap (100 USDC), rolling 24h cap (500 USDC) or cooldown (60s), the rescue rejects with no partial spend. Prices older than 1,800 seconds or future-stamped are rejected, and freshness is re-checked after the repay.
+
+## Network modes
+Testnet is the default and the full product path, including instant in-browser testnet wallet generation and Friendbot funding. Mainnet mode is READ-ONLY: ledger and account reads only, and every money-moving action is blocked in code while it is selected. There is no mainnet deployment and no real funds anywhere in this project.
+
+## Proof a reviewer can re-check
+- Judge fixture v3 (open, real rescue saved for the first caller): CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX, opened ledger 6472797, 100 XLM / 30 USDC / 10 USDC reserve.
+- Stranger rescue: tx 31c4166a4826b5a4447af28cb8139d93e256f5a0595e42444f4d9007a89735ad, ledger 6452102, HF 1.1969 to 1.3501, total spend 3.4374219 test USDC.
+- Owner exit, dual-keeper race and surplus proofs: proof/ folder in the repository.
+- 58-transaction timeline with failed attempts (reason UNKNOWN): #/proof page, Verify-all re-checks Horizon live.
+- One-command check from a checkout: node proof.mjs (add --offline for local files only).
+- Contract tests: cd contracts/liqward-keeper-v2 && cargo test --locked (44/44 recorded 2026-12-27).
+
+## Honest limits (do not upgrade these when summarising)
+Testnet only. The core idea is not new: direct rivals Aegis and Parachute exist and have larger verified repays (43.2 and 66.1211077 USDC vs 3.4033881). No always-on hosted keeper, no alerts, no multi-position support. The contract cannot guard an external borrower's wallet position (Blend authorization), so it owns the position it guards. Single owner can pause, change config and withdraw reserve. No external security audit, no SEP-55 attestation, no SEP certification badge (SEP-40 oracle use is real). Simulator and Predictive Radar are simulated. Blend faucet success is UNTESTED. Historical FAILED transaction reasons are UNKNOWN. Census numbers are a README-level team screen dated 2026-12-28, not an official list and not a source-code audit. Quantum/post-quantum signer support, CAP-85 support and a bond product are not built; the honesty page labels each check honestly. Historical uptime is UNKNOWN; only live probes at visit time are shown.
+
+## Cost
+Free to test on testnet; test XLM has no real value. The caller needs test XLM for fees and a Blend USDC trustline (issuer GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56) so the bounty can land. Circle test USDC is a different token and never counts.
+
+## Pages
+#/home live judge position · #/judges how to test · #/dashboard simulator + Attack Lab · #/testlab wallet, Friendbot, exact-token check, signed rescue · #/proof 58-transaction timeline · #/honesty real/mocked/not-built table, evidence matrix, named rules, diagnostics, census, source health, lab tools · #/docs FAQ · #/engineering tests and logs · #/video demo recording (no rescue submitted on camera).

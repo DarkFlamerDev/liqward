@@ -108,8 +108,31 @@ Expected exact hash: `f9768e4c2bd0df24522186d23a580858083d83d27f34390a4a4b27fe5d
 
 ## Build provenance
 
-Current judge fixture v3 (`CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX`) runs the AGY-fix WASM (49,915 bytes, SHA-256 `4665d514…cd5d1e`, cargo test 44/44). The previous judge fixture v2 (`CAPONT3FALOEOOZRZJUUTBXOYGOE33BFDNXVLGOTNCZI5SLQVD2W472R`, 49,620 bytes, SHA-256 `3fb50df2…68016`) is historical/superseded and untouched; the closed v3 proof contract ran the earlier reproducible WASM (`f9768e4c…`, 49,415 bytes). Each is labelled separately everywhere; none is mainnet. Final hackathon submission has **not** been made yet.
+Current judge fixture v3 (`CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX`) runs the AGY-fix WASM (49,915 bytes, SHA-256 `4665d514…cd5d1e`, cargo test 44/44). The previous judge fixture v2 (`CAPONT3FALOEOOZRZJUUTBXOYGOE33BFDNXVLGOTNCZI5SLQVD2W472R`, 49,620 bytes, SHA-256 `3fb50df2…68016`) is historical/superseded and untouched; the closed v3 proof contract ran the earlier reproducible WASM (`f9768e4c…`, 49,415 bytes). Each is labelled separately everywhere; none is mainnet. Final hackathon submission was made on 28 Dec 2026 (DoraHacks Build 57198, https://dorahacks.io/build/57198), team Gaurav and Akash.
 
 ## Licence
 
 MIT — see [LICENSE](LICENSE). Copyright (c) 2026 Leon / DarkFlamerDev.
+
+## Network modes
+
+Testnet is the default and the only write path (instant in-browser wallet generation plus Friendbot funding in the Test Lab). The website header also offers **Mainnet READ-ONLY**: ledger and account reads only, with signing, submitting and Friendbot funding blocked in code while that mode is selected. There is no mainnet deployment and no real funds anywhere in this project.
+
+## Machine-readable proof pack
+
+- [`claims.json`](claims.json) — every claim with state (ON-CHAIN / BUILT / SIMULATED / NOT BUILT / UNKNOWN), as-of date and source; also served at `/claims.json` on the live site.
+- [`llms.txt`](llms.txt) — short summary with honest limits. [`AGENTS.md`](AGENTS.md) — reviewer walkthrough.
+- [`openapi.json`](openapi.json) — static description of the two real same-origin proxy routes (not a hosted product API).
+- [`mcp.json`](mcp.json) — static manifest only, explicitly not a live MCP server.
+- Honesty & Lab page (`#/honesty`): real/mocked/not-built/limitations in one table, evidence matrix, named-rule PASS/WARN/FAIL, diagnostic codes 1–17, census and rival comparison with number + source + date, live source-health probes, exact-issuer lookalike check, XDR decoder, signer/CAP-85/bond honest checks, A/B context compare and offline report download.
+
+## Verify in one command
+
+```sh
+node proof.mjs            # re-check key transactions against Horizon testnet (read-only)
+node proof.mjs --offline  # local files and claims only
+npm run verify:all        # same as node proof.mjs
+curl -s https://liqward-rkwok777s-projects.vercel.app/claims.json
+```
+
+A failed lookup is UNKNOWN/unavailable evidence, never a pass. The judge fixture real rescue is intentionally not spent by these checks.
