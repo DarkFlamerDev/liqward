@@ -53,3 +53,27 @@ async function run(mode){
 }
 (async()=>{for(const test of ['ok','delay','unchecked','network','caller','unsigned','changed','bad','stale','upgrade'])await run(test);
  console.log('10 wallet flow cases passed')})().catch(e=>{console.error(e);process.exitCode=1});
+
+// Verify receipt fallback without accepting undecodable transaction metadata.
+async function receiptCases(){
+ const hash='b'.repeat(64);
+ const reader=s.slice(s.indexOf('async function srReceipt('),s.indexOf('async function srPoll('));
+ const bad={getTransaction:async()=>{throw Error('Bad union switch: 4')}};
+ const result={status:'SUCCESS',ledger:17,txHash:hash};
+ const body={jsonrpc:'2.0',id:1,result};
+ let requests=0;
+ function read(reply,rpc=bad){
+  return new Function('fetch','SR_RPC_URL',reader+';return srReceipt')(async(url,o)=>{
+   requests++;
+   assert.deepEqual(JSON.parse(o.body),{jsonrpc:'2.0',id:1,method:'getTransaction',params:{hash}});
+   return {ok:true,json:async()=>reply};
+  },'test')(rpc,hash,1000);
+ }
+ assert.deepEqual(await read(body),result);
+ await assert.rejects(read({...body,id:2}));
+ await assert.rejects(read({...body,error:{}}));
+ await assert.rejects(read(body,{getTransaction:async()=>{throw Error('timeout')}}));
+ assert.equal(requests,3);
+ console.log('Receipt fallback checks passed');
+}
+receiptCases().catch(e=>{console.error(e);process.exitCode=1});
