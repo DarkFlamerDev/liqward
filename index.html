@@ -12,7 +12,7 @@ else if(s.indexOf("https://friendbot.stellar.org")===0){u="/api/friendbot"+s.sli
 <!-- Single live version: bump liqward-build (and BUILD_ID in the script + footer stamp) on every deploy.
      Open tabs compare this stamp against the live page and offer a reload when a newer build is live,
      so nobody — user, judge or agent — stays stuck reviewing an old copy. -->
-<meta name="liqward-build" content="2026-12-30.0007-ist">
+<meta name="liqward-build" content="2026-12-30.0045-ist">
 <script>try{var _t=localStorage.getItem("liqward-theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -186,6 +186,9 @@ th{color:var(--muted);font-size:11.5px;letter-spacing:.07em;text-transform:upper
 .pill.pend{background:var(--tint-amber);color:var(--amber-ink)}
 .pill.sim{background:var(--tint-violet);color:var(--violet-ink)}
 .pill.bad{background:var(--tint-red);color:var(--red-ink)}
+.lw-trace{font-size:12px;line-height:1.55}.lw-trace summary{cursor:pointer;font-weight:800;color:var(--ink)}
+.lw-trace div{margin-top:6px;color:var(--muted,#666);overflow-wrap:anywhere}
+.lw-num-label{font-size:11px;font-weight:800;font-family:"IBM Plex Mono",monospace;white-space:nowrap}
 .netbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:22px;max-width:1160px;margin:0 auto;padding:2px clamp(12px,3vw,24px) 4px;font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:600;color:var(--muted)}
 .netbar .dot{width:8px;height:8px;border-radius:50%;background:var(--amber);flex:none}
 .netbar.ok .dot{background:var(--mint);box-shadow:0 0 8px var(--mint)}
@@ -1915,7 +1918,7 @@ footer{margin-top:auto}
 <!-- ============ HONESTY & LAB ============ -->
 <section class="page" data-page="honesty">
   <div class="page-intro card">
-    <div class="kicker">Honesty &amp; Lab · one place · as of 29 Dec 2026</div>
+    <div class="kicker">Honesty &amp; Lab · one place · as of 30 Dec 2026</div>
     <h2>Real, mocked, not built — and the tools to check</h2>
     <p class="lede">Everything a reviewer needs to separate proof from presentation, in one place: the real / mocked / not-built / limitations table, an evidence matrix with a named reason and source per row, named rules with PASS / WARN / FAIL, diagnostic codes explained, the dated census and rival comparison, live source-health probes, and small lab tools. A failed lookup is <strong>UNKNOWN</strong> — missing is never a pass.</p>
     <div class="row" style="margin-top:14px">
@@ -1932,6 +1935,8 @@ footer{margin-top:auto}
       <a class="btn ghost" href="/claims.json" target="_blank" rel="noopener">claims.json</a>
       <a class="btn ghost" href="/llms.txt" target="_blank" rel="noopener">llms.txt</a>
       <a class="btn ghost" href="/AGENTS.md" target="_blank" rel="noopener">AGENTS.md walkthrough</a>
+      <a class="btn ghost" href="#/limitations">Limitations (own page)</a>
+      <a class="btn ghost" href="/LIMITATIONS.md" target="_blank" rel="noopener">LIMITATIONS.md</a>
     </div>
     <p class="mut small" style="margin-top:10px">Copy-ready verify commands (from a repository checkout):</p>
     <p class="mono small" id="lw-verify-cmd" style="margin-top:6px;word-break:break-all">node proof.mjs &nbsp;·&nbsp; node proof.mjs --offline &nbsp;·&nbsp; npm run verify:all &nbsp;·&nbsp; cd contracts/liqward-keeper-v2 &amp;&amp; cargo test --locked &nbsp;·&nbsp; curl -s https://liqward-rkwok777s-projects.vercel.app/claims.json</p>
@@ -1942,39 +1947,88 @@ footer{margin-top:auto}
     <div class="kicker" style="margin-bottom:6px">One table · real / mocked / not built / limitations</div>
     <h3 style="margin:0">Every feature, its state, as-of date and source</h3>
     <table style="margin-top:12px">
-      <tr><th scope="col">Feature</th><th scope="col">State</th><th scope="col">As of</th><th scope="col">Source / limit</th></tr>
-      <tr><td>Guardian contract rescue (contract-owned Blend position, reserve repay, post-repay HF verify)</td><td><span class="pill live">LIVE · ON-CHAIN</span></td><td>26–27 Dec 2026</td><td>Ledgers 6452102, 6457295, 6468745; judge fixture CD6QHC…ZKQX open at ledger 6472797, real rescue saved for first caller</td></tr>
-      <tr><td>Owner exit (refund, debt zero, 100 XLM close, works while paused)</td><td><span class="pill live">LIVE · ON-CHAIN</span></td><td>27 Dec 2026</td><td>Ledgers 6452104–6452105, 6468764–6468765; surplus proof JSON in repo proof/</td></tr>
-      <tr><td>Dual-keeper race (one winner, one failed, one bounty)</td><td><span class="pill live">LIVE · ON-CHAIN</span></td><td>27 Dec 2026</td><td>Ledger 6468759, both hashes on Proof page</td></tr>
-      <tr><td>Fresh-oracle guard (SEP-40, reject &gt;1,800s or future, re-check after repay)</td><td><span class="pill live">BUILT · ON-CHAIN RULE</span></td><td>27 Dec 2026</td><td>contracts/liqward-keeper-v2/src/lib.rs; one oracle only, no peg quorum — see named rules</td></tr>
-      <tr><td>Attack Lab refusals (healthy / stale / underfunded)</td><td><span class="pill live">LIVE READ-ONLY SIMULATION</span></td><td>Live at visit</td><td>Real simulateTransaction calls; no funds move; simulation source is the team owner account</td></tr>
-      <tr><td>Crash simulator + Predictive Radar + runway</td><td><span class="pill sim">SIMULATED / MOCKED MATHS</span></td><td>28 Dec 2026</td><td>User-assumed price and fall rate; not an oracle, not a forecast</td></tr>
-      <tr><td>Instant testnet wallet (in-browser generate + Friendbot)</td><td><span class="pill live">LIVE · TESTNET</span></td><td>Live at visit</td><td>Test Lab steps 1–2; Friendbot gives 10,000 test XLM only, no USDC</td></tr>
-      <tr><td>Signed rescue from this website</td><td><span class="pill live">BUILT · ALLOWLISTED</span></td><td>27 Dec 2026</td><td>Only rescue(caller) on the judge contract, testnet, after preflight + review; wallet-extension signing only, no secret-key field</td></tr>
-      <tr><td>Mainnet mode in this website</td><td><span class="pill pend">READ-ONLY ONLY</span></td><td>29 Dec 2026</td><td>Ledger/account reads; sign, submit and Friendbot blocked in code while selected; no mainnet contract exists</td></tr>
-      <tr><td>Always-on hosted keeper, alerts, multi-position, external-borrower guarding, website position creation</td><td><span class="pill pend">NOT BUILT</span></td><td>29 Dec 2026</td><td>Rescue is permissionless and needs a caller; Blend authorization blocks guarding someone else's position</td></tr>
-      <tr><td>External security audit, SEP-55 attestation, SEP certification badge</td><td><span class="pill pend">NOT BUILT / NOT CLAIMED</span></td><td>29 Dec 2026</td><td>SEP-40 use is real; reproducible-WASM record is not an attestation</td></tr>
-      <tr><td>Quantum / post-quantum signer, CAP-85 support, bond product, uptime history</td><td><span class="pill pend">NOT BUILT · UNKNOWN HISTORY</span></td><td>29 Dec 2026</td><td>Honest lab checks below; no claim is made for any of these</td></tr>
-      <tr><td>Blend faucet (testnet.blend.capital test assets)</td><td><span class="pill pend">UNTESTED</span></td><td>27 Dec 2026</td><td>Verify with the exact-issuer check before relying on it</td></tr>
-      <tr><td>Historical FAILED transaction reasons</td><td><span class="pill pend">UNKNOWN</span></td><td>26–27 Dec 2026</td><td>Hashes and ledgers listed; reasons never relabelled as guard refusals</td></tr>
+      <tr><th scope="col">Feature</th><th scope="col">State</th><th scope="col">As of</th><th scope="col">Source / limit</th><th scope="col">Trace</th></tr>
+      <tr><td>Guardian contract rescue (contract-owned Blend position, reserve repay, post-repay HF verify)</td><td><span class="pill live">LIVE · ON-CHAIN</span></td><td>26–27 Dec 2026</td><td>Ledgers 6452102, 6457295, 6468745; judge fixture CD6QHC…ZKQX open at ledger 6472797, real rescue saved for first caller</td><td><details class="lw-trace"><summary>Trace</summary><div>Line-map: Guardian contract rescue (contract-owned Blend position, reserve repay, post-repay HF verify) → LIVE · ON-CHAIN → 26–27 Dec 2026 → Ledgers 6452102, 6457295, 6468745; judge fixture CD6QHC…ZKQX open at ledger 6472797, real rescue saved for first caller<br>Code / verify: index.html Honesty table; claims.json carries the same claims machine-readable</div></details></td></tr>
+      <tr><td>Owner exit (refund, debt zero, 100 XLM close, works while paused)</td><td><span class="pill live">LIVE · ON-CHAIN</span></td><td>27 Dec 2026</td><td>Ledgers 6452104–6452105, 6468764–6468765; surplus proof JSON in repo proof/</td><td><details class="lw-trace"><summary>Trace</summary><div>Line-map: Owner exit (refund, debt zero, 100 XLM close, works while paused) → LIVE · ON-CHAIN → 27 Dec 2026 → Ledgers 6452104–6452105, 6468764–6468765; surplus proof JSON in repo proof/<br>Code / verify: index.html Honesty table; claims.json carries the same claims machine-readable</div></details></td></tr>
+      <tr><td>Dual-keeper race (one winner, one failed, one bounty)</td><td><span class="pill live">LIVE · ON-CHAIN</span></td><td>27 Dec 2026</td><td>Ledger 6468759, both hashes on Proof page</td><td><details class="lw-trace"><summary>Trace</summary><div>Line-map: Dual-keeper race (one winner, one failed, one bounty) → LIVE · ON-CHAIN → 27 Dec 2026 → Ledger 6468759, both hashes on Proof page<br>Code / verify: index.html Honesty table; claims.json carries the same claims machine-readable</div></details></td></tr>
+      <tr><td>Fresh-oracle guard (SEP-40, reject &gt;1,800s or future, re-check after repay)</td><td><span class="pill live">BUILT · ON-CHAIN RULE</span></td><td>27 Dec 2026</td><td>contracts/liqward-keeper-v2/src/lib.rs; one oracle only, no peg quorum — see named rules</td><td><details class="lw-trace"><summary>Trace</summary><div>Line-map: Fresh-oracle guard (SEP-40, reject &amp;gt;1,800s or future, re-check after repay) → BUILT · ON-CHAIN RULE → 27 Dec 2026 → contracts/liqward-keeper-v2/src/lib.rs; one oracle only, no peg quorum — see named rules<br>Code / verify: index.html Honesty table; claims.json carries the same claims machine-readable</div></details></td></tr>
+      <tr><td>Attack Lab refusals (healthy / stale / underfunded)</td><td><span class="pill live">LIVE READ-ONLY SIMULATION</span></td><td>Live at visit</td><td>Real simulateTransaction calls; no funds move; simulation source is the team owner account</td><td><details class="lw-trace"><summary>Trace</summary><div>Line-map: Attack Lab refusals (healthy / stale / underfunded) → LIVE READ-ONLY SIMULATION → Live at visit → Real simulateTransaction calls; no funds move; simulation source is the team owner account<br>Code / verify: index.html Honesty table; claims.json carries the same claims machine-readable</div></details></td></tr>
+      <tr><td>Crash simulator + Predictive Radar + runway</td><td><span class="pill sim">SIMULATED / MOCKED MATHS</span></td><td>28 Dec 2026</td><td>User-assumed price and fall rate; not an oracle, not a forecast</td><td><details class="lw-trace"><summary>Trace</summary><div>Line-map: Crash simulator + Predictive Radar + runway → SIMULATED / MOCKED MATHS → 28 Dec 2026 → User-assumed price and fall rate; not an oracle, not a forecast<br>Code / verify: index.html Honesty table; claims.json carries the same claims machine-readable</div></details></td></tr>
+      <tr><td>Instant testnet wallet (in-browser generate + Friendbot)</td><td><span class="pill live">LIVE · TESTNET</span></td><td>Live at visit</td><td>Test Lab steps 1–2; Friendbot gives 10,000 test XLM only, no USDC</td><td><details class="lw-trace"><summary>Trace</summary><div>Line-map: Instant testnet wallet (in-browser generate + Friendbot) → LIVE · TESTNET → Live at visit → Test Lab steps 1–2; Friendbot gives 10,000 test XLM only, no USDC<br>Code / verify: index.html Honesty table; claims.json carries the same claims machine-readable</div></details></td></tr>
+      <tr><td>Signed rescue from this website</td><td><span class="pill live">BUILT · ALLOWLISTED</span></td><td>27 Dec 2026</td><td>Only rescue(caller) on the judge contract, testnet, after preflight + review; wallet-extension signing only, no secret-key field</td><td><details class="lw-trace"><summary>Trace</summary><div>Line-map: Signed rescue from this website → BUILT · ALLOWLISTED → 27 Dec 2026 → Only rescue(caller) on the judge contract, testnet, after preflight + review; wallet-extension signing only, no secret-key field<br>Code / verify: index.html Honesty table; claims.json carries the same claims machine-readable</div></details></td></tr>
+      <tr><td>Mainnet mode in this website</td><td><span class="pill pend">READ-ONLY ONLY</span></td><td>29 Dec 2026</td><td>Ledger/account reads; sign, submit and Friendbot blocked in code while selected; no mainnet contract exists</td><td><details class="lw-trace"><summary>Trace</summary><div>Line-map: Mainnet mode in this website → READ-ONLY ONLY → 29 Dec 2026 → Ledger/account reads; sign, submit and Friendbot blocked in code while selected; no mainnet contract exists<br>Code / verify: index.html Honesty table; claims.json carries the same claims machine-readable</div></details></td></tr>
+      <tr><td>Always-on hosted keeper, alerts, multi-position, external-borrower guarding, website position creation</td><td><span class="pill pend">NOT BUILT</span></td><td>29 Dec 2026</td><td>Rescue is permissionless and needs a caller; Blend authorization blocks guarding someone else's position</td><td><details class="lw-trace"><summary>Trace</summary><div>Line-map: Always-on hosted keeper, alerts, multi-position, external-borrower guarding, website position creation → NOT BUILT → 29 Dec 2026 → Rescue is permissionless and needs a caller; Blend authorization blocks guarding someone else&#x27;s position<br>Code / verify: index.html Honesty table; claims.json carries the same claims machine-readable</div></details></td></tr>
+      <tr><td>External security audit, SEP-55 attestation, SEP certification badge</td><td><span class="pill pend">NOT BUILT / NOT CLAIMED</span></td><td>29 Dec 2026</td><td>SEP-40 use is real; reproducible-WASM record is not an attestation</td><td><details class="lw-trace"><summary>Trace</summary><div>Line-map: External security audit, SEP-55 attestation, SEP certification badge → NOT BUILT / NOT CLAIMED → 29 Dec 2026 → SEP-40 use is real; reproducible-WASM record is not an attestation<br>Code / verify: index.html Honesty table; claims.json carries the same claims machine-readable</div></details></td></tr>
+      <tr><td>Quantum / post-quantum signer, CAP-85 support, bond product</td><td><span class="pill pend">NOT BUILT</span></td><td>30 Dec 2026</td><td>Honest lab checks below; no claim is made for any of these</td><td><details class="lw-trace"><summary>Trace</summary><div>Line-map: Quantum / post-quantum signer, CAP-85 support, bond product → NOT BUILT → 30 Dec 2026 → Honest lab checks below; no claim is made for any of these<br>Code / verify: index.html Honesty table; claims.json carries the same claims machine-readable</div></details></td></tr>
+      <tr><td>Uptime history (source-health probes)</td><td><span class="pill live">BUILT · BROWSER-LOCAL</span></td><td>30 Dec 2026</td><td>Every probe run is recorded in your browser (localStorage) with time, per-source verdict and latency, and shown as history below. No server-side monitor exists, so history before your first probe is UNKNOWN — never invented.</td><td><details class="lw-trace"><summary>Trace</summary><div>Line-map: Uptime history (source-health probes) → BUILT · BROWSER-LOCAL → 30 Dec 2026 → Every probe run is recorded in your browser (localStorage) with time, per-source verdict and latency, and shown as history below. No server-side monitor exists, so history before your first probe is UNKNOWN — never invented.<br>Code / verify: index.html Honesty table; claims.json carries the same claims machine-readable</div></details></td></tr>
+      <tr><td>Blend faucet (testnet.blend.capital test assets)</td><td><span class="pill pend">UNTESTED</span></td><td>27 Dec 2026</td><td>Verify with the exact-issuer check before relying on it</td><td><details class="lw-trace"><summary>Trace</summary><div>Line-map: Blend faucet (testnet.blend.capital test assets) → UNTESTED → 27 Dec 2026 → Verify with the exact-issuer check before relying on it<br>Code / verify: index.html Honesty table; claims.json carries the same claims machine-readable</div></details></td></tr>
+      <tr><td>Historical FAILED transaction reasons</td><td><span class="pill pend">UNKNOWN</span></td><td>26–27 Dec 2026</td><td>Hashes and ledgers listed; reasons never relabelled as guard refusals</td><td><details class="lw-trace"><summary>Trace</summary><div>Line-map: Historical FAILED transaction reasons → UNKNOWN → 26–27 Dec 2026 → Hashes and ledgers listed; reasons never relabelled as guard refusals<br>Code / verify: index.html Honesty table; claims.json carries the same claims machine-readable</div></details></td></tr>
     </table>
-    <div class="note warn" style="margin-top:14px"><strong>Limitations, plainly:</strong> testnet only; single owner can pause, change config and withdraw reserve; reserve must be prefunded or there is nothing to rescue with; reserve floor is 0 in the current config so that guard is off; caller needs a Blend USDC trustline or a non-zero bounty transfer fails the rescue; SpendLog storage margin at full scale is documented (~1,040 bytes) but not proven at max scale; testnet history may disappear in a network reset; no guarantee every liquidation is prevented.</div>
+    <div class="note warn" style="margin-top:14px"><strong>Limitations, plainly:</strong> testnet only; single owner can pause, change config and withdraw reserve; reserve must be prefunded or there is nothing to rescue with; reserve floor is 0 in the current config so that guard is off; caller needs a Blend USDC trustline or a non-zero bounty transfer fails the rescue; SpendLog storage margin at full scale is documented (~1,040 bytes) but not proven at max scale; testnet history may disappear in a network reset; no guarantee every liquidation is prevented. Full list with why + what would change it: <a href="#/limitations" style="font-weight:800">Limitations page</a> · <a href="/LIMITATIONS.md">LIMITATIONS.md</a>.</div>
   </div>
 
   <div class="card" style="margin-top:16px" id="lw-evidence">
     <div class="kicker" style="margin-bottom:6px">Evidence matrix · named reason + source per row</div>
     <h3 style="margin:0">Claim → verdict → reason → field / raw record → time</h3>
     <table style="margin-top:12px">
-      <tr><th scope="col">Claim</th><th scope="col">Verdict</th><th scope="col">Named reason</th><th scope="col">Field / raw record</th><th scope="col">As of</th></tr>
-      <tr><td>Stranger rescue restored HF 1.1969 → 1.3501</td><td><span class="pill live">PASS</span></td><td>Transfer effects reconcile: 3.4033881 to pool + 0.0340338 bounty = 3.4374219</td><td>Horizon tx 31c4166a…35ad effects, ledger 6452102</td><td>26 Dec 2026</td></tr>
-      <tr><td>Judge fixture open, rescue unspent</td><td><span class="pill live">PASS</span></td><td>Open-position tx succeeded below trigger; team did not call rescue</td><td>Tx f9b93e3c…e4b, ledger 6472797, contract CD6QHC…ZKQX</td><td>27 Dec 2026</td></tr>
-      <tr><td>Refusals move no funds</td><td><span class="pill live">PASS</span></td><td>Attack Lab returns the actual chain error code per scenario</td><td>simulateTransaction result + ledger shown per row</td><td>Live at visit</td></tr>
-      <tr><td>Owner exit while paused</td><td><span class="pill live">PASS</span></td><td>Repay + close succeeded; surplus left untouched in fix proof</td><td>Ledgers 6468764–6468765; proof/owner-exit-surplus-proof-2026-12-27.json</td><td>27 Dec 2026</td></tr>
-      <tr><td>58/58 proof timeline</td><td><span class="pill pend">UNKNOWN UNTIL RUN</span></td><td>Only true after Verify-all re-reads Horizon in your tab</td><td>#/proof expected ledger + success flag per row</td><td>At your click</td></tr>
-      <tr><td>Contract tests 44/44</td><td><span class="pill live">PASS (RECORD)</span></td><td>44 #[test] functions in source; recorded run 27 Dec 2026</td><td>contracts/liqward-keeper-v2/src/test.rs; rerun: cargo test --locked</td><td>27 Dec 2026</td></tr>
-      <tr><td>WASM identity of judge fixture</td><td><span class="pill live">PASS</span></td><td>49,915 bytes, SHA-256 4665d514…cd5d1e, upload tx recorded</td><td>proof/judge-fixture-v3-2026-12-27.json</td><td>27 Dec 2026</td></tr>
-      <tr><td>First / unique / novel core idea</td><td><span class="pill pend">FAIL — NOT CLAIMED</span></td><td>Direct rivals Aegis and Parachute exist with larger verified repays</td><td>Census + rival table below, checked 26–28 Dec 2026</td><td>28 Dec 2026</td></tr>
-      <tr><td>Mainnet readiness</td><td><span class="pill pend">FAIL — NOT BUILT</span></td><td>No mainnet deployment; website mainnet mode is read-only with writes blocked in code</td><td>Header network selector + mode pill</td><td>29 Dec 2026</td></tr>
+      <tr><th scope="col">Claim</th><th scope="col">Verdict</th><th scope="col">Named reason</th><th scope="col">Field / raw record</th><th scope="col">As of</th><th scope="col">Trace</th></tr>
+      <tr><td>Stranger rescue restored HF 1.1969 → 1.3501</td><td><span class="pill live">PASS</span></td><td>Transfer effects reconcile: 3.4033881 to pool + 0.0340338 bounty = 3.4374219</td><td>Horizon tx 31c4166a…35ad effects, ledger 6452102</td><td>26 Dec 2026</td><td><details class="lw-trace"><summary>Trace</summary><div>Line-map: Stranger rescue restored HF 1.1969 → 1.3501 → PASS → Transfer effects reconcile: 3.4033881 to pool + 0.0340338 bounty = 3.4374219 → Horizon tx 31c4166a…35ad effects, ledger 6452102 → 26 Dec 2026<br>Code / verify: Horizon / proof/ records named in the row; re-verify with node proof.mjs</div></details></td></tr>
+      <tr><td>Judge fixture open, rescue unspent</td><td><span class="pill live">PASS</span></td><td>Open-position tx succeeded below trigger; team did not call rescue</td><td>Tx f9b93e3c…e4b, ledger 6472797, contract CD6QHC…ZKQX</td><td>27 Dec 2026</td><td><details class="lw-trace"><summary>Trace</summary><div>Line-map: Judge fixture open, rescue unspent → PASS → Open-position tx succeeded below trigger; team did not call rescue → Tx f9b93e3c…e4b, ledger 6472797, contract CD6QHC…ZKQX → 27 Dec 2026<br>Code / verify: Horizon / proof/ records named in the row; re-verify with node proof.mjs</div></details></td></tr>
+      <tr><td>Refusals move no funds</td><td><span class="pill live">PASS</span></td><td>Attack Lab returns the actual chain error code per scenario</td><td>simulateTransaction result + ledger shown per row</td><td>Live at visit</td><td><details class="lw-trace"><summary>Trace</summary><div>Line-map: Refusals move no funds → PASS → Attack Lab returns the actual chain error code per scenario → simulateTransaction result + ledger shown per row → Live at visit<br>Code / verify: Horizon / proof/ records named in the row; re-verify with node proof.mjs</div></details></td></tr>
+      <tr><td>Owner exit while paused</td><td><span class="pill live">PASS</span></td><td>Repay + close succeeded; surplus left untouched in fix proof</td><td>Ledgers 6468764–6468765; proof/owner-exit-surplus-proof-2026-12-27.json</td><td>27 Dec 2026</td><td><details class="lw-trace"><summary>Trace</summary><div>Line-map: Owner exit while paused → PASS → Repay + close succeeded; surplus left untouched in fix proof → Ledgers 6468764–6468765; proof/owner-exit-surplus-proof-2026-12-27.json → 27 Dec 2026<br>Code / verify: Horizon / proof/ records named in the row; re-verify with node proof.mjs</div></details></td></tr>
+      <tr><td>58/58 proof timeline</td><td><span class="pill pend">UNKNOWN UNTIL RUN</span></td><td>Only true after Verify-all re-reads Horizon in your tab</td><td>#/proof expected ledger + success flag per row</td><td>At your click</td><td><details class="lw-trace"><summary>Trace</summary><div>Line-map: 58/58 proof timeline → UNKNOWN UNTIL RUN → Only true after Verify-all re-reads Horizon in your tab → #/proof expected ledger + success flag per row → At your click<br>Code / verify: Horizon / proof/ records named in the row; re-verify with node proof.mjs</div></details></td></tr>
+      <tr><td>Contract tests 44/44</td><td><span class="pill live">PASS (RECORD)</span></td><td>44 #[test] functions in source; recorded run 27 Dec 2026</td><td>contracts/liqward-keeper-v2/src/test.rs; rerun: cargo test --locked</td><td>27 Dec 2026</td><td><details class="lw-trace"><summary>Trace</summary><div>Line-map: Contract tests 44/44 → PASS (RECORD) → 44 #[test] functions in source; recorded run 27 Dec 2026 → contracts/liqward-keeper-v2/src/test.rs; rerun: cargo test --locked → 27 Dec 2026<br>Code / verify: Horizon / proof/ records named in the row; re-verify with node proof.mjs</div></details></td></tr>
+      <tr><td>WASM identity of judge fixture</td><td><span class="pill live">PASS</span></td><td>49,915 bytes, SHA-256 4665d514…cd5d1e, upload tx recorded</td><td>proof/judge-fixture-v3-2026-12-27.json</td><td>27 Dec 2026</td><td><details class="lw-trace"><summary>Trace</summary><div>Line-map: WASM identity of judge fixture → PASS → 49,915 bytes, SHA-256 4665d514…cd5d1e, upload tx recorded → proof/judge-fixture-v3-2026-12-27.json → 27 Dec 2026<br>Code / verify: Horizon / proof/ records named in the row; re-verify with node proof.mjs</div></details></td></tr>
+      <tr><td>First / unique / novel core idea</td><td><span class="pill pend">FAIL — NOT CLAIMED</span></td><td>Direct rivals Aegis and Parachute exist with larger verified repays</td><td>Census + rival table below, checked 26–28 Dec 2026</td><td>28 Dec 2026</td><td><details class="lw-trace"><summary>Trace</summary><div>Line-map: First / unique / novel core idea → FAIL — NOT CLAIMED → Direct rivals Aegis and Parachute exist with larger verified repays → Census + rival table below, checked 26–28 Dec 2026 → 28 Dec 2026<br>Code / verify: Horizon / proof/ records named in the row; re-verify with node proof.mjs</div></details></td></tr>
+      <tr><td>Mainnet readiness</td><td><span class="pill pend">FAIL — NOT BUILT</span></td><td>No mainnet deployment; website mainnet mode is read-only with writes blocked in code</td><td>Header network selector + mode pill</td><td>29 Dec 2026</td><td><details class="lw-trace"><summary>Trace</summary><div>Line-map: Mainnet readiness → FAIL — NOT BUILT → No mainnet deployment; website mainnet mode is read-only with writes blocked in code → Header network selector + mode pill → 29 Dec 2026<br>Code / verify: Horizon / proof/ records named in the row; re-verify with node proof.mjs</div></details></td></tr>
+    </table>
+  </div>
+
+
+  <div class="card" style="margin-top:16px" id="lw-numbers">
+    <div class="kicker" style="margin-bottom:6px">Number registry · every headline number, labelled</div>
+    <h3 style="margin:0">No naked numbers: label + as-of + source for each big figure</h3>
+    <p class="mut small" style="margin-top:8px">Every headline number used anywhere on this site is listed here with its state label, as-of date and source. Numbers inside the named-rules and diagnostic tables are config thresholds or error codes and are labelled in those tables. Any other number on the site is either your own input, a live-at-visit read with its timestamp beside it, or simulated maths labelled SIMULATED where it appears. If a number is not in this registry and carries no label where it stands, treat it as UNKNOWN and check claims.json.</p>
+    <table style="margin-top:12px">
+      <tr><th scope="col">Number</th><th scope="col">What it is</th><th scope="col">Label</th><th scope="col">As of</th><th scope="col">Source</th></tr>
+      <tr class="lw-num-row"><td class="mono">100 XLM / 30 USDC / 10 USDC</td><td>Judge fixture collateral / debt / reserve</td><td><span class="pill live lw-num-label">ON-CHAIN RECORD</span></td><td>27 Dec 2026</td><td>Open-position tx f9b93e3c…e4b, ledger 6472797, contract CD6QHC…ZKQX</td></tr>
+      <tr class="lw-num-row"><td class="mono">HF 1.1969 → 1.3501</td><td>Stranger rescue health factor before → after</td><td><span class="pill live lw-num-label">ON-CHAIN RECORD</span></td><td>26 Dec 2026</td><td>Horizon tx 31c4166a…35ad, ledger 6452102</td></tr>
+      <tr class="lw-num-row"><td class="mono">3.4033881 + 0.0340338 = 3.4374219 USDC</td><td>Rescue repay + bounty = total spent from reserve</td><td><span class="pill live lw-num-label">ON-CHAIN RECORD</span></td><td>26 Dec 2026</td><td>Horizon transfer effects, ledger 6452102</td></tr>
+      <tr class="lw-num-row"><td class="mono">Reserve 10 → 6.5625781 USDC</td><td>Reserve after the recorded stranger rescue</td><td><span class="pill live lw-num-label">ON-CHAIN RECORD</span></td><td>26 Dec 2026</td><td>Horizon tx 31c4166a…35ad effects</td></tr>
+      <tr class="lw-num-row"><td class="mono">Trigger 1.25 · target 1.35 · emergency &lt;1.15 → 1.45</td><td>Contract rescue thresholds (config)</td><td><span class="pill live lw-num-label">CONFIG · ON-CHAIN RULE</span></td><td>27 Dec 2026</td><td>contracts/liqward-keeper-v2/src/lib.rs config</td></tr>
+      <tr class="lw-num-row"><td class="mono">Cap 100 USDC · rolling 24h 500 USDC · bounty 1% cap 0.1 USDC</td><td>Spend caps (config)</td><td><span class="pill live lw-num-label">CONFIG · ON-CHAIN RULE</span></td><td>27 Dec 2026</td><td>lib.rs rescue gates, errors 11 / 17</td></tr>
+      <tr class="lw-num-row"><td class="mono">Cooldown 60s · oracle freshness 1,800s</td><td>Minimum gap between rescues · max oracle price age</td><td><span class="pill live lw-num-label">CONFIG · ON-CHAIN RULE</span></td><td>27 Dec 2026</td><td>lib.rs, errors 8 / 14 / 15</td></tr>
+      <tr class="lw-num-row"><td class="mono">Cargo test 44/44</td><td>Contract unit tests passing</td><td><span class="pill live lw-num-label">RECORD</span></td><td>27 Dec 2026</td><td>contracts/liqward-keeper-v2/src/test.rs; rerun cargo test --locked</td></tr>
+      <tr class="lw-num-row"><td class="mono">WASM 49,915 bytes · SHA-256 4665d514…cd5d1e</td><td>Judge fixture contract code identity</td><td><span class="pill live lw-num-label">ON-CHAIN RECORD</span></td><td>27 Dec 2026</td><td>proof/judge-fixture-v3-2026-12-27.json</td></tr>
+      <tr class="lw-num-row"><td class="mono">58 proof transactions</td><td>Proof timeline rows, failed attempts included</td><td><span class="pill pend lw-num-label">ON-CHAIN (LISTED) · UNKNOWN UNTIL RE-VERIFIED</span></td><td>26–27 Dec 2026</td><td>#/proof Verify-all re-reads Horizon in your tab</td></tr>
+      <tr class="lw-num-row"><td class="mono">1,445 / 1,443 / 1,408</td><td>Census: repos screened / READMEs scanned / Full Orbit wording</td><td><span class="pill live lw-num-label">CENSUS RECORD (README-LEVEL)</span></td><td>28 Dec 2026</td><td>Team GitHub census; not official, not a code audit</td></tr>
+      <tr class="lw-num-row"><td class="mono">Radar 0 direct / 3 adjacent / 1,320 none / 85 UNKNOWN</td><td>Predictive Radar matches inside the 1,408</td><td><span class="pill live lw-num-label">CENSUS RECORD (README-ONLY)</span></td><td>28 Dec 2026</td><td>Team census; UNKNOWN never read as absent</td></tr>
+      <tr class="lw-num-row"><td class="mono">Delegate-rescue 3 / 54 / 1,266 / 85 UNKNOWN</td><td>Delegate-rescue matches inside the 1,408</td><td><span class="pill live lw-num-label">CENSUS RECORD (README-ONLY)</span></td><td>28 Dec 2026</td><td>Team census; UNKNOWN never read as absent</td></tr>
+      <tr class="lw-num-row"><td class="mono">Aegis 43.2 USDC · Parachute 66.1211077 USDC</td><td>Rival verified rescue / repay (both larger than LiqWard)</td><td><span class="pill live lw-num-label">ON-CHAIN RECORD (RIVAL CHECK)</span></td><td>Checked 26–27 Dec 2026</td><td>Horizon records in dated rival check</td></tr>
+      <tr class="lw-num-row"><td class="mono">XLM $0.42 · HF 1.197 · repay 34.00 / 34.034 USDC</td><td>Simulator start: recorded price, HF, minimum repay / with 0.1% buffer (1,000 XLM / 300 USDC scale)</td><td><span class="pill sim lw-num-label">RECORDED + SIMULATED</span></td><td>26 Dec 2026 recorded</td><td>Deploy record price; dashboard maths labelled SIMULATED</td></tr>
+      <tr class="lw-num-row"><td class="mono">Liquidation price $0.351 · 16.5% further fall</td><td>Risk runway at the recorded $0.42</td><td><span class="pill sim lw-num-label">SIMULATED</span></td><td>28 Dec 2026</td><td>Same HF formula, approximation — not a Blend quote</td></tr>
+      <tr class="lw-num-row"><td class="mono">Blend factors 0.90 / 0.95</td><td>XLM collateral factor / USDC liability factor (TestnetV2)</td><td><span class="pill live lw-num-label">CONFIG RECORD</span></td><td>27 Dec 2026</td><td>Blend TestnetV2 reserve factors used in simulator</td></tr>
+      <tr class="lw-num-row"><td class="mono">Friendbot 10,000 test XLM</td><td>Instant wallet funding amount (XLM only, no USDC)</td><td><span class="pill live lw-num-label">LIVE AT VISIT · TESTNET</span></td><td>At your click</td><td>friendbot.stellar.org via Test Lab</td></tr>
+      <tr class="lw-num-row"><td class="mono">SpendLog ~1,040 bytes at full scale</td><td>Storage margin estimate</td><td><span class="pill pend lw-num-label">DOCUMENTED · NOT PROVEN AT MAX SCALE</span></td><td>29 Dec 2026</td><td>Contract storage notes; see Limitations</td></tr>
+      <tr class="lw-num-row"><td class="mono">DoraHacks Build 57198</td><td>Stellar Hacks: Full Orbit submission</td><td><span class="pill live lw-num-label">RECORD</span></td><td>28 Dec 2026</td><td>Submitted 28 Dec 2026; team Gaurav, Akash</td></tr>
+      <tr class="lw-num-row"><td class="mono">Build 2026-12-30.0045-ist</td><td>This deployed website build</td><td><span class="pill live lw-num-label">LIVE AT VISIT</span></td><td>30 Dec 2026</td><td>Footer build stamp + claims.json build field (same stamp)</td></tr>
+      <tr class="lw-num-row"><td class="mono">Live HF / reserve / ledger / balances</td><td>Any number read from Horizon or Soroban RPC in your tab</td><td><span class="pill live lw-num-label">LIVE AT VISIT</span></td><td>Timestamp shown beside it</td><td>Horizon testnet / Soroban RPC; a failed read is UNKNOWN</td></tr>
+    </table>
+  </div>
+
+  <div class="card" style="margin-top:16px" id="lw-trace-index">
+    <div class="kicker" style="margin-bottom:6px">Verdict trace · line-map behind every verdict</div>
+    <h3 style="margin:0">Every verdict can be traced: input → rule → threshold → source field → as-of</h3>
+    <p class="mut small" style="margin-top:8px">Open any <strong>Trace</strong> under a verdict on this page. The same line-map applies site-wide:</p>
+    <table style="margin-top:12px">
+      <tr><th scope="col">Verdict</th><th scope="col">Input</th><th scope="col">Rule / threshold</th><th scope="col">Source field / raw record</th><th scope="col">As of</th></tr>
+      <tr><td>Contract rescue / refusal (on-chain)</td><td>On-chain HF, oracle prices, reserve, caps, cooldown</td><td>Trigger 1.25, target 1.35/1.45, freshness 1,800s, caps 100/500 USDC</td><td>Tx hash + ledger + contract error code 1–17 (diagnostics below); lib.rs rescue gates</td><td>Ledger time of the tx</td></tr>
+      <tr><td>Attack Lab refusal</td><td>Simulated rescue call per scenario</td><td>Same contract gates, read-only simulateTransaction</td><td>Actual chain error code + ledger shown per row; no funds move</td><td>Live at visit</td></tr>
+      <tr><td>Proof Verify-all (58 tx)</td><td>Each listed tx hash</td><td>Expected ledger + success flag must match Horizon</td><td>Horizon tx record per row on #/proof; mismatch or failed lookup is UNKNOWN, never a pass</td><td>At your click</td></tr>
+      <tr><td>Named rules + evaluator</td><td>Your HF / price age / reserve / debt inputs</td><td>Each named rule threshold, judged separately</td><td>Trace column in both tables below; contract decides on-chain</td><td>At your click (simulated)</td></tr>
+      <tr><td>Lab tools (lookalike, XDR, signer, bond, A/B)</td><td>Your pasted value / numbers</td><td>Exact compare / StrKey shape / coverage bands / target contexts</td><td>Trace line under each lab verdict: reference value, code location, time</td><td>At your click (client-side)</td></tr>
+      <tr><td>Source health + uptime history</td><td>Live probe of each source URL</td><td>HTTP ok = PASS, HTTP error = FAIL, lookup failure = UNKNOWN</td><td>Probed URL + HTTP status + latency per row; runs recorded in your browser history below</td><td>Probe timestamp per run</td></tr>
+      <tr><td>Evidence matrix + feature states</td><td>Recorded claim / feature</td><td>Named reason per row</td><td>Trace column: field / raw record + as-of per row</td><td>Date in each row</td></tr>
     </table>
   </div>
 
@@ -1983,18 +2037,18 @@ footer{margin-top:auto}
     <h3 style="margin:0">Each rule, its threshold, and PASS / WARN / FAIL</h3>
     <p class="mut small" style="margin-top:8px">The contract is the verdict engine on-chain; this table names every rule it enforces, plus the honest WARNs where a stronger rule does not exist yet. Try the evaluator: one set of inputs, every rule judged separately.</p>
     <table style="margin-top:12px">
-      <tr><th scope="col">Rule</th><th scope="col">Threshold</th><th scope="col">Verdict</th><th scope="col">Why</th></tr>
-      <tr><td>TRIGGER</td><td>Rescue only when on-chain HF &lt; 1.25</td><td><span class="pill live">PASS</span></td><td>Healthy position rejects (error 7 HfAboveTrigger)</td></tr>
-      <tr><td>TARGET-RESTORE</td><td>Post-repay HF ≥ 1.35 (1.45 below 1.15) in same tx</td><td><span class="pill live">PASS</span></td><td>Otherwise whole tx reverts (error 16); no partial rescue</td></tr>
-      <tr><td>ORACLE-FRESHNESS</td><td>Both SEP-40 prices ≤1,800s old, not future-stamped, re-checked after repay</td><td><span class="pill live">PASS</span></td><td>Errors 14 StalePrice / 15 PriceMissing; second observation is the post-repay re-check</td></tr>
-      <tr><td>PEG-QUORUM</td><td>Two independent price sources agreeing</td><td><span class="pill pend">WARN</span></td><td>One Blend SEP-40 oracle only; USDC peg taken from that oracle — no quorum exists</td></tr>
-      <tr><td>TWO-OBSERVATION</td><td>Two independent pre-rescue observations</td><td><span class="pill pend">WARN</span></td><td>Freshness is observed before and after the repay in one tx; two independent pre-observations are not required</td></tr>
-      <tr><td>CAPS</td><td>Per-rescue 100 USDC, rolling 24h 500 USDC, bounty 1% cap 0.1</td><td><span class="pill live">PASS</span></td><td>Errors 11 CapExceeded / 17 DailyCapExceeded; bounty shrinks to fit room</td></tr>
-      <tr><td>RESERVE-FLOOR</td><td>Normal rescue may not spend below floor</td><td><span class="pill pend">WARN</span></td><td>Floor is 0 in current config — guard exists in code but is off</td></tr>
-      <tr><td>COOLDOWN</td><td>60s minimum between successful rescues</td><td><span class="pill live">PASS</span></td><td>Error 8 CooldownActive; duplicate rescue earns no second bounty</td></tr>
-      <tr><td>EXIT-OPEN</td><td>Owner repay + close works while paused</td><td><span class="pill live">PASS</span></td><td>Proven on-chain ledgers 6468764–6468765</td></tr>
-      <tr><td>FAIL-CLOSED</td><td>Unknown / stale / missing data rejects, never passes</td><td><span class="pill live">PASS</span></td><td>Missing price, cap breach and stale data all reject pre-spend</td></tr>
-      <tr><td>MAINNET-WRITE-BLOCK</td><td>Mainnet mode: sign / submit / Friendbot blocked in code</td><td><span class="pill live">PASS</span></td><td>Header selector + mode pill; handlers check the mode before any write</td></tr>
+      <tr><th scope="col">Rule</th><th scope="col">Threshold</th><th scope="col">Verdict</th><th scope="col">Why</th><th scope="col">Trace</th></tr>
+      <tr><td>TRIGGER</td><td>Rescue only when on-chain HF &lt; 1.25</td><td><span class="pill live">PASS</span></td><td>Healthy position rejects (error 7 HfAboveTrigger)</td><td><details class="lw-trace"><summary>Trace</summary><div>Line-map: TRIGGER → Rescue only when on-chain HF &amp;lt; 1.25 → PASS → Healthy position rejects (error 7 HfAboveTrigger)<br>Code / verify: contracts/liqward-keeper-v2/src/lib.rs rescue gates; evaluator below reproduces the same thresholds</div></details></td></tr>
+      <tr><td>TARGET-RESTORE</td><td>Post-repay HF ≥ 1.35 (1.45 below 1.15) in same tx</td><td><span class="pill live">PASS</span></td><td>Otherwise whole tx reverts (error 16); no partial rescue</td><td><details class="lw-trace"><summary>Trace</summary><div>Line-map: TARGET-RESTORE → Post-repay HF ≥ 1.35 (1.45 below 1.15) in same tx → PASS → Otherwise whole tx reverts (error 16); no partial rescue<br>Code / verify: contracts/liqward-keeper-v2/src/lib.rs rescue gates; evaluator below reproduces the same thresholds</div></details></td></tr>
+      <tr><td>ORACLE-FRESHNESS</td><td>Both SEP-40 prices ≤1,800s old, not future-stamped, re-checked after repay</td><td><span class="pill live">PASS</span></td><td>Errors 14 StalePrice / 15 PriceMissing; second observation is the post-repay re-check</td><td><details class="lw-trace"><summary>Trace</summary><div>Line-map: ORACLE-FRESHNESS → Both SEP-40 prices ≤1,800s old, not future-stamped, re-checked after repay → PASS → Errors 14 StalePrice / 15 PriceMissing; second observation is the post-repay re-check<br>Code / verify: contracts/liqward-keeper-v2/src/lib.rs rescue gates; evaluator below reproduces the same thresholds</div></details></td></tr>
+      <tr><td>PEG-QUORUM</td><td>Two independent price sources agreeing</td><td><span class="pill pend">WARN</span></td><td>One Blend SEP-40 oracle only; USDC peg taken from that oracle — no quorum exists</td><td><details class="lw-trace"><summary>Trace</summary><div>Line-map: PEG-QUORUM → Two independent price sources agreeing → WARN → One Blend SEP-40 oracle only; USDC peg taken from that oracle — no quorum exists<br>Code / verify: contracts/liqward-keeper-v2/src/lib.rs rescue gates; evaluator below reproduces the same thresholds</div></details></td></tr>
+      <tr><td>TWO-OBSERVATION</td><td>Two independent pre-rescue observations</td><td><span class="pill pend">WARN</span></td><td>Freshness is observed before and after the repay in one tx; two independent pre-observations are not required</td><td><details class="lw-trace"><summary>Trace</summary><div>Line-map: TWO-OBSERVATION → Two independent pre-rescue observations → WARN → Freshness is observed before and after the repay in one tx; two independent pre-observations are not required<br>Code / verify: contracts/liqward-keeper-v2/src/lib.rs rescue gates; evaluator below reproduces the same thresholds</div></details></td></tr>
+      <tr><td>CAPS</td><td>Per-rescue 100 USDC, rolling 24h 500 USDC, bounty 1% cap 0.1</td><td><span class="pill live">PASS</span></td><td>Errors 11 CapExceeded / 17 DailyCapExceeded; bounty shrinks to fit room</td><td><details class="lw-trace"><summary>Trace</summary><div>Line-map: CAPS → Per-rescue 100 USDC, rolling 24h 500 USDC, bounty 1% cap 0.1 → PASS → Errors 11 CapExceeded / 17 DailyCapExceeded; bounty shrinks to fit room<br>Code / verify: contracts/liqward-keeper-v2/src/lib.rs rescue gates; evaluator below reproduces the same thresholds</div></details></td></tr>
+      <tr><td>RESERVE-FLOOR</td><td>Normal rescue may not spend below floor</td><td><span class="pill pend">WARN</span></td><td>Floor is 0 in current config — guard exists in code but is off</td><td><details class="lw-trace"><summary>Trace</summary><div>Line-map: RESERVE-FLOOR → Normal rescue may not spend below floor → WARN → Floor is 0 in current config — guard exists in code but is off<br>Code / verify: contracts/liqward-keeper-v2/src/lib.rs rescue gates; evaluator below reproduces the same thresholds</div></details></td></tr>
+      <tr><td>COOLDOWN</td><td>60s minimum between successful rescues</td><td><span class="pill live">PASS</span></td><td>Error 8 CooldownActive; duplicate rescue earns no second bounty</td><td><details class="lw-trace"><summary>Trace</summary><div>Line-map: COOLDOWN → 60s minimum between successful rescues → PASS → Error 8 CooldownActive; duplicate rescue earns no second bounty<br>Code / verify: contracts/liqward-keeper-v2/src/lib.rs rescue gates; evaluator below reproduces the same thresholds</div></details></td></tr>
+      <tr><td>EXIT-OPEN</td><td>Owner repay + close works while paused</td><td><span class="pill live">PASS</span></td><td>Proven on-chain ledgers 6468764–6468765</td><td><details class="lw-trace"><summary>Trace</summary><div>Line-map: EXIT-OPEN → Owner repay + close works while paused → PASS → Proven on-chain ledgers 6468764–6468765<br>Code / verify: contracts/liqward-keeper-v2/src/lib.rs rescue gates; evaluator below reproduces the same thresholds</div></details></td></tr>
+      <tr><td>FAIL-CLOSED</td><td>Unknown / stale / missing data rejects, never passes</td><td><span class="pill live">PASS</span></td><td>Missing price, cap breach and stale data all reject pre-spend</td><td><details class="lw-trace"><summary>Trace</summary><div>Line-map: FAIL-CLOSED → Unknown / stale / missing data rejects, never passes → PASS → Missing price, cap breach and stale data all reject pre-spend<br>Code / verify: contracts/liqward-keeper-v2/src/lib.rs rescue gates; evaluator below reproduces the same thresholds</div></details></td></tr>
+      <tr><td>MAINNET-WRITE-BLOCK</td><td>Mainnet mode: sign / submit / Friendbot blocked in code</td><td><span class="pill live">PASS</span></td><td>Header selector + mode pill; handlers check the mode before any write</td><td><details class="lw-trace"><summary>Trace</summary><div>Line-map: MAINNET-WRITE-BLOCK → Mainnet mode: sign / submit / Friendbot blocked in code → PASS → Header selector + mode pill; handlers check the mode before any write<br>Code / verify: contracts/liqward-keeper-v2/src/lib.rs rescue gates; evaluator below reproduces the same thresholds</div></details></td></tr>
     </table>
     <div class="grid g2" style="margin-top:14px;gap:12px">
       <div>
@@ -2046,7 +2100,7 @@ footer{margin-top:auto}
       <tr><td>Verify 58 proof txs live, download offline report</td><td class="mono">index.html Proof + Honesty; proof.mjs</td><td>Prove historical FAILED reasons</td><td>Reasons UNKNOWN, labelled as such</td></tr>
     </table>
     <div class="note" style="margin-top:14px"><strong>What stays classic:</strong> classic Stellar accounts and trustlines, classic Horizon reads, a plain Soroban contract with owner/keeper authorization, wallet-extension signing, and a static website. No new account model, no custom chain, no token of our own, no off-chain price feed invented by us — the Blend SEP-40 oracle and the chain itself decide.</div>
-    <p class="mut small" style="margin-top:10px"><strong>Not-built list (complete):</strong> mainnet deployment · always-on hosted keeper · alerts · multi-position support · external-borrower guarding · website position creation · external security audit · SEP-55 attestation · SEP badge · quantum signer · CAP-85 support · bond product · peg quorum · uptime monitoring · hosted check API / live MCP server (static openapi.json + mcp.json manifests only, labelled as such).</p>
+    <p class="mut small" style="margin-top:10px"><strong>Not-built list (complete):</strong> mainnet deployment · always-on hosted keeper · alerts · multi-position support · external-borrower guarding · website position creation · external security audit · SEP-55 attestation · SEP badge · quantum signer · CAP-85 support · bond product · peg quorum · server-side uptime monitoring (browser-local probe history exists below) · hosted check API / live MCP server (static openapi.json + mcp.json manifests only, labelled as such).</p>
   </div>
 
   <div class="card" style="margin-top:16px" id="lw-census">
@@ -2068,11 +2122,14 @@ footer{margin-top:auto}
   </div>
 
   <div class="card" style="margin-top:16px" id="lw-health">
-    <div class="kicker" style="margin-bottom:6px">Source health + uptime · live probes only</div>
+    <div class="kicker" style="margin-bottom:6px">Source health + uptime history · live probes, recorded in your browser</div>
     <h3 style="margin:0">Check every source this page depends on, right now</h3>
-    <p class="mut small" style="margin-top:8px"><strong>Uptime honesty:</strong> no uptime monitor and no historical uptime figure exist — history is UNKNOWN. What exists is this live probe set, run in your tab at click time, each row PASS / FAIL / UNKNOWN with latency and as-of time. A failed probe is unavailable evidence, never a pass.</p>
+    <p class="mut small" style="margin-top:8px"><strong>Uptime honesty:</strong> there is no server-side uptime monitor, so uptime before your first probe here is <strong>UNKNOWN</strong> and is never invented. What exists now: this live probe set, run in your tab, each row PASS / FAIL / UNKNOWN with latency, probed URL and as-of time — and <strong>every run is recorded in your browser</strong> (localStorage, this device only) as the uptime history below, with a success rate computed only from your recorded probes. A failed probe is unavailable evidence, never a pass.</p>
     <button class="btn primary" id="lw-health-btn" type="button" style="margin-top:10px">Run source-health probes</button>
     <div id="lw-health-out" style="margin-top:12px"><div class="empty">Not run yet in this tab.</div></div>
+    <h4 style="margin-top:20px">Uptime history (recorded in this browser)</h4>
+    <div id="lw-uptime-history" style="margin-top:10px"><div class="empty">Loading recorded probe history…</div></div>
+    <div class="row" style="margin-top:10px"><button class="btn ghost small" id="lw-uptime-export" type="button">Download probe history (JSON)</button><button class="btn ghost small" id="lw-uptime-clear" type="button">Clear recorded history</button></div>
     <div class="note" style="margin-top:14px"><strong>SEP probe chain:</strong> (1) SEP-40 oracle price + timestamp read live on Home with the 1,800s freshness guard; (2) contract ↔ Blend pool ↔ exact USDC issuer cross-check below; (3) issuer home_domain → stellar.toml attempt below — if the fetch fails or no domain is published, the result is UNKNOWN, not a pass. SEP-55 attestation: not built. SEP badge: none claimed.</div>
     <button class="btn ghost" id="lw-toml-btn" type="button" style="margin-top:10px">Run contract ↔ issuer ↔ stellar.toml cross-check</button>
     <div id="lw-toml-out" style="margin-top:12px"></div>
@@ -2152,6 +2209,46 @@ footer{margin-top:auto}
   </div>
 </section>
 
+
+<section class="page" data-page="limitations">
+  <div class="page-intro card">
+    <div class="kicker">Limitations · own page · as of 30 Dec 2026 · build 2026-12-30.0045-ist</div>
+    <h2>Limitations, plainly — everything LiqWard cannot do</h2>
+    <p class="lede">This page is the complete limitations list in one place: each limit, why it exists, what would change it, its state label and as-of date. The same list is machine-readable in <a href="/LIMITATIONS.md" style="font-weight:800">LIMITATIONS.md</a> and summarised on <a href="#/honesty" style="font-weight:800">Honesty &amp; Lab</a>. Nothing here is hidden in a footnote: if a limit matters to your decision, it is on this page. A failed lookup anywhere on this site is UNKNOWN — missing is never a pass.</p>
+    <div class="row" style="margin-top:14px">
+      <span class="pill pend">TESTNET ONLY</span>
+      <span class="pill pend">SINGLE-OWNER TRUST</span>
+      <span class="pill sim">SIMULATOR · SIMULATED</span>
+      <span class="pill live">RESCUE + EXIT · ON-CHAIN RECORD</span>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px" id="lw-limitations">
+    <div class="kicker" style="margin-bottom:6px">Complete list · limit → why → what would change it</div>
+    <h3 style="margin:0">17 limitations, each labelled and dated</h3>
+    <table style="margin-top:12px">
+      <tr><th scope="col">Area</th><th scope="col">Limitation</th><th scope="col">Why</th><th scope="col">What would change it</th><th scope="col">State</th><th scope="col">As of</th></tr>
+      <tr class="lw-lim-row"><td>Network</td><td>Testnet only. No mainnet deployment exists; website mainnet mode is read-only with writes blocked in code.</td><td>Mainnet money needs audit, multisig and a hosted keeper first.</td><td>Mainnet deploy after external audit</td><td><span class="pill live lw-num-label">NOT BUILT</span></td><td>30 Dec 2026</td></tr>
+      <tr class="lw-lim-row"><td>Position scope</td><td>Contract-owned Blend position only. An external borrower&#x27;s wallet position cannot be guarded.</td><td>Blend requires the position owner&#x27;s authorization for repay.</td><td>A delegate model (like CAP-71 scoped delegation) — not built here</td><td><span class="pill live lw-num-label">LIMIT</span></td><td>30 Dec 2026</td></tr>
+      <tr class="lw-lim-row"><td>Owner trust</td><td>Single owner can pause, change config and withdraw reserve. No multisig, no timelock.</td><td>Prototype trust model, stated not hidden.</td><td>Multisig + timelock before any real funds</td><td><span class="pill live lw-num-label">TRUST LIMIT</span></td><td>30 Dec 2026</td></tr>
+      <tr class="lw-lim-row"><td>Reserve</td><td>Reserve must be prefunded or there is nothing to rescue with. Reserve floor is 0 in current config, so that guard is off (WARN).</td><td>Rescue spends from the reserve; empty reserve rejects (error 6), no partial spend.</td><td>Fund reserve + set a non-zero floor</td><td><span class="pill live lw-num-label">WARN</span></td><td>30 Dec 2026</td></tr>
+      <tr class="lw-lim-row"><td>Caller requirement</td><td>Caller needs a Blend USDC trustline or a non-zero bounty transfer fails the rescue. Caller also needs test XLM for fees.</td><td>Bounty is paid in Blend USDC to the caller.</td><td>Trustline check is in Test Lab step 4 before signing</td><td><span class="pill live lw-num-label">LIMIT</span></td><td>30 Dec 2026</td></tr>
+      <tr class="lw-lim-row"><td>Oracle</td><td>One Blend SEP-40 oracle only. No peg quorum, no two independent pre-observations (both WARN). Freshness guard is 1,800s, re-checked after repay.</td><td>A fresh-but-wrong price is not detected.</td><td>Second independent price source with agreement rule</td><td><span class="pill live lw-num-label">WARN</span></td><td>30 Dec 2026</td></tr>
+      <tr class="lw-lim-row"><td>Keeper liveness</td><td>No always-on hosted keeper and no alerts. Rescue is permissionless but needs somebody to call it.</td><td>Nobody calling = no rescue, however healthy the contract is.</td><td>Hosted keeper + alerting</td><td><span class="pill live lw-num-label">NOT BUILT</span></td><td>30 Dec 2026</td></tr>
+      <tr class="lw-lim-row"><td>Coverage</td><td>Single position shape (100 XLM / 30 USDC / 10 USDC reserve on the judge fixture). No multi-position support, no website position creation.</td><td>Prototype scope.</td><td>Multi-position registry + creation flow</td><td><span class="pill live lw-num-label">NOT BUILT</span></td><td>30 Dec 2026</td></tr>
+      <tr class="lw-lim-row"><td>Guarantee</td><td>No guarantee every liquidation is prevented. Price can fall again after a successful rescue; caps (100 / 500 USDC) bound total spend.</td><td>Bounded spend is a safety choice, and it caps protection too.</td><td>Larger reserve + higher caps trade safety for coverage</td><td><span class="pill live lw-num-label">LIMIT</span></td><td>30 Dec 2026</td></tr>
+      <tr class="lw-lim-row"><td>Storage</td><td>SpendLog storage margin at full scale is documented (~1,040 bytes) but not proven at max scale.</td><td>Estimate, not a max-scale proof.</td><td>Max-scale storage test</td><td><span class="pill pend lw-num-label">NOT PROVEN</span></td><td>29 Dec 2026</td></tr>
+      <tr class="lw-lim-row"><td>History</td><td>Testnet history may disappear in a network reset. Historical FAILED transaction reasons are UNKNOWN and never relabelled as guard refusals.</td><td>Testnet is resettable; failed-tx reasons were not recorded.</td><td>Re-record on mainnet; capture failure reasons at submission</td><td><span class="pill pend lw-num-label">UNKNOWN</span></td><td>30 Dec 2026</td></tr>
+      <tr class="lw-lim-row"><td>Audit / badges</td><td>No external security audit, no SEP-55 attestation, no SEP certification badge. SEP-40 use is real; that is all that is claimed.</td><td>Reproducible-WASM record is not an attestation.</td><td>External audit + SEP-55 attestation</td><td><span class="pill live lw-num-label">NOT CLAIMED</span></td><td>30 Dec 2026</td></tr>
+      <tr class="lw-lim-row"><td>Uptime</td><td>No server-side uptime monitor. Uptime history on the Honesty page is recorded in your browser only; before your first probe it is UNKNOWN.</td><td>A static site cannot monitor itself server-side.</td><td>External uptime monitor with public history</td><td><span class="pill live lw-num-label">BROWSER-LOCAL ONLY</span></td><td>30 Dec 2026</td></tr>
+      <tr class="lw-lim-row"><td>Census</td><td>Competitor census is a team GitHub screen at README level (28 Dec 2026), not an official list and not a code audit. Official counts are UNKNOWN. Direct rivals Aegis and Parachute exist — no first/unique claim.</td><td>README wording can miss or misstate a project.</td><td>Official list + source-code audit</td><td><span class="pill live lw-num-label">LIMIT</span></td><td>28 Dec 2026</td></tr>
+      <tr class="lw-lim-row"><td>Simulation</td><td>Crash simulator, Predictive Radar and runway are simulated maths on a recorded $0.42 price, not a live oracle and not a forecast. Attack Lab is read-only simulation; healthy/stale refusals are unit/mock labelled where no live position exists.</td><td>Slider price instead of oracle; no interest or fees modelled.</td><td>Live oracle feed into the simulator, still labelled</td><td><span class="pill sim lw-num-label">SIMULATED</span></td><td>30 Dec 2026</td></tr>
+      <tr class="lw-lim-row"><td>Lab tools</td><td>XDR decoder is a basic summary (signatures counted, not verified). Signer check is StrKey shape only — quantum/post-quantum signer NOT BUILT. CAP-85 support NOT BUILT, checklist only. No bond product — reserve-coverage maths only.</td><td>Small honest checks, not full inspectors or products.</td><td>Full XDR inspector; CAP-85 implementation if applicable</td><td><span class="pill live lw-num-label">LIMIT</span></td><td>30 Dec 2026</td></tr>
+      <tr class="lw-lim-row"><td>API / MCP</td><td>openapi.json and mcp.json are static manifests, labelled as such. No hosted check API and no live MCP server.</td><td>Static site plus two same-origin proxy routes only.</td><td>Hosted API / MCP server</td><td><span class="pill live lw-num-label">STATIC ONLY</span></td><td>30 Dec 2026</td></tr>
+    </table>
+    <p class="mut small" style="margin-top:12px">Not-built list (complete): mainnet deployment · always-on hosted keeper · alerts · multi-position support · external-borrower guarding · website position creation · external security audit · SEP-55 attestation · SEP badge · quantum signer · CAP-85 support · bond product · peg quorum · server-side uptime monitoring · hosted check API / live MCP server. Team: Gaurav, Akash. Verify the positive claims yourself: <a href="#/proof" style="font-weight:800">Proof</a> · <a href="/claims.json">claims.json</a> · <span class="mono">node proof.mjs</span></p>
+  </div>
+</section>
+
 </main>
 
 <div id="lw-tour-bar" class="card" hidden role="dialog" aria-label="Guided tour" style="position:fixed;left:16px;right:16px;bottom:16px;z-index:60;max-width:640px;margin:0 auto"><div class="spread"><strong id="lw-tour-title">Tour</strong><button class="btn ghost small" id="lw-tour-close" type="button">Close tour</button></div><p class="mut small" id="lw-tour-body" style="margin-top:8px"></p><div class="row" style="margin-top:12px"><button class="btn ghost" id="lw-tour-prev" type="button">Back</button><button class="btn primary" id="lw-tour-next" type="button">Next stop</button></div></div>
@@ -2163,7 +2260,7 @@ footer{margin-top:auto}
         <a href="https://stellar.expert/explorer/testnet/contract/CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX" target="_blank" rel="noopener">Judge contract (current)</a><a href="https://github.com/DarkFlamerDev/liqward" target="_blank" rel="noopener">GitHub</a><a href="#/testlab">Test Lab</a><a href="#/proof">Proof</a><a href="#/checklist">Checklist</a><a href="#/docs">Docs</a>
       </div>
     </div>
-    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 2026-12-30.0007-ist</span> · <span class="pill live">CARGO TEST 44/44</span> <span class="mono">WASM SHA-256 4665d514…cd5d1e</span> · <span class="mono" id="footer-commit">Source DarkFlamerDev/liqward (main; build stamp identifies this deployed version)</span> · <a href="/claims.json">claims.json</a> · <a href="/llms.txt">llms.txt</a> · <a href="#/honesty">Honesty &amp; Lab</a> · <a href="https://github.com/DarkFlamerDev/liqward/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a></p>
+    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 2026-12-30.0045-ist</span> · <span class="pill live">CARGO TEST 44/44</span> <span class="mono">WASM SHA-256 4665d514…cd5d1e</span> · <span class="mono" id="footer-commit">Source DarkFlamerDev/liqward (main; build stamp identifies this deployed version)</span> · <a href="/claims.json">claims.json</a> · <a href="/llms.txt">llms.txt</a> · <a href="#/honesty">Honesty &amp; Lab</a> · <a href="#/limitations">Limitations</a> · <a href="/LIMITATIONS.md">LIMITATIONS.md</a> · <a href="https://github.com/DarkFlamerDev/liqward/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a></p>
   </div>
 </footer>
 <div class="update-bar" id="update-bar" role="status" hidden>
@@ -2669,9 +2766,10 @@ var PAGES=[
  {id:"checklist",label:"Test Checklist",bg:5,title:"Test Checklist — LiqWard"},
  {id:"docs",label:"Docs / FAQ",bg:7,title:"Docs / FAQ — LiqWard"},
  {id:"engineering",label:"Engineering",bg:4,title:"Engineering — LiqWard"},
- {id:"honesty",label:"Honesty & Lab",bg:7,title:"Honesty & Lab — LiqWard"}
+ {id:"honesty",label:"Honesty & Lab",bg:7,title:"Honesty & Lab — LiqWard"},
+ {id:"limitations",label:"Limitations",bg:7,title:"Limitations — LiqWard",nav:false}
 ];
-var navHtml=PAGES.map(function(p){return '<a href="#/'+p.id+'" data-nav="'+p.id+'">'+p.label+'</a>'}).join(" ");
+var navHtml=PAGES.filter(function(p){return p.nav!==false;}).map(function(p){return '<a href="#/'+p.id+'" data-nav="'+p.id+'">'+p.label+'</a>'}).join(" ");
 $("#main-nav").innerHTML=navHtml;
 $("#menu-panel").innerHTML=navHtml;
 var menuBtn=$("#menu-btn"),menuPanel=$("#menu-panel");
@@ -5675,7 +5773,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)poll
    tag and the footer stamp). An open tab periodically re-reads the live
    page's stamp; if a newer build is live it offers a reload, so no one
    keeps reviewing an old copy. Fails silently offline / in sandboxes. */
-var BUILD_ID="2026-12-30.0007-ist";
+var BUILD_ID="2026-12-30.0045-ist";
 var updateDismissed=false,updateShown=false,updateInFlight=false;
 function checkForUpdate(){
   if(document.hidden||updateDismissed||updateShown||updateInFlight)return;
@@ -6008,6 +6106,7 @@ var JUDGE="CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX";
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s).replace(/[&<>\"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function note(kind,html){return '<div class="note '+kind+'" style="margin:0">'+html+"</div>";}
+function traceHtml(lines){return '<details class="lw-trace" style="margin-top:8px"><summary>Trace</summary><div>'+lines.map(esc).join("<br>")+"</div></details>";}
 function pill(state){var cls=state==="PASS"?"live":(state==="FAIL"?"err":"pend");return '<span class="pill '+cls+'">'+state+"</span>";}
 
 /* ---------- network mode ---------- */
@@ -6084,12 +6183,12 @@ function download(name,content,type){
   setTimeout(function(){URL.revokeObjectURL(url);a.remove();},500);
 }
 var REPORT={project:"LiqWard — Blend Liquidation Guardian on Stellar",team:["Gaurav","Akash"],
- asOf:"2026-12-29",build:"2026-12-30.0007-ist",
+ asOf:"2026-12-30",build:"2026-12-30.0045-ist",
  submission:"Submitted to Stellar Hacks: Full Orbit (DoraHacks Build 57198) on 2026-12-28",
  judgeContract:JUDGE,blendUsdcIssuer:BLEND_ISSUER,
  networkModes:{testnet:"default, full write path, instant wallet + Friendbot",mainnet:"READ-ONLY, writes blocked in code, no mainnet deployment"},
  cost:"Free to test on testnet; recorded rescue total 3.4374219 test USDC (ledger 6452102)",
- notBuilt:["mainnet deployment","hosted keeper","alerts","multi-position","external-borrower guarding","audit","SEP-55","SEP badge","quantum signer","CAP-85","bond product","peg quorum","uptime history"],
+ notBuilt:["mainnet deployment","hosted keeper","alerts","multi-position","external-borrower guarding","audit","SEP-55","SEP badge","quantum signer","CAP-85","bond product","peg quorum","server-side uptime monitor (browser-local probe history only)"],
  verify:["node proof.mjs","node proof.mjs --offline","cd contracts/liqward-keeper-v2 && cargo test --locked"],
  note:"Offline snapshot generated in the visitor tab. Live values must be re-checked on Horizon; a failed lookup is UNKNOWN, never a pass."};
 function initReport(){
@@ -6122,9 +6221,16 @@ function initEval(){
       ["RESERVE",res>=repay?"PASS":"FAIL","reserve "+res+" USDC vs needed ≈ "+repay.toFixed(4)+(res<repay?" — rejects, no partial spend (error 6)":"")],
       ["PEG-QUORUM","WARN","one SEP-40 oracle only — no second source to agree with"],
       ["RESERVE-FLOOR","WARN","floor is 0 in current config — guard off"]];
-    out.innerHTML="<table><tr><th>Rule</th><th>Verdict</th><th>Reason</th></tr>"+
-      rows.map(function(r){return "<tr><td class=mono>"+r[0]+"</td><td>"+pill(r[1])+"</td><td>"+esc(r[2])+"</td></tr>";}).join("")+
-      "</table><p class='mut small' style='margin-top:8px'>Simulated evaluation — the contract decides on-chain with live oracle prices.</p>";
+    var traces={
+      "TRIGGER":"Input HF "+hf+" → threshold 1.25 → lib.rs error 7 HfAboveTrigger",
+      "ORACLE-FRESHNESS":"Input price age "+age+"s → limit 1,800s → lib.rs errors 14/15",
+      "TARGET-RESTORE":"Debt "+debt+" USDC, target "+target+" → needed repay ≈ "+repay.toFixed(4)+" vs 100 USDC cap (error 11)",
+      "RESERVE":"Input reserve "+res+" USDC → needed ≈ "+repay.toFixed(4)+" → error 6, no partial spend",
+      "PEG-QUORUM":"One SEP-40 oracle → no second source exists to agree → WARN, stated",
+      "RESERVE-FLOOR":"Config floor 0 → guard exists in code but is off → WARN, stated"};
+    out.innerHTML="<table><tr><th>Rule</th><th>Verdict</th><th>Reason</th><th>Trace</th></tr>"+
+      rows.map(function(r){return "<tr><td class=mono>"+r[0]+"</td><td>"+pill(r[1])+"</td><td>"+esc(r[2])+"</td><td>"+traceHtml([traces[r[0]],"As of "+new Date().toISOString()+" · simulated in your tab","Code: contracts/liqward-keeper-v2/src/lib.rs rescue gates"])+"</td></tr>";}).join("")+
+      "</table><p class='mut small' style='margin-top:8px'>Simulated evaluation — the contract decides on-chain with live oracle prices. Every verdict above carries its trace.</p>";
   });
   var ab=$("lw-ab-btn");
   if(ab)ab.addEventListener("click",function(){
@@ -6134,7 +6240,8 @@ function initEval(){
     out.innerHTML="<table><tr><th>Context</th><th>Target</th><th>Repay on 30 USDC debt</th><th>Reading</th></tr>"+
       "<tr><td>A · normal</td><td>1.35</td><td>"+repay(1.35).toFixed(4)+" USDC</td><td>"+(hf<1.25?"callable now":"not callable — HF at/above trigger")+"</td></tr>"+
       "<tr><td>B · emergency</td><td>1.45</td><td>"+repay(1.45).toFixed(4)+" USDC</td><td>"+(hf<1.15?"emergency band applies on-chain":"emergency band not reached (needs HF below 1.15)")+"</td></tr></table>"+
-      "<p class='mut small' style='margin-top:8px'>Same input, two contexts. Simulated maths; bounty and caps not included.</p>";
+      "<p class='mut small' style='margin-top:8px'>Same input, two contexts. Simulated maths; bounty and caps not included.</p>"+
+      traceHtml(["Input HF "+hf+" on recorded 30 USDC debt → A target 1.35 repay "+repay(1.35).toFixed(4)+" USDC · B target 1.45 repay "+repay(1.45).toFixed(4)+" USDC","Formula: debt × (1 − HF/target) × 1.001 buffer · trigger 1.25, emergency band below 1.15","As of "+new Date().toISOString()+" · simulated, contract decides on-chain"]);
   });
   var bond=$("lw-bond-btn");
   if(bond)bond.addEventListener("click",function(){
@@ -6142,7 +6249,8 @@ function initEval(){
     if(isNaN(res)||isNaN(debt)||debt<=0){out.innerHTML=note("warn","Enter reserve and a debt above zero.");return;}
     var cov=res/debt*100,state=cov>=33?"PASS":(cov>=15?"WARN":"FAIL");
     out.innerHTML=note(state==="PASS"?"ok":"warn",pill(state)+" Reserve coverage "+cov.toFixed(1)+"% of debt ("+res+" / "+debt+" USDC). "+
-      "Recorded judge shape is 10 / 30 = 33.3%. This is reserve coverage maths, not a bond — no bond product exists.");
+      "Recorded judge shape is 10 / 30 = 33.3%. This is reserve coverage maths, not a bond — no bond product exists."+
+      traceHtml(["Input reserve "+res+" / debt "+debt+" USDC → coverage "+cov.toFixed(1)+"% → bands PASS ≥33% · WARN ≥15% · FAIL below","Reference: recorded judge shape 10/30 = 33.3% (27 Dec 2026)","As of "+new Date().toISOString()+" · simulated maths in your tab"]));
   });
 }
 
@@ -6153,21 +6261,23 @@ function initLook(){
   b.addEventListener("click",function(){
     var v=($("lw-look-input").value||"").trim().toUpperCase(),out=$("lw-look-out");
     if(!v){out.innerHTML=note("warn","Paste an issuer address first.");return;}
-    if(v===BLEND_ISSUER){out.innerHTML=note("ok",pill("PASS")+" Exact match — this IS the Blend USDC issuer, all 56 characters identical.");return;}
+    if(v===BLEND_ISSUER){out.innerHTML=note("ok",pill("PASS")+" Exact match — this IS the Blend USDC issuer, all 56 characters identical."+traceHtml(["Input compared character by character with exact Blend issuer "+BLEND_ISSUER,"56/56 characters identical → PASS","As of "+new Date().toISOString()+" · client-side, nothing submitted"]));return;}
     if(v===CIRCLE_ISSUER){out.innerHTML=note("warn",pill("FAIL")+" This is the Circle test USDC issuer — a different token with the same code. It never counts as Blend USDC.");return;}
     var diff=0,first=-1;for(var i=0;i<Math.max(v.length,56);i++){if(v[i]!==BLEND_ISSUER[i]){diff++;if(first<0)first=i;}}
     var sameHead=v.slice(0,6)===BLEND_ISSUER.slice(0,6),sameTail=v.slice(-6)===BLEND_ISSUER.slice(-6);
     out.innerHTML=note("warn",pill("FAIL")+" Not the Blend issuer. Length "+v.length+" (expected 56), "+diff+" character position(s) differ"+
       (first>=0?", first difference at position "+(first+1):"")+
       (sameHead||sameTail?". <strong>Lookalike warning:</strong> the "+(sameHead?"start":"")+(sameHead&&sameTail?" and ":"")+(sameTail?"end":"")+" matches — exactly how lookalike addresses trick a quick glance.":"")+
-      " Never trust the USDC code alone; the issuer decides.");
+      " Never trust the USDC code alone; the issuer decides."+
+      traceHtml(["Input length "+v.length+", "+diff+" position(s) differ from exact Blend issuer "+BLEND_ISSUER,"Exact compare only — near-match is FAIL, never close enough","As of "+new Date().toISOString()+" · client-side, nothing submitted"]));
   });
   var s=$("lw-signer-btn");
   if(s)s.addEventListener("click",function(){
     var v=($("lw-signer-input").value||"").trim().toUpperCase(),out=$("lw-signer-out");
     if(!strKeyShape(v)){out.innerHTML=note("warn",pill("FAIL")+" Not a valid Stellar StrKey shape (56 characters, G or C prefix, base32). Signer type: UNKNOWN.");return;}
     out.innerHTML=note("warn",pill("WARN")+" Classic ed25519 Stellar account ("+(v[0]==="G"?"account":"contract")+" StrKey). "+
-      "<strong>Quantum / post-quantum signer: NOT BUILT, not claimed.</strong> LiqWard signing is wallet-extension only on testnet, allowlisted to one rescue call.");
+      "<strong>Quantum / post-quantum signer: NOT BUILT, not claimed.</strong> LiqWard signing is wallet-extension only on testnet, allowlisted to one rescue call."+
+      traceHtml(["Input StrKey shape: 56 chars, "+v[0]+" prefix, base32 → classic ed25519","Quantum / post-quantum signer: NOT BUILT → WARN, stated","As of "+new Date().toISOString()+" · client-side shape check only"]));
   });
 }
 
@@ -6213,8 +6323,8 @@ function initXdr(){
 function probe(name,url,opts){
   var t0=performance.now();
   return fetch(url,opts||{}).then(function(r){
-    return {name:name,state:r.ok?"PASS":"FAIL",detail:"HTTP "+r.status,ms:Math.round(performance.now()-t0),r:r};
-  }).catch(function(e){return {name:name,state:"UNKNOWN",detail:"lookup failed: "+(e.message||e),ms:Math.round(performance.now()-t0)};});
+    return {name:name,url:url,state:r.ok?"PASS":"FAIL",detail:"HTTP "+r.status,ms:Math.round(performance.now()-t0),r:r};
+  }).catch(function(e){return {name:name,url:url,state:"UNKNOWN",detail:"lookup failed: "+(e.message||e),ms:Math.round(performance.now()-t0)};});
 }
 function initHealth(){
   var b=$("lw-health-btn");if(!b)return;
@@ -6227,9 +6337,11 @@ function initHealth(){
       probe("This site claims.json","/claims.json"),
       probe("This site llms.txt","/llms.txt")];
     Promise.all(jobs).then(function(rows){
-      out.innerHTML="<table><tr><th>Source</th><th>Verdict</th><th>Detail</th><th>Latency</th></tr>"+
-        rows.map(function(r){return "<tr><td>"+esc(r.name)+"</td><td>"+pill(r.state)+"</td><td>"+esc(r.detail)+"</td><td>"+r.ms+" ms</td></tr>";}).join("")+
-        "</table><p class='mut small' style='margin-top:8px'>As of "+new Date().toISOString()+" · probed from your tab. Historical uptime: UNKNOWN — no monitor exists. Friendbot is not probed here because a probe would request funding.</p>";
+      var at=new Date().toISOString();
+      out.innerHTML="<table><tr><th>Source</th><th>Verdict</th><th>Detail</th><th>Latency</th><th>Trace</th></tr>"+
+        rows.map(function(r){return "<tr><td>"+esc(r.name)+"</td><td>"+pill(r.state)+"</td><td>"+esc(r.detail)+"</td><td>"+r.ms+" ms</td><td>"+traceHtml(["Probed: "+r.url,"Rule: HTTP ok = PASS · HTTP error = FAIL · lookup failure = UNKNOWN (never a pass)","As of "+at+" · probed from your tab"])+"</td></tr>";}).join("")+
+        "</table><p class='mut small' style='margin-top:8px'>As of "+at+" · probed from your tab and recorded into the uptime history below (this browser only). Uptime before your first recorded probe: UNKNOWN — no server monitor exists. Friendbot is not probed here because a probe would request funding.</p>";
+      recordHealthRun(at,rows);
     });
   });
   var t=$("lw-toml-btn");
@@ -6244,7 +6356,7 @@ function initHealth(){
         "<tr><td>Judge contract</td><td>"+pill("PASS")+"</td><td class=addr>"+JUDGE+"</td></tr>"+
         "<tr><td>Blend USDC issuer account exists on testnet</td><td>"+pill("PASS")+"</td><td class=addr>"+BLEND_ISSUER+"</td></tr>"+
         "<tr><td>Issuer home_domain</td><td>"+pill(domain?"PASS":"UNKNOWN")+"</td><td>"+esc(domain||"none published on the account — stellar.toml cross-check cannot complete")+"</td></tr>";
-      if(!domain){out.innerHTML=head+"</table><p class='mut small' style='margin-top:8px'>stellar.toml verdict: UNKNOWN (no home_domain). That is stated, not hidden.</p>";return;}
+      if(!domain){out.innerHTML=head+"</table><p class='mut small' style='margin-top:8px'>stellar.toml verdict: UNKNOWN (no home_domain). That is stated, not hidden.</p>"+traceHtml(["Chain: judge contract "+JUDGE+" → Blend issuer "+BLEND_ISSUER+" → Horizon account home_domain: none published","Rule: missing home_domain = UNKNOWN, never a pass","As of "+new Date().toISOString()+" · live Horizon read in your tab"]);return;}
       return fetch("https://"+domain+"/.well-known/stellar.toml").then(function(r){
         out.innerHTML=head+"<tr><td>stellar.toml fetch</td><td>"+pill(r.ok?"PASS":"UNKNOWN")+"</td><td>https://"+esc(domain)+"/.well-known/stellar.toml — HTTP "+r.status+"</td></tr></table>"+
           "<p class='mut small' style='margin-top:8px'>Content is not parsed for currency claims here; open the file and compare the USDC issuer yourself.</p>";
@@ -6260,7 +6372,7 @@ function initHealth(){
     var out=$("lw-main-out");out.innerHTML='<div class="empty">Reading Horizon mainnet…</div>';
     fetch("https://horizon.stellar.org/ledgers?order=desc&limit=1").then(function(r){return r.json();}).then(function(j){
       var rec=j&&j._embedded&&j._embedded.records&&j._embedded.records[0];
-      out.innerHTML=rec?note("ok",pill("PASS")+" Mainnet latest ledger <strong>"+esc(String(rec.sequence))+"</strong> closed at "+esc(rec.closed_at||"UNKNOWN")+". Read-only — nothing signed or submitted.")
+      out.innerHTML=rec?note("ok",pill("PASS")+" Mainnet latest ledger <strong>"+esc(String(rec.sequence))+"</strong> closed at "+esc(rec.closed_at||"UNKNOWN")+". Read-only — nothing signed or submitted."+traceHtml(["Source: https://horizon.stellar.org/ledgers?order=desc&limit=1","Rule: record returned = PASS · no record or failed read = UNKNOWN","As of "+new Date().toISOString()+" · read-only"]))
         :note("warn",pill("UNKNOWN")+" Mainnet ledger read returned no record.");
     }).catch(function(e){out.innerHTML=note("warn",pill("UNKNOWN")+" Mainnet read failed: "+esc(e.message||e));});
   });
@@ -6280,7 +6392,39 @@ function initHealth(){
   });
 }
 
-function init(){initNet();initTour();initReport();initEval();initLook();initXdr();initHealth();}
+
+/* ---------- uptime history: browser-local probe record (no server monitor) ---------- */
+var HEALTH_KEY="liqward-health-history-v1";
+function loadHealthHistory(){try{var v=JSON.parse(localStorage.getItem(HEALTH_KEY)||"[]");return Array.isArray(v)?v:[];}catch(e){return[];}}
+function saveHealthHistory(h){try{localStorage.setItem(HEALTH_KEY,JSON.stringify(h.slice(-50)));}catch(e){}}
+function recordHealthRun(at,rows){
+  var h=loadHealthHistory();
+  h.push({at:at,rows:rows.map(function(r){return {name:r.name,url:r.url,state:r.state,detail:r.detail,ms:r.ms};})});
+  saveHealthHistory(h);renderHealthHistory();
+}
+function renderHealthHistory(){
+  var el=$("lw-uptime-history");if(!el)return;
+  var h=loadHealthHistory();
+  if(!h.length){el.innerHTML='<div class="empty">No probe runs recorded in this browser yet — uptime history before your first run is UNKNOWN. Press “Run source-health probes” and the run is recorded here with time, per-source verdict and latency.</div>';return;}
+  var total=0,pass=0;
+  h.forEach(function(run){run.rows.forEach(function(r){total++;if(r.state==="PASS")pass++;});});
+  var rate=total?Math.round(pass/total*1000)/10:0;
+  var body=h.slice().reverse().map(function(run){
+    var p=run.rows.filter(function(r){return r.state==="PASS";}).length;
+    var detail=run.rows.map(function(r){return esc(r.name)+": "+r.state+" ("+esc(r.detail)+", "+r.ms+" ms)";}).join(" · ");
+    return "<tr><td class=mono>"+esc(run.at)+"</td><td>"+p+"/"+run.rows.length+" PASS</td><td>"+detail+"</td></tr>";
+  }).join("");
+  el.innerHTML="<p class='mut small'><strong>"+h.length+" recorded run(s)</strong> in this browser · probe success rate <strong>"+rate+"%</strong> ("+pass+"/"+total+" source probes PASS) · first recorded "+esc(h[0].at)+" · latest "+esc(h[h.length-1].at)+". Browser-local only — this is your device's probe history, not a server uptime figure. Before the first recorded run: UNKNOWN.</p>"+
+    "<table style='margin-top:10px'><tr><th>Recorded at (UTC)</th><th>Verdict</th><th>Per-source trace</th></tr>"+body+"</table>";
+}
+function initHealthHistory(){
+  renderHealthHistory();
+  var ex=$("lw-uptime-export"),cl=$("lw-uptime-clear");
+  if(ex)ex.addEventListener("click",function(){download("liqward-uptime-history.json",JSON.stringify({scope:"browser-local probe history only; no server monitor; before first run UNKNOWN",runs:loadHealthHistory()},null,2),"application/json");});
+  if(cl)cl.addEventListener("click",function(){try{localStorage.removeItem(HEALTH_KEY);}catch(e){}renderHealthHistory();});
+}
+
+function init(){initNet();initTour();initReport();initEval();initLook();initXdr();initHealth();initHealthHistory();}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
 </script>

@@ -30,3 +30,5 @@ curl -s https://liqward-rkwok777s-projects.vercel.app/claims.json
 - Not built: mainnet, always-on hosted keeper, alerts, multi-position support, guarding an external borrower position, website position creation, external audit, SEP-55 attestation, quantum signer support, CAP-85 support, bond product, uptime history.
 - SEP-40 oracle use is real; no SEP certification badge is claimed.
 - A failed live lookup is unavailable evidence (UNKNOWN), never a pass. Missing is not passing.
+
+- Limitations stop: open #/limitations (or /LIMITATIONS.md) — complete labelled list. Number registry + verdict traces + browser-local uptime history are on #/honesty. Build 2026-12-30.0045-ist.
