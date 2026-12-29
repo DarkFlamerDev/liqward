@@ -677,7 +677,6 @@ footer{margin-top:auto}
     </button>
   </div>
   <div class="netbar" id="netbar" aria-live="off"><span class="dot" aria-hidden="true"></span><span id="net-text">Connecting to Horizon…</span> <button class="btn ghost small" id="net-retry" type="button" hidden style="min-height:32px;padding:2px 10px">Retry</button> <a id="net-link" href="https://horizon-testnet.stellar.org/ledgers?order=desc&amp;limit=1" target="_blank" rel="noopener">Raw ledger</a> <span class="pill live" id="lw-mode-pill">TESTNET · WRITE PATH OPEN (ALLOWLISTED)</span> <button class="btn ghost small" id="lw-tour-header" type="button" style="min-height:32px;padding:2px 10px">Show me around</button> <a href="#/honesty" style="font-weight:800">Honesty &amp; Lab</a> <span id="net-judge" title="Judge fixture v3 on the AGY-fix WASM (SHA-256 4665d51449cd22948d8e5893f8c1af7f293e2a308eb25411fc1e6d0a88cd5d1e)">· Live test <a href="https://stellar.expert/explorer/testnet/contract/CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX" target="_blank" rel="noopener">CD6QHC…ZKQX</a> · fixed WASM</span></div>
-  <div id="lw-mainnet-banner" class="note warn" hidden style="margin:10px 16px 0"><strong>MAINNET READ-ONLY MODE.</strong> Ledger and account reads only. Signing, submitting and Friendbot funding are <strong>blocked in code</strong> while this mode is selected, and there is no mainnet LiqWard contract. Switch the selector back to Testnet for the full product path (instant wallet + Friendbot).</div>
   <nav class="menu-panel" id="menu-panel" aria-label="Menu"></nav>
 </header>
 
@@ -6025,11 +6024,10 @@ window.__lwGuardWrite=function(action){
 };
 function applyNet(){
   var net=window.__lwNet,main=net==="mainnet";
-  var pillEl=$("lw-mode-pill"),sel=$("lw-net-select"),banner=$("lw-mainnet-banner");
+  var pillEl=$("lw-mode-pill"),sel=$("lw-net-select");
   if(sel)sel.value=net;
   if(pillEl){pillEl.textContent=main?"MAINNET · READ-ONLY · WRITES BLOCKED":"TESTNET · WRITE PATH OPEN (ALLOWLISTED)";
     pillEl.className="pill "+(main?"pend":"live");}
-  if(banner)banner.hidden=!main;
   WRITE_IDS.forEach(function(id){var b=$(id);if(!b)return;
     if(main){b.disabled=true;b.setAttribute("data-lw-blocked","1");b.title="Blocked in Mainnet READ-ONLY mode";}
     else if(b.getAttribute("data-lw-blocked")){b.removeAttribute("data-lw-blocked");b.title="";
