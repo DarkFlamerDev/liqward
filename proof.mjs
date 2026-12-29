@@ -59,19 +59,20 @@ if (offline) {
   for (const [name, hash, ledger, ok] of TXS) {
     try {
       const r = await fetch(`https://horizon-testnet.stellar.org/transactions/${hash}`,
-                            { headers: { accept: "application/json" } });
+                            { signal: AbortSignal.timeout(12000), headers: { accept: "application/json" } });
       if (!r.ok) { line("UNKNOWN", name, `Horizon HTTP ${r.status}`); continue; }
       const j = await r.json();
-      const match = j.ledger === ledger && j.successful === ok;
+      const match = j.hash === hash && j.ledger === ledger && j.successful === ok;
       line(match ? "PASS" : "FAIL", name, `ledger ${j.ledger} (expected ${ledger}), successful=${j.successful}`);
     } catch (e) { line("UNKNOWN", name, `lookup failed: ${e.message || e}`); }
   }
   try {
     const r = await fetch("https://horizon-testnet.stellar.org/ledgers?order=desc&limit=1",
-                          { headers: { accept: "application/json" } });
+                          { signal: AbortSignal.timeout(12000), headers: { accept: "application/json" } });
     const j = r.ok ? await r.json() : null;
     const seq = j && j._embedded && j._embedded.records && j._embedded.records[0] && j._embedded.records[0].sequence;
-    line(seq ? "PASS" : "UNKNOWN", "Horizon testnet latest ledger", seq ? String(seq) : `HTTP ${r.status}`);
+    const age = seq ? Date.now() - Date.parse(j._embedded.records[0].closed_at) : NaN;
+    line(Number.isSafeInteger(seq) && seq > 0 && age >= -5000 && age <= 60000 ? "PASS" : "UNKNOWN", "Horizon testnet latest ledger", seq ? String(seq) : `HTTP ${r.status}`);
   } catch (e) { line("UNKNOWN", "Horizon testnet latest ledger", String(e.message || e)); }
 }
 

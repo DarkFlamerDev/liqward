@@ -27,8 +27,8 @@ curl -s https://liqward-rkwok777s-projects.vercel.app/claims.json
 ## Rules for an honest summary
 - Core idea is not new. Direct rivals: Aegis (43.2 USDC verified rescue) and Parachute (66.1211077 Blend USDC verified repay, 2026-12-24) — both larger than LiqWard's 3.4033881 USDC repay. Unverified comparison cells are UNKNOWN, not absent.
 - Census figures (1,445 repos screened / 1,443 READMEs / 1,408 Full Orbit wording, 2026-12-28) are a README-level team screen, not an official list and not a source-code audit.
-- Not built: mainnet, always-on hosted keeper, alerts, multi-position support, guarding an external borrower position, website position creation, external audit, SEP-55 attestation, quantum signer support, CAP-85 support, bond product, uptime history.
+- Not built: mainnet deployment, always-on hosted keeper, alerts, multi-position support, guarding an external borrower position, website position creation, external audit, SEP-55 attestation, quantum signer support, CAP-85 support, bond product, hosted uptime monitoring.
 - SEP-40 oracle use is real; no SEP certification badge is claimed.
 - A failed live lookup is unavailable evidence (UNKNOWN), never a pass. Missing is not passing.
 
-- Limitations stop: open #/limitations (or /LIMITATIONS.md) — complete labelled list. Number registry + verdict traces + browser-local uptime history are on #/honesty. Build 2026-12-30.0045-ist.
+- Limitations stop: open #/limitations (or /LIMITATIONS.md) — complete labelled list. Number registry + verdict traces + browser-local uptime history are on #/honesty. Build 2026-12-30.0123-ist.
