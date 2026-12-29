@@ -12,7 +12,7 @@ else if(s.indexOf("https://friendbot.stellar.org")===0){u="/api/friendbot"+s.sli
 <!-- Single live version: bump liqward-build (and BUILD_ID in the script + footer stamp) on every deploy.
      Open tabs compare this stamp against the live page and offer a reload when a newer build is live,
      so nobody — user, judge or agent — stays stuck reviewing an old copy. -->
-<meta name="liqward-build" content="2026-12-29.2145-ist">
+<meta name="liqward-build" content="2026-12-30.0007-ist">
 <script>try{var _t=localStorage.getItem("liqward-theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -88,10 +88,17 @@ header.site{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);-webkit-
 .head-in{max-width:1160px;margin:0 auto;padding:4px clamp(12px,3vw,24px);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:7px;text-decoration:none;font-weight:800;font-size:16px;letter-spacing:.01em;flex:none;min-height:36px}
 .head-actions{margin-left:auto;display:flex;align-items:center;gap:6px;flex:none}
-#lw-net-select{height:34px;border-radius:9px;padding:2px 6px;font-weight:700;font-size:12.5px}
-#wallet-header-btn{height:34px;padding:2px 14px;border-radius:9px;font-weight:800;font-size:13px;white-space:nowrap}
-@media (max-width:1400px){.brand small{display:none!important}nav.main a{padding:5px 3px!important;font-size:11.5px!important}.head-in{gap:5px;flex-wrap:nowrap}#lw-net-select{width:92px}#wallet-header-btn{padding:2px 10px}}
-@media (max-width:620px){#lw-net-select{width:88px;font-size:12px}#wallet-header-btn{padding:2px 9px;font-size:12px}.head-actions{gap:4px}#theme-btn{display:none}.brand{font-size:15px}}
+/* Noah 2026-12-30: Connect Wallet wears the same plain shape as the
+   Testnet/Mainnet selector — same height, border, radius and surface,
+   no gradient. One shared rule so the two can never drift apart. */
+#lw-net-select,#wallet-header-btn{height:38px;min-height:38px;border-radius:11px;padding:2px 12px;
+  font-weight:800;font-size:13px;background:var(--panel2);color:var(--ink);
+  border:1.5px solid var(--line);box-shadow:none;white-space:nowrap;appearance:none;-webkit-appearance:none}
+#lw-net-select{padding-right:26px;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 15px) 55%,calc(100% - 10px) 55%;background-size:5px 5px;background-repeat:no-repeat}
+#wallet-header-btn:hover,#lw-net-select:hover{border-color:rgba(46,230,168,.6)}
+#wallet-header-btn[disabled]{opacity:.65;pointer-events:none}
+@media (max-width:1400px){.brand small{display:none!important}nav.main a{padding:5px 3px!important;font-size:11.5px!important}.head-in{gap:5px;flex-wrap:nowrap}#lw-net-select{width:104px}#wallet-header-btn{padding:2px 10px}}
+@media (max-width:620px){#lw-net-select{width:96px;font-size:12.5px}#wallet-header-btn{padding:2px 10px;font-size:12.5px}.head-actions{gap:5px}#theme-btn{display:none}.brand{font-size:15px}}
 .brand small{display:block;font-family:"IBM Plex Mono",monospace;font-weight:500;font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted)}
 .logo{width:28px;height:28px;flex:none;filter:drop-shadow(0 0 8px rgba(46,230,168,.4))}
 .logo .ring{transform-box:view-box;transform-origin:50% 50%;animation:spin 14s linear infinite}
@@ -638,7 +645,7 @@ footer{margin-top:auto}
     <nav class="main" id="main-nav" aria-label="Main"></nav>
     <div class="head-actions">
       <select id="lw-net-select" aria-label="Network mode"><option value="testnet">Testnet</option><option value="mainnet">Mainnet READ-ONLY</option></select>
-      <button class="btn primary" id="wallet-header-btn" type="button">Connect Wallet</button>
+      <button id="wallet-header-btn" type="button">Connect Wallet</button>
     </div>
     <button class="icon-btn" id="theme-btn" aria-label="Switch theme">
       <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
@@ -2136,7 +2143,7 @@ footer{margin-top:auto}
         <a href="https://stellar.expert/explorer/testnet/contract/CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX" target="_blank" rel="noopener">Judge contract (current)</a><a href="https://github.com/DarkFlamerDev/liqward" target="_blank" rel="noopener">GitHub</a><a href="#/testlab">Test Lab</a><a href="#/proof">Proof</a><a href="#/checklist">Checklist</a><a href="#/docs">Docs</a>
       </div>
     </div>
-    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 2026-12-29.2145-ist</span> · <span class="pill live">CARGO TEST 44/44</span> <span class="mono">WASM SHA-256 4665d514…cd5d1e</span> · <span class="mono" id="footer-commit">Source DarkFlamerDev/liqward (main; build stamp identifies this deployed version)</span> · <a href="/claims.json">claims.json</a> · <a href="/llms.txt">llms.txt</a> · <a href="#/honesty">Honesty &amp; Lab</a> · <a href="https://github.com/DarkFlamerDev/liqward/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a></p>
+    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 2026-12-30.0007-ist</span> · <span class="pill live">CARGO TEST 44/44</span> <span class="mono">WASM SHA-256 4665d514…cd5d1e</span> · <span class="mono" id="footer-commit">Source DarkFlamerDev/liqward (main; build stamp identifies this deployed version)</span> · <a href="/claims.json">claims.json</a> · <a href="/llms.txt">llms.txt</a> · <a href="#/honesty">Honesty &amp; Lab</a> · <a href="https://github.com/DarkFlamerDev/liqward/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a></p>
   </div>
 </footer>
 <div class="update-bar" id="update-bar" role="status" hidden>
@@ -3719,9 +3726,34 @@ $("#blend-check-btn").addEventListener("click",function(){
       }
     });
 });
+/* Header Connect Wallet (Noah 2026-12-30: "kaam nahi kar raha").
+   Root cause on phones: no extension exists there, and the old handler
+   silently navigated + auto-clicked a button far down Test Lab, so the
+   "extension not detected" answer rendered off-screen and the tap looked
+   dead. Now: instant feedback on the button itself, navigate, scroll the
+   wallet card into view, then run the same connect flow — every outcome
+   (connected / no extension / wrong network) lands on screen, with the
+   instant testnet wallet one tap away when there is no extension. */
+function setHeaderWalletBtn(text,disabled){
+  var hb=$("#wallet-header-btn");if(!hb)return;
+  hb.textContent=text;hb.disabled=!!disabled;
+}
 $("#wallet-header-btn").addEventListener("click",function(){
+  setHeaderWalletBtn("Connecting…",true);
   if(location.hash!=="#/testlab")location.hash="#/testlab";
-  setTimeout(function(){var fb=$("#freighter-btn");if(fb){fb.scrollIntoView({behavior:"smooth",block:"center"});fb.click();}},350);
+  setTimeout(function(){
+    var fb=$("#freighter-btn"),card=fb?fb.closest(".card"):null;
+    if(card)card.scrollIntoView({behavior:"smooth",block:"center"});
+    else if(fb)fb.scrollIntoView({behavior:"smooth",block:"center"});
+    if(fb&&!fb.disabled)fb.click();
+    else setHeaderWalletBtn("Connect Wallet",false);
+  },450);
+});
+/* Instant-wallet shortcut inside the no-extension message. */
+document.addEventListener("click",function(e){
+  if(!e.target||e.target.id!=="lw-instant-btn")return;
+  var gen=$("#gen-btn");
+  if(gen){gen.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(function(){gen.click();},400);}
 });
 $("#freighter-btn").addEventListener("click",function(){
   var out=$("#freighter-result"),btn=this,seq=++testSeq.wallet;
@@ -3739,10 +3771,10 @@ $("#freighter-btn").addEventListener("click",function(){
 });
 function connectFreighter(out,btn,seq){
   var api=window.freighterApi;
-  var manual='<div class="note" style="margin-top:10px">No wallet needed: generate an account in step 1, or paste any testnet address into steps 2–4. Wallet connection reads your address; the only signature ever requested is the allowlisted rescue(caller) in step 5, testnet only.</div>';
+  var manual='<div class="note" style="margin-top:10px"><strong>No extension? Use the instant testnet wallet instead</strong> — it is created in your browser in step 1 and funded by Friendbot, no install needed (phones have no wallet extension). Or paste any testnet address into steps 2–4. Wallet connection reads your address; the only signature ever requested is the allowlisted rescue(caller) in step 5, testnet only.<div class="row" style="margin-top:10px"><button class="btn ghost small" id="lw-instant-btn" type="button">Create instant testnet wallet</button></div></div>';
   if(!api||!api.isConnected||!api.requestAccess||!api.getNetwork){
-    walletPending=false;btn.disabled=false;btn.textContent="Retry wallet connection";
-    out.innerHTML='<div class="note warn"><strong>The wallet connector could not be loaded</strong> in this browser, so LiqWard cannot detect the Varial (formerly Freighter) extension. Install it from <a href="https://varialwallet.com/" target="_blank" rel="noopener" style="font-weight:800">varialwallet.com</a>, switch it to Testnet, then reload this page.</div>'+manual;
+    walletPending=false;btn.disabled=false;setHeaderWalletBtn("Connect Wallet",false);btn.textContent="Retry wallet connection";
+    out.innerHTML='<div class="note warn"><strong>The wallet connector could not be loaded</strong> in this browser, so LiqWard cannot detect the Varial (formerly Freighter) extension. On a phone there is no extension — use the instant testnet wallet below. On desktop, install it from <a href="https://varialwallet.com/" target="_blank" rel="noopener" style="font-weight:800">varialwallet.com</a>, switch it to Testnet, then reload this page.</div>'+manual;
     return;
   }
   function walletErr(res){
@@ -3767,13 +3799,13 @@ function connectFreighter(out,btn,seq){
     if(walletErr(conn)){
       /* Transient wallet error (locked/busy): show it and keep the button
          enabled so the user can retry — never permanently disable. */
-      btn.disabled=false;
+      btn.disabled=false;setHeaderWalletBtn("Connect Wallet",false);
       out.innerHTML='<div class="note err"><strong>Wallet detection hit an error:</strong> '+esc(walletErr(conn))+'. Unlock the extension, make sure it is on Testnet, then try Connect again.</div>'+manual;
       return EARLY_EXIT;
     }
     if(!conn||!conn.isConnected){
-      btn.disabled=false;btn.textContent="Retry wallet connection";
-      out.innerHTML='<div class="note warn"><strong>Varial (formerly Freighter) extension not detected in this browser.</strong> Install it from <a href="https://varialwallet.com/" target="_blank" rel="noopener" style="font-weight:800">varialwallet.com</a>, switch it to Testnet, then come back.</div>'+manual;
+      btn.disabled=false;setHeaderWalletBtn("Connect Wallet",false);btn.textContent="Retry wallet connection";
+      out.innerHTML='<div class="note warn"><strong>Varial (formerly Freighter) extension not detected in this browser.</strong> On a phone there is no extension — use the instant testnet wallet below. On desktop, install it from <a href="https://varialwallet.com/" target="_blank" rel="noopener" style="font-weight:800">varialwallet.com</a>, switch it to Testnet, then come back.</div>'+manual;
       return EARLY_EXIT;
     }
     out.innerHTML=loadingHtml("Extension found. Checking the wallet network before reading the address…");
@@ -3783,7 +3815,7 @@ function connectFreighter(out,btn,seq){
     var TESTNET_PASSPHRASE="Test SDF Network ; September 2015";
     var passphrase=net.networkPassphrase||net.passphrase;
     if(walletErr(net)||passphrase!==TESTNET_PASSPHRASE){
-      btn.disabled=false;
+      btn.disabled=false;setHeaderWalletBtn("Connect Wallet",false);
       out.innerHTML='<div class="note err"><strong>Wrong or unreadable wallet network — connection blocked.</strong> LiqWard only reads addresses on Stellar Testnet (passphrase <span class="mono">'+TESTNET_PASSPHRASE+'</span>)'
         +(passphrase?' but the wallet reports <span class="mono">'+esc(net.network||passphrase)+'</span>':" and the wallet network could not be read")
         +'. A G-address looks the same on every network, which is why the passphrase is checked. Switch the wallet to Testnet and try again.</div>'+manual;
@@ -3797,7 +3829,7 @@ function connectFreighter(out,btn,seq){
     if(seq!==testSeq.wallet)return;
     walletPending=false;
     if(!got)return;
-    btn.disabled=false;
+    btn.disabled=false;setHeaderWalletBtn("Connect Wallet",false);
     var addr=got.res&&got.res.address;
     if(walletErr(got.res)||!validAddr(addr||"")){
       out.innerHTML='<div class="note err"><strong>Wallet did not return an address.</strong> '+(walletErr(got.res)?esc(walletErr(got.res))+". ":"")+'Make sure the wallet is unlocked, on Testnet, and approve the read-only access request.</div>'+manual;
@@ -3805,13 +3837,14 @@ function connectFreighter(out,btn,seq){
     }
     out.innerHTML='<div class="note ok"><strong>Connected on Stellar Testnet (read-only).</strong> Wallet passphrase verified: <span class="mono">'+esc(got.passphrase)+'</span>. No signing was requested.</div><p class="addr" style="margin-top:10px">'+esc(addr)+'</p><div id="freighter-bal" style="margin-top:12px"></div>';
     connectedAddr=addr;
+    setHeaderWalletBtn("Connected "+addr.slice(0,4)+"…"+addr.slice(-4),false);
     setAllTestAddr(addr);
     lookupAccount(addr,$("#freighter-bal"),function(){
       if(seq===testSeq.wallet&&connectedAddr===addr)tick("balance");
     });
   }).catch(function(e){
     if(seq!==testSeq.wallet)return;
-    walletPending=false;btn.disabled=false;
+    walletPending=false;btn.disabled=false;setHeaderWalletBtn("Connect Wallet",false);
     out.innerHTML='<div class="note err"><strong>Wallet connection failed.</strong> '+esc(e.message||e)+'. Make sure the extension is unlocked and set to Testnet, then try again.</div>'+manual;
   });
 }
@@ -5622,7 +5655,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)poll
    tag and the footer stamp). An open tab periodically re-reads the live
    page's stamp; if a newer build is live it offers a reload, so no one
    keeps reviewing an old copy. Fails silently offline / in sandboxes. */
-var BUILD_ID="2026-12-29.2145-ist";
+var BUILD_ID="2026-12-30.0007-ist";
 var updateDismissed=false,updateShown=false,updateInFlight=false;
 function checkForUpdate(){
   if(document.hidden||updateDismissed||updateShown||updateInFlight)return;
@@ -6032,7 +6065,7 @@ function download(name,content,type){
   setTimeout(function(){URL.revokeObjectURL(url);a.remove();},500);
 }
 var REPORT={project:"LiqWard — Blend Liquidation Guardian on Stellar",team:["Gaurav","Akash"],
- asOf:"2026-12-29",build:"2026-12-29.2145-ist",
+ asOf:"2026-12-29",build:"2026-12-30.0007-ist",
  submission:"Submitted to Stellar Hacks: Full Orbit (DoraHacks Build 57198) on 2026-12-28",
  judgeContract:JUDGE,blendUsdcIssuer:BLEND_ISSUER,
  networkModes:{testnet:"default, full write path, instant wallet + Friendbot",mainnet:"READ-ONLY, writes blocked in code, no mainnet deployment"},
