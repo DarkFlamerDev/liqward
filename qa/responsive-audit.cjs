@@ -1,5 +1,6 @@
 'use strict';
-const {chromium}=require('playwright');
+const engine=process.env.QA_BROWSER||'chromium';
+const browserType=require('playwright')[engine];
 const {pathToFileURL}=require('node:url');
 const fs=require('node:fs');
 const path=require('node:path');
@@ -7,7 +8,7 @@ const viewports=[[320,740],[360,800],[390,844],[768,1024],[1024,768],[1366,768],
 const pages=['home','judges','honesty','limitations','dashboard','testlab','position','keeper','proof','video','checklist','docs','engineering'];
 const base=pathToFileURL(path.resolve(process.argv[2]||'index.html')).href;
 (async()=>{
- const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
+ const browser=await browserType.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:engine==='chromium'?['--no-sandbox']:[]});
  const results=[];
  try{
  for(const [width,height] of viewports){

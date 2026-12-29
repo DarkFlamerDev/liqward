@@ -1,7 +1,7 @@
 name: Independent integration QA
 on:
   push:
-    branches: ["dot/integration-ready-dec26"]
+    branches: ["dot/integration-ready-dec26", "qa/liqward-dec30"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,7 +20,7 @@ jobs:
         run: |
           npm install --prefix /tmp/liqward-qa --no-save --ignore-scripts playwright@1.62.1
           /tmp/liqward-qa/node_modules/.bin/playwright install --with-deps chromium --only-shell
-      - name: Audit 120 offline route/theme/viewport combinations
+      - name: Audit 182 offline route/theme/viewport combinations
         env:
           NODE_PATH: /tmp/liqward-qa/node_modules
         run: node qa/responsive-audit.cjs index.html
@@ -95,6 +95,31 @@ jobs:
           for(const spec of [{"name":"Reserve shortfall rejects all","hf":1.197,"reserve":10,"accepted":false,"pattern":"rejects before funds move"},{"name":"Cap breach rejects all","hf":0.8,"reserve":1000,"accepted":false,"pattern":"rejects before funds move"},{"name":"Valid historical preview not live","hf":1.197,"reserve":100,"accepted":true,"pattern":"Illustrative preview"}]){const r=checkKeeper(code,spec);console.log("KEEPER_PREVIEW_FIXTURE "+spec.name+" "+JSON.stringify(r));assert.equal(r.accepted,spec.accepted);assert(r.text.includes(spec.pattern));}
           NODE
 
+  browsers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Test responsive layouts
+        env:
+          QA_BROWSER: ${{ matrix.engine }}
+          NODE_PATH: ${{ runner.temp }}/qa/node_modules
+        run: |
+          npm install --prefix "$RUNNER_TEMP/qa" --no-save --ignore-scripts playwright@1.62.1
+          "$NODE_PATH/.bin/playwright" install --with-deps "$QA_BROWSER"
+          node qa/responsive-audit.cjs index.html
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: responsive-${{ matrix.engine }}
+          path: responsive-results.json
   contract:
     runs-on: ubuntu-latest
     timeout-minutes: 12
