@@ -6031,7 +6031,7 @@ function initReport(){
   var c=$("lw-copy-verify");
   if(c)c.addEventListener("click",function(){
     var cmd="node proof.mjs";
-    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(cmd);
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(cmd).catch(function(){});
     c.textContent="Copied: "+cmd;setTimeout(function(){c.textContent="Copy verify command";},3000);});
   var j=$("lw-report-json");
   if(j)j.addEventListener("click",function(){download("liqward-offline-report.json",JSON.stringify(REPORT,null,2),"application/json");});
