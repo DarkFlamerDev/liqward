@@ -16,9 +16,16 @@ const line = (state, name, detail) => {
 };
 
 /* ---- local files (always) ---- */
-for (const f of ["claims.json", "llms.txt", "AGENTS.md", "openapi.json", "mcp.json", "index.html", "README.md",
-                 "proof/judge-fixture-v3-2026-12-27.json", "contracts/liqward-keeper-v2/src/lib.rs"]) {
+/* Site files ship with this script on the website; repo-only files exist
+   only in a checkout. A downloaded copy must say UNKNOWN for those, not
+   FAIL — missing checkout files are not failed proof. */
+for (const f of ["claims.json", "llms.txt", "AGENTS.md", "openapi.json", "mcp.json", "index.html"]) {
   line(existsSync(join(root, f)) ? "PASS" : "FAIL", `file ${f}`);
+}
+for (const f of ["README.md", "proof/judge-fixture-v3-2026-12-27.json",
+                 "contracts/liqward-keeper-v2/src/lib.rs"]) {
+  line(existsSync(join(root, f)) ? "PASS" : "UNKNOWN", `file ${f}`,
+       existsSync(join(root, f)) ? "" : "not present — run from a repo checkout for this check");
 }
 try {
   const claims = JSON.parse(readFileSync(join(root, "claims.json"), "utf8"));

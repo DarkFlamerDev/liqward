@@ -57,7 +57,7 @@ async function readBody(r){
 }
 module.exports=async(req,res)=>{
   res.setHeader("cache-control","no-store");
-  if(req.method!=="GET")return res.status(405).json({error:"GET only"});
+  if(req.method!=="GET"&&req.method!=="HEAD")return res.status(405).json({error:"GET/HEAD only"});
   const ip=String(req.headers["x-forwarded-for"]||"unknown").split(",")[0].trim();
   const now=Date.now();prune(hits,now,WINDOW_MS,ip);
   const arr=(hits.get(ip)||[]).filter(t=>now-t<WINDOW_MS);
