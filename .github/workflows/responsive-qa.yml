@@ -14,6 +14,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
+      - name: Check rescue ledger access and wallet flow
+        run: node qa/ledger-access.cjs
       - name: Install browser testing dependencies
         run: |
           npm install --prefix /tmp/liqward-qa --no-save --ignore-scripts playwright@1.62.1
