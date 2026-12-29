@@ -43,7 +43,11 @@ async function readBody(r){
 }
 module.exports=async(req,res)=>{
   res.setHeader("cache-control","no-store");
-  if(req.method!=="GET"&&req.method!=="HEAD")return res.status(405).json({error:"GET/HEAD only"});
+  if(req.method!=="GET"){
+    res.setHeader("Allow","GET");
+    if(req.method==="HEAD")return res.status(405).end();
+    return res.status(405).json({error:"GET only"});
+  }
   const rawAddr=req.query&&req.query.addr;
   if(typeof rawAddr!=="string"||!validStrKey(rawAddr))
     return res.status(400).json({error:"bad addr (StrKey checksum)"});

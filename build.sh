@@ -4,3 +4,18 @@ rm -rf public
 mkdir -p public
 cp index.html public/
 cp claims.json llms.txt AGENTS.md openapi.json mcp.json proof.mjs LIMITATIONS.md package.json robots.txt public/
+cp README.md LICENSE public/
+node - <<'NODE'
+const fs = require('node:fs');
+const crypto = require('node:crypto');
+const files = fs.readdirSync('public').sort();
+const manifest = {
+  format: 'static-html-v1',
+  entrypoint: 'index.html',
+  built_at: new Date().toISOString(),
+  asset_count: files.length,
+  files,
+  content_sha256: crypto.createHash('sha256').update(fs.readFileSync('public/index.html')).digest('hex')
+};
+fs.writeFileSync('public/manifest.json', JSON.stringify(manifest, null, 2)+'\n');
+NODE

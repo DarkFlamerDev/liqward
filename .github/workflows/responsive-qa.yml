@@ -16,6 +16,8 @@ jobs:
           node-version: "24"
       - name: Check rescue ledger access and wallet flow
         run: node qa/ledger-access.cjs
+      - name: Verify HEAD request behavior offline
+        run: node qa/requests.cjs
       - name: Install browser testing dependencies
         run: |
           npm install --prefix /tmp/liqward-qa --no-save --ignore-scripts playwright@1.62.1
@@ -23,7 +25,9 @@ jobs:
       - name: Audit 182 offline route/theme/viewport combinations
         env:
           NODE_PATH: /tmp/liqward-qa/node_modules
-        run: node qa/responsive-audit.cjs index.html
+        run: |
+          node qa/interaction-recovery.cjs
+          node qa/responsive-audit.cjs index.html
       - name: Test actual guardian RPC panel in browser (read only)
         env:
           NODE_PATH: /tmp/liqward-qa/node_modules
