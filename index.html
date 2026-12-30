@@ -5688,9 +5688,14 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
  if(demb&&DEMO_YT_ID){
   // Unload the external player even when leaving via browser history.
   function syncDemo(){
-    if(document.querySelector('.page.on[data-page="video"]')){
-      if(!demb.hasAttribute("src"))demb.src="https://www.youtube-nocookie.com/embed/"+DEMO_YT_ID+"?rel=0&cc_load_policy=1";
-    }else if(demb.hasAttribute("src"))demb.removeAttribute("src");
+    var active=!!document.querySelector('.page.on[data-page="video"]');
+    if(active===demb.hasAttribute("src"))return;
+    // Navigating an attached frame can consume a browser Back action.
+    var frame=demb.cloneNode(false);
+    if(active)frame.src="https://www.youtube-nocookie.com/embed/"+DEMO_YT_ID+"?rel=0&cc_load_policy=1";
+    else frame.removeAttribute("src");
+    demb.replaceWith(frame);
+    demb=frame;
   }
   queueMicrotask(syncDemo);
   window.addEventListener("hashchange",syncDemo);
