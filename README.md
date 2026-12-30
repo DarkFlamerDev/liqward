@@ -136,3 +136,7 @@ curl -s https://liqward-rkwok777s-projects.vercel.app/claims.json
 ```
 
 A failed lookup is UNKNOWN/unavailable evidence, never a pass. The judge fixture real rescue is intentionally not spent by these checks.
+
+### Custom test XLM in Test Lab
+
+Step 2 can use a separate temporary Testnet keypair to send a reviewed amount from a Friendbot-funded account. The source stays in memory for this tab. Existing destinations use a native payment and new ones use createAccount. No connected wallet signature is requested for this path. If confirmation is missing, check the transaction before retrying. This is separate from the wallet-signed rescue.

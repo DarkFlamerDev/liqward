@@ -41,6 +41,26 @@ const {pathToFileURL} = require('node:url');
     await page.evaluate(()=>window.matchAddress=true);
     await action('fund-btn','12,345.6789 test XLM received');
     assert.match(await page.innerText('#fund-result'),/12,345.6789 test XLM received/);
+    const receipt = page.locator('#fund-result details');
+    for (const theme of ['light','dark']) {
+      await page.evaluate(theme=>document.documentElement.dataset.theme=theme,theme);
+      await receipt.locator('summary').click();
+      await receipt.locator('.addr').waitFor({state:'visible'});
+      assert.equal(await receipt.locator('.addr').innerText(),'b'.repeat(64));
+      assert.ok(await receipt.evaluate(el=>{
+        function lum(node,prop) {
+          const rgb=getComputedStyle(node)[prop].match(/\d+/g).slice(0,3).map(n=>n/255)
+            .map(c=>c<=0.04045?c/12.92:((c+0.055)/1.055)**2.4);
+          return 0.2126*rgb[0]+0.7152*rgb[1]+0.0722*rgb[2];
+        }
+        const bg=lum(el,'backgroundColor');
+        return el.scrollWidth<=el.clientWidth && ['summary','.addr'].every(sel=>{
+          const fg=lum(el.querySelector(sel),'color');
+          return (Math.max(fg,bg)+0.05)/(Math.min(fg,bg)+0.05)>=4.5;
+        });
+      }),theme+' receipt contrast or overflow');
+      await receipt.locator('summary').click();
+    }
     await page.fill('#phone-addr','GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56');
     await action('phone-check','9.0000001 XLM');
     assert.match(await page.innerText('#phone-result .lab-amount'),/9.0000001 XLM/);

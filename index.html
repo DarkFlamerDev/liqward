@@ -2,6 +2,7 @@
 <html lang="en">
 <head><script>/* deployment plumbing only: same-origin proxy for live verify */
 (function(){var f=window.fetch.bind(window);window.fetch=function(u,o){try{var s=String(u&&u.url?u.url:u);
+if(s==="https://horizon-testnet.stellar.org/transactions"&&o&&o.method==="POST")return f(u,o);
 if(s.indexOf("https://horizon-testnet.stellar.org")===0){var rest=s.slice(35);var q=rest.indexOf("?");var path=q>=0?rest.slice(0,q):rest;var qs=q>=0?rest.slice(q+1):"";u="/api/horizon?path="+encodeURIComponent(path)+(qs?"&"+qs:"");}
 else if(s.indexOf("https://friendbot.stellar.org")===0){u="/api/friendbot"+s.slice(29);}
 }catch(e){}return f(u,o);};})();</script>
@@ -12,7 +13,7 @@ else if(s.indexOf("https://friendbot.stellar.org")===0){u="/api/friendbot"+s.sli
 <!-- Single live version: bump liqward-build (and BUILD_ID in the script + footer stamp) on every deploy.
      Open tabs compare this stamp against the live page and offer a reload when a newer build is live,
      so nobody — user, judge or agent — stays stuck reviewing an old copy. -->
-<meta name="liqward-build" content="2026-12-30.1244-ist">
+<meta name="liqward-build" content="2026-12-30.1303-ist">
 <script>try{var _t=localStorage.getItem("liqward-theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -662,7 +663,11 @@ footer{margin-top:auto}
 #toast.show{width:max-content;line-height:1.4;overflow-wrap:anywhere}
 #fund-result .addr{color:inherit}
 #fund-result .note.ok strong{font-size:clamp(1.15rem,5vw,1.55rem);font-variant-numeric:tabular-nums}
-#fund-result .note.ok summary{color:inherit;cursor:pointer;padding-top:8px}
+#fund-result .note.ok details{margin-top:10px;background:#032820;border:1px solid #388a77;padding:0 12px;border-radius:10px}
+#fund-result .note.ok summary{color:#a5f9dc;justify-content:space-between;gap:8px}
+#fund-result .note.ok summary::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin-right:3px}
+#fund-result .note.ok details[open] summary::after{transform:rotate(225deg)}
+#fund-result .note.ok details .addr{display:block;color:#f3fffa;font-size:13px;line-height:1.6;padding:0 0 12px;overflow-wrap:anywhere}
 </style>
 <style>
 /* Keep actions apart without widening the document. */
@@ -1433,11 +1438,20 @@ body:has(#lw-tour-bar:not([hidden])){padding-bottom:46dvh}
 
       <div class="card card-step2">
         <div class="spread"><h3 style="margin:0">2 · Add test XLM</h3><span class="pill live">LIVE</span></div>
-        <p class="mut small" style="margin-top:8px">Friendbot funds new addresses once. Already funded? Go to step 3. Test XLM only.</p>
+        <p class="mut small" style="margin-top:8px">Choose fixed funding for a new address or a custom amount for a new or existing address.</p>
         <label class="f" for="fund-addr">Address to fund</label>
         <input type="text" id="fund-addr" placeholder="G... (filled automatically when you generate)" autocomplete="off" spellcheck="false">
         <button class="btn primary" id="fund-btn" style="margin-top:12px">Fund with 10,000 test XLM</button>
         <div id="fund-result" style="margin-top:14px"></div>
+        <div style="border-top:1px solid var(--line);margin-top:16px;padding-top:14px">
+          <h4>Or add a custom amount</h4>
+          <p class="mut small">Uses the address above. New accounts need at least 1 XLM. Existing accounts can receive smaller top-ups.</p>
+          <label class="f" for="custom-amount">Test XLM amount</label>
+          <input type="text" id="custom-amount" inputmode="decimal" placeholder="e.g. 250" autocomplete="off" maxlength="12">
+          <div id="custom-result" style="margin:10px 0" aria-live="polite"></div>
+          <button type="button" id="custom-send" class="btn ghost">Review custom amount</button>
+          <p class="mut small">Up to 9,998 XLM per transfer, subject to the temporary balance. This tab creates a separate test account and signs only the transfer you confirm. Closing the tab discards its key.</p>
+        </div>
       </div>
     </div>
 
@@ -2077,7 +2091,7 @@ body:has(#lw-tour-bar:not([hidden])){padding-bottom:46dvh}
       <tr class="lw-num-row"><td class="mono">Friendbot 10,000 test XLM</td><td>Instant wallet funding amount (XLM only, no USDC)</td><td><span class="pill live lw-num-label">LIVE AT VISIT · TESTNET</span></td><td>At your click</td><td>friendbot.stellar.org via Test Lab</td></tr>
       <tr class="lw-num-row"><td class="mono">SpendLog ~1,040 bytes at full scale</td><td>Storage margin estimate</td><td><span class="pill pend lw-num-label">DOCUMENTED · NOT PROVEN AT MAX SCALE</span></td><td>29 Dec 2026</td><td>Contract storage notes; see Limitations</td></tr>
       <tr class="lw-num-row"><td class="mono">DoraHacks Build 57198</td><td>Stellar Hacks: Full Orbit submission</td><td><span class="pill live lw-num-label">RECORD</span></td><td>28 Dec 2026</td><td>Submitted 28 Dec 2026; team Gaurav, Akash</td></tr>
-      <tr class="lw-num-row"><td class="mono">Build 2026-12-30.1244-ist</td><td>This deployed website build</td><td><span class="pill live lw-num-label">LIVE AT VISIT</span></td><td>30 Dec 2026</td><td>Footer build stamp + claims.json build field (same stamp)</td></tr>
+      <tr class="lw-num-row"><td class="mono">Build 2026-12-30.1303-ist</td><td>This deployed website build</td><td><span class="pill live lw-num-label">LIVE AT VISIT</span></td><td>30 Dec 2026</td><td>Footer build stamp + claims.json build field (same stamp)</td></tr>
       <tr class="lw-num-row"><td class="mono">Live HF / reserve / ledger / balances</td><td>Any number read from Horizon or Soroban RPC in your tab</td><td><span class="pill live lw-num-label">LIVE AT VISIT</span></td><td>Timestamp shown beside it</td><td>Horizon testnet / Soroban RPC; a failed read is UNKNOWN</td></tr>
     </table>
   </div>
@@ -2278,7 +2292,7 @@ body:has(#lw-tour-bar:not([hidden])){padding-bottom:46dvh}
 
 <section class="page" data-page="limitations">
   <div class="page-intro card">
-    <div class="kicker">Limitations · own page · as of 30 Dec 2026 · build 2026-12-30.1244-ist</div>
+    <div class="kicker">Limitations · own page · as of 30 Dec 2026 · build 2026-12-30.1303-ist</div>
     <h2>Limitations, plainly — everything LiqWard cannot do</h2>
     <p class="lede">This page is the complete limitations list in one place: each limit, why it exists, what would change it, its state label and as-of date. The same list is machine-readable in <a href="/LIMITATIONS.md" style="font-weight:800">LIMITATIONS.md</a> and summarised on <a href="#/honesty" style="font-weight:800">Honesty &amp; Lab</a>. Nothing here is hidden in a footnote: if a limit matters to your decision, it is on this page. A failed lookup anywhere on this site is UNKNOWN — missing is never a pass.</p>
     <div class="row" style="margin-top:14px">
@@ -2326,7 +2340,7 @@ body:has(#lw-tour-bar:not([hidden])){padding-bottom:46dvh}
         <a href="https://stellar.expert/explorer/testnet/contract/CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX" target="_blank" rel="noopener">Judge contract (current)</a><a href="https://github.com/DarkFlamerDev/liqward" target="_blank" rel="noopener">GitHub</a><a href="#/testlab">Test Lab</a><a href="#/proof">Proof</a><a href="#/checklist">Checklist</a><a href="#/docs">Docs</a>
       </div>
     </div>
-    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 2026-12-30.1244-ist</span> · <span class="pill live">CARGO TEST 44/44</span> <span class="mono">WASM SHA-256 4665d514…cd5d1e</span> · <span class="mono" id="footer-commit">Source DarkFlamerDev/liqward (main; build stamp identifies this deployed version)</span> · <a href="/claims.json">claims.json</a> · <a href="/llms.txt">llms.txt</a> · <a href="#/honesty">Honesty &amp; Lab</a> · <a href="#/limitations">Limitations</a> · <a href="/LIMITATIONS.md">LIMITATIONS.md</a> · <a href="https://github.com/DarkFlamerDev/liqward/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a></p>
+    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 2026-12-30.1303-ist</span> · <span class="pill live">CARGO TEST 44/44</span> <span class="mono">WASM SHA-256 4665d514…cd5d1e</span> · <span class="mono" id="footer-commit">Source DarkFlamerDev/liqward (main; build stamp identifies this deployed version)</span> · <a href="/claims.json">claims.json</a> · <a href="/llms.txt">llms.txt</a> · <a href="#/honesty">Honesty &amp; Lab</a> · <a href="#/limitations">Limitations</a> · <a href="/LIMITATIONS.md">LIMITATIONS.md</a> · <a href="https://github.com/DarkFlamerDev/liqward/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a></p>
   </div>
 </footer>
 <div class="update-bar" id="update-bar" role="status" hidden>
@@ -3750,6 +3764,117 @@ $("#gen-btn").addEventListener("click",function(){
 });
 if(myAddr){["fund-addr","bal-addr","blend-addr"].forEach(function(id){var el=document.getElementById(id);if(el&&!el.value)setTestAddr(id,myAddr);});syncBalExplorer();
   var gr=$("#gen-result");if(gr)gr.innerHTML='<div class="note warn"><strong>Restored from this browser session:</strong> <span class="addr">'+esc(myAddr)+'</span><br>Only the public address was kept. The secret key was never stored — if you did not save it, generate a new account (you will be asked first).</div>';}
+function customAmount(text){
+  if(!/^\d{1,4}(?:\.\d{1,7})?$/.test(text))return null;
+  var n=toStroops(text);
+  return n>0n&&n<=99980000000n?stroopsToStr(n):null;
+}
+function customTx(S,source,seq,dest,value,exists){
+  if(!customAmount(value)||source.publicKey()===dest)throw Error("Check the address and amount.");
+  if(!exists&&toStroops(value)<10000000n)throw Error("A new account needs at least 1 test XLM.");
+  var op=exists?S.Operation.payment({destination:dest,asset:S.Asset.native(),amount:value})
+    :S.Operation.createAccount({destination:dest,startingBalance:value});
+  var tx=new S.TransactionBuilder(new S.Account(source.publicKey(),seq),{networkPassphrase:S.Networks.TESTNET,fee:"100"})
+    .addOperation(op).setTimeout(60).build();
+  tx.sign(source);
+  return tx;
+}
+/* custom controls */
+(function(){
+  var source=null,busy=false,review=null,unknown=null;
+  var amount=$("#custom-amount"),dest=$("#fund-addr"),button=$("#custom-send"),out=$("#custom-result");
+  function reset(){
+    review=null;
+    if(!busy&&!unknown){button.textContent="Review custom amount";out.textContent="";}
+  }
+  function notice(text,kind){
+    out.innerHTML='<div class="note '+kind+'"><strong>'+esc(text)+'</strong></div>';
+    labNotice(out,text);
+  }
+  function guard(){
+    if(window.__lwNet!=="testnet"||!window.__lwGuardWrite("custom test XLM"))throw Error("Switch to Testnet.");
+  }
+  function confirmed(job){
+    unknown=null;
+    var msg=job.value+" test XLM received";
+    out.innerHTML='<div class="lab-amount"><strong>'+esc(msg)+'</strong>'+esc(job.addr.slice(0,6)+"…"+job.addr.slice(-5))+
+      '</div><a class="btn ghost small" target="_blank" rel="noopener" href="https://stellar.expert/explorer/testnet/tx/'+job.hash+'">View transfer</a>';
+    labNotice(out,msg);
+    if(job.addr===normalizeAddr(dest.value))setBalAddrAuto(job.addr);
+  }
+  function settle(job,data){
+    if(!data||data.hash!==job.hash||typeof data.successful!=="boolean")throw Error("Unverified transfer");
+    if(data.successful)confirmed(job);
+    else {unknown=null;notice("Transfer failed on Testnet. Check the receipt.","err");}
+  }
+  async function account(addr){
+    var res=await fetchJson(HORIZON+"/accounts/"+addr,true,{force:true});
+    if(res.status===404)return null;
+    if(!res.ok||!validAccountData(res.j,addr))throw Error("Could not verify the test account. Retry.");
+    return res.j;
+  }
+  amount.addEventListener("input",reset);
+  dest.addEventListener("input",reset);
+  $("#lw-net-select").addEventListener("change",reset);
+  button.addEventListener("click",async function(){
+    if(busy||window.__lwNet!=="testnet")return;
+    var addr=normalizeAddr(dest.value),value=customAmount(amount.value.trim());
+    if(!unknown){
+      if(!validAddr(addr)||!value){reset();notice("Enter a public G-address and 0.0000001 to 9,998 XLM.","err");return;}
+      if(!review||review.addr!==addr||review.value!==value){
+        review={addr:addr,value:value};
+        out.innerHTML='<div class="note warn"><strong>Send '+esc(value)+' test XLM to</strong><div class="addr">'+esc(addr)+'</div>From a temporary Testnet account funded by Friendbot. No connected wallet funds are used.</div>';
+        button.textContent="Confirm "+value+" test XLM";
+        return;
+      }
+    }
+    busy=true;review=null;button.disabled=true;
+    try{
+      if(unknown){
+        var prior=await fetchJson(HORIZON+"/transactions/"+unknown.hash,true,{force:true});
+        settle(unknown,prior.ok?prior.j:null);
+        return;
+      }
+      out.innerHTML=loadingHtml("Checking Testnet accounts…");
+      if(!await ensureSdk())throw Error("Stellar SDK unavailable. Retry.");
+      var S=window.StellarSdk,target=await account(addr);
+      if(!target&&toStroops(value)<10000000n)throw Error("New accounts need at least 1 test XLM.");
+      if(!source)source=S.Keypair.random();
+      var from=source.publicKey(),sender=await account(from);
+      if(!sender){
+        guard();
+        out.innerHTML=loadingHtml("Preparing the temporary test balance…");
+        var fund=await fetchJson(FRIENDBOT+"?addr="+from);
+        if(!fund.ok)throw Error("Friendbot unavailable. Retry later.");
+        sender=await account(from);
+      }
+      if(!sender)throw Error("Test funding is pending. Retry in a few seconds.");
+      if(toStroops(nativeXlm(sender))<toStroops(value)+10000100n)throw Error("Not enough temporary funds. Balance: "+nativeXlm(sender)+" test XLM. Leave 1.00001 XLM for reserve and fees.");
+      if(addr!==normalizeAddr(dest.value)||value!==customAmount(amount.value.trim()))throw Error("Details changed. Review again.");
+      guard();
+      var tx=customTx(S,source,sender.sequence,addr,value,!!target);
+      var job={addr:addr,value:value,hash:tx.hash().toString("hex")};
+      var body="tx="+encodeURIComponent(tx.toXDR());
+      unknown=job;
+      out.innerHTML=loadingHtml("Submitting to Stellar Testnet…");
+      var result=await boundedJsonRead(HORIZON+"/transactions",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:body,credentials:"omit"},25000,async function(r){
+        if(r.status===400)return {rejected:true};
+        return r.json();
+      });
+      if(result.rejected){unknown=null;throw Error("Testnet rejected the transfer. Check the address, balance and amount.");}
+      settle(job,result);
+    }catch(e){
+      if(unknown){
+        notice("Transfer unconfirmed. Recheck before sending again.","warn");
+        out.insertAdjacentHTML("beforeend",'<a class="btn ghost small" target="_blank" rel="noopener" href="https://stellar.expert/explorer/testnet/tx/'+unknown.hash+'">Check transaction</a>');
+      }else notice(e.message||"Could not fund this address.","err");
+    }finally{
+      busy=false;button.disabled=window.__lwNet!=="testnet";
+      button.textContent=unknown?"Recheck transfer":"Review custom amount";
+    }
+  });
+})();
+
 function fundingCredit(records,addr){
   if(!Array.isArray(records))return null;
   var matches=records.filter(function(r){return r&&r.type==="account_created"&&r.account===addr;});
@@ -5995,7 +6120,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)poll
    tag and the footer stamp). An open tab periodically re-reads the live
    page's stamp; if a newer build is live it offers a reload, so no one
    keeps reviewing an old copy. Fails silently offline / in sandboxes. */
-var BUILD_ID="2026-12-30.1244-ist";
+var BUILD_ID="2026-12-30.1303-ist";
 var updateDismissed=false,updateShown=false,updateInFlight=false;
 function checkForUpdate(){
   if(document.hidden||updateDismissed||updateShown||updateInFlight)return;
@@ -6273,7 +6398,7 @@ function traceHtml(lines){return '<details class="lw-trace" style="margin-top:8p
 function pill(state){var cls=state==="PASS"?"live":(state==="FAIL"?"err":"pend");return '<span class="pill '+cls+'">'+state+"</span>";}
 
 /* ---------- network mode ---------- */
-var WRITE_IDS=["fund-btn","sr-sign-freighter"];
+var WRITE_IDS=["fund-btn","custom-send","sr-sign-freighter"];
 function getNet(){try{return localStorage.getItem("liqward-network")==="mainnet"?"mainnet":"testnet";}catch(e){return "testnet";}}
 window.__lwNet=getNet();
 window.__lwGuardWrite=function(action){
@@ -6293,7 +6418,8 @@ function applyNet(){
   WRITE_IDS.forEach(function(id){var b=$(id);if(!b)return;
     if(main){b.disabled=true;b.setAttribute("data-lw-blocked","1");b.title="Blocked in Mainnet READ-ONLY mode";}
     else if(b.getAttribute("data-lw-blocked")){b.removeAttribute("data-lw-blocked");b.title="";
-      if(id==="fund-btn")b.disabled=!!document.querySelector("#fund-result [aria-busy=true]");
+      if(id==="custom-send")b.disabled=false;
+      else if(id==="fund-btn")b.disabled=!!document.querySelector("#fund-result [aria-busy=true]");
       else window.lwChecks.refresh();}});
 }
 function initNet(){
@@ -6359,7 +6485,7 @@ function download(name,content,type){
   setTimeout(function(){URL.revokeObjectURL(url);a.remove();},500);
 }
 var REPORT={project:"LiqWard — Blend Liquidation Guardian on Stellar",team:["Gaurav","Akash"],
- asOf:"2026-12-30",build:"2026-12-30.1244-ist",
+ asOf:"2026-12-30",build:"2026-12-30.1303-ist",
  submission:"Submitted to Stellar Hacks: Full Orbit (DoraHacks Build 57198) on 2026-12-28",
  judgeContract:JUDGE,blendUsdcIssuer:BLEND_ISSUER,
  networkModes:{testnet:"default, full write path, instant wallet + Friendbot",mainnet:"READ-ONLY, writes blocked in code, no mainnet deployment"},
