@@ -11,6 +11,16 @@ const {pathToFileURL} = require('node:url');
     page.on('pageerror', e => errors.push(e.message));
     await page.route('**/*', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
     await page.goto(pathToFileURL('index.html').href+'#/testlab');
+    for(const width of [1280,360]){
+      await page.setViewportSize({width,height:800});
+      const steps = await page.locator('.lab-flow h3').evaluateAll(nodes =>
+        nodes.slice(0,6).map(n=>[n.textContent.trim()[0],n.getBoundingClientRect().top]));
+      assert.equal(steps.map(s=>s[0]).join(''),'123456');
+      assert.ok(steps.every((s,i)=>!i || s[1]>steps[i-1][1]));
+      await page.click('#open-swap');
+      assert.ok(await page.evaluate(()=>document.activeElement.id==='exchange' &&
+        document.querySelector('#exchange').getBoundingClientRect().top>=document.querySelector('header').getBoundingClientRect().bottom));
+    }
     await page.evaluate(() => {
       const address = 'GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56';
       window.confirm = () => true;

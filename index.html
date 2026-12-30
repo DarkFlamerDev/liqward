@@ -670,7 +670,10 @@ footer{margin-top:auto}
 #fund-result .note.ok summary::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin-right:3px}
 #fund-result .note.ok details[open] summary::after{transform:rotate(225deg)}
 #fund-result .note.ok details .addr{display:block;color:#f3fffa;font-size:13px;line-height:1.6;padding:0 0 12px;overflow-wrap:anywhere}
-#get-testnet-assets{max-width:740px;margin-inline:auto}
+.lab-flow{display:flex;flex-direction:column;gap:18px;max-width:880px;margin:18px auto}
+.lab-flow > *{min-width:0;order:0!important}
+.lab-flow #exchange{width:100%;margin-block:0;scroll-margin-top:190px}
+#get-testnet-assets{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
 #assets-all-btn{width:100%;margin:12px 0}
 #exchange{margin:16px auto 0;max-width:550px;padding:clamp(10px,2vw,20px);background:var(--panel2);border:1px solid var(--line);border-radius:22px}
 #exchange .spread{gap:6px;font-size:13px;font-weight:650;color:var(--muted)}
@@ -950,7 +953,7 @@ body:has(#lw-tour-bar:not([hidden])){padding-bottom:46dvh}
   <p class="mut small" style="margin-top:10px;max-width:820px">A Soroban guardian contract owns a Blend position (100 XLM collateral / 30 USDC debt) and a prefunded 10 USDC reserve. When the contract-computed health factor — real Blend position plus fresh oracle prices, checked on-chain — falls below the 1.25 trigger, <strong>anyone</strong> may call <span class="mono">rescue(caller)</span>; the contract calculates the minimum repay plus a documented 0.1% rounding buffer toward the 1.35 target (1.45 in the emergency band below 1.15), pays the caller a bounded bounty, and re-verifies the health factor in the same transaction.</p>
   <div class="grid g3" style="margin-top:14px">
     <div class="note ok" style="margin:0"><strong>Proven on testnet.</strong> Permissionless stranger rescue at ledger 6452102 (HF 1.1969 → 1.3501, total reserve spend 3.4374219 USDC), a second stranger proof cycle at ledger 6457295, owner overpay refund and 100 XLM collateral return, and a live judge-ready position open now at ledger 6472797. 58 proof transactions, failed first attempts included.</div>
-    <div class="note warn" style="margin:0"><strong>Not claimed.</strong> Not the first liquidation-protection idea and not a novel core idea — see the dated competitor table below. Not mainnet, not audited, no always-on hosted keeper, and no guarantee that every liquidation is prevented. Wallet signing inside this web app is allowlisted to exactly one call — rescue(caller) on the judge contract, testnet only — with a full preflight and review before any signature (Test Lab step 5).</div>
+    <div class="note warn" style="margin:0"><strong>Not claimed.</strong> Not the first liquidation-protection idea and not a novel core idea — see the dated competitor table below. Not mainnet, not audited, no always-on hosted keeper, and no guarantee that every liquidation is prevented. Wallet signing inside this web app is allowlisted to exactly one call — rescue(caller) on the judge contract, testnet only — with a full preflight and review before any signature (Test Lab step 6).</div>
     <div class="note" style="margin:0"><strong>Scope, exactly.</strong> One contract-owned position, XLM collateral + Blend USDC debt, Blend TestnetV2 pool. Blend authorization means a guardian cannot autonomously repay an external borrower's position, so the contract owns the position it guards. The single owner can pause, change config and withdraw reserve — that trust limit is stated, not hidden.</div>
   </div>
 </div>
@@ -1209,7 +1212,7 @@ body:has(#lw-tour-bar:not([hidden])){padding-bottom:46dvh}
     <tr>
       <td><strong>Working — 30</strong></td>
       <td>Live judge position open now (<a class="btn ghost small" href="https://stellar.expert/explorer/testnet/contract/CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX" target="_blank" rel="noopener">contract</a>, opened ledger 6472797) with live RPC state on <a href="#/home" style="font-weight:800">Home</a>; two stranger-triggered rescues (ledgers 6452102, 6457295); refund + collateral-return proof; 58-tx self-verify timeline on <a href="#/proof" style="font-weight:800">Proof</a>; no-wallet simulator on <a href="#/dashboard" style="font-weight:800">Dashboard</a>; account/funding/exact-token checks in <a href="#/testlab" style="font-weight:800">Test Lab</a>; 3:40 screen-recorded <a href="#/video" style="font-weight:800">demo</a>.</td>
-      <td>Testnet only. No always-on keeper, so a rescue still needs a caller; wallet signing allowlisted to rescue(caller) on the judge contract, testnet only (Test Lab step 5); Blend faucet flow UNTESTED; first caller wins the live position.</td>
+      <td>Testnet only. No always-on keeper, so a rescue still needs a caller; wallet signing allowlisted to rescue(caller) on the judge contract, testnet only (Test Lab step 6); Blend faucet flow UNTESTED; first caller wins the live position.</td>
     </tr>
     <tr>
       <td><strong>Innovation — 25</strong></td>
@@ -1449,48 +1452,17 @@ body:has(#lw-tour-bar:not([hidden])){padding-bottom:46dvh}
   <h2>Your test wallet</h2>
   <p class="lede">Generate a test wallet or paste your app’s public address in step 3. Connect Wallet opens more options.</p>
   </div>
-  <div class="card" id="get-testnet-assets" style="margin-top:20px;border:2px solid var(--accent,#2f7d5b)">
-  <div class="spread"><h3 style="margin:0">Testnet wallet</h3><span class="pill live">STELLAR TESTNET</span></div>
-  <p class="mut small">Start with a temporary wallet, test XLM and a Blend USDC trustline. Keep this tab open. Swapping is optional for a rescue.</p>
-  <button class="btn ghost" id="assets-all-btn" type="button">Set up test wallet</button>
-  <div id="assets-all-result" aria-live="polite"></div>
-  <section id="exchange" aria-label="Testnet swap">
-    <div class="spread"><h3>Swap</h3><label>Slippage <select id="swap-slip" aria-label="Slippage tolerance"><option value="10">0.1%</option><option selected value="50">0.5%</option><option value="100">1%</option><option value="200">2%</option></select></label></div>
-    <div class="swap-box">
-      <div class="spread"><label for="swap-amount">You pay</label><span id="swap-xlm">Testnet</span></div>
-      <div class="swap-pair"><input id="swap-amount" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off" maxlength="18" value="10"><b><i>✧</i>XLM</b></div>
-      <div id="swap-pcts"><button type="button" disabled>25%</button><button type="button" disabled>50%</button><button type="button" disabled>Max</button></div>
-    </div>
-    <div class="swap-box">
-      <div class="spread"><span>You receive · est.</span><span id="swap-usdc">Blend reserve</span></div>
-      <div class="swap-pair"><output id="swap-est" for="swap-amount">—</output><b><i>$</i>USDC</b></div>
-    </div>
-    <div class="swap-info" hidden id="swap-info">
-      <div>Rate <b id="swap-rate"></b></div>
-      <div>Minimum received <b id="swap-min"></b></div>
-      <div>Network fee cap <b>0.00001 XLM</b></div>
-      <div>Route <b id="swap-route"></b></div>
-      <div>Recipient <b id="swap-who"></b></div>
-      <div>Quote expires <b id="swap-ttl"></b></div>
-    </div>
-    <div id="swap-result" aria-live="polite"></div>
-    <div class="swap-actions">
-      <button class="btn primary" id="swap-quote-btn" type="button">Review swap</button>
-      <button class="btn primary" id="swap-btn" type="button" hidden disabled>Confirm swap</button>
-    </div>
-    <p class="mut small">Only your instant wallet in this tab signs. Max leaves the account reserve and network fee. Test tokens have no cash value.</p>
-  </section>
-
-  </div>
-  <div class="note" style="margin-top:14px"><strong>Testing a rescue?</strong> You need test XLM for fees and a Blend USDC trustline for the bounty. The reserve pays the debt. Circle USDC is a different token.</div>
-
-  <div class="masonry" style="margin-top:20px">
-    <div class="grid" style="gap:12px">
+  <div class="lab-flow">
       <div class="card card-step1">
         <div class="spread"><h3 style="margin:0">1 · Create wallet</h3><span class="pill live">IN YOUR BROWSER</span></div>
         <p class="mut small" style="margin-top:8px">Creates a local keypair. Save the secret privately before leaving this tab.</p>
         <button class="btn primary" id="gen-btn" style="margin-top:14px">Generate wallet</button>
         <div id="gen-result" style="margin-top:14px"></div>
+        <div id="get-testnet-assets">
+          <p class="mut small">Or create a new temporary wallet, fund it and add the Blend USDC trustline in one go. Keep this tab open.</p>
+  <button class="btn ghost" id="assets-all-btn" type="button">Set up test wallet automatically</button>
+  <div id="assets-all-result" aria-live="polite"></div>
+        </div>
       </div>
 
       <div class="card card-step2">
@@ -1510,9 +1482,6 @@ body:has(#lw-tour-bar:not([hidden])){padding-bottom:46dvh}
           <p class="mut small">Up to 9,998 XLM per transfer, subject to the temporary balance. This tab creates a separate test account and signs only the transfer you confirm. Closing the tab discards its key.</p>
         </div>
       </div>
-    </div>
-
-    <div class="grid" style="gap:12px">
       <div class="card card-step3">
         <div class="spread"><h3 style="margin:0">3 · Check balance</h3><span class="pill live">LIVE</span></div>
         <p class="mut small" style="margin-top:8px">Read your test XLM and token balances directly from Horizon.</p>
@@ -1546,7 +1515,7 @@ body:has(#lw-tour-bar:not([hidden])){padding-bottom:46dvh}
         <div class="note" style="margin-top:14px"><strong>No Blend USDC yet? Get it first, then check.</strong> Calling rescue needs <strong>0 Blend USDC</strong> — only the trustline. Manual repay needs the token itself.
         <div class="row" style="margin-top:10px">
           <button class="btn primary" id="trustline-btn" type="button">Add Blend USDC trustline (instant wallet)</button>
-          <a class="btn ghost" href="#/testlab" onclick="setTimeout(function(){var e=document.getElementById('get-testnet-assets');if(e)e.scrollIntoView({behavior:'smooth'})},60)">Swap testnet XLM → Blend USDC ↑</a>
+          <button type="button" class="btn ghost" id="open-swap">Swap testnet XLM → Blend USDC ↓</button>
         </div>
         <div id="trustline-result" style="margin-top:12px" aria-live="polite"></div>
         <p class="mut small" style="margin-top:10px">Using Varial/Freighter instead? In the wallet: Add asset → code <strong>USDC</strong>, issuer <span class="addr">GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56</span>, approve on Testnet — then run the check below.</p></div>
@@ -1560,8 +1529,35 @@ body:has(#lw-tour-bar:not([hidden])){padding-bottom:46dvh}
         <div class="note warn" style="margin-top:14px"><strong>Where would Blend test USDC come from?</strong> <a href="https://testnet.blend.capital" target="_blank" rel="noopener" style="font-weight:800">testnet.blend.capital</a> shows a test-assets banner — but faucet success there is <strong>UNTESTED</strong> by us so far. Do not assume it worked: claim there if you try, then come back and run this exact check. Only a confirmed Blend-issuer balance counts. Friendbot cannot help here — it gives XLM only.</div>
       </div>
 
+  <section id="exchange" aria-label="Testnet swap">
+    <div class="spread"><h3>5 · Testnet wallet swap</h3><label>Slippage <select id="swap-slip" aria-label="Slippage tolerance"><option value="10">0.1%</option><option selected value="50">0.5%</option><option value="100">1%</option><option value="200">2%</option></select></label></div>
+    <div class="swap-box">
+      <div class="spread"><label for="swap-amount">You pay</label><span id="swap-xlm">Testnet</span></div>
+      <div class="swap-pair"><input id="swap-amount" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off" maxlength="18" value="10"><b><i>✧</i>XLM</b></div>
+      <div id="swap-pcts"><button type="button" disabled>25%</button><button type="button" disabled>50%</button><button type="button" disabled>Max</button></div>
+    </div>
+    <div class="swap-box">
+      <div class="spread"><span>You receive · est.</span><span id="swap-usdc">Blend reserve</span></div>
+      <div class="swap-pair"><output id="swap-est" for="swap-amount">—</output><b><i>$</i>USDC</b></div>
+    </div>
+    <div class="swap-info" hidden id="swap-info">
+      <div>Rate <b id="swap-rate"></b></div>
+      <div>Minimum received <b id="swap-min"></b></div>
+      <div>Network fee cap <b>0.00001 XLM</b></div>
+      <div>Route <b id="swap-route"></b></div>
+      <div>Recipient <b id="swap-who"></b></div>
+      <div>Quote expires <b id="swap-ttl"></b></div>
+    </div>
+    <div id="swap-result" aria-live="polite"></div>
+    <div class="swap-actions">
+      <button class="btn primary" id="swap-quote-btn" type="button">Review swap</button>
+      <button class="btn primary" id="swap-btn" type="button" hidden disabled>Confirm swap</button>
+    </div>
+    <p class="mut small">Only your instant wallet in this tab signs. Max leaves the account reserve and network fee. Test tokens have no cash value.</p>
+  </section>
 <div class="card card-rescue" id="sr-card">
-        <div class="spread"><h3 style="margin:0">5 · Preview and sign a rescue</h3><span class="pill sim" id="sr-phase">NOT PREPARED</span></div>
+        <div class="spread"><h3 style="margin:0">6 · Preview and sign a rescue</h3><span class="pill sim" id="sr-phase">NOT PREPARED</span></div>
+  <div class="note" style="margin-top:14px"><strong>Testing a rescue?</strong> You need test XLM for fees and a Blend USDC trustline for the bounty. The reserve pays the debt. Circle USDC is a different token.</div>
         <p class="mut small" style="margin-top:8px">Shared preflight for the judge contract <span class="addr">CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX</span>: this checks your caller account on Horizon, verifies the testnet passphrase on both Horizon and Soroban RPC, then runs a <strong>fresh read-only simulation</strong> of <span class="mono">rescue(caller)</span>. Only if every gate passes can you review and sign. The contract reserve pays the repay and your bounty — you need test XLM for fees and a Blend USDC trustline (issuer <span class="addr">GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56</span>) so the bounty can land. This page will only ever ask you to sign that one call on that one contract.</p>
 
         <label class="f" for="sr-caller">Caller address (transaction source, receives the bounty)</label>
@@ -1600,14 +1596,13 @@ body:has(#lw-tour-bar:not([hidden])){padding-bottom:46dvh}
         <button type="button" id="phone-check" class="btn primary" style="margin-top:12px">Check wallet balance</button>
         <div id="phone-result" style="margin:12px 0"></div>
         <div class="spread"><h3 style="margin:0">Connect a browser extension</h3></div>
-        <p class="small">For signing, use the Varial (Freighter) extension on Testnet. The mobile app uses WalletConnect, which is not enabled here. Only step 5 can request a signature for the reviewed rescue.</p>
+        <p class="small">For signing, use the Varial (Freighter) extension on Testnet. The mobile app uses WalletConnect, which is not enabled here. Only step 6 can request a signature for the reviewed rescue.</p>
         <button class="btn ghost" id="freighter-btn" style="margin-top:14px">Connect Varial</button>
         <div id="freighter-result" style="margin-top:14px"></div>
       </div>
 
       <div class="note note-safety1"><strong>How we know it is testnet:</strong> a G-address looks identical on testnet and mainnet — the address alone proves nothing. This page is pinned to testnet by its endpoints (<span class="mono">friendbot.stellar.org</span>, <span class="mono">horizon-testnet.stellar.org</span>) and, for the wallet, by checking its network passphrase (<span class="mono">Test SDF Network ; September 2015</span>) before reading the address — if the passphrase cannot be read or does not match, the connection is blocked. Funding success is only shown after a real testnet receipt — a transaction hash confirmed on Horizon. If a live read is blocked by the network or browser, every error below offers a retry plus the raw Horizon response and explorer links, so you can verify outside this page.</div>
-      <div class="note warn note-safety2"><strong>Testnet only.</strong> Test XLM has no real value. Never paste a mainnet secret key into any website — including this one. Step 5 signs only through a Varial/Freighter testnet wallet extension — there is no secret-key entry field on this site. Never paste a mainnet secret anywhere.</div>
-    </div>
+      <div class="note warn note-safety2"><strong>Testnet only.</strong> Test XLM has no real value. Never paste a mainnet secret key into any website — including this one. Step 6 signs only through a Varial/Freighter testnet wallet extension — there is no secret-key entry field on this site. Never paste a mainnet secret anywhere.</div>
   </div>
 </section>
 
@@ -1973,7 +1968,7 @@ body:has(#lw-tour-bar:not([hidden])){padding-bottom:46dvh}
     <details><summary>Did the contract rescue work first try? What are its limits?</summary><p>No — the first contract rescue attempt <strong>FAILED</strong>, and the reason is <strong>UNKNOWN</strong>. The successful rescue at ledger 6447985 was a later attempt, and the first owner-overpay attempt failed too (ledger 6447986, reason UNKNOWN) before its successful retry at ledger 6447987. That was the previous contract, where the health factor was <strong>keeper-attested</strong>. The v3 proof contract (closed) recomputes HF on-chain from the Blend position and fresh oracle prices, rejects stale prices, and its rescue was triggered by a stranger wallet (ledger 6452102); its first owner-overpay attempt also failed (ledger 6452103, reason UNKNOWN) before the successful retry.</p></details>
     <details><summary>Is the rescue permissionless? Who can call it?</summary><p>Yes, in the v3 proof contract (closed). Anyone may call the rescue when the on-chain health factor is below the trigger; the contract computes HF itself from the Blend position and fresh oracle prices, rejects stale prices and healthy positions, repays the exact amount from the reserve, pays the caller a small bounded bounty, and re-verifies HF in the same transaction. This was proven by a stranger wallet at ledger 6452102 (HF 1.1969 → 1.3501, reserve 10 → 6.5625781 USDC). <strong>Trustline note:</strong> the calling wallet must hold a Blend USDC trustline, otherwise the bounty transfer fails. Only the owner controls config and the <span class="mono">owner_repay</span> exit. (The previous contract was authorized-keeper-only with a keeper-attested HF; that is superseded history.)</p></details>
     <details><summary>Is a keeper running all the time?</summary><p>No. There is no always-on hosted keeper in this build. The v3 rescue is permissionless — a stranger wallet triggered the recorded v3 rescue, and the contract computed the health factor itself. Continuous monitoring / alerts are future work (not built), and this page will say so until it exists.</p></details>
-    <details><summary>Does this web app sign transactions with my wallet?</summary><p>Only one, ever: <span class="mono">rescue(caller)</span> on the judge contract on <strong>testnet</strong>, in Test Lab step 5, after a full preflight (account, trustline, passphrase, fresh simulation) and a review screen showing contract, method, fee and expiry. The allowlist is checked on the prepared transaction and again on the signed XDR your wallet returns — any other contract, method or operation is refused before submit. Wallet connection itself only reads your address after checking the wallet is on testnet.</p></details>
+    <details><summary>Does this web app sign transactions with my wallet?</summary><p>Only one, ever: <span class="mono">rescue(caller)</span> on the judge contract on <strong>testnet</strong>, in Test Lab step 6, after a full preflight (account, trustline, passphrase, fresh simulation) and a review screen showing contract, method, fee and expiry. The allowlist is checked on the prepared transaction and again on the signed XDR your wallet returns — any other contract, method or operation is refused before submit. Wallet connection itself only reads your address after checking the wallet is on testnet.</p></details>
     <details><summary>What is not built yet?</summary><p>An always-on hosted keeper (the v3 rescue is permissionless, so any wallet with a Blend USDC trustline can call it), a separate production keeper key, mainnet deployment, and multi-position support. The v3 proof Soroban contract (closed) is deployed on testnet; the current live judge contract CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX is on the home page, waiting for a judge rescue (cargo test 22/22 pass); the permissionless rescue + owner-exit proof (overpay refund to the owner, debt zero, 100 XLM returned on close) is the closed v3 contract CDUNDKOJLWKJRLXHYIO6SUEFHFRILSXMZLBMTQDEF54HGC2HRSYUQV2W; those remaining pieces are pending — this page will say so until they are done.</p></details>
   </div>
   <div class="card" style="margin-top:16px">
@@ -3033,12 +3028,12 @@ var CHECKS=[
  {id:"fund",title:"Claim 10,000 test XLM from Friendbot",desc:"One click funds the account from Stellar's official faucet. Friendbot gives XLM only — no USDC. Success shows only after Horizon confirms the receipt.",href:"#/testlab",cta:"Fund account"},
  {id:"balance",title:"Read the live balance from Horizon",desc:"See the funded XLM balance read from horizon-testnet.stellar.org. If the live read is blocked, use the raw Horizon and explorer links in the error message.",href:"#/testlab",cta:"Check balance"},
  {id:"blendusdc",title:"Manual repay coverage — exact Blend USDC",desc:"In Test Lab step 4, this ticks only when a fresh (non-cached) Horizon read shows spendable exact Blend USDC (exact issuer, after selling liabilities) covering the full amount checked — one stroop short does not tick. A zero balance does not tick this, and that is expected for a rescue caller: the reserve pays. Generic Circle test USDC is labelled NOT Blend and never counts.",href:"#/testlab",cta:"Run exact check"},
- {id:"callerready",title:"Caller-ready trustline for the rescue bounty (zero balance is fine)",desc:"Separate from manual repay coverage: this ticks only when a fresh (non-cached) Horizon read in Test Lab step 4 shows an authorized trustline for the exact Blend USDC issuer with positive bounty receive headroom (limit minus balance and buying liabilities). Zero spendable balance still ticks this. It does not by itself prove rescue eligibility — the fresh step-5 preflight simulation and the contract gates (health factor, reserve, caps, cooldown, oracle freshness) still decide before signing.",href:"#/testlab",cta:"Check caller readiness"},
+ {id:"callerready",title:"Caller-ready trustline for the rescue bounty (zero balance is fine)",desc:"Separate from manual repay coverage: this ticks only when a fresh (non-cached) Horizon read in Test Lab step 4 shows an authorized trustline for the exact Blend USDC issuer with positive bounty receive headroom (limit minus balance and buying liabilities). Zero spendable balance still ticks this. It does not by itself prove rescue eligibility — the fresh step-6 preflight simulation and the contract gates (health factor, reserve, caps, cooldown, oracle freshness) still decide before signing.",href:"#/testlab",cta:"Check caller readiness"},
  {id:"proof",title:"Verify every rescue — failed attempts included",desc:"On the Proof page, verify the assisted rescue (34 USDC) and the current contract rescue live via Horizon, and check the full timeline: every first attempt FAILED with hashes and ledgers shown, reasons UNKNOWN, and the previous contract labelled superseded.",href:"#/proof",cta:"Open proof"},
  {id:"contract",title:"Verify the Soroban contract and its rescue",desc:"Current live judge contract CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX (home page card). Historical v3 proof contract CDUNDKOJLWKJRLXHYIO6SUEFHFRILSXMZLBMTQDEF54HGC2HRSYUQV2W (closed): open it on the testnet explorer, then the permissionless stranger rescue at ledger 6452102: 100 XLM collateral, 30 USDC borrowed, exact repay plus bounded bounty from the reserve, reserve 10 to 6.5625781 USDC, HF 1.1969 to 1.3501 computed on-chain from the Blend position and fresh oracle prices (max price age 1800s), graduated policy (emergency below 1.15 to 1.45), cooldown 60s, cargo test 22/22 pass, owner_repay exit while paused, overpay excess refunded to the owner (ledger 6452104), debt zero, 100 XLM returned on close (ledger 6452105), position closed/idle now. Confirm the limits too: contract-owned position only (Blend auth), caller wallet needs a Blend USDC trustline for the bounty, testnet only.",href:"https://stellar.expert/explorer/testnet/contract/CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX",cta:"Verify judge contract"},
  {id:"sim",title:"Run the crash simulator rescue",desc:"The Dashboard opens at the recorded assisted-rescue moment (XLM $0.42 recorded, not live; HF 1.197). Run the simulated rescue and confirm it repays 34.034 USDC (minimum 34.00 + 0.1% buffer) and restores HF 1.35; then set your own reserve budget in the What-a-rescue-would-do preview and check the runway.",href:"#/dashboard",cta:"Open simulator"},
  {id:"position",title:"Check the pool and the lookup limit",desc:"On the Position page, open the Blend TestnetV2 pool contract, then read any wallet's balances live. Confirm the stated limit: the lookup reads wallet balances only, not a Blend position or health factor.",href:"#/position",cta:"Open Position"},
- {id:"keeper",title:"Check the keeper rules and limits",desc:"On the Keeper page, change the preview settings and confirm the repay maths — then read the status table: permissionless rescue with bounded bounty, no always-on hosted keeper, Connection is read-only. Optional testnet signing requires Test Lab step 5 preflight and review.",href:"#/keeper",cta:"Open Keeper"},
+ {id:"keeper",title:"Check the keeper rules and limits",desc:"On the Keeper page, change the preview settings and confirm the repay maths — then read the status table: permissionless rescue with bounded bounty, no always-on hosted keeper, Connection is read-only. Optional testnet signing requires Test Lab step 6 preflight and review.",href:"#/keeper",cta:"Open Keeper"},
  {id:"demo",title:"Watch the demo video",desc:"Actual screen recording of this website being operated: home, guided try, live RPC guardian state, proof verification, judge-ready position. No rescue executed on camera.",href:"#/video",cta:"Watch demo"},
  {id:"mobile",title:"Mobile, themes, refresh and back",desc:"At phone width (360–390px) the layout is responsive and the menu sits in the top-right corner; check for any sideways scroll on your device. Toggle light/dark — both stay readable, default follows your system. Refresh: you stay on the same page. Browser Back returns to the previous page.",href:"#/home",cta:"Check Home"}
 ];
@@ -3258,7 +3253,7 @@ function capacityDescription(cap){
    limit (blendLineCapacity), and a wrong-issuer line never reaches
    here (findBalance matches the exact issuer). Neither verdict ticks
    from a cached/stale read: fresh must be true. Caller readiness is
-   trustline-side only — fresh step-5 preflight simulation and the
+   trustline-side only — fresh step-6 preflight simulation and the
    contract gates still decide rescue eligibility before signing. */
 function blendVerdicts(blend,cap,needS,fresh){
   var exact=!!(blend&&blend.is_authorized===true&&cap);
@@ -3815,6 +3810,12 @@ function displayLabWallet(kp,out){
       this.setAttribute("aria-pressed",shown?"true":"false");
     });
 }
+$("#open-swap").addEventListener("click",function(){
+  var box=$("#exchange");
+  box.style.scrollMarginTop=(document.querySelector("header.site").getBoundingClientRect().height+12)+"px";
+  box.scrollIntoView({block:"start",behavior:"instant"});
+  box.setAttribute("tabindex","-1");box.focus({preventScroll:true});
+});
 $("#gen-btn").addEventListener("click",function(){
   var out=$("#gen-result"),btn=this;
   if(myAddr&&!confirm("Generate a NEW account? The current address "+myAddr+" will be replaced on this page. Its secret key is not stored anywhere — if you have not saved it, that account cannot be recovered."))return;
@@ -4132,7 +4133,7 @@ if(allBtn)allBtn.addEventListener("click",function(){
       return attempt();
     }).then(function(res){
       lines[2]="✅ Blend USDC trustline "+(res.already?"already present":"added")+(res.hash?". Receipt tx: <span class=\"addr\">"+esc(res.hash)+"</span>":"")+".";
-      lines.push("<strong>Done.</strong> This wallet can now call rescue (needs 0 Blend USDC — the reserve pays) and receive the bounty. Want Blend USDC itself? Swap below. Then run step 4 check and step 5 preflight.");
+      lines.push("<strong>Done.</strong> Trustline added. Check the account in step 4. Swap in step 5 only if you want tokens. Step 6 previews rescue eligibility. Signing a rescue requires the wallet extension.");
       show();allBtn.disabled=false;tick("account");tick("fund");toast("Testnet XLM + trustline ready");
       if(kp===lwInstantKp()){setTestAddr("blend-addr",kp.publicKey());swapWalletChanged();}
     });
@@ -4367,7 +4368,7 @@ $("#blend-check-btn").addEventListener("click",function(){
         +'</div>';
       html+='<div class="note '+(verdicts.callerReady?'ok':'warn')+'" style="margin-top:10px"><strong>Caller-ready trustline: '+(verdicts.callerReady?'PASS':'NOT READY')+'.</strong> '
         +(verdicts.callerReady
-          ?'Authorized exact-issuer Blend USDC trustline with <span class="mono">'+stroopsToStr(cap.headroom)+'</span> bounty receive headroom on a fresh Horizon read — zero spendable balance is fine. Checklist step ticked. Fresh step-5 preflight simulation and the contract gates still decide rescue eligibility before signing.'
+          ?'Authorized exact-issuer Blend USDC trustline with <span class="mono">'+stroopsToStr(cap.headroom)+'</span> bounty receive headroom on a fresh Horizon read — zero spendable balance is fine. Checklist step ticked. Fresh step-6 preflight simulation and the contract gates still decide rescue eligibility before signing.'
           :(res.fromCache?'Cached read — not a fresh verdict, nothing ticked. Re-run for a live read.'
             :(!blend?'No exact-issuer Blend USDC trustline, so a rescue bounty could not land.'
               :blend.is_authorized!==true?'Exact-issuer trustline is not authorized by the issuer, so a rescue bounty could not land.'
@@ -4455,7 +4456,7 @@ $("#freighter-btn").addEventListener("click",function(){
 });
 function connectFreighter(out,btn,seq){
   var api=window.freighterApi;
-  var manual='<div class="note" style="margin-top:10px"><strong>No extension? Use the instant testnet wallet instead</strong> — it is created in your browser in step 1 and funded by Friendbot, no install needed. Or paste any testnet address into steps 2–4. Wallet connection reads your address; the only signature ever requested is the allowlisted rescue(caller) in step 5, testnet only.<div class="row" style="margin-top:10px"><button class="btn ghost small" id="lw-instant-btn" type="button">Create instant testnet wallet</button></div></div>';
+  var manual='<div class="note" style="margin-top:10px"><strong>No extension? Use the instant testnet wallet instead</strong> — it is created in your browser in step 1 and funded by Friendbot, no install needed. Or paste any testnet address into steps 2–4. Wallet connection reads your address; the only signature ever requested is the allowlisted rescue(caller) in step 6, testnet only.<div class="row" style="margin-top:10px"><button class="btn ghost small" id="lw-instant-btn" type="button">Create instant testnet wallet</button></div></div>';
   if(!api||!api.isConnected||!api.requestAccess||!api.getNetwork){
     walletPending=false;btn.disabled=false;setHeaderWalletBtn("Connect Wallet",false);btn.textContent="Retry wallet connection";
     out.innerHTML='<div class="note warn"><strong>The wallet connector could not be loaded</strong> in this browser, so LiqWard cannot detect the Varial (formerly Freighter) extension. Installing a mobile app alone does not connect this browser. Use the public address option above to view your balance. On desktop, install it from <a href="https://varialwallet.com/" target="_blank" rel="noopener" style="font-weight:800">varialwallet.com</a>, switch it to Testnet, then reload this page.</div>'+manual;
@@ -6165,7 +6166,7 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
      +(ready&&need!==null?" · estimated maximum repay+bounty ~"+fmt(need,7)+" USDC":" · repay/bounty estimate not claimed while NOT READY")
      +(capRoom!==null?" · rolling 24h cap remaining "+fmt(capRoom,7)+" USDC (cap "+fmt(daily,7)+" − spent "+fmt(spent,7)+")":" · rolling 24h cap remaining unavailable")
      +" · debt "+fmt(hv.debt_underlying,7)+" USDC · "
-     +(ready?"read-only rescue simulation succeeded for the team simulation source account (the owner account, which holds the Blend USDC trustline). Your own wallet and trustline were NOT checked by this pill. READY means the contract gates pass right now for that account — an actual rescue by you still needs your funded source account, your Blend USDC trustline to receive the bounty, and inclusion while prices stay fresh, so READY is not a guarantee that every caller succeeds. Test Lab step 5 preflight checks your caller properly.":"do not call rescue and do not rely on the opened-at numbers; a gate above blocks rescue right now."+(poolState==="missing"?" The pool position read itself was unavailable — that is a missing read, not a proven inconsistency; retry refresh.":poolState==="inconsistent"?" The pool read succeeded but disagrees with the contract debt — treat as inconsistent until a fresh read agrees.":""));
+     +(ready?"read-only rescue simulation succeeded for the team simulation source account (the owner account, which holds the Blend USDC trustline). Your own wallet and trustline were NOT checked by this pill. READY means the contract gates pass right now for that account — an actual rescue by you still needs your funded source account, your Blend USDC trustline to receive the bounty, and inclusion while prices stay fresh, so READY is not a guarantee that every caller succeeds. Test Lab step 6 preflight checks your caller properly.":"do not call rescue and do not rely on the opened-at numbers; a gate above blocks rescue right now."+(poolState==="missing"?" The pool position read itself was unavailable — that is a missing read, not a proven inconsistency; retry refresh.":poolState==="inconsistent"?" The pool read succeeded but disagrees with the contract debt — treat as inconsistent until a fresh read agrees.":""));
    lastOk=Date.now();
    if(typeof netState!=="undefined"&&netState&&latest.sequence>(netState.seq||0)){netState.seq=latest.sequence;netState.closedAt=close*1000;netState.ok=true;netState.updatedAt=Date.now();if(typeof renderNet==="function")renderNet();}
   }catch(e){if(my!==readSeq)return;st.textContent="LIVE STATE UNVERIFIED";st.className="pill warn";["judge-hf","judge-pos","judge-reserve"].forEach(function(id){var el=document.getElementById(id);if(el)el.textContent="—";});var lo1=document.getElementById("live-oracle");if(lo1)lo1.textContent="Live oracle read failed — no current price is claimed.";var jt2=document.getElementById("judge-title"),jb2=document.getElementById("judge-bounty");if(jt2)jt2.textContent="Rescue readiness unverified — do not call yet";if(jb2)jb2.textContent="—";note.textContent=String(e&&e.message).includes("timed out")?"Testnet RPC timed out. Refresh to try again.":"Live judge-contract read failed — opened-at numbers (HF 1.1969, reserve 10 USDC) are historical, not confirmed current. Retry refresh.";}
