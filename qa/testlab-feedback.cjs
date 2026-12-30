@@ -33,6 +33,8 @@ const {pathToFileURL} = require('node:url');
           type:'account_created', account:window.matchAddress ? address : 'other', starting_balance:'12345.6789000'
         }]}});
         if(path.includes(hash)) return Response.json({hash,successful:window.receiptOK});
+        // Preflight must see an unfunded account until a credit is confirmed.
+        if(path.includes('/accounts/')&&!window.funded) return Response.json({}, {status:404});
         if(path.includes('/accounts/')) return Response.json({account_id:address,sequence:'2',
           balances:[{asset_type:'native',balance:'9.0000001'}]},{status:window.readFailed?403:200});
         return Response.json({},{status:404});
@@ -51,6 +53,7 @@ const {pathToFileURL} = require('node:url');
     await page.evaluate(()=>window.matchAddress=true);
     await action('fund-btn','12,345.6789 test XLM received');
     assert.match(await page.innerText('#fund-result'),/12,345.6789 test XLM received/);
+    await page.evaluate(()=>window.funded=true);
     const receipt = page.locator('#fund-result details');
     for (const theme of ['light','dark']) {
       await page.evaluate(theme=>document.documentElement.dataset.theme=theme,theme);

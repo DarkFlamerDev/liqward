@@ -63,6 +63,7 @@ jobs:
             await page.route(/stellar-sdk@13\.3\.0\/dist\/stellar-sdk\.min\.js/,route=>route.fulfill({path:sdkPath,contentType:"text/javascript"}));
             try{
               await page.goto("http://127.0.0.1:"+server.address().port+"/#/dashboard");
+              await page.locator("details:has(#guardian-live-card) > summary").click();
               await page.locator("#guardian-rpc-refresh").click();
               await page.waitForFunction(()=>/RPC methods|no live state confirmed/.test(document.querySelector("#guardian-rpc-time")?.textContent||""),null,{timeout:60000});
               const result={status:await page.locator("#guardian-rpc-state").innerText(),time:await page.locator("#guardian-rpc-time").innerText(),values:await page.locator("#guardian-rpc-values").innerText(),errors:errs};

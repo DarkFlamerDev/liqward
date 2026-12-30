@@ -56,6 +56,20 @@ const {pathToFileURL} = require('node:url');
       await check('testlab');
       await go('home');
     }
+    const gauge=page.locator('#hero-canvas');
+    await gauge.scrollIntoViewIfNeeded();
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await page.waitForTimeout(300);
+    const capture=()=>gauge.evaluate(c=>c.toDataURL());
+    const startFrame=await capture();
+    await page.waitForTimeout(350);
+    assert.notEqual(await capture()===startFrame,true,'gauge should animate');
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await page.waitForTimeout(300);
+    const still=await capture();
+    await page.waitForTimeout(350);
+    assert.ok(await capture()===still,'gauge should pause');
+    console.log('Gauge animation and reduced motion passed');
     const cdp = await page.context().newCDPSession(page);
     async function snapshot() {
       await page.waitForTimeout(1000);
