@@ -15,7 +15,10 @@ jobs:
         with:
           node-version: "24"
       - name: Check rescue ledger access and wallet flow
+        # Demo syntax and deployment bindings run in the next step.
         run: node qa/ledger-access.cjs
+      - name: Check demo bindings and all inline scripts
+        run: node qa/demo-syntax.cjs
       - name: Verify HEAD request behavior offline
         run: node qa/requests.cjs
       - name: Check clock drift and RPC deadlines

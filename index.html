@@ -15,7 +15,7 @@ else if(s.indexOf("https://friendbot.stellar.org")===0){u="/api/friendbot"+s.sli
 <!-- Single live version: bump liqward-build (and BUILD_ID in the script + footer stamp) on every deploy.
      Open tabs compare this stamp against the live page and offer a reload when a newer build is live,
      so nobody — user, judge or agent — stays stuck reviewing an old copy. -->
-<meta name="liqward-build" content="2026-12-30.1539-ist">
+<meta name="liqward-build" content="2026-12-31.0110-ist">
 <script>try{var _t=localStorage.getItem("liqward-theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -810,6 +810,15 @@ header.site .netbar{row-gap:6px}
  #app [data-page=honesty] td[data-trace-label]:not(:last-child):before{content:attr(data-trace-label);display:block;color:var(--mint-ink);font-size:12px;font-weight:700;margin-bottom:3px}
  #app .lw-trace summary{min-height:44px}
 }
+#demo-pool{margin-top:16px;padding:14px 18px}
+#demo-pool summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:800;color:var(--mint-ink)}
+#demo-pool summary::after{content:"+";margin-left:auto;padding-left:12px}
+#demo-pool[open] summary::after{content:"−"}
+#demo-pool .row,#demo-pool p,#pool-state{margin-top:12px}
+#pool-state{white-space:pre-line;overflow-wrap:anywhere;line-height:1.6}
+#demo-pool [hidden]{display:none!important}
+#demo-pool .row{gap:10px;flex-wrap:wrap}
+#demo-pool .btn{flex:1 1 190px;min-height:44px}
 </style></head>
 <body>
 <canvas class="bg" id="cvA" aria-hidden="true"></canvas>
@@ -1201,7 +1210,7 @@ header.site .netbar{row-gap:6px}
     </tr>
     <tr>
       <td><strong>Known limits</strong></td>
-      <td>Testnet only; single owner can pause, change config and withdraw reserve; no hosted keeper/alerts; wallet signing in the web app is allowlisted to rescue(caller) on the judge contract, testnet only; no external audit; reserve must be prefunded or there is nothing to rescue with.</td>
+      <td>Testnet only; single owner can pause, change config and withdraw reserve; no hosted keeper/alerts; step 6 signing is allowlisted to rescue(caller) on the judge contract, testnet only; no external audit; reserve must be prefunded or there is nothing to rescue with.</td>
       <td>Internal HF tracking, hardcoded 0.90, 7-day stale price can pass. Other limits: <span class="pill pend">UNKNOWN</span></td>
       <td>Reserve 0 = no rescue. Other limits: <span class="pill pend">UNKNOWN</span></td>
     </tr>
@@ -1287,7 +1296,7 @@ header.site .netbar{row-gap:6px}
     <tr>
       <td><strong>Working</strong></td>
       <td>Live judge position open now (<a class="btn ghost small" href="https://stellar.expert/explorer/testnet/contract/CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX" target="_blank" rel="noopener">contract</a>, opened ledger 6472797) with live RPC state on <a href="#/home" style="font-weight:800">Home</a>; two stranger-triggered rescues (ledgers 6452102, 6457295); refund + collateral-return proof; 58-tx self-verify timeline on <a href="#/proof" style="font-weight:800">Proof</a>; no-wallet simulator on <a href="#/dashboard" style="font-weight:800">Dashboard</a>; account/funding/exact-token checks in <a href="#/testlab" style="font-weight:800">Test Lab</a>; 3:40 screen-recorded <a href="#/video" style="font-weight:800">demo</a>.</td>
-      <td>Testnet only. No always-on keeper, so a rescue still needs a caller; wallet signing allowlisted to rescue(caller) on the judge contract, testnet only (Test Lab step 6); Blend faucet flow UNTESTED; first caller wins the live position.</td>
+      <td>Testnet only. No always-on keeper, so a rescue still needs a caller; step 6 signing allowlisted to rescue(caller) on the judge contract, testnet only (Test Lab step 6); Blend faucet flow UNTESTED; first caller wins the live position.</td>
     </tr>
     <tr>
       <td><strong>Innovation</strong></td>
@@ -1520,6 +1529,20 @@ header.site .netbar{row-gap:6px}
   <h2>Your test wallet</h2>
   <p class="lede">Generate a test wallet or paste your app’s public address in step 3. Connect Wallet opens more options.</p>
   </div>
+  <details class="card" id="demo-pool">
+    <summary>My demo position · 15 minutes</summary>
+    <p class="small">Use a funded temporary wallet from steps 1–2 or a connected Testnet extension. Only your wallet can rescue your booking. Keep this tab open.</p>
+    <p class="small">Three separate Blend loans. Two transactions cost test XLM. No bounty. The next booking can borrow the last repayment back into the demo reserve. The public position in step 6 stays separate.</p>
+    <div class="row">
+      <button type="button" class="btn primary" id="pool-check">Create my demo position</button>
+      <a class="btn ghost" href="#/dashboard">Use simulator</a>
+    </div>
+    <div class="note" id="pool-state" role="status">Check availability and review the fee before signing.</div>
+    <div class="row">
+      <button type="button" class="btn primary" hidden id="pool-sign">Confirm</button>
+      <a class="btn ghost small" id="pool-receipt" target="_blank" rel="noopener" hidden>Transaction receipt</a>
+    </div>
+  </details>
   <div class="lab-flow">
       <div class="card card-step1">
         <div class="spread"><h3 style="margin:0">1 · Create wallet</h3><span class="pill live">IN YOUR BROWSER</span></div>
@@ -1632,7 +1655,7 @@ header.site .netbar{row-gap:6px}
     <p class="mut small">Only this tab’s instant wallet can sign. Testnet rates can differ sharply from market prices. Test tokens have no cash value.</p>
   </section>
 <div class="card card-rescue" id="sr-card">
-        <div class="spread"><h3 style="margin:0">6 · Preview and sign a rescue</h3><span class="pill sim" id="sr-phase">NOT PREPARED</span></div>
+        <div class="spread"><h3 style="margin:0">6 · Public rescue preview</h3><span class="pill sim" id="sr-phase">NOT PREPARED</span></div>
   <div class="note" style="margin-top:14px"><strong>Testing a rescue?</strong> You need test XLM for fees and a Blend USDC trustline for the bounty. The reserve pays the debt. Circle USDC is a different token.</div>
         <p class="mut small" style="margin-top:8px">Review and sign only after all checks pass. This step requests only <span class="mono">rescue(caller)</span> on the judge contract.</p>
         <details class="review-fold">
@@ -1677,7 +1700,7 @@ header.site .netbar{row-gap:6px}
         <button type="button" id="phone-check" class="btn primary" style="margin-top:12px">Check wallet balance</button>
         <div id="phone-result" style="margin:12px 0"></div>
         <details id="extension-settings"><summary>Varial extension settings</summary>
-        <p class="small">For signing, use the Varial (Freighter) extension on Testnet. The mobile app uses WalletConnect, which is not enabled here. Only step 6 can request a signature for the reviewed rescue.</p>
+        <p class="small">For signing, use the Varial (Freighter) extension on Testnet. The mobile app uses WalletConnect, which is not enabled here. Review each transaction in the demo panel or in step 6 before approving.</p>
         <button class="btn ghost" id="freighter-btn" style="margin-top:14px">Connect Varial</button>
         <div id="freighter-result" style="margin-top:14px"></div></details>
       </div>
@@ -2052,7 +2075,7 @@ header.site .netbar{row-gap:6px}
     <details><summary>Did the contract rescue work first try? What are its limits?</summary><p>No — the first contract rescue attempt <strong>FAILED</strong>, and the reason is <strong>UNKNOWN</strong>. The successful rescue at ledger 6447985 was a later attempt, and the first owner-overpay attempt failed too (ledger 6447986, reason UNKNOWN) before its successful retry at ledger 6447987. That was the previous contract, where the health factor was <strong>keeper-attested</strong>. The v3 proof contract (closed) recomputes HF on-chain from the Blend position and fresh oracle prices, rejects stale prices, and its rescue was triggered by a stranger wallet (ledger 6452102); its first owner-overpay attempt also failed (ledger 6452103, reason UNKNOWN) before the successful retry.</p></details>
     <details><summary>Is the rescue permissionless? Who can call it?</summary><p>Yes, in the v3 proof contract (closed). Anyone may call the rescue when the on-chain health factor is below the trigger; the contract computes HF itself from the Blend position and fresh oracle prices, rejects stale prices and healthy positions, repays the exact amount from the reserve, pays the caller a small bounded bounty, and re-verifies HF in the same transaction. This was proven by a stranger wallet at ledger 6452102 (HF 1.1969 → 1.3501, reserve 10 → 6.5625781 USDC). <strong>Trustline note:</strong> the calling wallet must hold a Blend USDC trustline, otherwise the bounty transfer fails. Only the owner controls config and the <span class="mono">owner_repay</span> exit. (The previous contract was authorized-keeper-only with a keeper-attested HF; that is superseded history.)</p></details>
     <details><summary>Is a keeper running all the time?</summary><p>No. There is no always-on hosted keeper in this build. The v3 rescue is permissionless — a stranger wallet triggered the recorded v3 rescue, and the contract computed the health factor itself. Continuous monitoring / alerts are future work (not built), and this page will say so until it exists.</p></details>
-    <details><summary>Does this web app sign transactions with my wallet?</summary><p>Only one, ever: <span class="mono">rescue(caller)</span> on the judge contract on <strong>testnet</strong>, in Test Lab step 6, after a full preflight (account, trustline, passphrase, fresh simulation) and a review screen showing contract, method, fee and expiry. The allowlist is checked on the prepared transaction and again on the signed XDR your wallet returns — any other contract, method or operation is refused before submit. Wallet connection itself only reads your address after checking the wallet is on testnet.</p></details>
+    <details><summary>Does this web app sign transactions with my wallet?</summary><p>In Test Lab, a connected Testnet extension can approve the public rescue in step 6 or reserve and rescue a separate demo position. Each action has its own review. Temporary wallets can also use the reserved demo. A public address alone cannot sign.</p></details>
     <details><summary>What is not built yet?</summary><p>An always-on hosted keeper (the v3 rescue is permissionless, so any wallet with a Blend USDC trustline can call it), a separate production keeper key, mainnet deployment, and multi-position support. The v3 proof Soroban contract (closed) is deployed on testnet; the current live judge contract CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX is on the home page, waiting for a judge rescue (cargo test 22/22 pass); the permissionless rescue + owner-exit proof (overpay refund to the owner, debt zero, 100 XLM returned on close) is the closed v3 contract CDUNDKOJLWKJRLXHYIO6SUEFHFRILSXMZLBMTQDEF54HGC2HRSYUQV2W; those remaining pieces are pending — this page will say so until they are done.</p></details>
   </div>
   <div class="card" style="margin-top:16px">
@@ -2177,7 +2200,7 @@ header.site .netbar{row-gap:6px}
       <tr><td>Attack Lab refusals (healthy / stale / underfunded)</td><td><span class="pill live">LIVE READ-ONLY SIMULATION</span></td><td>Live at visit</td><td>Real simulateTransaction calls; no funds move; simulation source is the team owner account</td><td><details class="lw-trace"><summary>Trace</summary><div>Line-map: Attack Lab refusals (healthy / stale / underfunded) → LIVE READ-ONLY SIMULATION → Live at visit → Real simulateTransaction calls; no funds move; simulation source is the team owner account<br>Code / verify: index.html Honesty table; claims.json carries the same claims machine-readable</div></details></td></tr>
       <tr><td>Crash simulator + Predictive Radar + runway</td><td><span class="pill sim">SIMULATED / MOCKED MATHS</span></td><td>28 Dec 2026</td><td>User-assumed price and fall rate; not an oracle, not a forecast</td><td><details class="lw-trace"><summary>Trace</summary><div>Line-map: Crash simulator + Predictive Radar + runway → SIMULATED / MOCKED MATHS → 28 Dec 2026 → User-assumed price and fall rate; not an oracle, not a forecast<br>Code / verify: index.html Honesty table; claims.json carries the same claims machine-readable</div></details></td></tr>
       <tr><td>Instant testnet wallet (in-browser generate + Friendbot)</td><td><span class="pill live">LIVE · TESTNET</span></td><td>Live at visit</td><td>Test Lab steps 1–2; Friendbot gives 10,000 test XLM only, no USDC</td><td><details class="lw-trace"><summary>Trace</summary><div>Line-map: Instant testnet wallet (in-browser generate + Friendbot) → LIVE · TESTNET → Live at visit → Test Lab steps 1–2; Friendbot gives 10,000 test XLM only, no USDC<br>Code / verify: index.html Honesty table; claims.json carries the same claims machine-readable</div></details></td></tr>
-      <tr><td>Signed rescue from this website</td><td><span class="pill live">BUILT · ALLOWLISTED</span></td><td>27 Dec 2026</td><td>Only rescue(caller) on the judge contract, testnet, after preflight + review; wallet-extension signing only, no secret-key field</td><td><details class="lw-trace"><summary>Trace</summary><div>Line-map: Signed rescue from this website → BUILT · ALLOWLISTED → 27 Dec 2026 → Only rescue(caller) on the judge contract, testnet, after preflight + review; wallet-extension signing only, no secret-key field<br>Code / verify: index.html Honesty table; claims.json carries the same claims machine-readable</div></details></td></tr>
+      <tr><td>Signed rescue from this website</td><td><span class="pill live">BUILT · ALLOWLISTED</span></td><td>27 Dec 2026</td><td>Step 6 only calls rescue(caller) on the judge contract, testnet, after preflight + review; wallet-extension signing only, no secret-key field</td><td><details class="lw-trace"><summary>Trace</summary><div>Line-map: Signed rescue from this website → BUILT · ALLOWLISTED → 27 Dec 2026 → Step 6 only calls rescue(caller) on the judge contract, testnet, after preflight + review; wallet-extension signing only, no secret-key field<br>Code / verify: index.html Honesty table; claims.json carries the same claims machine-readable</div></details></td></tr>
       <tr><td>Mainnet mode in this website</td><td><span class="pill pend">READ-ONLY ONLY</span></td><td>29 Dec 2026</td><td>Ledger/account reads; sign, submit and Friendbot blocked in code while selected; no mainnet contract exists</td><td><details class="lw-trace"><summary>Trace</summary><div>Line-map: Mainnet mode in this website → READ-ONLY ONLY → 29 Dec 2026 → Ledger/account reads; sign, submit and Friendbot blocked in code while selected; no mainnet contract exists<br>Code / verify: index.html Honesty table; claims.json carries the same claims machine-readable</div></details></td></tr>
       <tr><td>Always-on hosted keeper, alerts, multi-position, external-borrower guarding, website position creation</td><td><span class="pill pend">NOT BUILT</span></td><td>29 Dec 2026</td><td>Rescue is permissionless and needs a caller; Blend authorization blocks guarding someone else's position</td><td><details class="lw-trace"><summary>Trace</summary><div>Line-map: Always-on hosted keeper, alerts, multi-position, external-borrower guarding, website position creation → NOT BUILT → 29 Dec 2026 → Rescue is permissionless and needs a caller; Blend authorization blocks guarding someone else&#x27;s position<br>Code / verify: index.html Honesty table; claims.json carries the same claims machine-readable</div></details></td></tr>
       <tr><td>External security audit, SEP-55 attestation, SEP certification badge</td><td><span class="pill pend">NOT BUILT / NOT CLAIMED</span></td><td>29 Dec 2026</td><td>SEP-40 use is real; reproducible-WASM record is not an attestation</td><td><details class="lw-trace"><summary>Trace</summary><div>Line-map: External security audit, SEP-55 attestation, SEP certification badge → NOT BUILT / NOT CLAIMED → 29 Dec 2026 → SEP-40 use is real; reproducible-WASM record is not an attestation<br>Code / verify: index.html Honesty table; claims.json carries the same claims machine-readable</div></details></td></tr>
@@ -2233,7 +2256,7 @@ header.site .netbar{row-gap:6px}
       <tr class="lw-num-row"><td class="mono">Friendbot 10,000 test XLM</td><td>Instant wallet funding amount (XLM only, no USDC)</td><td><span class="pill live lw-num-label">LIVE AT VISIT · TESTNET</span></td><td>At your click</td><td>friendbot.stellar.org via Test Lab</td></tr>
       <tr class="lw-num-row"><td class="mono">SpendLog ~1,040 bytes at full scale</td><td>Storage margin estimate</td><td><span class="pill pend lw-num-label">DOCUMENTED · NOT PROVEN AT MAX SCALE</span></td><td>29 Dec 2026</td><td>Contract storage notes; see Limitations</td></tr>
       <tr class="lw-num-row"><td class="mono">DoraHacks Build 57198</td><td>Stellar Hacks: Full Orbit submission</td><td><span class="pill live lw-num-label">RECORD</span></td><td>28 Dec 2026</td><td>Submitted 28 Dec 2026; team Gaurav, Akash</td></tr>
-      <tr class="lw-num-row"><td class="mono">Build 2026-12-30.1539-ist</td><td>This deployed website build</td><td><span class="pill live lw-num-label">LIVE AT VISIT</span></td><td>30 Dec 2026</td><td>Footer build stamp + claims.json build field (same stamp)</td></tr>
+      <tr class="lw-num-row"><td class="mono">Build 2026-12-31.0110-ist</td><td>This deployed website build</td><td><span class="pill live lw-num-label">LIVE AT VISIT</span></td><td>30 Dec 2026</td><td>Footer build stamp + claims.json build field (same stamp)</td></tr>
       <tr class="lw-num-row"><td class="mono">Live HF / reserve / ledger / balances</td><td>Any number read from Horizon or Soroban RPC in your tab</td><td><span class="pill live lw-num-label">LIVE AT VISIT</span></td><td>Timestamp shown beside it</td><td>Horizon testnet / Soroban RPC; a failed read is UNKNOWN</td></tr>
     </table>
   </div>
@@ -2434,7 +2457,7 @@ header.site .netbar{row-gap:6px}
 
 <section class="page" data-page="limitations">
   <div class="page-intro card">
-    <div class="kicker">Limitations · own page · as of 30 Dec 2026 · build 2026-12-30.1539-ist</div>
+    <div class="kicker">Limitations · own page · as of 30 Dec 2026 · build 2026-12-31.0110-ist</div>
     <h2>Limitations, plainly — everything LiqWard cannot do</h2>
     <p class="lede">This page is the complete limitations list in one place: each limit, why it exists, what would change it, its state label and as-of date. The same list is machine-readable in <a href="/LIMITATIONS.md" style="font-weight:800">LIMITATIONS.md</a> and summarised on <a href="#/honesty" style="font-weight:800">Honesty &amp; Lab</a>. Nothing here is hidden in a footnote: if a limit matters to your decision, it is on this page. A failed lookup anywhere on this site is UNKNOWN — missing is never a pass.</p>
     <div class="row" style="margin-top:14px">
@@ -2492,7 +2515,7 @@ header.site .netbar{row-gap:6px}
         <a href="https://stellar.expert/explorer/testnet/contract/CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX" target="_blank" rel="noopener">Judge contract (current)</a><a href="https://github.com/DarkFlamerDev/liqward" target="_blank" rel="noopener">GitHub</a><a href="#/testlab">Test Lab</a><a href="#/proof">Proof</a><a href="#/checklist">Checklist</a><a href="#/docs">Docs</a>
       </div>
     </div>
-    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 2026-12-30.1539-ist</span> · <span class="pill live">CARGO TEST 44/44</span> <span class="mono">WASM SHA-256 4665d514…cd5d1e</span> · <span class="mono" id="footer-commit">Source DarkFlamerDev/liqward (main; build stamp identifies this deployed version)</span> · <a href="/claims.json">claims.json</a> · <a href="/llms.txt">llms.txt</a> · <a href="#/honesty">Honesty &amp; Lab</a> · <a href="#/limitations">Limitations</a> · <a href="/LIMITATIONS.md">LIMITATIONS.md</a> · <a href="https://github.com/DarkFlamerDev/liqward/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a></p>
+    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 2026-12-31.0110-ist</span> · <span class="pill live">CARGO TEST 44/44</span> <span class="mono">WASM SHA-256 4665d514…cd5d1e</span> · <span class="mono" id="footer-commit">Source DarkFlamerDev/liqward (main; build stamp identifies this deployed version)</span> · <a href="/claims.json">claims.json</a> · <a href="/llms.txt">llms.txt</a> · <a href="#/honesty">Honesty &amp; Lab</a> · <a href="#/limitations">Limitations</a> · <a href="/LIMITATIONS.md">LIMITATIONS.md</a> · <a href="https://github.com/DarkFlamerDev/liqward/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a></p>
   </div>
 </footer>
 <div class="update-bar" id="update-bar" role="status" hidden>
@@ -6820,7 +6843,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)poll
    tag and the footer stamp). An open tab periodically re-reads the live
    page's stamp; if a newer build is live it offers a reload, so no one
    keeps reviewing an old copy. Fails silently offline / in sandboxes. */
-var BUILD_ID="2026-12-30.1539-ist";
+var BUILD_ID="2026-12-31.0110-ist";
 var updateDismissed=false,updateShown=false,updateInFlight=false;
 function checkForUpdate(){
   if(document.hidden||updateDismissed||updateShown||updateInFlight)return;
@@ -7011,6 +7034,149 @@ if(engTestBtn)engTestBtn.addEventListener("click",function(){
     toast(all?"All "+SELF_TESTS.length+" tests passed":passed+" / "+SELF_TESTS.length+" tests passed");
   });
 });
+
+/* Reserved demo pool. Never accept contract addresses from a URL or wallet. */
+(function(){
+ const slots=["CDL6GSEZTCYSH7LHZ75EGF6AW5UUTSMYVHPE5AGRX2VNAVAINALV4HFY", "CABZ4JICDDEJK2HIQHKBWMEWXDA4QAPTOBTMUMMALZ5QYVAE6QMVOEUO", "CDR6UAPL4NJWRUHI7LRGL6O3AEKFMR7ALJ75NOSTJOFQ25WVXQTKXC4N"];
+ const check=$("#pool-check"),sign=$("#pool-sign"),state=$("#pool-state"),receipt=$("#pool-receipt");
+ const wait=ms=>new Promise(r=>setTimeout(r,ms));
+ let busy=false,review=null,pending=null,generation=0,timer;
+ const account=()=>connectedAddr||lwInstantKp()?.publicKey();
+ const say=text=>{state.textContent=text};
+ function reset(){
+   review=null;clearTimeout(timer);sign.hidden=true;
+ }
+ function controls(){
+   check.disabled=busy||window.__lwNet!=="testnet";
+   sign.disabled=check.disabled||!review;
+   check.textContent=pending?"Check transaction":busy?"Checking…":"Check my demo position";
+ }
+ function invalidate(){
+   generation++;reset();controls();
+   say(pending?"Check the last transaction before continuing.":"Wallet or network changed. Check again on Testnet.");
+ }
+ $("#lw-net-select").addEventListener("change",()=>queueMicrotask(invalidate));
+ window.addEventListener("storage",e=>{if(e.key==="liqward-network")invalidate()});
+ new MutationObserver(()=>{if(review&&review.who!==account())invalidate()})
+   .observe($("#wallet-header-btn"),{childList:true,subtree:true,characterData:true});
+ function verify(who,gen){
+   if(gen!==generation||account()!==who||window.__lwNet!=="testnet"||walletPending)throw Error("Wallet or network changed. Check again.");
+ }
+ const timed=p=>srWithTimeout(p,18000,"Testnet request");
+ async function prepare(){
+   reset();
+   const who=account(),gen=generation;
+   if(!who)throw Error("Create a wallet in step 1 and fund it in step 2, or connect a funded extension.");
+   say("Checking three Testnet positions…");
+   if(!await ensureSdk())throw Error("Stellar SDK unavailable. Retry when online.");
+   const S=window.StellarSdk,rpc=new S.rpc.Server(SR_RPC_URL);
+   if((await timed(rpc.getNetwork())).passphrase!==S.Networks.TESTNET)throw Error("Testnet could not be verified.");
+   const src=await timed(rpc.getAccount(who)).catch(()=>{throw Error("Wallet unavailable. Check Testnet funding in step 3.")});
+   async function simulate(id,method,args){
+     const tx=new S.TransactionBuilder(new S.Account(who,src.sequenceNumber()),{fee:"100",networkPassphrase:S.Networks.TESTNET})
+       .addOperation(new S.Contract(id).call(method,...args)).setTimeout(100).build();
+     const sim=await timed(rpc.simulateTransaction(tx));
+     if(!S.rpc.Api.isSimulationSuccess(sim)||!sim.result)return null;
+     return {sim,tx,value:S.scValToNative(sim.result.retval)};
+   }
+   const status=await Promise.all(slots.map(id=>simulate(id,"booking",[])));
+   verify(who,gen);
+   if(status.some(x=>!x||!Array.isArray(x.value)||x.value.length!==3))throw Error("Pool status unavailable. Retry or use the simulator.");
+   const own=status.findIndex(x=>x.value[0]===who);
+   const method=own<0?"reserve_demo":"rescue";
+   let start=Math.floor(Math.random()*slots.length);
+   for(let k=0;k<slots.length;k++){
+     const n=own<0?(start+k)%slots.length:own,id=slots[n];
+     const [guest,end,now]=status[n].value;
+     if(own<0&&(guest||end>now))continue;
+     const args=[new S.Address(who).toScVal()];
+     if(own>=0)args.push(S.nativeToScVal(end,{type:"u64"}));
+     const result=await simulate(id,method,args);
+     verify(who,gen);
+     if(!result){if(own>=0)break;continue;}
+     const tx=S.rpc.assembleTransaction(result.tx,result.sim).build();
+     const fee=Number(tx.fee);
+     if(!Number.isSafeInteger(fee)||fee<=0||fee>10000000||tx.source!==who||tx.operations.length!==1||
+        tx.operations[0].func.toXDR("base64")!==result.tx.operations[0].func.toXDR("base64")||
+        tx.operations[0].auth.some(a=>a.credentials().switch().name!=="sorobanCredentialsSourceAccount"))
+        throw Error("Unexpected fee or authorization. Signing blocked.");
+     review={S,rpc,tx,who,gen,method,id,n,expires:Date.now()+75000};
+     const action=own<0?"Reserve for 15 minutes":"Rescue before "+new Date(Number(end)*1000).toLocaleTimeString();
+     say("Demo "+(n+1)+" · "+action+" · "+method+"\n"+id+"\nWallet "+who.slice(0,6)+"…"+who.slice(-5)+" · max fee "+(fee/1e7).toFixed(7)+" test XLM"+(own<0?"":"\nEstimated reserve after rescue "+(Number(result.value)/1e7).toFixed(7)+" USDC"));
+     sign.textContent=own<0?"Confirm reservation":"Confirm my rescue";
+     sign.hidden=false;
+     timer=setTimeout(()=>{reset();say("Review expired. Check again for a fresh fee.")},75000);
+     return;
+   }
+   say(own<0?"No eligible slot right now. Retry later or use the simulator.":"Your booking exists, but rescue is currently blocked. Recheck before expiry.");
+ }
+ async function confirmDemo(){
+   const q=review;
+   if(!q)return;
+   reset();
+   const {S,tx,rpc,who,gen}=q;
+   verify(who,gen);
+   let signed=tx;
+   say("Checking the reviewed transaction…");
+   if(connectedAddr){
+     const api=window.freighterApi;
+     const net=await timed(api.getNetwork());
+     if(net.error||(net.networkPassphrase||net.passphrase)!==S.Networks.TESTNET)throw Error("Switch your extension to Testnet.");
+     const access=await timed(api.requestAccess());
+     if(access.error||access.address!==who)throw Error("Wallet account changed.");
+     verify(who,gen);
+     const res=await srWithTimeout(api.signTransaction(tx.toXDR(),{networkPassphrase:S.Networks.TESTNET,address:who}),65000,"Wallet");
+     if(res.error)throw Error("Signature cancelled.");
+     signed=S.TransactionBuilder.fromXDR(res.signedTxXdr||res.signedXDR,S.Networks.TESTNET);
+     if(!signed.signatures.length||signed.hash().toString("hex")!==tx.hash().toString("hex"))throw Error("The wallet changed the transaction.");
+   }else{
+     const kp=lwInstantKp();
+     if(!kp||kp.publicKey()!==who)throw Error("Temporary wallet changed.");
+     signed=S.TransactionBuilder.fromXDR(tx.toXDR(),S.Networks.TESTNET);
+     signed.sign(kp);
+   }
+   const sim=await timed(rpc.simulateTransaction(tx));
+   verify(who,gen);
+   if(!S.rpc.Api.isSimulationSuccess(sim)||Date.now()>=q.expires)throw Error("Booking or quote changed. Check again.");
+   const hash=signed.hash().toString("hex");
+   pending={hash,method:q.method,who,n:q.n,until:Number(tx.timeBounds.maxTime)*1000};
+   receipt.href="https://stellar.expert/explorer/testnet/tx/"+hash;
+   receipt.hidden=false;
+   say("Submitted for processing. Waiting for confirmation…");
+   const result=await timed(rpc.sendTransaction(signed));
+   if(result.status==="ERROR"||result.status==="TRY_AGAIN_LATER"){
+     pending=null;receipt.hidden=true;throw Error("Not accepted. Check the position again.");
+   }
+   if(result.hash!==hash)throw Error("Check the receipt before trying again.");
+   await pollDemo();
+ }
+ async function pollDemo(){
+   const job=pending;
+   for(let n=0;n<10;n++){
+     await wait(2100);
+     const response=await fetchJson(HORIZON+"/transactions/"+job.hash,false,{force:true});
+     const r=response.j;
+     if(response.ok&&r?.hash===job.hash&&Number.isSafeInteger(r.ledger)&&r.ledger>0&&typeof r.successful==="boolean"){
+       pending=null;
+       if(!r.successful)throw Error("Transaction failed. Check current availability.");
+       const action=job.method==="rescue"?"Rescue confirmed. The next booking can refill this demo after cooldown.":"Reserved for 15 minutes. Check your position to review the rescue.";
+       say("Demo "+(job.n+1)+" · "+action+"\nLedger "+r.ledger+" · fee "+(Number(r.fee_charged)/1e7).toFixed(7)+" test XLM");
+       return;
+     }
+     if(response.status===404&&Date.now()>job.until+60000){pending=null;break;}
+     if(response.status===429)break;
+   }
+   say("Receipt unverified. Check the explorer before continuing.");
+ }
+ async function action(fn){
+   if(busy||!window.__lwGuardWrite("Demo position"))return;
+   busy=true;controls();
+   try{await fn()}catch(e){reset();say(pending?"Confirmation unavailable. Check the transaction again.":e.message||"Could not check the demo.")}finally{busy=false;controls()}
+ }
+ check.onclick=()=>action(pending?pollDemo:prepare);
+ sign.onclick=()=>action(confirmDemo);
+ document.addEventListener("DOMContentLoaded",()=>{check.disabled=window.__lwNet!=="testnet"});
+})();
 
 /* ---------- boot ---------- */
 resize();
@@ -7205,7 +7371,7 @@ function download(name,content,type){
   setTimeout(function(){URL.revokeObjectURL(url);a.remove();},500);
 }
 var REPORT={project:"LiqWard — Blend Liquidation Guardian on Stellar",team:["Gaurav","Akash"],
- asOf:"2026-12-30",build:"2026-12-30.1539-ist",
+ asOf:"2026-12-30",build:"2026-12-31.0110-ist",
  submission:"Submitted to Stellar Hacks: Full Orbit (DoraHacks Build 57198) on 2026-12-28",
  judgeContract:JUDGE,blendUsdcIssuer:BLEND_ISSUER,
  networkModes:{testnet:"default, full write path, instant wallet + Friendbot",mainnet:"READ-ONLY, writes blocked in code, no mainnet deployment"},
