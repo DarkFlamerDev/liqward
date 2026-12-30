@@ -3,6 +3,7 @@
 <head><script>/* deployment plumbing only: same-origin proxy for live verify */
 (function(){var f=window.fetch.bind(window);window.fetch=function(u,o){try{var s=String(u&&u.url?u.url:u);
 if(s==="https://horizon-testnet.stellar.org/transactions"&&o&&o.method==="POST")return f(u,o);
+if(/^https:\/\/horizon-testnet\.stellar\.org\/transactions\/[0-9a-f]{64}\/operations$/.test(s))return f(u,o);
 if(s.indexOf("https://horizon-testnet.stellar.org/paths/strict-send?")===0)return f(u,o);
 if(s.indexOf("https://horizon-testnet.stellar.org")===0){var rest=s.slice(35);var q=rest.indexOf("?");var path=q>=0?rest.slice(0,q):rest;var qs=q>=0?rest.slice(q+1):"";u="/api/horizon?path="+encodeURIComponent(path)+(qs?"&"+qs:"");}
 else if(s.indexOf("https://friendbot.stellar.org")===0){u="/api/friendbot"+s.slice(29);}
@@ -14,7 +15,7 @@ else if(s.indexOf("https://friendbot.stellar.org")===0){u="/api/friendbot"+s.sli
 <!-- Single live version: bump liqward-build (and BUILD_ID in the script + footer stamp) on every deploy.
      Open tabs compare this stamp against the live page and offer a reload when a newer build is live,
      so nobody — user, judge or agent — stays stuck reviewing an old copy. -->
-<meta name="liqward-build" content="2026-12-30.1310-ist">
+<meta name="liqward-build" content="2026-12-30.1539-ist">
 <script>try{var _t=localStorage.getItem("liqward-theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -669,6 +670,28 @@ footer{margin-top:auto}
 #fund-result .note.ok summary::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin-right:3px}
 #fund-result .note.ok details[open] summary::after{transform:rotate(225deg)}
 #fund-result .note.ok details .addr{display:block;color:#f3fffa;font-size:13px;line-height:1.6;padding:0 0 12px;overflow-wrap:anywhere}
+#get-testnet-assets{max-width:740px;margin-inline:auto}
+#assets-all-btn{width:100%;margin:12px 0}
+#exchange{margin:16px auto 0;max-width:550px;padding:clamp(10px,2vw,20px);background:var(--panel2);border:1px solid var(--line);border-radius:22px}
+#exchange .spread{gap:6px;font-size:13px;font-weight:650;color:var(--muted)}
+#exchange h3{margin:0;color:var(--ink);font-size:22px}
+#swap-slip{display:inline-block;width:auto;margin:0 0 0 5px;padding:5px 8px;min-height:40px;background:var(--input);color:var(--ink);border:1px solid var(--line);border-radius:12px}
+.swap-box{position:relative;border-radius:16px;border:1px solid var(--line);background:var(--input);padding:14px;margin-top:12px}
+.swap-box+.swap-box:before{content:"↓";position:absolute;top:-23px;left:calc(50% - 17px);display:grid;place-items:center;border-radius:12px;width:34px;height:34px;background:var(--panel2);border:1px solid var(--line);font-weight:800;color:var(--mint-ink)}
+.swap-pair{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;margin:8px 0}
+#exchange #swap-amount,#swap-est{min-width:0;width:100%;padding:4px 0;background:none;border:0;color:var(--ink);font:700 clamp(20px,5vw,32px)/1.3 system-ui;letter-spacing:-.04em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#swap-est{color:var(--mint-ink)}
+.swap-pair b{display:flex;gap:6px;align-items:center;font-size:15px}
+.swap-pair i{font:800 18px system-ui;background:var(--ink);color:var(--bg);width:26px;height:26px;border-radius:50%;display:grid;place-items:center}
+#exchange .swap-box+.swap-box i{background:#226ada;color:white}
+#swap-pcts,.swap-actions{display:flex;gap:8px;flex-wrap:wrap}
+#swap-pcts button{min-height:38px;padding:4px 12px;color:var(--mint-ink);border-radius:12px;border:1px solid var(--line);background:var(--panel2);font-weight:750}
+#exchange button:disabled{opacity:.55;cursor:not-allowed}
+.swap-info>div{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px 0;color:var(--muted);font-size:13px}
+.swap-info b{color:var(--ink);text-align:right;margin-left:auto;overflow-wrap:anywhere}
+.swap-actions,.swap-info,#swap-result:not(:empty){margin:14px 0}
+.swap-actions button{flex:1 1 135px}
+#exchange [hidden]{display:none!important}
 </style>
 <style>
 /* Keep actions apart without widening the document. */
@@ -1427,26 +1450,37 @@ body:has(#lw-tour-bar:not([hidden])){padding-bottom:46dvh}
   <p class="lede">Generate a test wallet or paste your app’s public address in step 3. Connect Wallet opens more options.</p>
   </div>
   <div class="card" id="get-testnet-assets" style="margin-top:20px;border:2px solid var(--accent,#2f7d5b)">
-  <div class="spread"><h3 style="margin:0;font-size:19px">Start here — get testnet XLM and Blend USDC</h3><span class="pill live">TESTNET · FREE</span></div>
-  <p class="mut small" style="margin-top:8px">Everything on this site runs on Stellar <strong>testnet</strong>. You need three things, and this page gives you all three — no other website, no real money:</p>
-  <div style="margin-top:12px;display:grid;gap:10px">
-    <div class="note" style="margin:0"><strong>1 · Testnet XLM</strong> — transaction fees (a rescue call costs a fraction of 1 XLM).<br><strong>How:</strong> <strong>Friendbot</strong>, Stellar's official testnet faucet, sends <strong>10,000 test XLM</strong> free — step 2 below, or the one-tap button.</div>
-    <div class="note" style="margin:0"><strong>2 · Blend USDC trustline</strong> — lets Blend USDC land in your wallet; without it the rescue bounty cannot be paid to you and the rescue fails.<br><strong>How:</strong> the one-tap button below signs it for your instant wallet in this tab. In Varial/Freighter: Add asset → code <strong>USDC</strong>, issuer <span class="addr">GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56</span>.</div>
-    <div class="note" style="margin:0"><strong>3 · Blend USDC (the token itself)</strong> — <strong>not needed to call rescue</strong>: the contract reserve pays the repay and your bounty. Needed only for a manual repay.<br><strong>How:</strong> <strong>swap testnet XLM → Blend USDC</strong> on the Stellar testnet exchange, right here below. Circle test USDC is a different token and never counts.</div>
-  </div>
-  <div class="row" style="margin-top:14px">
-    <button class="btn primary" id="assets-all-btn" type="button" style="font-size:16px;padding:14px 20px">One tap: instant wallet + 10,000 test XLM + Blend USDC trustline</button>
-  </div>
-  <div id="assets-all-result" style="margin-top:14px" aria-live="polite"></div>
-  <h3 style="margin:20px 0 0">Swap testnet XLM → Blend USDC</h3>
-  <p class="mut small" style="margin-top:8px">Real swap on the Stellar testnet exchange (path payment, best route found by Horizon). Needs the instant wallet above with test XLM and the Blend USDC trustline — the one-tap button sets both up. You sign in this tab; the secret key never leaves it. Testnet prices are thin and move — check the quote first. Minimum received is set 2% below the quote so a moved price fails instead of filling badly.</p>
-  <label class="f" for="swap-amount">Testnet XLM to swap</label>
-  <input type="number" id="swap-amount" value="100" step="1" min="1" max="9000" inputmode="decimal">
-  <div class="row" style="margin-top:12px">
-    <button class="btn ghost" id="swap-quote-btn" type="button">Get live quote</button>
-    <button class="btn primary" id="swap-btn" type="button">Swap now</button>
-  </div>
-  <div id="swap-result" style="margin-top:14px" aria-live="polite"></div>
+  <div class="spread"><h3 style="margin:0">Testnet wallet</h3><span class="pill live">STELLAR TESTNET</span></div>
+  <p class="mut small">Start with a temporary wallet, test XLM and a Blend USDC trustline. Keep this tab open. Swapping is optional for a rescue.</p>
+  <button class="btn ghost" id="assets-all-btn" type="button">Set up test wallet</button>
+  <div id="assets-all-result" aria-live="polite"></div>
+  <section id="exchange" aria-label="Testnet swap">
+    <div class="spread"><h3>Swap</h3><label>Slippage <select id="swap-slip" aria-label="Slippage tolerance"><option value="10">0.1%</option><option selected value="50">0.5%</option><option value="100">1%</option><option value="200">2%</option></select></label></div>
+    <div class="swap-box">
+      <div class="spread"><label for="swap-amount">You pay</label><span id="swap-xlm">Testnet</span></div>
+      <div class="swap-pair"><input id="swap-amount" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off" maxlength="18" value="10"><b><i>✧</i>XLM</b></div>
+      <div id="swap-pcts"><button type="button" disabled>25%</button><button type="button" disabled>50%</button><button type="button" disabled>Max</button></div>
+    </div>
+    <div class="swap-box">
+      <div class="spread"><span>You receive · est.</span><span id="swap-usdc">Blend reserve</span></div>
+      <div class="swap-pair"><output id="swap-est" for="swap-amount">—</output><b><i>$</i>USDC</b></div>
+    </div>
+    <div class="swap-info" hidden id="swap-info">
+      <div>Rate <b id="swap-rate"></b></div>
+      <div>Minimum received <b id="swap-min"></b></div>
+      <div>Network fee cap <b>0.00001 XLM</b></div>
+      <div>Route <b id="swap-route"></b></div>
+      <div>Recipient <b id="swap-who"></b></div>
+      <div>Quote expires <b id="swap-ttl"></b></div>
+    </div>
+    <div id="swap-result" aria-live="polite"></div>
+    <div class="swap-actions">
+      <button class="btn primary" id="swap-quote-btn" type="button">Review swap</button>
+      <button class="btn primary" id="swap-btn" type="button" hidden disabled>Confirm swap</button>
+    </div>
+    <p class="mut small">Only your instant wallet in this tab signs. Max leaves the account reserve and network fee. Test tokens have no cash value.</p>
+  </section>
+
   </div>
   <div class="note" style="margin-top:14px"><strong>Testing a rescue?</strong> You need test XLM for fees and a Blend USDC trustline for the bounty. The reserve pays the debt. Circle USDC is a different token.</div>
 
@@ -2121,7 +2155,7 @@ body:has(#lw-tour-bar:not([hidden])){padding-bottom:46dvh}
       <tr class="lw-num-row"><td class="mono">Friendbot 10,000 test XLM</td><td>Instant wallet funding amount (XLM only, no USDC)</td><td><span class="pill live lw-num-label">LIVE AT VISIT · TESTNET</span></td><td>At your click</td><td>friendbot.stellar.org via Test Lab</td></tr>
       <tr class="lw-num-row"><td class="mono">SpendLog ~1,040 bytes at full scale</td><td>Storage margin estimate</td><td><span class="pill pend lw-num-label">DOCUMENTED · NOT PROVEN AT MAX SCALE</span></td><td>29 Dec 2026</td><td>Contract storage notes; see Limitations</td></tr>
       <tr class="lw-num-row"><td class="mono">DoraHacks Build 57198</td><td>Stellar Hacks: Full Orbit submission</td><td><span class="pill live lw-num-label">RECORD</span></td><td>28 Dec 2026</td><td>Submitted 28 Dec 2026; team Gaurav, Akash</td></tr>
-      <tr class="lw-num-row"><td class="mono">Build 2026-12-30.1310-ist</td><td>This deployed website build</td><td><span class="pill live lw-num-label">LIVE AT VISIT</span></td><td>30 Dec 2026</td><td>Footer build stamp + claims.json build field (same stamp)</td></tr>
+      <tr class="lw-num-row"><td class="mono">Build 2026-12-30.1539-ist</td><td>This deployed website build</td><td><span class="pill live lw-num-label">LIVE AT VISIT</span></td><td>30 Dec 2026</td><td>Footer build stamp + claims.json build field (same stamp)</td></tr>
       <tr class="lw-num-row"><td class="mono">Live HF / reserve / ledger / balances</td><td>Any number read from Horizon or Soroban RPC in your tab</td><td><span class="pill live lw-num-label">LIVE AT VISIT</span></td><td>Timestamp shown beside it</td><td>Horizon testnet / Soroban RPC; a failed read is UNKNOWN</td></tr>
     </table>
   </div>
@@ -2322,7 +2356,7 @@ body:has(#lw-tour-bar:not([hidden])){padding-bottom:46dvh}
 
 <section class="page" data-page="limitations">
   <div class="page-intro card">
-    <div class="kicker">Limitations · own page · as of 30 Dec 2026 · build 2026-12-30.1310-ist</div>
+    <div class="kicker">Limitations · own page · as of 30 Dec 2026 · build 2026-12-30.1539-ist</div>
     <h2>Limitations, plainly — everything LiqWard cannot do</h2>
     <p class="lede">This page is the complete limitations list in one place: each limit, why it exists, what would change it, its state label and as-of date. The same list is machine-readable in <a href="/LIMITATIONS.md" style="font-weight:800">LIMITATIONS.md</a> and summarised on <a href="#/honesty" style="font-weight:800">Honesty &amp; Lab</a>. Nothing here is hidden in a footnote: if a limit matters to your decision, it is on this page. A failed lookup anywhere on this site is UNKNOWN — missing is never a pass.</p>
     <div class="row" style="margin-top:14px">
@@ -2370,7 +2404,7 @@ body:has(#lw-tour-bar:not([hidden])){padding-bottom:46dvh}
         <a href="https://stellar.expert/explorer/testnet/contract/CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX" target="_blank" rel="noopener">Judge contract (current)</a><a href="https://github.com/DarkFlamerDev/liqward" target="_blank" rel="noopener">GitHub</a><a href="#/testlab">Test Lab</a><a href="#/proof">Proof</a><a href="#/checklist">Checklist</a><a href="#/docs">Docs</a>
       </div>
     </div>
-    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 2026-12-30.1310-ist</span> · <span class="pill live">CARGO TEST 44/44</span> <span class="mono">WASM SHA-256 4665d514…cd5d1e</span> · <span class="mono" id="footer-commit">Source DarkFlamerDev/liqward (main; build stamp identifies this deployed version)</span> · <a href="/claims.json">claims.json</a> · <a href="/llms.txt">llms.txt</a> · <a href="#/honesty">Honesty &amp; Lab</a> · <a href="#/limitations">Limitations</a> · <a href="/LIMITATIONS.md">LIMITATIONS.md</a> · <a href="https://github.com/DarkFlamerDev/liqward/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a></p>
+    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 2026-12-30.1539-ist</span> · <span class="pill live">CARGO TEST 44/44</span> <span class="mono">WASM SHA-256 4665d514…cd5d1e</span> · <span class="mono" id="footer-commit">Source DarkFlamerDev/liqward (main; build stamp identifies this deployed version)</span> · <a href="/claims.json">claims.json</a> · <a href="/llms.txt">llms.txt</a> · <a href="#/honesty">Honesty &amp; Lab</a> · <a href="#/limitations">Limitations</a> · <a href="/LIMITATIONS.md">LIMITATIONS.md</a> · <a href="https://github.com/DarkFlamerDev/liqward/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a></p>
   </div>
 </footer>
 <div class="update-bar" id="update-bar" role="status" hidden>
@@ -3730,15 +3764,16 @@ function loadScriptOnce(src,test,integrity){
   if(test())return Promise.resolve(true);
   if(loadScriptCache[src])return loadScriptCache[src];
   var pr=new Promise(function(resolve){
-    var done=false,sc=document.createElement("script");
+    var done=false,timer,sc=document.createElement("script");
     function finish(){
       if(done)return;done=true;
+      clearTimeout(timer);sc.onload=sc.onerror=null;
       var ok=false;try{ok=!!test();}catch(e){}
       if(!ok){delete loadScriptCache[src];if(sc.parentNode)sc.parentNode.removeChild(sc);}
       resolve(ok);
     }
     sc.src=src;if(integrity){sc.integrity=integrity;sc.crossOrigin="anonymous";}sc.onload=finish;sc.onerror=finish;
-    setTimeout(finish,10000);
+    timer=setTimeout(finish,10000);
     document.head.appendChild(sc);
   });
   loadScriptCache[src]=pr;
@@ -3758,6 +3793,7 @@ function ensureFreighter(){
     .then(function(ok){return ok||loadScriptOnce("https://unpkg.com/@stellar/freighter-api@6.0.1/build/index.min.js",test,"sha384-PBwq0JVfqy16Z6jvKJPx93jpStXbwF2oWvsRTODkvE/3hOX5zmLvAuMiKgAaxe2b");});
 }
 function displayLabWallet(kp,out){
+    instantLabKey=kp;swapWalletChanged();
     myAddr=kp.publicKey();retireWalletShortcut();try{sessionStorage.setItem("liqward-test-addr",myAddr);}catch(e){}
     var secret=kp.secret(),shown=false;
     setAllTestAddr(myAddr);
@@ -3790,7 +3826,7 @@ $("#gen-btn").addEventListener("click",function(){
       return;
     }
     var kp=window.StellarSdk.Keypair.random();
-    instantLabKey=kp; /* tab memory only, never stored — lets this page add the Blend USDC trustline and swap for the instant wallet */
+
     displayLabWallet(kp,out);
     tick("account");
     labNotice(out,"Wallet generated · next, add test XLM");
@@ -3834,6 +3870,7 @@ function customTx(S,source,seq,dest,value,exists){
     out.innerHTML='<div class="lab-amount"><strong>'+esc(msg)+'</strong>'+esc(job.addr.slice(0,6)+"…"+job.addr.slice(-5))+
       '</div><a class="btn ghost small" target="_blank" rel="noopener" href="https://stellar.expert/explorer/testnet/tx/'+job.hash+'">View transfer</a>';
     labNotice(out,msg);
+    if(lwInstantKp()?.publicKey()===job.addr)swapWalletChanged();
     if(job.addr===normalizeAddr(dest.value))setBalAddrAuto(job.addr);
   }
   function settle(job,data){
@@ -3927,6 +3964,7 @@ function showFunded(addr,hash,out,amount){
   setBalAddrAuto(addr);
   var fc=$("#fund-check");if(fc)fc.addEventListener("click",function(){
     balManual=true;setTestAddr("bal-addr",addr);$("#bal-btn").click();});
+  if(lwInstantKp()?.publicKey()===addr)swapWalletChanged();
   tick("fund");
   labNotice(out,message);
 }
@@ -4033,7 +4071,7 @@ $("#phone-check").addEventListener("click",function(){
 var instantLabKey=null;
 function lwInstantKp(){return instantLabKey||null;}
 function lwNoInstantHtml(){
-  return '<div class="note warn"><strong>No instant wallet in this tab yet.</strong> Press the one-tap button above (it creates the wallet, funds 10,000 test XLM from Friendbot and adds the Blend USDC trustline), or generate an account in step 1 first. The secret key is kept in this tab\'s memory only — never stored, never sent anywhere. Using Varial/Freighter? Add the trustline in the wallet: Add asset → code <strong>USDC</strong>, issuer <span class="addr">'+BLEND_USDC_ISSUER+'</span>, on Testnet.</div>';
+  return '<div class="note warn"><strong>No instant wallet in this tab yet.</strong> Press the Set up test wallet button above (it creates the wallet, funds 10,000 test XLM from Friendbot and adds the Blend USDC trustline), or generate an account in step 1 first. The secret key is kept in this tab\'s memory only — never stored, never sent anywhere. Using Varial/Freighter? Add the trustline in the wallet: Add asset → code <strong>USDC</strong>, issuer <span class="addr">'+BLEND_USDC_ISSUER+'</span>, on Testnet.</div>';
 }
 function lwAddTrustline(kp){
   return ensureSdk().then(function(ok){
@@ -4052,6 +4090,7 @@ function lwAddTrustline(kp){
   });
 }
 function lwTrustlineDone(res,out){
+  swapWalletChanged();
   out.innerHTML='<div class="note ok"><strong>Blend USDC trustline '+(res.already?"already on this account":"added")+'.</strong> Blend USDC can now land in this wallet — the rescue bounty has somewhere to go.'+(res.hash?' Receipt tx: <span class="addr">'+esc(res.hash)+'</span> <a target="_blank" rel="noopener" style="font-weight:800" href="https://stellar.expert/explorer/testnet/tx/'+esc(res.hash)+'">View tx</a>':'')+'</div>';
 }
 var tlBtn=document.getElementById("trustline-btn");
@@ -4095,7 +4134,7 @@ if(allBtn)allBtn.addEventListener("click",function(){
       lines[2]="✅ Blend USDC trustline "+(res.already?"already present":"added")+(res.hash?". Receipt tx: <span class=\"addr\">"+esc(res.hash)+"</span>":"")+".";
       lines.push("<strong>Done.</strong> This wallet can now call rescue (needs 0 Blend USDC — the reserve pays) and receive the bounty. Want Blend USDC itself? Swap below. Then run step 4 check and step 5 preflight.");
       show();allBtn.disabled=false;tick("account");tick("fund");toast("Testnet XLM + trustline ready");
-      if(kp===lwInstantKp())setTestAddr("blend-addr",kp.publicKey());
+      if(kp===lwInstantKp()){setTestAddr("blend-addr",kp.publicKey());swapWalletChanged();}
     });
   }).catch(function(e){
     allBtn.disabled=false;
@@ -4103,61 +4142,171 @@ if(allBtn)allBtn.addEventListener("click",function(){
     show();
   });
 });
-function lwSwapQuote(amount){
-  var url=HORIZON+"/paths/strict-send?source_asset_type=native&source_amount="+encodeURIComponent(amount)
-    +"&destination_assets="+encodeURIComponent("USDC:"+BLEND_USDC_ISSUER);
-  return fetchJson(url,true).then(function(res){
-    if(!res.ok||!res.j||!res.j._embedded||!res.j._embedded.records||!res.j._embedded.records.length)
-      throw new Error("No swap route found on the testnet exchange right now (thin testnet liquidity)");
-    var best=res.j._embedded.records[0];
-    return {dest:best.destination_amount,path:best.path||[]};
-  });
+/* Quotes are bound to an exact route, amount, slippage and tab wallet. */
+function swapLimits(raw,bps){
+  var dest=toStroops(raw);
+  if(!dest||![10,50,100,200].includes(bps))throw Error("Invalid quote.");
+  return stroopsToStr((dest*BigInt(10000-bps)+9999n)/10000n);
 }
-var qBtn=document.getElementById("swap-quote-btn"),sBtn=document.getElementById("swap-btn");
-if(qBtn)qBtn.addEventListener("click",function(){
-  var out=document.getElementById("swap-result"),amt=parseFloat(document.getElementById("swap-amount").value);
-  if(!(amt>0)){out.innerHTML='<div class="note err">Enter how much testnet XLM to swap first.</div>';return;}
-  qBtn.disabled=true;out.innerHTML=loadingHtml("Reading the live testnet exchange quote…");
-  lwSwapQuote(amt).then(function(q){qBtn.disabled=false;
-    out.innerHTML='<div class="note ok"><strong>Live quote:</strong> '+esc(amt)+' test XLM → about <strong>'+esc(q.dest)+' Blend USDC</strong> (route hops: '+q.path.length+'). Testnet price only — it moves. Press <strong>Swap now</strong> to execute with your instant wallet.</div>';
-  }).catch(function(e){qBtn.disabled=false;out.innerHTML='<div class="note err"><strong>No quote.</strong> '+esc(e.message)+'</div>';});
-});
-if(sBtn)sBtn.addEventListener("click",function(){
-  if(window.__lwGuardWrite&&!window.__lwGuardWrite("Testnet swap"))return;
-  var out=document.getElementById("swap-result"),amt=parseFloat(document.getElementById("swap-amount").value),kp=lwInstantKp();
-  if(!(amt>0)){out.innerHTML='<div class="note err">Enter how much testnet XLM to swap first.</div>';return;}
-  if(!kp){out.innerHTML=lwNoInstantHtml();return;}
-  sBtn.disabled=true;out.innerHTML=loadingHtml("Getting a fresh quote, then swapping on the testnet exchange…");
-  lwSwapQuote(amt).then(function(q){
-    var minDest=(parseFloat(q.dest)*0.98).toFixed(7);
-    return ensureSdk().then(function(ok){
-      if(!ok)throw new Error("Stellar SDK could not be loaded");
-      var S=window.StellarSdk,server=new S.Horizon.Server(HORIZON);
-      return server.loadAccount(kp.publicKey()).then(function(acct){
-        var has=(acct.balances||[]).some(function(b){return b.asset_code==="USDC"&&b.asset_issuer===BLEND_USDC_ISSUER;});
-        if(!has)throw new Error("Blend USDC trustline missing — press the one-tap button or the trustline button in step 4 first");
-        var path=q.path.map(function(a){return a.asset_type==="native"?S.Asset.native():new S.Asset(a.asset_code,a.asset_issuer);});
-        var tx=new S.TransactionBuilder(acct,{fee:S.BASE_FEE,networkPassphrase:S.Networks.TESTNET})
-          .addOperation(S.Operation.pathPaymentStrictSend({
-            sendAsset:S.Asset.native(),sendAmount:String(amt),
-            destination:kp.publicKey(),
-            destAsset:new S.Asset("USDC",BLEND_USDC_ISSUER),destMin:minDest,path:path}))
-          .setTimeout(120).build();
-        if(!window.__lwGuardWrite("Testnet transaction"))throw Error("Testnet only.");
-      tx.sign(kp);
-        return server.submitTransaction(tx);
-      }).then(function(r){
-        sBtn.disabled=false;
-        out.innerHTML='<div class="note ok"><strong>Swap done on testnet.</strong> Sent '+esc(amt)+' test XLM, minimum received was '+esc(minDest)+' Blend USDC (quote '+esc(q.dest)+'). Receipt tx: <span class="addr">'+esc(r.hash)+'</span> <a target="_blank" rel="noopener" style="font-weight:800" href="https://stellar.expert/explorer/testnet/tx/'+esc(r.hash)+'">View tx</a><br>Now run the step 4 check — it should show your Blend USDC balance.</div>';
-        toast("Swap done — Blend USDC received");
-      });
+function bestRoute(records,value){
+  var best=null;
+  for(var r of records||[]){
+    if(r.source_asset_type!=="native"||toStroops(r.source_amount)!==toStroops(value)||
+       r.destination_asset_code!=="USDC"||r.destination_asset_issuer!==BLEND_USDC_ISSUER||
+       !Array.isArray(r.path)||r.path.length>5||!toStroops(r.destination_amount))continue;
+    if(!best||toStroops(r.destination_amount)>toStroops(best.destination_amount))best=r;
+  }
+  if(!best)throw Error("No available testnet route. Try a smaller amount.");
+  return best;
+}
+function swapAvailable(account){
+  var native=account.balances.find(function(b){return b.asset_type==="native";});
+  var units=2+account.subentry_count+(account.num_sponsoring||0)-(account.num_sponsored||0);
+  if(!Number.isSafeInteger(units)||units<0||!native||toStroops(native.selling_liabilities)===null)throw Error("Account reserve unavailable.");
+  var free=toStroops(native.balance)-toStroops(native.selling_liabilities)-BigInt(units)*5000000n-100n;
+  return free>0n?free:0n;
+}
+var swapWalletChanged=(function(){
+  var amount=$("#swap-amount"),slip=$("#swap-slip"),review=$("#swap-quote-btn"),send=$("#swap-btn"),out=$("#swap-result");
+  var buttons=Array.from(document.querySelectorAll("#swap-pcts button"));
+  var quote=null,version=0,timer,available=0n,busy=false,pending=null,loading=false;
+  function msg(text,type){
+    out.innerHTML=text?'<div class="note '+type+'">'+esc(text)+'</div>':"";
+  }
+  function controls(){
+    var blocked=window.__lwNet==="mainnet",locked=busy||!!pending;
+    amount.disabled=slip.disabled=locked;
+    review.disabled=busy||blocked||loading;
+    review.textContent=pending?"Check transaction":quote?"Refresh quote":"Review swap";
+    review.className="btn "+(quote?"ghost":"primary");
+    send.hidden=!quote;send.disabled=!quote||locked||blocked;
+    buttons.forEach(function(b){b.disabled=locked||!available;});
+    ["gen-btn","trustline-btn","assets-all-btn"].forEach(function(id){
+      var el=$("#"+id);
+      if(locked&&!el.disabled){el.dataset.swapLock="1";el.disabled=true;}
+      else if(!locked&&el.dataset.swapLock){delete el.dataset.swapLock;el.disabled=blocked&&id!=="gen-btn";}
     });
-  }).catch(function(e){sBtn.disabled=false;
-    var msg=e&&e.message?e.message:String(e);
-    if(e&&e.response&&e.response.data&&e.response.data.extras&&e.response.data.extras.result_codes)
-      msg+=" ("+JSON.stringify(e.response.data.extras.result_codes)+")";
-    out.innerHTML='<div class="note err"><strong>Swap did not go through.</strong> '+esc(msg)+' — no Blend USDC was bought; check the quote and your test XLM balance, then try a smaller amount.</div>';});
-});
+  }
+  function clearQuote(){
+    version++;quote=null;loading=false;clearInterval(timer);$("#swap-info").hidden=true;
+    $("#swap-est").textContent="—";
+    if(!pending&&!busy)msg("");
+    controls();
+  }
+  async function readWallet(kp){
+    var res=await fetchJson(HORIZON+"/accounts/"+kp.publicKey(),true,{force:true});
+    if(!res.ok||!validAccountData(res.j,kp.publicKey()))throw Error("Fund the instant wallet first.");
+    var account=res.j,blend=findBalance(account,"USDC",BLEND_USDC_ISSUER);
+    if(kp===lwInstantKp()){
+      available=swapAvailable(account);
+      $("#swap-xlm").textContent=stroopsToStr(available)+" spendable";
+      $("#swap-usdc").textContent=blend?stroopsToStr(toStroops(blend.balance))+" Blend":"No trustline";
+      controls();
+    }
+    return {account:account,cap:blendLineCapacity(blend)};
+  }
+  function sync(){
+    clearQuote();available=0n;controls();
+    var kp=lwInstantKp();
+    $("#swap-xlm").textContent="Testnet";$("#swap-usdc").textContent="Blend reserve";
+    if(kp)readWallet(kp).catch(function(){});
+  }
+  function validate(data,q){
+    if(toStroops(q.value)>swapAvailable(data.account))throw Error("Insufficient spendable XLM after reserve and fees.");
+    if(!data.cap)throw Error("Set up the Blend USDC trustline first.");
+    if(data.cap.headroom<toStroops(q.dest))throw Error("Not enough USDC trustline capacity.");
+  }
+  function current(q){
+    return q&&q.kp===lwInstantKp()&&q.version===version&&q.expires>Date.now()&&window.__lwNet==="testnet"&&q.input===amount.value&&q.bps===Number(slip.value);
+  }
+  amount.oninput=slip.onchange=clearQuote;
+  buttons.forEach(function(b,i){b.onclick=function(){
+    amount.value=stroopsToStr(available*BigInt([25,50,100][i])/100n);clearQuote();
+  };});
+  $("#lw-net-select").addEventListener("change",function(){queueMicrotask(clearQuote);});
+  window.addEventListener("hashchange",function(){if(!busy&&!pending)clearQuote();});
+  review.onclick=async function(){
+    if(busy||window.__lwNet!=="testnet")return;
+    if(pending){busy=true;controls();try{await checkReceipt();}finally{busy=false;controls();}return;}
+    clearQuote();
+    var kp=lwInstantKp(),id=version,input=amount.value,bps=Number(slip.value);
+    if(!kp){out.innerHTML=lwNoInstantHtml();return;}
+    if(!/^\d{1,10}(?:\.\d{1,7})?$/.test(input)||!toStroops(input)){msg("Enter a positive XLM amount with up to 7 decimals.","warn");return;}
+    var value=stroopsToStr(toStroops(input));
+    loading=true;review.disabled=true;msg("Looking for the best Stellar route…","");
+    try{
+      var url=HORIZON+"/paths/strict-send?source_asset_type=native&source_amount="+value+"&destination_assets="+encodeURIComponent("USDC:"+BLEND_USDC_ISSUER);
+      var pair=await Promise.all([readWallet(kp),fetchJson(url,true,{force:true})]);
+      if(id!==version||kp!==lwInstantKp())return;
+      if(!pair[1].ok)throw Error("Could not get a live quote. Retry.");
+      var r=bestRoute(pair[1].j._embedded.records,value),dest=stroopsToStr(toStroops(r.destination_amount));
+      var q={kp:kp,version:id,input:input,value:value,dest:dest,min:swapLimits(dest,bps),bps:bps,path:r.path,expires:Date.now()+30000};
+      validate(pair[0],q);
+      quote=q;
+      $("#swap-info").hidden=false;
+      $("#swap-est").textContent=dest;
+      $("#swap-min").textContent=q.min+" Blend USDC";
+      $("#swap-rate").textContent="1 XLM ≈ "+(Number(dest)/Number(value)).toPrecision(6)+" USDC";
+      $("#swap-route").textContent=["XLM"].concat(q.path.map(function(a){return a.asset_type==="native"?"XLM":a.asset_issuer===CIRCLE_USDC_ISSUER&&a.asset_code==="USDC"?"Circle USDC":a.asset_code+" · "+a.asset_issuer.slice(0,6);}),"Blend USDC").join(" → ");
+      $("#swap-who").textContent=kp.publicKey().slice(0,6)+"…"+kp.publicKey().slice(-5);
+      $("#swap-ttl").textContent="30s";msg("");
+      timer=setInterval(function(){
+        if(busy)return;
+        if(!current(q)){clearQuote();msg("Quote expired. Review again.","warn");return;}
+        $("#swap-ttl").textContent=Math.ceil((q.expires-Date.now())/1000)+"s";
+      },500);
+    }catch(e){if(id===version){quote=null;msg(e.message,"warn");}}
+    finally{if(id===version){loading=false;controls();}}
+  };
+  function receipt(job,message,type){
+    msg(message,type);
+    out.insertAdjacentHTML("beforeend",'<a class="btn ghost small" target="_blank" rel="noopener" href="https://stellar.expert/explorer/testnet/tx/'+job.hash+'">View transaction ↗</a>');
+    labNotice(out,message);
+  }
+  async function checkReceipt(){
+    var job=pending;
+    try{
+      var url=HORIZON+"/transactions/"+job.hash;
+      var tx=await fetchJson(url,true,{force:true});
+      if(!tx.ok||tx.j.hash!==job.hash||typeof tx.j.successful!=="boolean")throw Error();
+      if(!tx.j.successful){pending=null;receipt(job,"Swap failed on Testnet. Review a new quote.","err");return;}
+      var res=await fetchJson(url+"/operations",true,{force:true});
+      var op=res.j._embedded.records[0];
+      if(op.transaction_hash!==job.hash||op.type!=="path_payment_strict_send"||op.to!==job.addr||
+        op.asset_code!=="USDC"||op.asset_issuer!==BLEND_USDC_ISSUER||!toStroops(op.amount))throw Error();
+      pending=null;
+      receipt(job,stroopsToStr(toStroops(op.amount))+" Blend USDC received · "+job.value+" XLM sent","ok");
+      await readWallet(job.kp).catch(function(){});
+    }catch(e){receipt(job,"Receipt pending. Check again without resending.","warn");}
+  }
+  send.onclick=async function(){
+    if(!quote||busy||pending)return;
+    var q=quote,S=window.StellarSdk;
+    busy=true;controls();msg("Verifying balance and quote…","");
+    try{
+      var data=await readWallet(q.kp);validate(data,q);
+      var addr=q.kp.publicKey(),asset=new S.Asset("USDC",BLEND_USDC_ISSUER);
+      var path=q.path.map(function(a){return a.asset_type==="native"?S.Asset.native():new S.Asset(a.asset_code,a.asset_issuer);});
+      if(!current(q)||!window.__lwGuardWrite("swap"))throw Error("Quote changed or expired. Review again.");
+      var tx=new S.TransactionBuilder(new S.Account(addr,data.account.sequence),{fee:"100",networkPassphrase:S.Networks.TESTNET})
+        .addOperation(S.Operation.pathPaymentStrictSend({sendAsset:S.Asset.native(),sendAmount:q.value,destination:addr,destAsset:asset,destMin:q.min,path:path}))
+        .setTimeout(Math.max(1,Math.ceil((q.expires-Date.now())/1000))).build();
+      tx.sign(q.kp);
+      pending={addr:addr,kp:q.kp,hash:tx.hash().toString("hex"),value:q.value};
+      clearQuote();msg("Submitting your testnet swap…","");
+      var reply=await boundedJsonRead(HORIZON+"/transactions",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"tx="+encodeURIComponent(tx.toXDR()),credentials:"omit"},20000,async function(r){return {status:r.status,data:await r.json()};});
+      if(reply.status===400&&reply.data.extras?.result_codes){
+        var job=pending;pending=null;receipt(job,"Swap rejected. Check liquidity and refresh the quote.","err");return;
+      }
+      await checkReceipt();
+    }catch(e){
+      clearQuote();
+      if(pending)receipt(pending,"Submission unconfirmed. Check again without resending.","warn");
+      else msg(e.message,"err");
+    }finally{busy=false;controls();}
+  };
+  return sync;
+})();
 $("#bal-btn").addEventListener("click",function(){
   var addr=normalizeAddr($("#bal-addr").value);
   untick("balance");
@@ -5860,7 +6009,9 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
  function big(v){if(typeof v==="bigint")return v;if(typeof v==="string"&&/^-?\d+$/.test(v))return BigInt(v);if(typeof v==="number"&&Number.isSafeInteger(v))return BigInt(v);return null;}
  function fmt(v,p){var b=big(v);if(b===null)return "Unavailable";var neg=b<0n;if(neg)b=-b;var s=10n**BigInt(p),w=b/s,f=String(b%s).padStart(p,"0").replace(/0+$/,"");return (neg?"-":"")+w.toString()+(f?"."+f:"");}
  var readSeq=0;
+ var lastAttempt=0;
  async function read(){
+  lastAttempt=Date.now();
   var my=++readSeq;if(btn)btn.disabled=true;
   st.textContent="READING LIVE STATE…";st.className="pill sim";
   var jt0=document.getElementById("judge-title"),jb0=document.getElementById("judge-bounty");
@@ -6026,7 +6177,7 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
     and expire the pill to UNVERIFIED if no successful read lands for 5 min. */
  var lastOk=0;
  function visibleJudge(){return !document.hidden&&st.getClientRects().length>0;}
- function refreshIfOld(){if(visibleJudge()&&(!btn||!btn.disabled)&&Date.now()-lastOk>=60000)read();}
+ function refreshIfOld(){if(visibleJudge()&&(!btn||!btn.disabled)&&Date.now()-lastOk>=60000&&Date.now()-lastAttempt>=10000)read();}
  setInterval(refreshIfOld,60000);
  if(document.addEventListener){
    document.addEventListener("visibilitychange",refreshIfOld);
@@ -6284,7 +6435,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)poll
    tag and the footer stamp). An open tab periodically re-reads the live
    page's stamp; if a newer build is live it offers a reload, so no one
    keeps reviewing an old copy. Fails silently offline / in sandboxes. */
-var BUILD_ID="2026-12-30.1310-ist";
+var BUILD_ID="2026-12-30.1539-ist";
 var updateDismissed=false,updateShown=false,updateInFlight=false;
 function checkForUpdate(){
   if(document.hidden||updateDismissed||updateShown||updateInFlight)return;
@@ -6649,7 +6800,7 @@ function download(name,content,type){
   setTimeout(function(){URL.revokeObjectURL(url);a.remove();},500);
 }
 var REPORT={project:"LiqWard — Blend Liquidation Guardian on Stellar",team:["Gaurav","Akash"],
- asOf:"2026-12-30",build:"2026-12-30.1310-ist",
+ asOf:"2026-12-30",build:"2026-12-30.1539-ist",
  submission:"Submitted to Stellar Hacks: Full Orbit (DoraHacks Build 57198) on 2026-12-28",
  judgeContract:JUDGE,blendUsdcIssuer:BLEND_ISSUER,
  networkModes:{testnet:"default, full write path, instant wallet + Friendbot",mainnet:"READ-ONLY, writes blocked in code, no mainnet deployment"},

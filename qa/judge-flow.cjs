@@ -45,10 +45,22 @@ const {pathToFileURL} = require('node:url');
     };
     await cycle();
     const before = await snapshot();
+    await page.evaluate(()=>{
+      window.failedSdk=[];
+      const append=document.head.appendChild.bind(document.head);
+      document.head.appendChild=el=>{
+        if(el.tagName==='SCRIPT')window.failedSdk.push(new WeakRef(el));
+        return append(el);
+      };
+    });
     const start = Date.now();
     for(let i=0;i<10;i++) await cycle();
     const ms = Date.now()-start;
     console.log('METRICS',JSON.stringify({transitions:50,ms,before,after:await snapshot()}));
+    await page.evaluate(()=>window.lwLoadSdk());
+    const retained=await page.evaluate(()=>window.failedSdk.filter(ref=>ref.deref()?.onerror||ref.deref()?.onload).length);
+    console.log('SDK handlers retained after load failure',retained);
+    assert.equal(retained,0);
     // Isolate frame navigation from the app and locator polling.
     for(const mode of ['routes','video','blank-frame','blocked-frame']){
       const control=mode.endsWith('frame');

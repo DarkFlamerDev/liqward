@@ -29,6 +29,7 @@ jobs:
           NODE_PATH: /tmp/liqward-qa/node_modules
         run: |
           node qa/interaction-recovery.cjs
+          node qa/swap-logic.cjs
           node qa/judge-flow.cjs
           node qa/testlab-feedback.cjs
           node qa/responsive-audit.cjs index.html
