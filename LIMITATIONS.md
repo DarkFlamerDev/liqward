@@ -1,6 +1,6 @@
 # LiqWard — Limitations
 
-As of 30 Dec 2026 · build 2026-12-31.0110-ist · team Gaurav, Akash · testnet only.
+As of 30 Dec 2026 · build 2026-12-31.0115-ist · team Gaurav, Akash · testnet only.
 Same list as the website Limitations page (#/limitations). A failed lookup is UNKNOWN — missing is never a pass.
 
 ## Network — NOT BUILT (as of 30 Dec 2026)
@@ -131,3 +131,9 @@ Verify the positive claims: Proof page (#/proof), claims.json, or `node proof.mj
 ## Reading network results
 
 The judge card, proof history and rescue demo use Testnet. Mainnet mode blocks writes. Its account and ledger reads are in Honesty & Lab. The judge allows up to five seconds of local clock lag. An oracle timestamp later than ledger close still prevents readiness. A timed-out read is unverified.
+
+### Reserved Testnet demos
+
+Test Lab offers three separate contract-owned Blend loans (addresses and deployment receipts in contracts/demo/testnet.json). A booking on a slot lasts 900 seconds of ledger time and is bound to the authenticated wallet. The address and activity remain public. Borrowed funds and the replenishment stay in the demo system. There is no guest bounty. A successful rescue consumes the booking. After at least 60 seconds, a new reservation on the same slot attempts to restore the previous net repayment by borrowing it into the vault. The transaction rolls back on a failed eligibility check. No background keeper is required.
+
+The interface checks all three slots and limits bookings in the current tab. This is not a global identity quota. Separate tabs, direct contract calls or additional wallets can fill the pool. Unavailable liquidity, network rate limits, loan interest, stale prices, daily caps or a Testnet reset may prevent booking. Use the Dashboard simulator when unavailable. Keep a temporary wallet's tab open. A lost wallet cannot be recovered from a public address. These demo instances use a separate build, distinct from the public judge contract. The demo deployer is ephemeral, with no service holding its key. There is no independent audit.

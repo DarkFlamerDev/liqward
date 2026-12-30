@@ -15,7 +15,7 @@ else if(s.indexOf("https://friendbot.stellar.org")===0){u="/api/friendbot"+s.sli
 <!-- Single live version: bump liqward-build (and BUILD_ID in the script + footer stamp) on every deploy.
      Open tabs compare this stamp against the live page and offer a reload when a newer build is live,
      so nobody — user, judge or agent — stays stuck reviewing an old copy. -->
-<meta name="liqward-build" content="2026-12-31.0110-ist">
+<meta name="liqward-build" content="2026-12-31.0115-ist">
 <script>try{var _t=localStorage.getItem("liqward-theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -1537,7 +1537,7 @@ header.site .netbar{row-gap:6px}
       <button type="button" class="btn primary" id="pool-check">Create my demo position</button>
       <a class="btn ghost" href="#/dashboard">Use simulator</a>
     </div>
-    <div class="note" id="pool-state" role="status">Check availability and review the fee before signing.</div>
+    <div class="note" id="pool-state" role="status">One active demo per tab. Check availability and review the fee before signing.</div>
     <div class="row">
       <button type="button" class="btn primary" hidden id="pool-sign">Confirm</button>
       <a class="btn ghost small" id="pool-receipt" target="_blank" rel="noopener" hidden>Transaction receipt</a>
@@ -2256,7 +2256,7 @@ header.site .netbar{row-gap:6px}
       <tr class="lw-num-row"><td class="mono">Friendbot 10,000 test XLM</td><td>Instant wallet funding amount (XLM only, no USDC)</td><td><span class="pill live lw-num-label">LIVE AT VISIT · TESTNET</span></td><td>At your click</td><td>friendbot.stellar.org via Test Lab</td></tr>
       <tr class="lw-num-row"><td class="mono">SpendLog ~1,040 bytes at full scale</td><td>Storage margin estimate</td><td><span class="pill pend lw-num-label">DOCUMENTED · NOT PROVEN AT MAX SCALE</span></td><td>29 Dec 2026</td><td>Contract storage notes; see Limitations</td></tr>
       <tr class="lw-num-row"><td class="mono">DoraHacks Build 57198</td><td>Stellar Hacks: Full Orbit submission</td><td><span class="pill live lw-num-label">RECORD</span></td><td>28 Dec 2026</td><td>Submitted 28 Dec 2026; team Gaurav, Akash</td></tr>
-      <tr class="lw-num-row"><td class="mono">Build 2026-12-31.0110-ist</td><td>This deployed website build</td><td><span class="pill live lw-num-label">LIVE AT VISIT</span></td><td>30 Dec 2026</td><td>Footer build stamp + claims.json build field (same stamp)</td></tr>
+      <tr class="lw-num-row"><td class="mono">Build 2026-12-31.0115-ist</td><td>This deployed website build</td><td><span class="pill live lw-num-label">LIVE AT VISIT</span></td><td>30 Dec 2026</td><td>Footer build stamp + claims.json build field (same stamp)</td></tr>
       <tr class="lw-num-row"><td class="mono">Live HF / reserve / ledger / balances</td><td>Any number read from Horizon or Soroban RPC in your tab</td><td><span class="pill live lw-num-label">LIVE AT VISIT</span></td><td>Timestamp shown beside it</td><td>Horizon testnet / Soroban RPC; a failed read is UNKNOWN</td></tr>
     </table>
   </div>
@@ -2457,7 +2457,7 @@ header.site .netbar{row-gap:6px}
 
 <section class="page" data-page="limitations">
   <div class="page-intro card">
-    <div class="kicker">Limitations · own page · as of 30 Dec 2026 · build 2026-12-31.0110-ist</div>
+    <div class="kicker">Limitations · own page · as of 30 Dec 2026 · build 2026-12-31.0115-ist</div>
     <h2>Limitations, plainly — everything LiqWard cannot do</h2>
     <p class="lede">This page is the complete limitations list in one place: each limit, why it exists, what would change it, its state label and as-of date. The same list is machine-readable in <a href="/LIMITATIONS.md" style="font-weight:800">LIMITATIONS.md</a> and summarised on <a href="#/honesty" style="font-weight:800">Honesty &amp; Lab</a>. Nothing here is hidden in a footnote: if a limit matters to your decision, it is on this page. A failed lookup anywhere on this site is UNKNOWN — missing is never a pass.</p>
     <div class="row" style="margin-top:14px">
@@ -2515,7 +2515,7 @@ header.site .netbar{row-gap:6px}
         <a href="https://stellar.expert/explorer/testnet/contract/CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX" target="_blank" rel="noopener">Judge contract (current)</a><a href="https://github.com/DarkFlamerDev/liqward" target="_blank" rel="noopener">GitHub</a><a href="#/testlab">Test Lab</a><a href="#/proof">Proof</a><a href="#/checklist">Checklist</a><a href="#/docs">Docs</a>
       </div>
     </div>
-    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 2026-12-31.0110-ist</span> · <span class="pill live">CARGO TEST 44/44</span> <span class="mono">WASM SHA-256 4665d514…cd5d1e</span> · <span class="mono" id="footer-commit">Source DarkFlamerDev/liqward (main; build stamp identifies this deployed version)</span> · <a href="/claims.json">claims.json</a> · <a href="/llms.txt">llms.txt</a> · <a href="#/honesty">Honesty &amp; Lab</a> · <a href="#/limitations">Limitations</a> · <a href="/LIMITATIONS.md">LIMITATIONS.md</a> · <a href="https://github.com/DarkFlamerDev/liqward/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a></p>
+    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 2026-12-31.0115-ist</span> · <span class="pill live">CARGO TEST 44/44</span> <span class="mono">WASM SHA-256 4665d514…cd5d1e</span> · <span class="mono" id="footer-commit">Source DarkFlamerDev/liqward (main; build stamp identifies this deployed version)</span> · <a href="/claims.json">claims.json</a> · <a href="/llms.txt">llms.txt</a> · <a href="#/honesty">Honesty &amp; Lab</a> · <a href="#/limitations">Limitations</a> · <a href="/LIMITATIONS.md">LIMITATIONS.md</a> · <a href="https://github.com/DarkFlamerDev/liqward/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a></p>
   </div>
 </footer>
 <div class="update-bar" id="update-bar" role="status" hidden>
@@ -6843,7 +6843,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)poll
    tag and the footer stamp). An open tab periodically re-reads the live
    page's stamp; if a newer build is live it offers a reload, so no one
    keeps reviewing an old copy. Fails silently offline / in sandboxes. */
-var BUILD_ID="2026-12-31.0110-ist";
+var BUILD_ID="2026-12-31.0115-ist";
 var updateDismissed=false,updateShown=false,updateInFlight=false;
 function checkForUpdate(){
   if(document.hidden||updateDismissed||updateShown||updateInFlight)return;
@@ -7042,6 +7042,34 @@ if(engTestBtn)engTestBtn.addEventListener("click",function(){
  const wait=ms=>new Promise(r=>setTimeout(r,ms));
  let busy=false,review=null,pending=null,generation=0,timer;
  const account=()=>connectedAddr||lwInstantKp()?.publicKey();
+ let lastWallet=account(),bookedBy=null;
+ const leaseKey='lw-demo-lease-v1';
+ const pendingKey='lw-demo-pending-v1';
+ function setPending(job){
+   pending=job;
+   try{
+     if(job)sessionStorage.setItem(pendingKey,JSON.stringify(job));
+     else sessionStorage.removeItem(pendingKey);
+   }catch{}
+   if(job){
+     receipt.href="https://stellar.expert/explorer/testnet/tx/"+job.hash;
+     receipt.hidden=false;
+   }
+ }
+ function resume(){
+   let job;
+   try{job=JSON.parse(sessionStorage.getItem(pendingKey))}catch{return}
+   if(!job||!Number.isSafeInteger(job.until)||job.until<Date.now()-86400000||
+      job.until>Date.now()+180000||!Number.isInteger(job.n)||!slots[job.n]||
+      !["reserve_demo","rescue"].includes(job.method)||!validAddr(job.who)||
+      !/^[a-f0-9]{64}$/.test(job.hash))return;
+   setPending(job);
+   say("Previous submission found. Check its receipt before another transaction.");
+   controls();
+ }
+ function reservation(){
+   try{return JSON.parse(sessionStorage.getItem(leaseKey))}catch{return null}
+ }
  const say=text=>{state.textContent=text};
  function reset(){
    review=null;clearTimeout(timer);sign.hidden=true;
@@ -7049,7 +7077,7 @@ if(engTestBtn)engTestBtn.addEventListener("click",function(){
  function controls(){
    check.disabled=busy||window.__lwNet!=="testnet";
    sign.disabled=check.disabled||!review;
-   check.textContent=pending?"Check transaction":busy?"Checking…":"Check my demo position";
+   check.textContent=pending?"Check transaction":busy?"Checking…":review?"Refresh review":bookedBy&&bookedBy===account()?"Review my rescue":"Check my demo position";
  }
  function invalidate(){
    generation++;reset();controls();
@@ -7057,8 +7085,14 @@ if(engTestBtn)engTestBtn.addEventListener("click",function(){
  }
  $("#lw-net-select").addEventListener("change",()=>queueMicrotask(invalidate));
  window.addEventListener("storage",e=>{if(e.key==="liqward-network")invalidate()});
- new MutationObserver(()=>{if(review&&review.who!==account())invalidate()})
-   .observe($("#wallet-header-btn"),{childList:true,subtree:true,characterData:true});
+ const walletObserver=new MutationObserver(()=>{
+   const next=account();
+   if(next!==lastWallet){
+     lastWallet=next;
+     if(review||busy||bookedBy)invalidate();
+   }
+ });
+ for(const selector of ["#wallet-header-btn","#gen-result"])walletObserver.observe($(selector),{childList:true,subtree:true,characterData:true});
  function verify(who,gen){
    if(gen!==generation||account()!==who||window.__lwNet!=="testnet"||walletPending)throw Error("Wallet or network changed. Check again.");
  }
@@ -7083,6 +7117,10 @@ if(engTestBtn)engTestBtn.addEventListener("click",function(){
    verify(who,gen);
    if(status.some(x=>!x||!Array.isArray(x.value)||x.value.length!==3))throw Error("Pool status unavailable. Retry or use the simulator.");
    const own=status.findIndex(x=>x.value[0]===who);
+   const prior=reservation();
+   if(own<0&&prior&&prior.who!==who&&Number(prior.until)>Date.now())
+     throw Error("A different wallet booked a demo in this tab. Use that wallet or wait for expiry.");
+   bookedBy=own<0?null:who;
    const method=own<0?"reserve_demo":"rescue";
    let start=Math.floor(Math.random()*slots.length);
    for(let k=0;k<slots.length;k++){
@@ -7100,12 +7138,15 @@ if(engTestBtn)engTestBtn.addEventListener("click",function(){
         tx.operations[0].func.toXDR("base64")!==result.tx.operations[0].func.toXDR("base64")||
         tx.operations[0].auth.some(a=>a.credentials().switch().name!=="sorobanCredentialsSourceAccount"))
         throw Error("Unexpected fee or authorization. Signing blocked.");
-     review={S,rpc,tx,who,gen,method,id,n,expires:Date.now()+75000};
+     const remaining=own<0?75000:Math.min(75000,Number(end-now)*1000-10000);
+     if(remaining<=0)throw Error("Reservation ending. Check again after expiry.");
+     review={S,rpc,tx,who,gen,method,id,n,expires:Date.now()+remaining};
+     receipt.hidden=true;
      const action=own<0?"Reserve for 15 minutes":"Rescue before "+new Date(Number(end)*1000).toLocaleTimeString();
      say("Demo "+(n+1)+" · "+action+" · "+method+"\n"+id+"\nWallet "+who.slice(0,6)+"…"+who.slice(-5)+" · max fee "+(fee/1e7).toFixed(7)+" test XLM"+(own<0?"":"\nEstimated reserve after rescue "+(Number(result.value)/1e7).toFixed(7)+" USDC"));
      sign.textContent=own<0?"Confirm reservation":"Confirm my rescue";
      sign.hidden=false;
-     timer=setTimeout(()=>{reset();say("Review expired. Check again for a fresh fee.")},75000);
+     timer=setTimeout(()=>{reset();controls();say("Review expired. Check again for a fresh fee.")},remaining);
      return;
    }
    say(own<0?"No eligible slot right now. Retry later or use the simulator.":"Your booking exists, but rescue is currently blocked. Recheck before expiry.");
@@ -7139,13 +7180,11 @@ if(engTestBtn)engTestBtn.addEventListener("click",function(){
    verify(who,gen);
    if(!S.rpc.Api.isSimulationSuccess(sim)||Date.now()>=q.expires)throw Error("Booking or quote changed. Check again.");
    const hash=signed.hash().toString("hex");
-   pending={hash,method:q.method,who,n:q.n,until:Number(tx.timeBounds.maxTime)*1000};
-   receipt.href="https://stellar.expert/explorer/testnet/tx/"+hash;
-   receipt.hidden=false;
+   setPending({hash,method:q.method,who,n:q.n,until:Number(tx.timeBounds.maxTime)*1000});
    say("Submitted for processing. Waiting for confirmation…");
    const result=await timed(rpc.sendTransaction(signed));
    if(result.status==="ERROR"||result.status==="TRY_AGAIN_LATER"){
-     pending=null;receipt.hidden=true;throw Error("Not accepted. Check the position again.");
+     setPending(null);receipt.hidden=true;throw Error("Not accepted. Check the position again.");
    }
    if(result.hash!==hash)throw Error("Check the receipt before trying again.");
    await pollDemo();
@@ -7154,28 +7193,35 @@ if(engTestBtn)engTestBtn.addEventListener("click",function(){
    const job=pending;
    for(let n=0;n<10;n++){
      await wait(2100);
+     if(window.__lwNet!=="testnet")return;
      const response=await fetchJson(HORIZON+"/transactions/"+job.hash,false,{force:true});
      const r=response.j;
      if(response.ok&&r?.hash===job.hash&&Number.isSafeInteger(r.ledger)&&r.ledger>0&&typeof r.successful==="boolean"){
-       pending=null;
+       setPending(null);
        if(!r.successful)throw Error("Transaction failed. Check current availability.");
-       const action=job.method==="rescue"?"Rescue confirmed. The next booking can refill this demo after cooldown.":"Reserved for 15 minutes. Check your position to review the rescue.";
-       say("Demo "+(job.n+1)+" · "+action+"\nLedger "+r.ledger+" · fee "+(Number(r.fee_charged)/1e7).toFixed(7)+" test XLM");
+       bookedBy=job.method==="rescue"?null:job.who;
+       try{
+         if(bookedBy)sessionStorage.setItem(leaseKey,JSON.stringify({who:job.who,until:Date.parse(r.created_at)+900000}));
+         else sessionStorage.removeItem(leaseKey);
+       }catch{}
+       const action=job.method==="rescue"?"Rescue confirmed. The next booking can refill this demo after cooldown.":"Reserved for 15 minutes. Select Review my rescue to continue.";
+       const paid=/^[0-9]+$/.test(String(r.fee_charged))?" · fee "+(Number(r.fee_charged)/1e7).toFixed(7)+" test XLM":"";
+       say("Demo "+(job.n+1)+" · "+action+"\nWallet "+job.who.slice(0,6)+"…"+job.who.slice(-5)+" · ledger "+r.ledger+paid);
        return;
      }
-     if(response.status===404&&Date.now()>job.until+60000){pending=null;break;}
+     if(response.status===404&&Date.now()>job.until+60000){setPending(null);break;}
      if(response.status===429)break;
    }
    say("Receipt unverified. Check the explorer before continuing.");
  }
  async function action(fn){
-   if(busy||!window.__lwGuardWrite("Demo position"))return;
+   if(busy||window.__lwNet!=="testnet"||!window.__lwGuardWrite("Demo position"))return;
    busy=true;controls();
    try{await fn()}catch(e){reset();say(pending?"Confirmation unavailable. Check the transaction again.":e.message||"Could not check the demo.")}finally{busy=false;controls()}
  }
  check.onclick=()=>action(pending?pollDemo:prepare);
  sign.onclick=()=>action(confirmDemo);
- document.addEventListener("DOMContentLoaded",()=>{check.disabled=window.__lwNet!=="testnet"});
+ document.addEventListener("DOMContentLoaded",()=>{check.disabled=window.__lwNet!=="testnet";resume()});
 })();
 
 /* ---------- boot ---------- */
@@ -7371,7 +7417,7 @@ function download(name,content,type){
   setTimeout(function(){URL.revokeObjectURL(url);a.remove();},500);
 }
 var REPORT={project:"LiqWard — Blend Liquidation Guardian on Stellar",team:["Gaurav","Akash"],
- asOf:"2026-12-30",build:"2026-12-31.0110-ist",
+ asOf:"2026-12-30",build:"2026-12-31.0115-ist",
  submission:"Submitted to Stellar Hacks: Full Orbit (DoraHacks Build 57198) on 2026-12-28",
  judgeContract:JUDGE,blendUsdcIssuer:BLEND_ISSUER,
  networkModes:{testnet:"default, full write path, instant wallet + Friendbot",mainnet:"READ-ONLY, writes blocked in code, no mainnet deployment"},

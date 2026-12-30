@@ -19,6 +19,8 @@ jobs:
         run: node qa/ledger-access.cjs
       - name: Check demo bindings and all inline scripts
         run: node qa/demo-syntax.cjs
+      - name: Test demo reservations and receipt recovery
+        run: node qa/demo-panel.cjs
       - name: Verify HEAD request behavior offline
         run: node qa/requests.cjs
       - name: Check clock drift and RPC deadlines
