@@ -18,7 +18,7 @@ $('#sim-budget').value=100;
 $('#radar-rate-num').value=3;
 const ctx={$,document:{querySelectorAll:()=>[]},Event,tick(){},toast(){}};
 ctx.window=ctx;
-vm.runInNewContext(html.slice(html.indexOf('/* ---------- dashboard simulator'),html.indexOf('$("#dash-lookup").addEventListener')),ctx);
+vm.runInNewContext(html.slice(html.indexOf('/* ---------- dashboard simulator'),html.indexOf('$("#pos-lookup").addEventListener')),ctx);
 const set=(selector,v)=>{$(selector).value=v;$(selector).input()};
 assert.equal($('#sim-hf').textContent,'1.197');
 assert.equal($('#sim-repay').textContent,'34.034');

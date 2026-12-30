@@ -1,6 +1,7 @@
 const assert=require('node:assert/strict');
 const s=require('fs').readFileSync('index.html','utf8');
 const {bestRoute,swapLimits,swapAvailable}=new Function('BLEND_USDC_ISSUER',
+ s.slice(s.indexOf('function normalizeAddr('),s.indexOf('window.lwChecks='))+
  s.slice(s.indexOf('function toStroops('),s.indexOf('function findBalance('))+
  s.slice(s.indexOf('function swapLimits('),s.indexOf('var swapWalletChanged='))+
  'return {bestRoute,swapLimits,swapAvailable}')('blend');

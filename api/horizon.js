@@ -12,10 +12,16 @@ const IMMUTABLE=[/^\/transactions\/[0-9a-f]{64}$/,
 const PAGINATED=[/^\/ledgers$/, /^\/transactions\/[0-9a-f]{64}\/effects$/];
 /* Match success data to the requested resource before it can be cached.
    A failed transaction is itself a valid receipt. */
-function matchesRead(path,data){
+function matchesRead(path,data,limit){
   if(!data||typeof data!=="object"||Array.isArray(data))return false;
   if(path==="/")return typeof data.network_passphrase==="string"&&!!data.network_passphrase;
-  if(PAGINATED.some(re=>re.test(path)))return Array.isArray(data._embedded?.records);
+  if(PAGINATED.some(re=>re.test(path))){
+    const rows=data._embedded?.records;
+    if(!Array.isArray(rows)||rows.length>limit)return false;
+    return rows.every(row=>path==="/ledgers"
+      ? Number.isSafeInteger(row?.sequence)&&row.sequence>0
+      : typeof row?.type==="string"&&row.type.trim().length>0);
+  }
   const [,kind,key]=path.split("/");
   if(kind==="transactions")return data.hash===key&&typeof data.successful==="boolean";
   if(kind==="accounts")return data.account_id===key&&Array.isArray(data.balances);
@@ -118,7 +124,11 @@ module.exports=async(req,res)=>{
       /* Timer stays armed while the body is consumed (finally below);
          a slow-drip body is aborted, not waited on forever. */
       const body=await readBody(r);
-      if((r.status===429||r.status>=500)&&a===0&&Date.now()<deadline){
+      if(r.status===429){
+        const wait=r.headers?.get?.("retry-after");
+        if(wait)res.setHeader("retry-after",wait);
+      }
+      if(r.status>=500&&a===0&&Date.now()<deadline){
         await new Promise(s=>setTimeout(s,600));continue;}
       res.setHeader("content-type","application/json; charset=utf-8");
       /* Only statuses Horizon actually returns for these reads pass through.
@@ -131,7 +141,7 @@ module.exports=async(req,res)=>{
         const outStatus=r.status===200?502:r.status;
         return res.status(outStatus).json({error:"upstream returned non-JSON response",status:r.status});
       }
-      if(r.status===200&&!matchesRead(path,payload))
+      if(r.status===200&&!matchesRead(path,payload,Number(req.query.limit||200)))
         return res.status(502).json({error:"unexpected Horizon response for requested resource"});
       if(r.status===200&&IMMUTABLE.some(re=>re.test(path)))
         res.setHeader("cache-control","public, s-maxage=15, stale-while-revalidate=60");

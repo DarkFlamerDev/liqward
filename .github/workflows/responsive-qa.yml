@@ -30,6 +30,10 @@ jobs:
         run: |
           node qa/interaction-recovery.cjs
           node qa/swap-logic.cjs
+          node qa/swap-state.cjs
+          node qa/lab-boundaries.cjs
+          node qa/script-retry.cjs
+          node qa/proxy-pages.cjs
           node qa/judge-flow.cjs
           node qa/testlab-feedback.cjs
           node qa/responsive-audit.cjs index.html
@@ -96,7 +100,7 @@ jobs:
       - name: Verify historical keeper preview does not promise partial rescue
         run: |
           node <<'NODE'
-          const assert=require("node:assert/strict"),fs=require("node:fs");const html=fs.readFileSync("index.html","utf8"),i=html.indexOf("function renderKeeper(){"),j=html.indexOf('["kp-trigger"',i);assert(i>=0&&j>i);const code=html.slice(i,j);
+          const assert=require("node:assert/strict"),fs=require("node:fs");const html=fs.readFileSync("index.html","utf8"),i=html.indexOf("function renderKeeper(){"),j=html.indexOf('$("#kp-reset")',i);assert(i>=0&&j>i);const code=html.slice(i,j);
           const start=html.indexOf("window.hfFmt=function("),end=html.indexOf("\n};",start);
           assert(start>=0&&end>start);
           const hfFmt=new Function("window",html.slice(start,end+3)+";return window.hfFmt;")({});

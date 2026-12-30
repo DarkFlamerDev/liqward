@@ -25,6 +25,7 @@ const {pathToFileURL} = require('node:url');
       await page.setViewportSize({width,height:800});
       await page.goto(base+'#/video');
       await check('video');
+      if (!await page.locator('#demo-actions').isVisible()) await page.locator('details:has(#demo-actions) > summary').click();
       assert.ok(await page.locator('#demo-actions').evaluate(el => el.scrollWidth<=el.clientWidth));
       for (const id of ['dashboard','proof','testlab']) {
         await page.locator('#demo-actions a[href="#/'+id+'"]').click({timeout:5000});
@@ -32,6 +33,27 @@ const {pathToFileURL} = require('node:url');
         await page.goBack();
         await check('video');
       }
+      await go('proof');
+      const offset=await page.evaluate(()=>{
+        scrollTo({top:document.body.scrollHeight,behavior:'instant'});
+        return scrollY;
+      });
+      assert.ok(offset>0);
+      await go('position');
+      await page.goBack();
+      await check('proof');
+      assert.ok(Math.abs(await page.evaluate(()=>scrollY)-offset)<2);
+      await go('position');
+      await page.locator('[data-jump="judge-live"]').click();
+      await check('home');
+      await page.waitForFunction(()=>{
+        const y=document.querySelector('#judge-live').getBoundingClientRect().top;
+        return y>=document.querySelector('header.site').offsetHeight-1 && y<innerHeight;
+      });
+      await page.locator('#lw-tour-start').click();
+      await page.locator('#lw-tour-close').click();
+      await page.locator('#judge-live a[href="#/testlab"]').click();
+      await check('testlab');
       await go('home');
     }
     const cdp = await page.context().newCDPSession(page);

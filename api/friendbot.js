@@ -66,6 +66,10 @@ module.exports=async(req,res)=>{
     const r=await fetch("https://friendbot.stellar.org/?addr="+encodeURIComponent(addr),{redirect:"manual",signal:c.signal});
     /* Timer stays armed while the body is consumed (finally below). */
     const body=await readBody(r);
+    if(r.status===429){
+      const wait=r.headers?.get?.("retry-after");
+      if(wait)res.setHeader("retry-after",wait);
+    }
     res.setHeader("content-type","application/json; charset=utf-8");
     /* Only statuses Friendbot actually returns pass through. 201/204/3xx/
        other 2xx are invalid upstream answers -> 502 with addr-hit rollback,

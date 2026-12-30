@@ -3,6 +3,7 @@ const assert=require('node:assert/strict'),S=require('@stellar/stellar-sdk');
 const code=require('fs').readFileSync('index.html','utf8');
 const HORIZON='https://horizon-testnet.stellar.org';
 const {swapUrl,bestRoute,buildSwap}=new Function('HORIZON',
+ code.slice(code.indexOf('function normalizeAddr('),code.indexOf('window.lwChecks='))+
  code.slice(code.indexOf('function toStroops('),code.indexOf('function findBalance('))+
  code.slice(code.indexOf('function swapLimits('),code.indexOf('var swapWalletChanged='))+
  'return {swapUrl,bestRoute,buildSwap}')(HORIZON);
