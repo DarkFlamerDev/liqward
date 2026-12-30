@@ -12,7 +12,7 @@ else if(s.indexOf("https://friendbot.stellar.org")===0){u="/api/friendbot"+s.sli
 <!-- Single live version: bump liqward-build (and BUILD_ID in the script + footer stamp) on every deploy.
      Open tabs compare this stamp against the live page and offer a reload when a newer build is live,
      so nobody — user, judge or agent — stays stuck reviewing an old copy. -->
-<meta name="liqward-build" content="2026-12-30.1219-ist">
+<meta name="liqward-build" content="2026-12-30.1244-ist">
 <script>try{var _t=localStorage.getItem("liqward-theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -661,6 +661,8 @@ footer{margin-top:auto}
 .lab-amount strong{font-size:clamp(1.15rem,4.8vw,1.55rem);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 #toast.show{width:max-content;line-height:1.4;overflow-wrap:anywhere}
 #fund-result .addr{color:inherit}
+#fund-result .note.ok strong{font-size:clamp(1.15rem,5vw,1.55rem);font-variant-numeric:tabular-nums}
+#fund-result .note.ok summary{color:inherit;cursor:pointer;padding-top:8px}
 </style>
 <style>
 /* Keep actions apart without widening the document. */
@@ -1416,7 +1418,7 @@ body:has(#lw-tour-bar:not([hidden])){padding-bottom:46dvh}
   <div class="page-intro card">
   <div class="kicker">Test Lab</div>
   <h2>Your test wallet</h2>
-  <p class="lede">Generate a wallet here or connect yours with Connect Wallet. Then fund the address and check its balance.</p>
+  <p class="lede">Generate a test wallet or paste your app’s public address in step 3. Connect Wallet opens more options.</p>
   </div>
   <div class="note" style="margin-top:14px"><strong>Testing a rescue?</strong> You need test XLM for fees and a Blend USDC trustline for the bounty. The reserve pays the debt. Circle USDC is a different token.</div>
 
@@ -1513,8 +1515,14 @@ body:has(#lw-tour-bar:not([hidden])){padding-bottom:46dvh}
 <!-- ================= /BLOCK 1 ================= -->
 
       <div class="card card-wallet">
-        <div class="spread"><h3 style="margin:0">Connect Varial wallet (formerly Freighter)</h3><span class="pill live">READ + ALLOWLISTED SIGN</span></div>
-        <p class="mut small" style="margin-top:8px">If you have the Varial (formerly Freighter) browser extension, connect it and LiqWard will read your testnet address and balance. <strong>Signing is allowlisted:</strong> the only signature this page will ever request is <span class="mono">rescue(caller)</span> on the judge contract, testnet only, after the step-5 preflight and review — nothing else can be signed here. No extension? The account generator above works without one, or paste any address into the checks.</p>
+        <h3>Using a phone wallet?</h3>
+        <p class="small">Copy your public address from the wallet app to see its testnet balance. This does not connect the app or allow signing. Never paste your secret key.</p>
+        <label class="f" for="phone-addr">Public Stellar address</label>
+        <input id="phone-addr" type="text" placeholder="G…" autocomplete="off" spellcheck="false" maxlength="56">
+        <button type="button" id="phone-check" class="btn primary" style="margin-top:12px">Check wallet balance</button>
+        <div id="phone-result" style="margin:12px 0"></div>
+        <div class="spread"><h3 style="margin:0">Connect a browser extension</h3></div>
+        <p class="small">For signing, use the Varial (Freighter) extension on Testnet. The mobile app uses WalletConnect, which is not enabled here. Only step 5 can request a signature for the reviewed rescue.</p>
         <button class="btn ghost" id="freighter-btn" style="margin-top:14px">Connect Varial</button>
         <div id="freighter-result" style="margin-top:14px"></div>
       </div>
@@ -2069,7 +2077,7 @@ body:has(#lw-tour-bar:not([hidden])){padding-bottom:46dvh}
       <tr class="lw-num-row"><td class="mono">Friendbot 10,000 test XLM</td><td>Instant wallet funding amount (XLM only, no USDC)</td><td><span class="pill live lw-num-label">LIVE AT VISIT · TESTNET</span></td><td>At your click</td><td>friendbot.stellar.org via Test Lab</td></tr>
       <tr class="lw-num-row"><td class="mono">SpendLog ~1,040 bytes at full scale</td><td>Storage margin estimate</td><td><span class="pill pend lw-num-label">DOCUMENTED · NOT PROVEN AT MAX SCALE</span></td><td>29 Dec 2026</td><td>Contract storage notes; see Limitations</td></tr>
       <tr class="lw-num-row"><td class="mono">DoraHacks Build 57198</td><td>Stellar Hacks: Full Orbit submission</td><td><span class="pill live lw-num-label">RECORD</span></td><td>28 Dec 2026</td><td>Submitted 28 Dec 2026; team Gaurav, Akash</td></tr>
-      <tr class="lw-num-row"><td class="mono">Build 2026-12-30.1219-ist</td><td>This deployed website build</td><td><span class="pill live lw-num-label">LIVE AT VISIT</span></td><td>30 Dec 2026</td><td>Footer build stamp + claims.json build field (same stamp)</td></tr>
+      <tr class="lw-num-row"><td class="mono">Build 2026-12-30.1244-ist</td><td>This deployed website build</td><td><span class="pill live lw-num-label">LIVE AT VISIT</span></td><td>30 Dec 2026</td><td>Footer build stamp + claims.json build field (same stamp)</td></tr>
       <tr class="lw-num-row"><td class="mono">Live HF / reserve / ledger / balances</td><td>Any number read from Horizon or Soroban RPC in your tab</td><td><span class="pill live lw-num-label">LIVE AT VISIT</span></td><td>Timestamp shown beside it</td><td>Horizon testnet / Soroban RPC; a failed read is UNKNOWN</td></tr>
     </table>
   </div>
@@ -2270,7 +2278,7 @@ body:has(#lw-tour-bar:not([hidden])){padding-bottom:46dvh}
 
 <section class="page" data-page="limitations">
   <div class="page-intro card">
-    <div class="kicker">Limitations · own page · as of 30 Dec 2026 · build 2026-12-30.1219-ist</div>
+    <div class="kicker">Limitations · own page · as of 30 Dec 2026 · build 2026-12-30.1244-ist</div>
     <h2>Limitations, plainly — everything LiqWard cannot do</h2>
     <p class="lede">This page is the complete limitations list in one place: each limit, why it exists, what would change it, its state label and as-of date. The same list is machine-readable in <a href="/LIMITATIONS.md" style="font-weight:800">LIMITATIONS.md</a> and summarised on <a href="#/honesty" style="font-weight:800">Honesty &amp; Lab</a>. Nothing here is hidden in a footnote: if a limit matters to your decision, it is on this page. A failed lookup anywhere on this site is UNKNOWN — missing is never a pass.</p>
     <div class="row" style="margin-top:14px">
@@ -2318,7 +2326,7 @@ body:has(#lw-tour-bar:not([hidden])){padding-bottom:46dvh}
         <a href="https://stellar.expert/explorer/testnet/contract/CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX" target="_blank" rel="noopener">Judge contract (current)</a><a href="https://github.com/DarkFlamerDev/liqward" target="_blank" rel="noopener">GitHub</a><a href="#/testlab">Test Lab</a><a href="#/proof">Proof</a><a href="#/checklist">Checklist</a><a href="#/docs">Docs</a>
       </div>
     </div>
-    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 2026-12-30.1219-ist</span> · <span class="pill live">CARGO TEST 44/44</span> <span class="mono">WASM SHA-256 4665d514…cd5d1e</span> · <span class="mono" id="footer-commit">Source DarkFlamerDev/liqward (main; build stamp identifies this deployed version)</span> · <a href="/claims.json">claims.json</a> · <a href="/llms.txt">llms.txt</a> · <a href="#/honesty">Honesty &amp; Lab</a> · <a href="#/limitations">Limitations</a> · <a href="/LIMITATIONS.md">LIMITATIONS.md</a> · <a href="https://github.com/DarkFlamerDev/liqward/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a></p>
+    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 2026-12-30.1244-ist</span> · <span class="pill live">CARGO TEST 44/44</span> <span class="mono">WASM SHA-256 4665d514…cd5d1e</span> · <span class="mono" id="footer-commit">Source DarkFlamerDev/liqward (main; build stamp identifies this deployed version)</span> · <a href="/claims.json">claims.json</a> · <a href="/llms.txt">llms.txt</a> · <a href="#/honesty">Honesty &amp; Lab</a> · <a href="#/limitations">Limitations</a> · <a href="/LIMITATIONS.md">LIMITATIONS.md</a> · <a href="https://github.com/DarkFlamerDev/liqward/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a></p>
   </div>
 </footer>
 <div class="update-bar" id="update-bar" role="status" hidden>
@@ -3742,15 +3750,26 @@ $("#gen-btn").addEventListener("click",function(){
 });
 if(myAddr){["fund-addr","bal-addr","blend-addr"].forEach(function(id){var el=document.getElementById(id);if(el&&!el.value)setTestAddr(id,myAddr);});syncBalExplorer();
   var gr=$("#gen-result");if(gr)gr.innerHTML='<div class="note warn"><strong>Restored from this browser session:</strong> <span class="addr">'+esc(myAddr)+'</span><br>Only the public address was kept. The secret key was never stored — if you did not save it, generate a new account (you will be asked first).</div>';}
-function showFunded(addr,hash,out){
-  out.innerHTML='<div class="note ok"><strong>Test XLM received.</strong> Horizon confirmed the funding transaction. Check your balance below. Receipt: <span class="addr">'+esc(hash)+'</span></div>'
+function fundingCredit(records,addr){
+  if(!Array.isArray(records))return null;
+  var matches=records.filter(function(r){return r&&r.type==="account_created"&&r.account===addr;});
+  if(matches.length!==1||typeof matches[0].starting_balance!=="string")return null;
+  var value=toStroops(matches[0].starting_balance);
+  if(!value||value<0n)return null;
+  var parts=stroopsToStr(value).split(".");
+  parts[0]=BigInt(parts[0]).toLocaleString("en-US");
+  return parts.join(".");
+}
+function showFunded(addr,hash,out,amount){
+  var message=amount+" test XLM received";
+  out.innerHTML='<div class="note ok"><strong>'+esc(message)+'</strong>Confirmed on Stellar Testnet · '+esc(addr.slice(0,5)+"…"+addr.slice(-5))+'<details><summary>Funding receipt</summary><span class="addr">'+esc(hash)+'</span></details></div>'
     +'<div class="row" style="margin-top:12px"><a class="btn ghost small" target="_blank" rel="noopener" href="https://stellar.expert/explorer/testnet/tx/'+esc(hash)+'">View funding tx</a>'
     +'<button class="btn ghost small" id="fund-check">Check balance now</button></div>';
   setBalAddrAuto(addr);
   var fc=$("#fund-check");if(fc)fc.addEventListener("click",function(){
     balManual=true;setTestAddr("bal-addr",addr);$("#bal-btn").click();});
   tick("fund");
-  labNotice(out,"Test XLM received · check your balance");
+  labNotice(out,message);
 }
 $("#fund-btn").addEventListener("click",function(){
   if(window.__lwGuardWrite&&!window.__lwGuardWrite("Friendbot funding"))return;
@@ -3770,9 +3789,19 @@ $("#fund-btn").addEventListener("click",function(){
         out.innerHTML=loadingHtml("Friendbot accepted. Confirming the receipt on Horizon before calling it success…");
         fetchJson(HORIZON+"/transactions/"+hash,true,{force:true}).then(function(res2){
           if(seq!==testSeq.fund)return;
-          btn.disabled=window.__lwNet==="mainnet";
           if(!res2.ok||!res2.j||res2.j.hash!==hash||res2.j.successful!==true)throw new Error("receipt mismatch");
-          showFunded(addr,hash,out);
+          out.innerHTML=loadingHtml("Checking the amount credited to this address…");
+          return fetchJson(HORIZON+"/transactions/"+hash+"/effects?limit=200",true,{force:true})
+            .catch(function(){return null;})
+            .then(function(effects){
+              if(seq!==testSeq.fund)return;
+              btn.disabled=window.__lwNet==="mainnet";
+              var amount=effects&&effects.ok&&effects.j&&effects.j._embedded&&fundingCredit(effects.j._embedded.records,addr);
+              if(amount){showFunded(addr,hash,out,amount);return;}
+              labNotice(out,"Amount unverified · check balance");
+              out.innerHTML='<div class="note warn"><strong>Transaction confirmed. Amount unverified.</strong> Check the recipient and amount in the <a target="_blank" rel="noopener" href="https://stellar.expert/explorer/testnet/tx/'+esc(hash)+'">funding receipt</a>.</div><button type="button" class="btn ghost small" id="fund-check">Check balance now</button>';
+              $("#fund-check").onclick=function(){balManual=true;setTestAddr("bal-addr",addr);$("#bal-btn").click();};
+            });
         }).catch(function(){
           if(seq!==testSeq.fund)return;
           btn.disabled=window.__lwNet==="mainnet";
@@ -3835,6 +3864,10 @@ $("#fund-btn").addEventListener("click",function(){
         out.innerHTML='<div class="note err"><strong>Friendbot request failed.</strong> '+esc(e.message)+'. Try again in a few seconds.'+errLinksHtml(friendbotUrl,explorer)+'</div>';
       }
     });
+});
+$("#phone-addr").addEventListener("input",function(){retireBalance("phone-result","phone-check",null);});
+$("#phone-check").addEventListener("click",function(){
+  lookupAccount(normalizeAddr($("#phone-addr").value),$("#phone-result"),null,this);
 });
 $("#bal-btn").addEventListener("click",function(){
   var addr=normalizeAddr($("#bal-addr").value);
@@ -3928,7 +3961,7 @@ $("#blend-check-btn").addEventListener("click",function(){
     });
 });
 /* Header Connect Wallet (Noah 2026-12-30: "kaam nahi kar raha").
-   Root cause on phones: no extension exists there, and the old handler
+   When the browser has no wallet extension, the old handler
    silently navigated + auto-clicked a button far down Test Lab, so the
    "extension not detected" answer rendered off-screen and the tap looked
    dead. Now: instant feedback on the button itself, navigate, scroll the
@@ -3984,10 +4017,10 @@ $("#freighter-btn").addEventListener("click",function(){
 });
 function connectFreighter(out,btn,seq){
   var api=window.freighterApi;
-  var manual='<div class="note" style="margin-top:10px"><strong>No extension? Use the instant testnet wallet instead</strong> — it is created in your browser in step 1 and funded by Friendbot, no install needed (phones have no wallet extension). Or paste any testnet address into steps 2–4. Wallet connection reads your address; the only signature ever requested is the allowlisted rescue(caller) in step 5, testnet only.<div class="row" style="margin-top:10px"><button class="btn ghost small" id="lw-instant-btn" type="button">Create instant testnet wallet</button></div></div>';
+  var manual='<div class="note" style="margin-top:10px"><strong>No extension? Use the instant testnet wallet instead</strong> — it is created in your browser in step 1 and funded by Friendbot, no install needed. Or paste any testnet address into steps 2–4. Wallet connection reads your address; the only signature ever requested is the allowlisted rescue(caller) in step 5, testnet only.<div class="row" style="margin-top:10px"><button class="btn ghost small" id="lw-instant-btn" type="button">Create instant testnet wallet</button></div></div>';
   if(!api||!api.isConnected||!api.requestAccess||!api.getNetwork){
     walletPending=false;btn.disabled=false;setHeaderWalletBtn("Connect Wallet",false);btn.textContent="Retry wallet connection";
-    out.innerHTML='<div class="note warn"><strong>The wallet connector could not be loaded</strong> in this browser, so LiqWard cannot detect the Varial (formerly Freighter) extension. On a phone there is no extension — use the instant testnet wallet below. On desktop, install it from <a href="https://varialwallet.com/" target="_blank" rel="noopener" style="font-weight:800">varialwallet.com</a>, switch it to Testnet, then reload this page.</div>'+manual;
+    out.innerHTML='<div class="note warn"><strong>The wallet connector could not be loaded</strong> in this browser, so LiqWard cannot detect the Varial (formerly Freighter) extension. Installing a mobile app alone does not connect this browser. Use the public address option above to view your balance. On desktop, install it from <a href="https://varialwallet.com/" target="_blank" rel="noopener" style="font-weight:800">varialwallet.com</a>, switch it to Testnet, then reload this page.</div>'+manual;
     return;
   }
   function walletErr(res){
@@ -4018,7 +4051,7 @@ function connectFreighter(out,btn,seq){
     }
     if(!conn||!conn.isConnected){
       btn.disabled=false;setHeaderWalletBtn("Connect Wallet",false);btn.textContent="Retry wallet connection";
-      out.innerHTML='<div class="note warn"><strong>Varial (formerly Freighter) extension not detected in this browser.</strong> On a phone there is no extension — use the instant testnet wallet below. On desktop, install it from <a href="https://varialwallet.com/" target="_blank" rel="noopener" style="font-weight:800">varialwallet.com</a>, switch it to Testnet, then come back.</div>'+manual;
+      out.innerHTML='<div class="note warn"><strong>Varial (formerly Freighter) extension not detected in this browser.</strong> Installing a mobile app alone does not connect this browser. Use the public address option above to view your balance. On desktop, install it from <a href="https://varialwallet.com/" target="_blank" rel="noopener" style="font-weight:800">varialwallet.com</a>, switch it to Testnet, then come back.</div>'+manual;
       return EARLY_EXIT;
     }
     out.innerHTML=loadingHtml("Extension found. Checking the wallet network before reading the address…");
@@ -5962,7 +5995,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)poll
    tag and the footer stamp). An open tab periodically re-reads the live
    page's stamp; if a newer build is live it offers a reload, so no one
    keeps reviewing an old copy. Fails silently offline / in sandboxes. */
-var BUILD_ID="2026-12-30.1219-ist";
+var BUILD_ID="2026-12-30.1244-ist";
 var updateDismissed=false,updateShown=false,updateInFlight=false;
 function checkForUpdate(){
   if(document.hidden||updateDismissed||updateShown||updateInFlight)return;
@@ -6326,7 +6359,7 @@ function download(name,content,type){
   setTimeout(function(){URL.revokeObjectURL(url);a.remove();},500);
 }
 var REPORT={project:"LiqWard — Blend Liquidation Guardian on Stellar",team:["Gaurav","Akash"],
- asOf:"2026-12-30",build:"2026-12-30.1219-ist",
+ asOf:"2026-12-30",build:"2026-12-30.1244-ist",
  submission:"Submitted to Stellar Hacks: Full Orbit (DoraHacks Build 57198) on 2026-12-28",
  judgeContract:JUDGE,blendUsdcIssuer:BLEND_ISSUER,
  networkModes:{testnet:"default, full write path, instant wallet + Friendbot",mainnet:"READ-ONLY, writes blocked in code, no mainnet deployment"},

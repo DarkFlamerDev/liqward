@@ -19,6 +19,9 @@ const {pathToFileURL} = require('node:url');
       window.fetch = async url => {
         const path = decodeURIComponent(String(url));
         if(path.includes('friendbot')) return Response.json({hash});
+        if(path.includes(hash+'/effects')) return Response.json({_embedded:{records:[{
+          type:'account_created', account:window.matchAddress ? address : 'other', starting_balance:'12345.6789000'
+        }]}});
         if(path.includes(hash)) return Response.json({hash,successful:window.receiptOK});
         if(path.includes('/accounts/')) return Response.json({account_id:address,sequence:'2',
           balances:[{asset_type:'native',balance:'9.0000001'}]},{status:window.readFailed?403:200});
@@ -33,7 +36,15 @@ const {pathToFileURL} = require('node:url');
     await action('fund-btn','Receipt pending');
     assert.doesNotMatch(await page.innerText('#fund-result'),/received/);
     await page.evaluate(()=>window.receiptOK=true);
-    await action('fund-btn','Test XLM received');
+    await action('fund-btn','Amount unverified');
+    assert.doesNotMatch(await page.innerText('#fund-result'),/received/);
+    await page.evaluate(()=>window.matchAddress=true);
+    await action('fund-btn','12,345.6789 test XLM received');
+    assert.match(await page.innerText('#fund-result'),/12,345.6789 test XLM received/);
+    await page.fill('#phone-addr','GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56');
+    await action('phone-check','9.0000001 XLM');
+    assert.match(await page.innerText('#phone-result .lab-amount'),/9.0000001 XLM/);
+    assert.equal(await page.innerText('#wallet-header-btn'),'Connect Wallet');
     await action('fund-check','9.0000001 XLM');
     assert.match(await page.innerText('#bal-result .lab-amount'),/9.0000001 XLM/);
     await page.evaluate(()=>window.readFailed=true);
