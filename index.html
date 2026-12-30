@@ -840,7 +840,7 @@ header.site .netbar{align-items:center;flex-wrap:wrap}
  header.site #menu-btn{grid-row:1;grid-column:3}
  header.site .netbar{padding:4px 10px 8px}
  header.site #lw-mode-pill{white-space:normal}
- .hero .cta a:first-child{grid-column:1/-1;flex-basis:100%}
+ .hero .cta a:first-child,.hero .cta #lw-tour-start{grid-column:1/-1;flex-basis:100%}
  .hero .cta{gap:10px}
 }
 #toast.show{pointer-events:auto;cursor:pointer;bottom:calc(24px + var(--bottom-padding,0px) + env(safe-area-inset-bottom,0px));width:max-content;max-width:90vw}
@@ -862,7 +862,7 @@ body:has(.page.on[data-page=docs]) canvas.bg{visibility:hidden}
 #app .review-calc{margin-top:16px;padding:0 14px}
 #app .step-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
 #app .step-links button{min-height:44px;padding:6px;font-size:13px}
-#app .step-links [aria-current]{border-color:var(--mint-ink);background:var(--tint-mint)}
+#app [data-page=testlab] .step-links button[aria-current]{border-color:var(--mint-ink);background:var(--tint-mint);color:var(--ink)}
 #app [data-page=proof] table:not(.timeline){table-layout:fixed;width:100%;min-width:0}
 #app [data-page=proof] table:not(.timeline) :is(td,th):nth-child(n){min-width:0;white-space:normal!important;overflow-wrap:anywhere!important}
 #app .timeline tr[hidden]{display:none!important}
@@ -870,6 +870,7 @@ body:has(.page.on[data-page=docs]) canvas.bg{visibility:hidden}
 @media(max-width:1000px){
  #app table.stack-data,#app table.stack-data tbody,#app table.stack-data tr:not([hidden]){display:block!important;width:100%!important;min-width:0!important;max-width:100%;overflow:visible;box-shadow:none;mask-image:none;border:0}
  #app table.stack-data tr:has(th){position:absolute;clip-path:inset(50%);height:1px;overflow:hidden;width:1px!important}
+ #app table.stack-data tr th:nth-child(n){display:block!important;min-width:0!important;width:1px!important;padding:0;white-space:normal!important;overflow-wrap:anywhere!important}
  #app table.stack-data tr:has(td){border:1px solid var(--line);border-radius:12px;padding:10px;margin-block:10px;background:var(--panel2)}
  #app table.stack-data tr td:nth-child(n){display:block!important;width:100%!important;min-width:0!important;max-width:100%;white-space:normal!important;overflow-wrap:anywhere!important;border:0;padding:6px 2px}
  #app table.stack-data td[data-column]::before{content:attr(data-column);display:block;color:var(--mint-ink);font-size:12px;font-weight:700}
@@ -1063,13 +1064,13 @@ body:has(.page.on[data-page=docs]) canvas.bg{visibility:hidden}
 
   <div class="grid g3" style="margin-top:16px">
     <div class="card"><div class="step-num">1</div> <h3>Monitor the health factor</h3> <p class="mut small">The v3 contract computes the position health factor itself from the Blend pool and fresh oracle prices — trigger at <strong>1.25</strong>, well before the liquidation line at 1.0, and a stale price rejects the rescue.</p></div>
-    <div class="card"><div class="step-num">2</div> <h3>Compute the repay amount</h3> <p class="mut small">The repay amount aims at the target health factor <strong>1.35</strong> and is capped on-chain at 100 USDC per rescue; if the cap, reserve floor or daily cap cannot cover the full needed repay, the v3 rescue <strong>rejects before any funds move</strong> — there is no partial rescue. The caller bounty can shrink (to zero) to fit remaining room; the repay never shrinks.</p></div>
+    <div class="card"><div class="step-num">2</div> <h3>Compute the repay amount</h3> <p class="mut small">The repay amount aims at the target health factor <strong>1.35</strong> (1.45 below HF 1.15) and is capped on-chain at 100 USDC per rescue; if the cap, reserve floor or daily cap cannot cover the full needed repay, the v3 rescue <strong>rejects before any funds move</strong> — there is no partial rescue. The caller bounty can shrink (to zero) to fit remaining room; the repay never shrinks.</p></div>
     <div class="card"><div class="step-num">3</div> <h3>Repay from the reserve</h3> <p class="mut small">Any wallet may call the rescue (permissionless, small bounded bounty — the caller needs a Blend USDC trustline). The contract enforces trigger, cap, reserve floor, rolling 24h cap, cooldown and existing debt on-chain, repays the minimum amount plus a 0.1% rounding buffer from its own reserve, and re-verifies HF in the same transaction — debt reduced, collateral untouched.</p></div>
   </div>
 
   <div class="grid g4" style="margin-top:16px">
     <div class="card"><div class="stat-num">1.25</div><div class="stat-lbl">Trigger health factor — rescue callable below this</div></div>
-    <div class="card"><div class="stat-num">1.35</div><div class="stat-lbl">Target health factor after rescue</div></div>
+    <div class="card"><div class="stat-num">1.35</div><div class="stat-lbl">Normal target HF · emergency target 1.45 below 1.15</div></div>
     <div class="card"><div class="stat-num">3.4374219 USDC</div><div class="stat-lbl">Total cost of the recorded v3 proof rescue (repay + bounty); 34 Blend USDC was the earlier assisted rescue, now history</div></div>
     <div class="card"><div class="stat-num">100 USDC</div><div class="stat-lbl">On-chain repay cap per rescue (contract config)</div></div>
   </div>
@@ -2101,7 +2102,7 @@ body:has(.page.on[data-page=docs]) canvas.bg{visibility:hidden}
   <div class="grid" style="gap:12px;margin-top:20px" id="check-list"></div>
   <div class="card" style="margin-top:16px">
     <div class="spread">
-      <div><div class="stat-num" id="check-score">0 / 12</div><div class="stat-lbl">Steps verified by you, saved in this browser</div></div>
+      <div><div class="stat-num" id="check-score">0 / 12</div><div class="stat-lbl">Checklist progress · USDC checks require fresh readings</div></div>
       <span class="row"><button class="btn ghost" id="check-reset" type="button">Reset progress</button></span>
     </div>
   </div>
@@ -2154,7 +2155,7 @@ body:has(.page.on[data-page=docs]) canvas.bg{visibility:hidden}
   <div class="grid g4" style="margin-top:20px">
     <div class="card"><div class="stat-num" id="eng-p95">—</div><div class="stat-lbl">p95 Horizon latency, this tab (live)</div></div>
     <div class="card"><div class="stat-num" id="eng-p50">—</div><div class="stat-lbl">p50 Horizon latency, this tab (live)</div></div>
-    <div class="card"><div class="stat-num" id="eng-cache">0</div><div class="stat-lbl">Cache hits / all in-tab requests (only TTL-cached reads can hit; ledger polls never cache)</div></div>
+    <div class="card"><div class="stat-num" id="eng-cache">0</div><div class="stat-lbl">Cache hits / tracked requests including ledger polls. Only TTL-cached reads can hit.</div></div>
     <div class="card"><div class="stat-num" id="eng-breaker">Closed</div><div class="stat-lbl">Horizon circuit breaker (auto-poll)</div></div>
   </div>
 
@@ -2167,7 +2168,7 @@ body:has(.page.on[data-page=docs]) canvas.bg{visibility:hidden}
     </div>
     <div class="card">
       <div class="spread"><h3 style="margin:0">Structured log + traces</h3><span class="pill live">IN-TAB ONLY</span></div>
-      <p class="mut small" style="margin-top:8px">Every Horizon/Friendbot call is logged as structured JSON (event, status, milliseconds, cache hit) with a trace id — the client-side equivalent of structured logging and tracing. There is no tracing backend to export OpenTelemetry to yet, and the log itself stays in your tab unless you download it.</p>
+      <p class="mut small" style="margin-top:8px">Ledger polls and requests through the Horizon/Friendbot helper are logged as structured JSON with a trace id — the client-side equivalent of structured logging and tracing. There is no tracing backend to export OpenTelemetry to yet, and the log itself stays in your tab unless you download it.</p>
       <div class="row" style="margin-top:12px">
         <button class="btn ghost small" id="eng-log-copy">Copy log JSON</button>
         <button class="btn ghost small" id="eng-log-download">Download log JSON</button>
@@ -6532,7 +6533,7 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
    var future=!(skew<=0); /* any future-stamped oracle price: always NOT READY, simulation cannot override */
    var clockLabel=wallAge<0?"device clock behind by "+(-wallAge)+"s":"closed "+wallAge+"s ago";
    var ageAtClose=close-Math.min(xTs,uTs),age=nowSec-Math.min(xTs,uTs);
-   var oracleLabel=future?"future-stamped":wallAge<0?ageAtClose+"s at ledger close":age+"s now ("+ageAtClose+"s at ledger close)";
+   var oracleLabel=future?"future-stamped":wallAge<0?ageAtClose+"s at ledger close":age+"s at check ("+ageAtClose+"s at ledger close)";
    var fresh=!future&&xTs>0&&uTs>0&&maxAge>=0&&ageAtClose<=maxAge&&wallAge>=-5&&wallAge<=60;
    var hfB=big(hv.hf_scaled),hf=hfB===null?NaN:Number(hfB),debt=big(hv.debt_underlying);
    var trigB=big(cfg.trigger_hf),trigger=trigB===null?NaN:Number(trigB);
@@ -6631,7 +6632,7 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
    st.className="pill "+(ready?"live":"warn");
    var lo=document.getElementById("live-oracle");
    if(lo)lo.textContent="Live oracle: XLM $"+fmt(hv.xlm_price,7)+" · USDC $"+fmt(hv.usdc_price,7)+" · price timestamp "+new Date(Math.min(xTs,uTs)*1000).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})+" IST · age "+oracleLabel+" at ledger "+latest.sequence+".";
-   note.textContent="Live reads bound to simulation ledgers "+(simLedgerMin===null?"unavailable":simLedgerMin+"–"+simLedgerMax)+", latest ledger "+latest.sequence+" ("+clockLabel+") · oracle age at check "+oracleLabel+" · reserve "+fmt(rv,7)+" USDC"
+   note.textContent="Live reads bound to simulation ledgers "+(simLedgerMin===null?"unavailable":simLedgerMin+"–"+simLedgerMax)+", latest ledger "+latest.sequence+" ("+clockLabel+") · oracle age "+oracleLabel+" · reserve "+fmt(rv,7)+" USDC"
      +(ready&&need!==null?" · estimated maximum repay+bounty ~"+fmt(need,7)+" USDC":" · repay/bounty estimate not claimed while NOT READY")
      +(capRoom!==null?" · rolling 24h cap remaining "+fmt(capRoom,7)+" USDC (cap "+fmt(daily,7)+" − spent "+fmt(spent,7)+")":" · rolling 24h cap remaining unavailable")
      +" · debt "+fmt(hv.debt_underlying,7)+" USDC · "
@@ -6868,6 +6869,7 @@ function renderNet(){
   }
 }
 var netInFlight=false,netTimer=null;
+$("#lw-net-select").addEventListener("change",function(){queueMicrotask(renderNet);});
 function scheduleNet(delay){
   clearTimeout(netTimer);
   netTimer=setTimeout(function(){pollNet(false);},delay);
@@ -6877,6 +6879,7 @@ function pollNet(manual){
   if(netInFlight)return;
   var wait=breaker.openUntil-Date.now();
   if(wait>0&&!manual){scheduleNet(Math.min(wait+250,30000));renderNet();return;}
+  cacheStats.requests++;
   netInFlight=true;
   var t0=performance.now(),opts={method:"GET",mode:"cors",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",headers:{"Accept":"application/json"}};
   boundedJsonRead(HORIZON+"/ledgers?order=desc&limit=1",opts,8000,function(r){
@@ -6889,6 +6892,7 @@ function pollNet(manual){
     if(netState.seq!==null&&netState.seq!==undefined&&seq<netState.seq){
       /* Horizon can lag the latest independently verified RPC ledger. Never roll
          the last confirmed ledger backwards when an older HTTP response arrives. */
+      logEvent("warn","ledger_lag",{ledger:seq,ms:Math.round(performance.now()-t0)});
       netState.ok=false;netState.fails++;netInFlight=false;renderNet();scheduleNet(6000);return;
     }
     netState.seq=seq;
@@ -6900,6 +6904,7 @@ function pollNet(manual){
     netState.ok=true;netState.fails=0;netState.updatedAt=Date.now();netInFlight=false;renderNet();
     scheduleNet(6000);
   }).catch(function(){
+    logEvent("warn","ledger_poll_failed",{ms:Math.round(performance.now()-t0)});
     breakerNote(false);
     netState.ok=false;netState.fails++;netInFlight=false;renderNet();
     scheduleNet(Math.min(30000,6000*Math.pow(2,Math.min(netState.fails,3))));
@@ -6992,7 +6997,7 @@ function renderEng(){
   if(!e50)return;
   e50.textContent=p50===null?"Awaiting first read":p50+" ms";
   e95.textContent=p95===null?"Awaiting first read":p95+" ms";
-  ec.textContent=cacheStats.hits+" / "+cacheStats.requests+" cacheable reads (polls excluded)";
+  ec.textContent=cacheStats.hits+" / "+cacheStats.requests;
   var wait=breaker.openUntil-Date.now();
   eb.textContent=wait>0?"Open · "+Math.ceil(wait/1000)+"s":"Closed";
   eb.style.color=wait>0?"var(--amber-ink)":"";
@@ -7922,7 +7927,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
  intro('proof','Check records against Horizon. A match includes recorded failures and does not imply that every transaction was a rescue.',jump('verify-results','View timeline'));
  q('#verify-results').before(q('#verify-toggle'));
  page('proof').querySelector('.page-intro').append(q('#verify-all').parentElement);
- intro('position','The recorded position belongs to a contract. Looking up an address only reads balances and does not enroll a loan.',jump('judge-live','View live contract'));
+ intro('position','The earlier wallet held 1,000 XLM against 300 USDC. The separate contract example opened with 100 XLM against 30 USDC. Looking up an address only reads balances and does not enroll a loan.',jump('judge-live','View live contract'));
  intro('keeper','No hosted keeper is running here. An eligible caller must submit a rescue. These settings only change a preview.');
  intro('honesty','Review what runs on Stellar, what is simulated and what remains unbuilt.',jump('lw-real-table','Status')+jump('lw-evidence','Evidence')+jump('lw-diagnostics','Errors')+jump('lw-health','Source health')+jump('lw-lab','Utilities'));
  for(const x of [...page('honesty').children].slice(1))if(!['lw-real-table','lw-rules'].includes(x.id))fold(x,x.querySelector('h3')?.textContent||x.id);
@@ -7974,7 +7979,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
  // Keep the complete proof set available for batch verification while filtering the view.
  const timeline=q('table.timeline');
  const rows=[...timeline.rows].slice(1);
- timeline.parentElement.insertAdjacentHTML('beforebegin',`<div class="timeline-filter">
+ timeline.insertAdjacentHTML('beforebegin',`<div class="timeline-filter">
  <label>Search transactions<input type="search" id="tx-search" placeholder="Step, ledger or hash"></label>
  <label>Recorded outcome <select id="tx-outcome"><option value="">All</option><option value="true">Successful</option><option value="false">Failed</option></select></label>
  <small role="status" id="tx-count"></small></div>`);
@@ -8017,6 +8022,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
  addEventListener('hashchange',menuState);
  new MutationObserver(menuState).observe(panel,{attributeFilter:['class']});
  menuState();
+ q('#check-list').before(q('#check-score').closest('.card'));
  q('#toast').onclick=()=>q('#toast').classList.remove('show');
  const steps=['.card-step1','.card-step2','.card-step3','.card-step4','#exchange','#sr-card'].map(sel=>q(sel));
  const shortcuts=document.createElement('nav');
