@@ -67,6 +67,16 @@ const {pathToFileURL}=require('node:url');
     assert.match(await el('verify-all-status').textContent(),/Stopped after/);
     assert.equal(await el('verify-stop').isHidden(),true);
     assert.ok(await page.evaluate(()=>window.proofCount<=3));
+    // A suspended WebView can postpone requestAnimationFrame indefinitely.
+    await page.evaluate(()=>{window.requestAnimationFrame=()=>0;location.hash='/home'});
+    await page.waitForFunction(()=>document.querySelector('[data-page="home"]').classList.contains('on'));
+    const visibleGauge=await page.evaluate(()=>{
+      window.dispatchEvent(new Event('resize'));
+      const c=document.getElementById('hero-canvas');
+      const pixels=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+      return pixels.some(channel=>channel!==0);
+    });
+    assert.equal(visibleGauge,true);
     assert.deepEqual(errors,[]);
     console.log('History, checklist, caller, wallet and loader recovery passed');
   }finally{await browser.close()}

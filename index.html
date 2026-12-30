@@ -6166,7 +6166,7 @@ if(RM)drawFrame(performance.now());else rafId=requestAnimationFrame(loop);
      draw(now);
      if(!RM)raf=requestAnimationFrame(loop);
    }
-   raf=requestAnimationFrame(loop);
+   loop(performance.now());
  }
  redraw();
  window.addEventListener("resize",redraw);
