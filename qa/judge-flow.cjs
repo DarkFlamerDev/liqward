@@ -49,6 +49,35 @@ const {pathToFileURL} = require('node:url');
     for(let i=0;i<10;i++) await cycle();
     const ms = Date.now()-start;
     console.log('METRICS',JSON.stringify({transitions:50,ms,before,after:await snapshot()}));
+    // Isolate frame navigation from the app and locator polling.
+    for(const mode of ['routes','video','blank-frame','blocked-frame']){
+      const control=mode.endsWith('frame');
+      if(control)await page.setContent('<iframe></iframe>');
+      const run=()=>page.evaluate(async mode=>{
+        for(let n=0;n<10;n++){
+          if(mode.endsWith('frame')){
+            for(const active of [true,false]){
+              const f=document.createElement('iframe');
+              if(active)f.src=mode==='blank-frame'?'about:blank':'https://example.invalid/embed';
+              document.querySelector('iframe').replaceWith(f);
+              await new Promise(done=>setTimeout(done,30));
+            }
+          }else{
+            for(const id of [mode==='video'?'video':'checklist','dashboard','proof','testlab','home']){
+              await new Promise(resolve=>{
+                window.addEventListener('hashchange',resolve,{once:true});
+                location.hash='/'+id;
+              });
+              await new Promise(done=>setTimeout(done,12));
+            }
+          }
+        }
+      },mode);
+      const initial=await snapshot();
+      await run();
+      const end=await snapshot();
+      console.log('MEMORY',mode,JSON.stringify({initial,end}));
+    }
     assert.deepEqual(errors,[]);
   } finally { await browser.close(); }
 })().catch(err => {console.error(err);process.exitCode=1});
