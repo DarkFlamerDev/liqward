@@ -12,10 +12,10 @@ async function head(handler,query,expected,calls){
  assert.equal(res.code,expected);
  assert.equal(res.ended,true);
  assert.deepEqual(methods,calls);
- if(handler===f)assert.equal(res.headers.Allow,'GET');
+ assert.equal(res.headers.Allow,'GET');
 }
 (async()=>{
  await head(f,{addr},405,[]);
- await head(h,{path:'/ledgers'},200,['HEAD']);
+ await head(h,{path:'/ledgers'},405,[]);
  console.log('Both HEAD checks passed');
 })().catch(e=>{console.error(e);process.exitCode=1});

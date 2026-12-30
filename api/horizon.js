@@ -57,7 +57,11 @@ async function readBody(r){
 }
 module.exports=async(req,res)=>{
   res.setHeader("cache-control","no-store");
-  if(req.method!=="GET"&&req.method!=="HEAD")return res.status(405).json({error:"GET/HEAD only"});
+  if(req.method!=="GET"){
+    res.setHeader("Allow","GET");
+    if(req.method==="HEAD")return res.status(405).end();
+    return res.status(405).json({error:"GET only"});
+  }
   const ip=String(req.headers["x-forwarded-for"]||"unknown").split(",")[0].trim();
   const now=Date.now();prune(hits,now,WINDOW_MS,ip);
   const arr=(hits.get(ip)||[]).filter(t=>now-t<WINDOW_MS);
@@ -103,7 +107,7 @@ module.exports=async(req,res)=>{
       const r=await fetch(url,{method:req.method,headers:{accept:"application/json"},signal:c.signal});
       /* Timer stays armed while the body is consumed (finally below);
          a slow-drip body is aborted, not waited on forever. */
-      const body=req.method==="HEAD"?null:await readBody(r);
+      const body=await readBody(r);
       if((r.status===429||r.status>=500)&&a===0&&Date.now()<deadline){
         await new Promise(s=>setTimeout(s,600));continue;}
       res.setHeader("content-type","application/json; charset=utf-8");
@@ -112,7 +116,6 @@ module.exports=async(req,res)=>{
          propagated as if the read succeeded. */
       if(!(r.status===200||r.status===400||r.status===404||r.status===406||r.status===429||r.status>=500))
         return res.status(502).json({error:"upstream returned invalid status",status:r.status});
-      if(req.method==="HEAD")return res.status(r.status).end();
       if(!isJsonPayload(body)){
         const outStatus=r.status===200?502:r.status;
         return res.status(outStatus).json({error:"upstream returned non-JSON response",status:r.status});
