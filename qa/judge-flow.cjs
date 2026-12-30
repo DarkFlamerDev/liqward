@@ -52,7 +52,7 @@ const {pathToFileURL} = require('node:url');
       });
       await page.locator('#lw-tour-start').click();
       await page.locator('#lw-tour-close').click();
-      await page.locator('#judge-live a[href="#/testlab"]').click();
+      await page.locator('#judge-live > a.btn[href="#/testlab"]').click();
       await check('testlab');
       await go('home');
     }
