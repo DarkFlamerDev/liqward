@@ -13,7 +13,7 @@ Start with `/claims.json` — every claim there carries a state (ON-CHAIN / BUIL
 5. `#/testlab` — optional wallet route: generate a testnet account in the browser, fund it with Friendbot (10,000 test XLM, XLM only), run the exact Blend USDC trustline check (issuer `GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56`; Circle test USDC never counts), then the step-5 preflight simulation. Signing, if chosen, is wallet-extension only and allowlisted to `rescue(caller)` on the judge contract on testnet. This site has no secret-key entry field and never asks for one.
 
 ## Network modes
-Testnet is the default and the only write path. The header network selector also offers Mainnet READ-ONLY: ledger and account reads only, with every money-moving action (sign, submit, Friendbot funding) blocked in code while selected. There is no mainnet deployment.
+Testnet is the default and the only write path. The header network selector also offers Mainnet READ-ONLY: ledger and account reads only, with every money-moving action (sign, submit, Friendbot funding) blocked in code while selected. Judge, proof and demo data stay on Testnet in both modes. Use Honesty & Lab for Mainnet reads. There is no mainnet deployment.
 
 ## Commands (from a checkout)
 ```sh
@@ -31,4 +31,4 @@ curl -s https://liqward-rkwok777s-projects.vercel.app/claims.json
 - SEP-40 oracle use is real; no SEP certification badge is claimed.
 - A failed live lookup is unavailable evidence (UNKNOWN), never a pass. Missing is not passing.
 
-- Limitations stop: open #/limitations (or /LIMITATIONS.md) — complete labelled list. Number registry + verdict traces + browser-local uptime history are on #/honesty. Build 2026-12-30.0315-ist.
+- Limitations stop: open #/limitations (or /LIMITATIONS.md) — complete labelled list. Number registry + verdict traces + browser-local uptime history are on #/honesty. Build 2026-12-30.1029-ist.

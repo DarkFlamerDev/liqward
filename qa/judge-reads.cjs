@@ -1,0 +1,40 @@
+const assert=require('node:assert/strict'),fs=require('fs');
+const src=fs.readFileSync('index.html','utf8');
+function cut(a,b){let i=src.indexOf(a),j=src.indexOf(b,i);assert(i>=0&&j>i);return src.slice(i,j)}
+async function judge(mode,lag=0){
+ const now=Math.floor(Date.now()/1000),els={};
+ const doc={getElementById:id=>els[id]??={addEventListener(k,f){this.fn=f}}};
+ const hf={debt_underlying:300000000n,collateral_underlying:1000000000n,coll_base:378000000n,xlm_price:4200000n,usdc_price:10000000n,xlm_price_ts:mode==='future'?now+1:now,usdc_price_ts:now,hf_scaled:11970};
+ const cfg={trigger_hf:12500,target_hf:13500,emergency_trigger_hf:11500,emergency_target_hf:14500,reserve_floor:0,max_repay:1000000000n,max_price_age_secs:1800,daily_cap:5000000000n,bounty_bps:100,max_bounty:1000000n};
+ const vals={hf_info:hf,get_config:cfg,get_reserve:100000000n,rolling_spent_24h:0n,is_paused:false,get_positions:{collateral:{0:1n},liabilities:{3:1n}},rescue:65625800n};
+ if(mode==='bad reserve')vals.rescue=false;
+ if(mode==='negative spend')vals.rolling_spent_24h=-1n;
+ if(mode==='missing collateral')delete hf.collateral_underlying;
+ if(mode==='bad liability')vals.get_positions.liabilities[3]=true;
+ const S={rpc:{Server:class{async getAccount(){if(mode==="timeout")return new Promise(()=>{});return {sequenceNumber:()=>1}} async getLatestLedger(){return {sequence:123,closeTime:now+lag}} async simulateTransaction(tx){return {latestLedger:mode==='missing ledger'?null:123,result:{retval:{switch:()=>({name:'scvI128'}),value:tx.pool&&tx.method==='get_reserve'?{config:{decimals:7,l_factor:9500000}}:vals[tx.method]}}}}},Api:{isSimulationSuccess:()=>true}},Account:class{},TransactionBuilder:class{addOperation(x){this.x=x;return this} setTimeout(){return this} build(){return this.x}},Contract:class{constructor(id){this.pool=id.startsWith('CCEB')}call(method){return {method,pool:this.pool}}},Address:{fromString(){return {toScVal(){return {}}}}},Networks:{TESTNET:'fixture'},scValToNative:v=>v.value};
+ new Function('document','window','ensureSdk','srWithTimeout','setInterval','BLEND_USDC_SAC',cut('/* Judge-ready instance live read','/* Footer commit'))(doc,{StellarSdk:S,rescueRetvalOk:new Function('window',cut('window.rescueRetvalOk=', 'function simNeedStroops')+';return window.rescueRetvalOk')({})},async()=>true,(promise,ms,label)=>{
+   assert.equal(ms,12000);
+   return withDeadline(promise,80,label);
+ },()=>{},'fixture');
+ await els['judge-refresh'].fn();
+ const status=els['judge-status'].textContent;
+ assert.equal(status.startsWith('READY'),mode==='normal'&&lag<=5,mode+' '+status);
+ assert.equal(els['judge-refresh'].disabled,false);
+ if(mode==='timeout') assert.match(els['judge-live-note'].textContent,/timed out/);
+ if(lag>5)assert.match(status,/CLOCK BEHIND/);
+ console.log(mode,lag,status);
+}
+
+const withDeadline=new Function(cut('function srWithTimeout(', '/* Read-only snapshot retry')+';return srWithTimeout')();
+(async()=>{
+ const realNow=Date.now;
+ try{
+  Date.now=()=>1800000000000;
+  for(const lag of [0,1,5,6])await judge('normal',lag);
+  for(const mode of ['future','timeout','missing collateral','negative spend','bad reserve','bad liability','missing ledger'])await judge(mode);
+  const context=new Function('window','ensureSdk','srWithTimeout','OWNER',cut('async function rpcCtx()', '/* ================= C.')+';return rpcCtx')(
+   {StellarSdk:{rpc:{Server:class{getAccount(){return new Promise(()=>{})}}}}},async()=>true,
+   (p,ms,label)=>{assert.equal(ms,12000);return withDeadline(p,80,label)},'fixture');
+  await assert.rejects(context(),/timed out/);
+ }finally{Date.now=realNow}
+})().catch(e=>{console.error(e);process.exitCode=1});

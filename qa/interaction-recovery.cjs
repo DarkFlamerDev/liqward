@@ -22,6 +22,11 @@ const {pathToFileURL}=require('node:url');
     const el=id=>page.locator('#'+id);
     assert.match(await el('lw-uptime-history').textContent(),/1 recorded run/);
     assert.equal(await el('check-total').textContent(),String(await page.locator('[data-check]').count()));
+    await el('lw-net-select').selectOption('mainnet');
+    assert.equal(await el('fund-btn').isDisabled(),true);
+    assert.match(await el('lw-mode-pill').textContent(),/TESTNET DEMO/);
+    await el('lw-net-select').selectOption('testnet');
+    assert.equal(await el('fund-btn').isEnabled(),true);
     await el('fund-addr').fill('abc');
     await el('sr-use-generated').click();
     assert.equal(await el('sr-caller').inputValue(),'');
@@ -45,6 +50,23 @@ const {pathToFileURL}=require('node:url');
     await page.waitForFunction(()=>document.querySelector('#freighter-result').textContent.includes('load failed'),null,{timeout:5000});
     assert.equal(await el('wallet-header-btn').isEnabled(),true);
     assert.equal(await el('wallet-header-btn').textContent(),'Connect Wallet');
+    await page.goto(pathToFileURL('index.html').href+'#/proof');
+    await page.evaluate(()=>{
+      const original=window.fetch;
+      window.proofCount=0;
+      window.fetch=async(url,opts)=>{
+        if(!decodeURIComponent(String(url)).includes('/transactions/'))return original(url,opts);
+        window.proofCount++;
+        await new Promise(resolve=>setTimeout(resolve,300));
+        return new Response('{}',{status:404});
+      };
+      document.getElementById('verify-all').click();
+      document.getElementById('verify-stop').click();
+    });
+    await page.waitForFunction(()=>!document.querySelector('#verify-all').disabled,null,{timeout:10000});
+    assert.match(await el('verify-all-status').textContent(),/Stopped after/);
+    assert.equal(await el('verify-stop').isHidden(),true);
+    assert.ok(await page.evaluate(()=>window.proofCount<=3));
     assert.deepEqual(errors,[]);
     console.log('History, checklist, caller, wallet and loader recovery passed');
   }finally{await browser.close()}

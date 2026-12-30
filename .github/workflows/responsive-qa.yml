@@ -18,6 +18,8 @@ jobs:
         run: node qa/ledger-access.cjs
       - name: Verify HEAD request behavior offline
         run: node qa/requests.cjs
+      - name: Check clock drift and RPC deadlines
+        run: node qa/judge-reads.cjs
       - name: Install browser testing dependencies
         run: |
           npm install --prefix /tmp/liqward-qa --no-save --ignore-scripts playwright@1.62.1

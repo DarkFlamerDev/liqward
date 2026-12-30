@@ -1,6 +1,6 @@
 # LiqWard — Limitations
 
-As of 30 Dec 2026 · build 2026-12-30.0315-ist · team Gaurav, Akash · testnet only.
+As of 30 Dec 2026 · build 2026-12-30.1029-ist · team Gaurav, Akash · testnet only.
 Same list as the website Limitations page (#/limitations). A failed lookup is UNKNOWN — missing is never a pass.
 
 ## Network — NOT BUILT (as of 30 Dec 2026)
@@ -127,3 +127,7 @@ What would change it: Hosted API / MCP server
 Mainnet deployment · always-on hosted keeper · alerts · multi-position support · external-borrower guarding · website position creation · external security audit · SEP-55 attestation · SEP badge · quantum signer · CAP-85 support · bond product · peg quorum · server-side uptime monitoring · hosted check API / live MCP server (static openapi.json + mcp.json manifests only).
 
 Verify the positive claims: Proof page (#/proof), claims.json, or `node proof.mjs` from a repository checkout.
+
+## Reading network results
+
+The judge card, proof history and rescue demo use Testnet. Mainnet mode blocks writes. Its account and ledger reads are in Honesty & Lab. The judge allows up to five seconds of local clock lag. An oracle timestamp later than ledger close still prevents readiness. A timed-out read is unverified.
