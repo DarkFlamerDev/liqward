@@ -12,7 +12,7 @@ else if(s.indexOf("https://friendbot.stellar.org")===0){u="/api/friendbot"+s.sli
 <!-- Single live version: bump liqward-build (and BUILD_ID in the script + footer stamp) on every deploy.
      Open tabs compare this stamp against the live page and offer a reload when a newer build is live,
      so nobody — user, judge or agent — stays stuck reviewing an old copy. -->
-<meta name="liqward-build" content="2026-12-30.1051-ist">
+<meta name="liqward-build" content="2026-12-30.1219-ist">
 <script>try{var _t=localStorage.getItem("liqward-theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -648,6 +648,19 @@ footer{margin-top:auto}
  #attack-lab #atk-rows td:nth-child(4)::before{content:"VERDICT"}
  #attack-lab #atk-rows .pill{white-space:normal;word-break:normal;overflow-wrap:normal;text-align:left}
 }
+
+/* Test Lab feedback */
+[data-page="testlab"] .card>.spread:first-child h3{color:var(--mint-ink);font-weight:850;line-height:1.3}
+[data-page="testlab"] [id$="-result"]>.note:is(.ok,.err,.warn){border-inline-start-width:4px}
+[data-page="testlab"] .note.ok>strong:first-child{color:var(--mint-ink);font-weight:850}
+#gen-result>.note.ok,#fund-result>.note.ok,#freighter-result>.note.ok,.lab-amount{
+ background:#07382f;color:#f3fffa;border:1px solid #238a74;border-radius:14px;padding:14px;line-height:1.5}
+:is(#gen-result,#fund-result,#freighter-result)>.note.ok>strong:first-child,.lab-amount strong{
+ display:block;color:#87ffcf;font-size:1.08rem;font-weight:850}
+.lab-amount{margin:10px 0;font-size:.84rem;font-weight:650}
+.lab-amount strong{font-size:clamp(1.15rem,4.8vw,1.55rem);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#toast.show{width:max-content;line-height:1.4;overflow-wrap:anywhere}
+#fund-result .addr{color:inherit}
 </style>
 <style>
 /* Keep actions apart without widening the document. */
@@ -1402,23 +1415,23 @@ body:has(#lw-tour-bar:not([hidden])){padding-bottom:46dvh}
 <section class="page" data-page="testlab">
   <div class="page-intro card">
   <div class="kicker">Test Lab</div>
-  <h2>Testnet account and balance checks</h2>
-  <p class="lede">The actions on this page run against the Stellar testnet from your browser. Keys are generated locally — your secret key never leaves this tab and is never sent to any server.</p>
+  <h2>Your test wallet</h2>
+  <p class="lede">Generate a wallet here or connect yours with Connect Wallet. Then fund the address and check its balance.</p>
   </div>
-  <div class="note ok" style="margin-top:20px"><strong>Calling rescue needs no USDC</strong> — the contract reserve pays the repay and your bounty; you only need test XLM for fees and a Blend USDC trustline so the bounty can land. Friendbot gives test XLM only. Note: Circle test USDC is a different token from Blend USDC (step 4 checks the exact one).</div>
+  <div class="note" style="margin-top:14px"><strong>Testing a rescue?</strong> You need test XLM for fees and a Blend USDC trustline for the bounty. The reserve pays the debt. Circle USDC is a different token.</div>
 
   <div class="masonry" style="margin-top:20px">
     <div class="grid" style="gap:12px">
       <div class="card card-step1">
-        <div class="spread"><h3 style="margin:0">1 · Create a testnet account</h3><span class="pill live">IN YOUR BROWSER</span></div>
-        <p class="mut small" style="margin-top:8px">Generates a fresh Stellar keypair with the Stellar SDK, right here. Nothing is uploaded.</p>
-        <button class="btn primary" id="gen-btn" style="margin-top:14px">Generate account</button>
+        <div class="spread"><h3 style="margin:0">1 · Create wallet</h3><span class="pill live">IN YOUR BROWSER</span></div>
+        <p class="mut small" style="margin-top:8px">Creates a local keypair. Save the secret privately before leaving this tab.</p>
+        <button class="btn primary" id="gen-btn" style="margin-top:14px">Generate wallet</button>
         <div id="gen-result" style="margin-top:14px"></div>
       </div>
 
       <div class="card card-step2">
-        <div class="spread"><h3 style="margin:0">2 · Fund with test XLM (Friendbot)</h3><span class="pill live">LIVE</span></div>
-        <p class="mut small" style="margin-top:8px">Friendbot is Stellar's official testnet faucet and it gives <strong>10,000 test XLM only — no USDC of any kind</strong>. One click funds the account above, or paste any testnet address to fund that instead. If the account already exists on testnet, Friendbot refuses — this page then checks Horizon and shows the balance from Horizon instead of claiming success.</p>
+        <div class="spread"><h3 style="margin:0">2 · Add test XLM</h3><span class="pill live">LIVE</span></div>
+        <p class="mut small" style="margin-top:8px">Friendbot funds new addresses once. Already funded? Go to step 3. Test XLM only.</p>
         <label class="f" for="fund-addr">Address to fund</label>
         <input type="text" id="fund-addr" placeholder="G... (filled automatically when you generate)" autocomplete="off" spellcheck="false">
         <button class="btn primary" id="fund-btn" style="margin-top:12px">Fund with 10,000 test XLM</button>
@@ -1428,8 +1441,8 @@ body:has(#lw-tour-bar:not([hidden])){padding-bottom:46dvh}
 
     <div class="grid" style="gap:12px">
       <div class="card card-step3">
-        <div class="spread"><h3 style="margin:0">3 · Check live balance (Horizon)</h3><span class="pill live">LIVE</span></div>
-        <p class="mut small" style="margin-top:8px">Reads the account from <span class="mono">horizon-testnet.stellar.org</span>. After funding, you should see the XLM balance here within seconds. Every USDC trustline is labelled by issuer below, so Blend USDC and Circle USDC can never be confused.</p>
+        <div class="spread"><h3 style="margin:0">3 · Check balance</h3><span class="pill live">LIVE</span></div>
+        <p class="mut small" style="margin-top:8px">Read your test XLM and token balances directly from Horizon.</p>
         <label class="f" for="bal-addr">Address to check</label>
         <input type="text" id="bal-addr" placeholder="G..." autocomplete="off" spellcheck="false">
         <div class="row" style="margin-top:12px">
@@ -1441,8 +1454,8 @@ body:has(#lw-tour-bar:not([hidden])){padding-bottom:46dvh}
 
 
       <div class="card card-step4">
-        <div class="spread"><h3 style="margin:0">4 · Exact Blend USDC check — before any repayment</h3><span class="pill live">LIVE · HORIZON</span></div>
-        <p class="mut small" style="margin-top:8px"><strong>Before a manual repayment</strong> (not needed to call rescue — the reserve pays): check the exact token, not just the "USDC" code. This reads the address on Horizon and reports the Blend reserve USDC trustline and balance separately from any Circle test USDC.</p>
+        <div class="spread"><h3 style="margin:0">4 · Check Blend USDC</h3><span class="pill live">LIVE · HORIZON</span></div>
+        <p class="mut small" style="margin-top:8px">Check the exact issuer before manual repayment. A rescue caller can have zero USDC.</p>
         <table style="margin-top:12px">
           <tr><th>Token</th><th>Issuer / contract</th><th>Repay?</th></tr>
           <tr><td><strong>Blend reserve USDC</strong><br><span class="mut small">the token the reserve repays with</span></td>
@@ -1468,7 +1481,7 @@ body:has(#lw-tour-bar:not([hidden])){padding-bottom:46dvh}
       </div>
 
 <div class="card card-rescue" id="sr-card">
-        <div class="spread"><h3 style="margin:0">5 · Rescue preflight &amp; signed rescue (testnet)</h3><span class="pill sim" id="sr-phase">NOT PREPARED</span></div>
+        <div class="spread"><h3 style="margin:0">5 · Preview and sign a rescue</h3><span class="pill sim" id="sr-phase">NOT PREPARED</span></div>
         <p class="mut small" style="margin-top:8px">Shared preflight for the judge contract <span class="addr">CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX</span>: this checks your caller account on Horizon, verifies the testnet passphrase on both Horizon and Soroban RPC, then runs a <strong>fresh read-only simulation</strong> of <span class="mono">rescue(caller)</span>. Only if every gate passes can you review and sign. The contract reserve pays the repay and your bounty — you need test XLM for fees and a Blend USDC trustline (issuer <span class="addr">GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56</span>) so the bounty can land. This page will only ever ask you to sign that one call on that one contract.</p>
 
         <label class="f" for="sr-caller">Caller address (transaction source, receives the bounty)</label>
@@ -2056,7 +2069,7 @@ body:has(#lw-tour-bar:not([hidden])){padding-bottom:46dvh}
       <tr class="lw-num-row"><td class="mono">Friendbot 10,000 test XLM</td><td>Instant wallet funding amount (XLM only, no USDC)</td><td><span class="pill live lw-num-label">LIVE AT VISIT · TESTNET</span></td><td>At your click</td><td>friendbot.stellar.org via Test Lab</td></tr>
       <tr class="lw-num-row"><td class="mono">SpendLog ~1,040 bytes at full scale</td><td>Storage margin estimate</td><td><span class="pill pend lw-num-label">DOCUMENTED · NOT PROVEN AT MAX SCALE</span></td><td>29 Dec 2026</td><td>Contract storage notes; see Limitations</td></tr>
       <tr class="lw-num-row"><td class="mono">DoraHacks Build 57198</td><td>Stellar Hacks: Full Orbit submission</td><td><span class="pill live lw-num-label">RECORD</span></td><td>28 Dec 2026</td><td>Submitted 28 Dec 2026; team Gaurav, Akash</td></tr>
-      <tr class="lw-num-row"><td class="mono">Build 2026-12-30.1051-ist</td><td>This deployed website build</td><td><span class="pill live lw-num-label">LIVE AT VISIT</span></td><td>30 Dec 2026</td><td>Footer build stamp + claims.json build field (same stamp)</td></tr>
+      <tr class="lw-num-row"><td class="mono">Build 2026-12-30.1219-ist</td><td>This deployed website build</td><td><span class="pill live lw-num-label">LIVE AT VISIT</span></td><td>30 Dec 2026</td><td>Footer build stamp + claims.json build field (same stamp)</td></tr>
       <tr class="lw-num-row"><td class="mono">Live HF / reserve / ledger / balances</td><td>Any number read from Horizon or Soroban RPC in your tab</td><td><span class="pill live lw-num-label">LIVE AT VISIT</span></td><td>Timestamp shown beside it</td><td>Horizon testnet / Soroban RPC; a failed read is UNKNOWN</td></tr>
     </table>
   </div>
@@ -2257,7 +2270,7 @@ body:has(#lw-tour-bar:not([hidden])){padding-bottom:46dvh}
 
 <section class="page" data-page="limitations">
   <div class="page-intro card">
-    <div class="kicker">Limitations · own page · as of 30 Dec 2026 · build 2026-12-30.1051-ist</div>
+    <div class="kicker">Limitations · own page · as of 30 Dec 2026 · build 2026-12-30.1219-ist</div>
     <h2>Limitations, plainly — everything LiqWard cannot do</h2>
     <p class="lede">This page is the complete limitations list in one place: each limit, why it exists, what would change it, its state label and as-of date. The same list is machine-readable in <a href="/LIMITATIONS.md" style="font-weight:800">LIMITATIONS.md</a> and summarised on <a href="#/honesty" style="font-weight:800">Honesty &amp; Lab</a>. Nothing here is hidden in a footnote: if a limit matters to your decision, it is on this page. A failed lookup anywhere on this site is UNKNOWN — missing is never a pass.</p>
     <div class="row" style="margin-top:14px">
@@ -2305,7 +2318,7 @@ body:has(#lw-tour-bar:not([hidden])){padding-bottom:46dvh}
         <a href="https://stellar.expert/explorer/testnet/contract/CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX" target="_blank" rel="noopener">Judge contract (current)</a><a href="https://github.com/DarkFlamerDev/liqward" target="_blank" rel="noopener">GitHub</a><a href="#/testlab">Test Lab</a><a href="#/proof">Proof</a><a href="#/checklist">Checklist</a><a href="#/docs">Docs</a>
       </div>
     </div>
-    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 2026-12-30.1051-ist</span> · <span class="pill live">CARGO TEST 44/44</span> <span class="mono">WASM SHA-256 4665d514…cd5d1e</span> · <span class="mono" id="footer-commit">Source DarkFlamerDev/liqward (main; build stamp identifies this deployed version)</span> · <a href="/claims.json">claims.json</a> · <a href="/llms.txt">llms.txt</a> · <a href="#/honesty">Honesty &amp; Lab</a> · <a href="#/limitations">Limitations</a> · <a href="/LIMITATIONS.md">LIMITATIONS.md</a> · <a href="https://github.com/DarkFlamerDev/liqward/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a></p>
+    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 2026-12-30.1219-ist</span> · <span class="pill live">CARGO TEST 44/44</span> <span class="mono">WASM SHA-256 4665d514…cd5d1e</span> · <span class="mono" id="footer-commit">Source DarkFlamerDev/liqward (main; build stamp identifies this deployed version)</span> · <a href="/claims.json">claims.json</a> · <a href="/llms.txt">llms.txt</a> · <a href="#/honesty">Honesty &amp; Lab</a> · <a href="#/limitations">Limitations</a> · <a href="/LIMITATIONS.md">LIMITATIONS.md</a> · <a href="https://github.com/DarkFlamerDev/liqward/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a></p>
   </div>
 </footer>
 <div class="update-bar" id="update-bar" role="status" hidden>
@@ -2865,6 +2878,7 @@ function route(){
     if(stranded){var h=$(".page.on h1,.page.on h2");if(h){h.setAttribute("tabindex","-1");h.focus({preventScroll:true});}}
   }
   routeBooted=true;
+  if(page.id==="testlab"&&window.__lwNet!=="mainnet")toast("Test Lab open · Stellar Testnet");
   if(unknown)toast("That page does not exist — showing Home");
 }
 window.addEventListener("hashchange",route);
@@ -3168,6 +3182,15 @@ function blendVerdicts(blend,cap,needS,fresh){
   };
 }
 var BAL_PAGE_SIZE=8;
+function labNotice(out,message){
+  if(out&&out.closest(".page.on"))toast(message);
+}
+function nativeXlm(data){
+  return data.balances.find(function(b){return b.asset_type==="native";}).balance;
+}
+function labAmount(label,value,unit){
+  return '<div class="lab-amount">'+esc(label)+'<strong>'+esc(value)+' '+esc(unit)+'</strong></div>';
+}
 function balancesHtml(data,addr,cached,page,snapshot){
   var blend=findBalance(data,"USDC",BLEND_USDC_ISSUER);
   var circle=findBalance(data,"USDC",CIRCLE_USDC_ISSUER);
@@ -3206,7 +3229,8 @@ function balancesHtml(data,addr,cached,page,snapshot){
       +'<span class="mono">Page '+slice.page+' of '+slice.pages+' · '+slice.total+' trustlines</span>'
       +'<button class="btn ghost small" data-bal-next'+(slice.page>=slice.pages?" disabled":"")+'>Next →</button></div>'
     : "";
-  return banner+verdict
+  var amount=cached||snapshot.stale?"":labAmount("Testnet balance",nativeXlm(data),"XLM");
+  return amount+banner+verdict
     +'<table style="margin-top:10px"><tr><th>Asset / trustline (by issuer)</th><th>Balance</th></tr>'+slice.items.join("")+"</table>"
     +pager
     +'<a class="btn ghost small" style="margin-top:12px" target="_blank" rel="noopener" href="https://stellar.expert/explorer/testnet/account/'+esc(addr)+'">View account on explorer</a>';
@@ -3231,7 +3255,7 @@ function lookupAccount(addr,outEl,onOk,btn,isAuto,force){
   if(!isAuto){balGen[key]=(balGen[key]||0)+1;
     if(balTimers[key]){clearInterval(balTimers[key]);delete balTimers[key];}}
   var myGen=balGen[key]||0;
-  if(!validAddr(addr)){outEl._balBusy=false;outEl._balSnapshot=null;outEl.innerHTML='<div class="note err">That does not look like a valid Stellar public address (56 characters, starting with G, checksum included). Check and try again.</div>';return;}
+  if(!validAddr(addr)){if(!isAuto)labNotice(outEl,"Check the public address");outEl._balBusy=false;outEl._balSnapshot=null;outEl.innerHTML='<div class="note err">That does not look like a valid Stellar public address (56 characters, starting with G, checksum included). Check and try again.</div>';return;}
   if(btn)btn.disabled=true;
   if(!outEl._balSnapshot||outEl._balSnapshot.addr!==addr){outEl._balPage=1;outEl._balSnapshot=null;}
   outEl._balBusy=true;
@@ -3245,6 +3269,7 @@ function lookupAccount(addr,outEl,onOk,btn,isAuto,force){
       lookupAccount(addr,outEl,onOk,btn,false,true);},snapshot);
   }
   if(!isAuto){
+    labNotice(outEl,outEl.id==="freighter-bal"?"Wallet connected · checking balance…":"Checking balance…");
     var peek=cachePeek(url);
     if(peek&&peek.val.ok&&peek.ageMs<60000&&validAccountData(peek.val.j,addr)){
       render({addr:addr,data:peek.val.j,readAt:peek.t,cached:true});
@@ -3260,6 +3285,7 @@ function lookupAccount(addr,outEl,onOk,btn,isAuto,force){
       outEl._balBusy=false;
       if(res.status===400||res.status===404){
         outEl._balSnapshot=null;
+        if(!isAuto)labNotice(outEl,res.status===400?"Address rejected":"Account not found · check funding");
         outEl.innerHTML=res.status===400
           ?'<div class="note err"><strong>Horizon rejected that address.</strong> Re-copy it and try again.</div>'
           :'<div class="note warn"><strong>Account not found on testnet yet.</strong> It may not be funded — an unfunded address does not exist on-chain. Fund it in the <a href="#/testlab" style="font-weight:800">Test Lab</a> first, then check again.'+errLinksHtml(url,explorer)+'</div>';
@@ -3270,6 +3296,7 @@ function lookupAccount(addr,outEl,onOk,btn,isAuto,force){
       if(!res.fromCache)cacheSet(url,res,8000);
       render({addr:addr,data:res.j,readAt:res.fromCache?(res.cachedAt||null):Date.now(),cached:!!res.fromCache});
       if(onOk&&!isAuto&&!res.fromCache)onOk(res.j);
+      if(!isAuto)labNotice(outEl,res.fromCache?"Cached balance only":"Test balance · "+nativeXlm(res.j)+" XLM");
       if(balTimers[key])clearInterval(balTimers[key]);
       balTimers[key]=setInterval(function(){
         if(document.hidden)return;
@@ -3282,6 +3309,7 @@ function lookupAccount(addr,outEl,onOk,btn,isAuto,force){
       if((balGen[key]||0)!==myGen)return;
       if(btn)btn.disabled=false;
       outEl._balBusy=false;
+      if(!isAuto)labNotice(outEl,"Balance check failed · try again");
       if(outEl._balSnapshot){
         render(Object.assign({},outEl._balSnapshot,{stale:true,message:"Refresh failed: "+e.message}));
         return;
@@ -3684,7 +3712,7 @@ $("#gen-btn").addEventListener("click",function(){
   ensureSdk().then(function(ok){
     btn.disabled=false;
     if(!ok){
-      out.innerHTML='<div class="note err"><strong>The Stellar SDK could not be loaded</strong> from either CDN, so key generation cannot run. Check your connection and try again — or paste an existing testnet address into steps 2–4 instead; those checks do not need the SDK.</div>';
+      labNotice(out,"Wallet generation failed · retry");out.innerHTML='<div class="note err"><strong>The Stellar SDK could not be loaded</strong> from either CDN, so key generation cannot run. Check your connection and try again — or paste an existing testnet address into steps 2–4 instead; those checks do not need the SDK.</div>';
       return;
     }
     var kp=window.StellarSdk.Keypair.random();
@@ -3692,7 +3720,7 @@ $("#gen-btn").addEventListener("click",function(){
     var secret=kp.secret(),shown=false;
     setAllTestAddr(myAddr);
     $("#bal-explorer").href="https://stellar.expert/explorer/testnet/account/"+myAddr;
-    out.innerHTML='<div class="note ok"><strong>Account generated in your browser.</strong> Nothing was uploaded.</div>'
+    out.innerHTML='<div class="note ok"><strong>Wallet generated.</strong> Next, fund this address in step 2.</div>'
       +'<label class="f">Public address (safe to share)</label><p class="addr">'+myAddr+'</p>'
       +'<div class="row" style="margin-top:8px"><button class="btn ghost small" id="copy-pub">Copy address</button>'
       +'<a class="btn ghost small" target="_blank" rel="noopener" href="https://stellar.expert/explorer/testnet/account/'+myAddr+'">View on explorer</a></div>'
@@ -3709,27 +3737,30 @@ $("#gen-btn").addEventListener("click",function(){
       this.setAttribute("aria-pressed",shown?"true":"false");
     });
     tick("account");
-    toast("Testnet account generated");
+    labNotice(out,"Wallet generated · next, add test XLM");
   });
 });
 if(myAddr){["fund-addr","bal-addr","blend-addr"].forEach(function(id){var el=document.getElementById(id);if(el&&!el.value)setTestAddr(id,myAddr);});syncBalExplorer();
   var gr=$("#gen-result");if(gr)gr.innerHTML='<div class="note warn"><strong>Restored from this browser session:</strong> <span class="addr">'+esc(myAddr)+'</span><br>Only the public address was kept. The secret key was never stored — if you did not save it, generate a new account (you will be asked first).</div>';}
 function showFunded(addr,hash,out){
-  out.innerHTML='<div class="note ok"><strong>Funded — confirmed on Horizon.</strong> Friendbot sent test XLM only (no USDC). Receipt tx: <span class="addr">'+esc(hash)+'</span></div>'
+  out.innerHTML='<div class="note ok"><strong>Test XLM received.</strong> Horizon confirmed the funding transaction. Check your balance below. Receipt: <span class="addr">'+esc(hash)+'</span></div>'
     +'<div class="row" style="margin-top:12px"><a class="btn ghost small" target="_blank" rel="noopener" href="https://stellar.expert/explorer/testnet/tx/'+esc(hash)+'">View funding tx</a>'
     +'<button class="btn ghost small" id="fund-check">Check balance now</button></div>';
   setBalAddrAuto(addr);
   var fc=$("#fund-check");if(fc)fc.addEventListener("click",function(){
     balManual=true;setTestAddr("bal-addr",addr);$("#bal-btn").click();});
   tick("fund");
+  labNotice(out,"Test XLM received · check your balance");
 }
 $("#fund-btn").addEventListener("click",function(){
   if(window.__lwGuardWrite&&!window.__lwGuardWrite("Friendbot funding"))return;
   var addr=normalizeAddr($("#fund-addr").value),out=$("#fund-result"),btn=this,seq=++testSeq.fund;
-  if(!validAddr(addr)){out.innerHTML='<div class="note err">Enter a valid testnet address first (56 characters, starting with G) — or generate one above.</div>';return;}
+  if(!validAddr(addr)){labNotice(out,"Enter a valid testnet address");out.innerHTML='<div class="note err">Enter a valid testnet address first (56 characters, starting with G) — or generate one above.</div>';return;}
   var friendbotUrl=FRIENDBOT+"?addr="+encodeURIComponent(addr);
   var accountUrl=HORIZON+"/accounts/"+encodeURIComponent(addr);
   var explorer="https://stellar.expert/explorer/testnet/account/"+addr;
+  untick("fund");
+  labNotice(out,"Requesting test XLM…");
   btn.disabled=true;out.innerHTML=loadingHtml("Asking Friendbot for 10,000 test XLM…");
   fetchJson(friendbotUrl)
     .then(function(res){
@@ -3745,19 +3776,19 @@ $("#fund-btn").addEventListener("click",function(){
         }).catch(function(){
           if(seq!==testSeq.fund)return;
           btn.disabled=window.__lwNet==="mainnet";
-          out.innerHTML='<div class="note warn"><strong>Funding submitted, receipt not confirmed yet.</strong> Tx <span class="addr">'+esc(hash)+'</span> — wait a few seconds and check the balance; do not treat it as success until Horizon confirms.'
+          labNotice(out,"Receipt pending · check balance");out.innerHTML='<div class="note warn"><strong>Funding submitted, receipt not confirmed yet.</strong> Tx <span class="addr">'+esc(hash)+'</span> — wait a few seconds and check the balance; do not treat it as success until Horizon confirms.'
             +errLinksHtml(HORIZON+"/transactions/"+hash,"https://stellar.expert/explorer/testnet/tx/"+hash)+'</div>';
         });
         return;
       }
       if(res.ok){
         btn.disabled=window.__lwNet==="mainnet";
-        out.innerHTML='<div class="note warn"><strong>Friendbot replied without a transaction hash</strong> — no receipt, so no success claim. Check the balance to see the real state.'+errLinksHtml(accountUrl,explorer)+'</div>';
+        labNotice(out,"Funding unverified · check balance");out.innerHTML='<div class="note warn"><strong>Friendbot replied without a transaction hash</strong> — no receipt, so no success claim. Check the balance to see the real state.'+errLinksHtml(accountUrl,explorer)+'</div>';
         return;
       }
       if(res.status===429){
         btn.disabled=window.__lwNet==="mainnet";
-        out.innerHTML='<div class="note warn"><strong>Funding rate-limited (429).</strong> Wait 60 seconds, then try again — repeated clicks will not speed it up.</div>';
+        labNotice(out,"Please wait 60 seconds");out.innerHTML='<div class="note warn"><strong>Funding rate-limited (429).</strong> Wait 60 seconds, then try again — repeated clicks will not speed it up.</div>';
         return;
       }
       /* Friendbot refused — most often the account already exists. Check Horizon
@@ -3768,8 +3799,10 @@ $("#fund-btn").addEventListener("click",function(){
         if(seq!==testSeq.fund)return;
         btn.disabled=window.__lwNet==="mainnet";
         if(res2.ok){
-          var xlm=null;(res2.j.balances||[]).forEach(function(b){if(b.asset_type==="native")xlm=b.balance;});
-          out.innerHTML='<div class="note warn"><strong>This account already exists on testnet</strong>'+(xlm?' with <span class="mono">'+esc(xlm)+'</span> XLM':'')+', so Friendbot will not fund it again — it only creates new accounts. That is fine: use step 3 to read the balance, or generate a fresh account in step 1 for a clean test.'
+          if(!validAccountData(res2.j,addr))throw new Error("Unverified account");
+          var xlm=nativeXlm(res2.j);
+          labNotice(out,"Account already funded · "+xlm+" XLM");
+          out.innerHTML='<div class="note warn"><strong>This account already exists on testnet.</strong> No new funding. Check the balance below.</div>'+labAmount("Existing test balance",xlm,"XLM")+'<div>'
             +'<span class="row" style="margin-top:10px"><button class="btn ghost small" id="fund-check2">Check balance now</button>'
             +'<a class="btn ghost small" target="_blank" rel="noopener" href="'+explorer+'">Open on explorer</a>'
             +'<a class="btn ghost small" target="_blank" rel="noopener" href="'+accountUrl+'">Raw Horizon response</a></span></div>';
@@ -3778,19 +3811,21 @@ $("#fund-btn").addEventListener("click",function(){
             balManual=true;setTestAddr("bal-addr",addr);$("#bal-btn").click();});
           /* already-exists is not a Friendbot funding — no auto-tick here */
         }else if(res2.status===404){
-          out.innerHTML='<div class="note err"><strong>Friendbot could not fund this address</strong>'+(detail?': '+esc(detail):'')+'. The account was not found on Horizon either, so nothing was funded. Try again in a few seconds.'+errLinksHtml(friendbotUrl,explorer)+'</div>';
+          labNotice(out,"Funding failed · check address");out.innerHTML='<div class="note err"><strong>Friendbot could not fund this address</strong>'+(detail?': '+esc(detail):'')+'. The account was not found on Horizon either, so nothing was funded. Try again in a few seconds.'+errLinksHtml(friendbotUrl,explorer)+'</div>';
         }else{
-          out.innerHTML='<div class="note err"><strong>Friendbot could not fund this address</strong>'+(detail?': '+esc(detail):'')+'. Horizon check did not confirm the account state (HTTP '+esc(res2.status||"unknown")+'), so do not assume the account is missing. Try again in a few seconds.'+errLinksHtml(friendbotUrl,explorer)+'</div>';
+          labNotice(out,"Funding failed · check address");out.innerHTML='<div class="note err"><strong>Friendbot could not fund this address</strong>'+(detail?': '+esc(detail):'')+'. Horizon check did not confirm the account state (HTTP '+esc(res2.status||"unknown")+'), so do not assume the account is missing. Try again in a few seconds.'+errLinksHtml(friendbotUrl,explorer)+'</div>';
         }
       }).catch(function(){
         if(seq!==testSeq.fund)return;
         btn.disabled=window.__lwNet==="mainnet";
+        labNotice(out,"Funding unverified · check balance");
         out.innerHTML=netErrHtml("Horizon",accountUrl,explorer);
         bindRetry(out,function(){btn.click();});
       });
     })
     .catch(function(e){
       if(seq!==testSeq.fund)return;
+      labNotice(out,"Funding unverified · check balance");
       btn.disabled=window.__lwNet==="mainnet";
       if(e.message==="network"){
         out.innerHTML=netErrHtml("Friendbot",friendbotUrl,explorer)
@@ -3803,6 +3838,7 @@ $("#fund-btn").addEventListener("click",function(){
 });
 $("#bal-btn").addEventListener("click",function(){
   var addr=normalizeAddr($("#bal-addr").value);
+  untick("balance");
   if(validAddr(addr))$("#bal-explorer").href="https://stellar.expert/explorer/testnet/account/"+addr;
   lookupAccount(addr,$("#bal-result"),function(){tick("balance");},this);
 });
@@ -3811,7 +3847,7 @@ $("#blend-check-btn").addEventListener("click",function(){
   var rawAmt=$("#blend-amount").value.trim();
   /* A new check must not leave earlier confirmed checklist marks active. */
   untick("blendusdc");untick("callerready");
-  if(!validAddr(addr)){out.innerHTML='<div class="note err">Enter a valid testnet address first (56 characters, starting with G) — or generate one in step 1.</div>';return;}
+  if(!validAddr(addr)){labNotice(out,"Enter a valid testnet address");out.innerHTML='<div class="note err">Enter a valid testnet address first (56 characters, starting with G) — or generate one in step 1.</div>';return;}
   if(!/^\d+(\.\d{1,7})?$/.test(rawAmt)||!(parseFloat(rawAmt)>0)||parseFloat(rawAmt)>1e9){
     $("#blend-amount").setAttribute("aria-invalid","true");
     out.innerHTML='<div class="note err">Enter an amount in Blend USDC with at most 7 decimal places, above 0 and at most 1,000,000,000 (default is the recorded v3 proof rescue repay).</div>';return;}
@@ -3873,10 +3909,11 @@ $("#blend-check-btn").addEventListener("click",function(){
         ?'Cached Horizon result from <span class="mono">'+esc(res.cachedAt?new Date(res.cachedAt).toLocaleTimeString():"earlier in this tab")+'</span> (in-tab cache, up to 8s old — not a fresh live read)'
         :'Checked live on Horizon testnet at <span class="mono">'+new Date().toLocaleTimeString()+'</span>')
         +' for <span class="addr">'+esc(addr)+'</span>. Friendbot gives XLM only; the <a href="https://testnet.blend.capital" target="_blank" rel="noopener" style="font-weight:800">testnet.blend.capital</a> test-assets faucet is <strong>UNTESTED</strong> — this check, not the banner, is the proof of funding.</div>';
-      out.innerHTML=html;
+      out.innerHTML=(!res.fromCache&&cap?labAmount("Spendable on testnet",stroopsToStr(balS),"Blend USDC"):"")+html;
       setBalAddrAuto(addr);
       if(verdicts.manualCovered)tick("blendusdc");
       if(verdicts.callerReady)tick("callerready");
+      labNotice(out,res.fromCache?"Cached result only":cap?stroopsToStr(balS)+" Blend USDC spendable":!blend?"Blend trustline missing":"Blend balance unverified");
     })
     .catch(function(e){
       if(seq!==testSeq.blend)return;
@@ -3929,6 +3966,7 @@ $("#freighter-btn").addEventListener("click",function(){
   var out=$("#freighter-result"),btn=this,seq=++testSeq.wallet;
   if(connectedAddr){
     retireWalletShortcut();
+    labNotice(out,"Wallet disconnected");
     out.innerHTML='<div class="note">Wallet shortcut disconnected. Public addresses remain in the form.</div>';
     return;
   }
@@ -4076,6 +4114,7 @@ function srJsonSafe(v){
 function srSetPhase(phase,label,pillClass){
   SR.phase=phase;
   var p=srEl("sr-phase");if(p){p.textContent=label;p.className="pill "+pillClass;}
+  if(label!=="NOT PREPARED")labNotice(p,label);
   srSyncButtons();
 }
 function srExpiryDeadline(tx){
@@ -5923,7 +5962,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)poll
    tag and the footer stamp). An open tab periodically re-reads the live
    page's stamp; if a newer build is live it offers a reload, so no one
    keeps reviewing an old copy. Fails silently offline / in sandboxes. */
-var BUILD_ID="2026-12-30.1051-ist";
+var BUILD_ID="2026-12-30.1219-ist";
 var updateDismissed=false,updateShown=false,updateInFlight=false;
 function checkForUpdate(){
   if(document.hidden||updateDismissed||updateShown||updateInFlight)return;
@@ -6287,7 +6326,7 @@ function download(name,content,type){
   setTimeout(function(){URL.revokeObjectURL(url);a.remove();},500);
 }
 var REPORT={project:"LiqWard — Blend Liquidation Guardian on Stellar",team:["Gaurav","Akash"],
- asOf:"2026-12-30",build:"2026-12-30.1051-ist",
+ asOf:"2026-12-30",build:"2026-12-30.1219-ist",
  submission:"Submitted to Stellar Hacks: Full Orbit (DoraHacks Build 57198) on 2026-12-28",
  judgeContract:JUDGE,blendUsdcIssuer:BLEND_ISSUER,
  networkModes:{testnet:"default, full write path, instant wallet + Friendbot",mainnet:"READ-ONLY, writes blocked in code, no mainnet deployment"},

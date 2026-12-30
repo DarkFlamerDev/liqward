@@ -30,6 +30,7 @@ jobs:
         run: |
           node qa/interaction-recovery.cjs
           node qa/judge-flow.cjs
+          node qa/testlab-feedback.cjs
           node qa/responsive-audit.cjs index.html
       - name: Test actual guardian RPC panel in browser (read only)
         env:
