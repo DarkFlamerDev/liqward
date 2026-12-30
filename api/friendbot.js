@@ -17,9 +17,7 @@ function prune(map,now,windowMs,forKey){
   const cap=needRoom?MAX_KEYS-1:MAX_KEYS;
   while(map.size>cap)map.delete(map.keys().next().value);
 }
-function isJsonPayload(body){
-  try{JSON.parse(body);return true;}catch(e){return false;}
-}
+
 function rollbackHit(map,key,stamp){
   const cur=map.get(key);
   if(!cur)return;
@@ -65,7 +63,7 @@ module.exports=async(req,res)=>{
   const timeoutMs=(Number.isFinite(rawTimeout)&&rawTimeout>0)?rawTimeout:9500;
   const c=new AbortController();const t=setTimeout(()=>c.abort(),timeoutMs);
   try{
-    const r=await fetch("https://friendbot.stellar.org/?addr="+encodeURIComponent(addr),{signal:c.signal});
+    const r=await fetch("https://friendbot.stellar.org/?addr="+encodeURIComponent(addr),{redirect:"manual",signal:c.signal});
     /* Timer stays armed while the body is consumed (finally below). */
     const body=await readBody(r);
     res.setHeader("content-type","application/json; charset=utf-8");
@@ -76,10 +74,18 @@ module.exports=async(req,res)=>{
       rollbackHit(addrHits,addr,now);
       return res.status(502).json({error:"upstream returned invalid status",status:r.status});
     }
-    if(!isJsonPayload(body)){
+    let payload;
+    try{payload=JSON.parse(body);}catch(parseError){
       const outStatus=r.status===200?502:r.status;
       if(outStatus>=500||outStatus===429)rollbackHit(addrHits,addr,now);
       return res.status(outStatus).json({error:"upstream returned non-JSON response",status:r.status});
+    }
+    /* An invalid 200 cannot confirm funding or reserve the dedup slot. */
+    if(r.status===200&&(!payload||typeof payload.hash!=="string"||
+        !/^[a-f0-9]{64}$/i.test(payload.hash)||
+        (payload.successful!==undefined&&payload.successful!==true))){
+      rollbackHit(addrHits,addr,now);
+      return res.status(502).json({error:"invalid Friendbot transaction receipt"});
     }
     if(r.status>=500||r.status===429)rollbackHit(addrHits,addr,now);
     return res.status(r.status).send(body);

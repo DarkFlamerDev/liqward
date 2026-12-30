@@ -10,8 +10,16 @@ const ALLOW=[/^\/$/, /^\/transactions\/[0-9a-f]{64}$/,
 const IMMUTABLE=[/^\/transactions\/[0-9a-f]{64}$/,
   /^\/transactions\/[0-9a-f]{64}\/effects$/, /^\/ledgers\/\d{1,12}$/];
 const PAGINATED=[/^\/ledgers$/, /^\/transactions\/[0-9a-f]{64}\/effects$/];
-function isJsonPayload(body){
-  try{JSON.parse(body);return true;}catch(e){return false;}
+/* Match success data to the requested resource before it can be cached.
+   A failed transaction is itself a valid receipt. */
+function matchesRead(path,data){
+  if(!data||typeof data!=="object"||Array.isArray(data))return false;
+  if(path==="/")return typeof data.network_passphrase==="string"&&!!data.network_passphrase;
+  if(PAGINATED.some(re=>re.test(path)))return Array.isArray(data._embedded?.records);
+  const [,kind,key]=path.split("/");
+  if(kind==="transactions")return data.hash===key&&typeof data.successful==="boolean";
+  if(kind==="accounts")return data.account_id===key&&Array.isArray(data.balances);
+  return kind==="ledgers"&&data.sequence===Number(key);
 }
 function readTimeoutMs(envVal,fallback){
   const n=Number(envVal);
@@ -73,6 +81,8 @@ module.exports=async(req,res)=>{
   const rawPath=req.query&&req.query.path;
   if(typeof rawPath!=="string")
     return res.status(400).json({error:"path not allowed"});
+  if(Object.keys(req.query).some(name=>!["path","order","limit"].includes(name)))
+    return res.status(400).json({error:"unsupported query parameter"});
   const path=rawPath;
   let m=null;
   if(!ALLOW.some(re=>{m=re.exec(path);return !!m;}))
@@ -104,7 +114,7 @@ module.exports=async(req,res)=>{
   for(let a=0;a<2;a++){
     const c=new AbortController();const t=setTimeout(()=>c.abort(),timeoutMs);
     try{
-      const r=await fetch(url,{method:req.method,headers:{accept:"application/json"},signal:c.signal});
+      const r=await fetch(url,{method:req.method,headers:{accept:"application/json"},redirect:"manual",signal:c.signal});
       /* Timer stays armed while the body is consumed (finally below);
          a slow-drip body is aborted, not waited on forever. */
       const body=await readBody(r);
@@ -116,10 +126,13 @@ module.exports=async(req,res)=>{
          propagated as if the read succeeded. */
       if(!(r.status===200||r.status===400||r.status===404||r.status===406||r.status===429||r.status>=500))
         return res.status(502).json({error:"upstream returned invalid status",status:r.status});
-      if(!isJsonPayload(body)){
+      let payload;
+      try{payload=JSON.parse(body);}catch(parseError){
         const outStatus=r.status===200?502:r.status;
         return res.status(outStatus).json({error:"upstream returned non-JSON response",status:r.status});
       }
+      if(r.status===200&&!matchesRead(path,payload))
+        return res.status(502).json({error:"unexpected Horizon response for requested resource"});
       if(r.status===200&&IMMUTABLE.some(re=>re.test(path)))
         res.setHeader("cache-control","public, s-maxage=15, stale-while-revalidate=60");
       return res.status(r.status).send(body);
