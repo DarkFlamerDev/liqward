@@ -102,6 +102,8 @@ module.exports=async function round3(browser,base){
   });
   await el('#lw-ev-out .compact-rows').waitFor();
   assert(await el('#lw-ev-out .pill').evaluateAll(ns=>ns.length>0&&ns.every(n=>n.offsetWidth>n.offsetHeight)));
+  await el("#lw-ab-btn").evaluate(n=>n.click());
+  await el("#lw-ab-out table.compact-rows").waitFor({state:"attached"});
   assert.deepEqual(errors,[]);
   await context.close();
   console.log('Round 3 controls passed');

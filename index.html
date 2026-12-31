@@ -971,7 +971,7 @@ header.site #wallet-header-btn{height:auto;white-space:normal;overflow-wrap:anyw
 }
 #app .lab-network{max-width:100%;font-size:clamp(10px,2.7vw,12px);white-space:normal;line-height:1.5}
 #app [data-page=home]>.hero-visual{margin-top:16px;background-color:var(--panel)}
-#app #lw-ev-out .pill{white-space:nowrap;min-width:max-content;word-break:normal}
+#app :is(#lw-ev-out,#lw-toml-out,#lw-health-out) .pill{white-space:nowrap;min-width:max-content;word-break:normal}
 #app #lw-verify-cmd code{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}
 @media(max-width:480px){
  #lw-verify-cmd>div{flex-direction:column;align-items:stretch;gap:6px;margin-bottom:16px}
@@ -1253,7 +1253,7 @@ header.site #wallet-header-btn{height:auto;white-space:normal;overflow-wrap:anyw
   <table style="margin-top:12px">
     <tr><th scope="col">Claim (exact wording we stand behind)</th><th scope="col">See it on Stellar explorer</th><th scope="col">Read the code (GitHub)</th></tr>
     <tr>
-      <td><strong>Live judge position is open</strong> — 100 XLM / 30 USDC / 10 USDC reserve, opened at HF 1.1969, ledger 6472797, waiting for a live rescue test. Live HF moves with the oracle; refresh on Home.</td>
+      <td><strong>Recorded judge position at opening</strong> — 100 XLM / 30 USDC / 10 USDC reserve, opened at HF 1.1969, ledger 6472797, waiting for a live rescue test. Live HF moves with the oracle; refresh on Home.</td>
       <td><a class="btn ghost small" href="https://stellar.expert/explorer/testnet/contract/CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX" target="_blank" rel="noopener">Judge contract</a> <a class="btn ghost small" href="https://stellar.expert/explorer/testnet/tx/f9b93e3ce33e2fe7befe5263fcb655bb72bea6917a6989fc48e1ed47c6262e4b" target="_blank" rel="noopener">Open-position tx</a></td>
       <td><a class="btn ghost small" href="https://github.com/DarkFlamerDev/liqward/blob/main/contracts/JUDGE_WALLET_FLOW_2026-12-27.md" target="_blank" rel="noopener">Wallet flow</a> <a class="btn ghost small" href="https://github.com/DarkFlamerDev/liqward/blob/c2225b84cdbfd8379f172017bba9bd406201510a/contracts/liqward-keeper-v2/src/lib.rs#L495-L608" target="_blank" rel="noopener">rescue() in lib.rs</a></td>
     </tr>
@@ -1451,7 +1451,7 @@ header.site #wallet-header-btn{height:auto;white-space:normal;overflow-wrap:anyw
     <tr><th scope="col">Criterion</th><th scope="col">Evidence, and where it lives</th><th scope="col">Honest limit</th></tr>
     <tr>
       <td><strong>Working</strong></td>
-      <td>Live judge position open now (<a class="btn ghost small" href="https://stellar.expert/explorer/testnet/contract/CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX" target="_blank" rel="noopener">contract</a>, opened ledger 6472797) with live RPC state on <a href="#/home" style="font-weight:800">Home</a>; two stranger-triggered rescues (ledgers 6452102, 6457295); refund + collateral-return proof; 58-tx self-verify timeline on <a href="#/proof" style="font-weight:800">Proof</a>; no-wallet simulator on <a href="#/dashboard" style="font-weight:800">Dashboard</a>; account/funding/exact-token checks in <a href="#/testlab" style="font-weight:800">Test Lab</a>; 3:40 screen-recorded <a href="#/video" style="font-weight:800">demo</a>.</td>
+      <td>Judge position at opening (<a class="btn ghost small" href="https://stellar.expert/explorer/testnet/contract/CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX" target="_blank" rel="noopener">contract</a>, opened ledger 6472797) with live RPC state on <a href="#/home" style="font-weight:800">Home</a>; two stranger-triggered rescues (ledgers 6452102, 6457295); refund + collateral-return proof; 58-tx self-verify timeline on <a href="#/proof" style="font-weight:800">Proof</a>; no-wallet simulator on <a href="#/dashboard" style="font-weight:800">Dashboard</a>; account/funding/exact-token checks in <a href="#/testlab" style="font-weight:800">Test Lab</a>; 3:40 screen-recorded <a href="#/video" style="font-weight:800">demo</a>.</td>
       <td>Testnet only. No always-on keeper, so a rescue still needs a caller; step 6 signing allowlisted to rescue(caller) on the judge contract, testnet only (Test Lab step 6); Blend faucet flow UNTESTED; first caller wins the live position.</td>
     </tr>
     <tr>
@@ -2389,13 +2389,13 @@ header.site #wallet-header-btn{height:auto;white-space:normal;overflow-wrap:anyw
     <h2 style="margin:0">Claim → verdict → reason → field / raw record → time</h2>
     <table style="margin-top:12px">
       <tr><th scope="col">Claim</th><th scope="col">Verdict</th><th scope="col">Named reason</th><th scope="col">Field / raw record</th><th scope="col">As of</th><th scope="col">Trace</th></tr>
-      <tr><td>Stranger rescue restored HF 1.1969 → 1.3501</td><td><span class="pill live">PASS</span></td><td>Transfer effects reconcile: 3.4033881 to pool + 0.0340338 bounty = 3.4374219</td><td>Horizon tx 31c4166a…35ad effects, ledger 6452102</td><td>26 Dec 2026</td><td><details class="lw-trace"><summary>Trace</summary><div><a target="_blank" rel="noopener" href="https://horizon-testnet.stellar.org/transactions/31c4166a4826b5a4447af28cb8139d93e256f5a0595e42444f4d9007a89735ad/effects">Raw Horizon effects</a><br><code>31c4166a4826b5a4447af28cb8139d93e256f5a0595e42444f4d9007a89735ad</code></div></details></td></tr>
-      <tr><td>Judge fixture open, rescue unspent</td><td><span class="pill live">PASS</span></td><td>Open-position tx succeeded below trigger; team did not call rescue</td><td>Tx f9b93e3c…e4b, ledger 6472797, contract CD6QHC…ZKQX</td><td>27 Dec 2026</td><td><details class="lw-trace"><summary>Trace</summary><div><a target="_blank" rel="noopener" href="https://horizon-testnet.stellar.org/transactions/f9b93e3ce33e2fe7befe5263fcb655bb72bea6917a6989fc48e1ed47c6262e4b">Raw Horizon transaction</a><br><code>f9b93e3ce33e2fe7befe5263fcb655bb72bea6917a6989fc48e1ed47c6262e4b</code></div></details></td></tr>
+      <tr><td>Stranger rescue restored HF 1.1969 → 1.3501</td><td><span class="pill sim">RECORDED</span></td><td>Transfer effects reconcile: 3.4033881 to pool + 0.0340338 bounty = 3.4374219</td><td>Horizon tx 31c4166a…35ad effects, ledger 6452102</td><td>26 Dec 2026</td><td><details class="lw-trace"><summary>Trace</summary><div><a target="_blank" rel="noopener" href="https://horizon-testnet.stellar.org/transactions/31c4166a4826b5a4447af28cb8139d93e256f5a0595e42444f4d9007a89735ad/effects">Raw Horizon effects</a><br><code>31c4166a4826b5a4447af28cb8139d93e256f5a0595e42444f4d9007a89735ad</code></div></details></td></tr>
+      <tr><td>Judge fixture at opening</td><td><span class="pill sim">RECORDED</span></td><td>Opened below trigger. Check Home for current debt and rescue availability.</td><td>Tx f9b93e3c…e4b, ledger 6472797, contract CD6QHC…ZKQX</td><td>27 Dec 2026</td><td><details class="lw-trace"><summary>Trace</summary><div><a target="_blank" rel="noopener" href="https://horizon-testnet.stellar.org/transactions/f9b93e3ce33e2fe7befe5263fcb655bb72bea6917a6989fc48e1ed47c6262e4b">Raw Horizon transaction</a><br><code>f9b93e3ce33e2fe7befe5263fcb655bb72bea6917a6989fc48e1ed47c6262e4b</code></div></details></td></tr>
       <tr><td>Read-only refusal checks</td><td><span id="attack-evidence" class="pill pend">NOT RUN</span></td><td id="attack-count">Run Attack Lab on Dashboard</td><td id="attack-ledgers">No ledger yet</td><td id="attack-date">Not run this visit</td><td><details class="lw-trace"><summary>Trace</summary><div>Compare the expected and observed results for each Dashboard simulation, including the control. No transaction is submitted.</div></details></td></tr>
-      <tr><td>Owner exit while paused</td><td><span class="pill live">PASS</span></td><td>Repay + close succeeded; surplus left untouched in fix proof</td><td>Ledgers 6468764–6468765; proof/owner-exit-surplus-proof-2026-12-27.json</td><td>27 Dec 2026</td><td><details class="lw-trace"><summary>Trace</summary><div><a href="https://github.com/DarkFlamerDev/liqward/blob/main/proof/owner-exit-surplus-proof-2026-12-27.json">Open proof/owner-exit-surplus-proof-2026-12-27.json</a></div></details></td></tr>
+      <tr><td>Owner exit while paused</td><td><span class="pill sim">RECORDED</span></td><td>Repay + close succeeded; surplus left untouched in fix proof</td><td>Ledgers 6468764–6468765; proof/owner-exit-surplus-proof-2026-12-27.json</td><td>27 Dec 2026</td><td><details class="lw-trace"><summary>Trace</summary><div><a href="https://github.com/DarkFlamerDev/liqward/blob/main/proof/owner-exit-surplus-proof-2026-12-27.json">Open proof/owner-exit-surplus-proof-2026-12-27.json</a></div></details></td></tr>
       <tr><td>Proof timeline</td><td><span id="proof-state" class="pill pend">UNKNOWN UNTIL RUN</span></td><td>Only true after Verify-all re-reads Horizon in your tab</td><td>#/proof expected ledger + success flag per row</td><td>At your click</td><td><details class="lw-trace"><summary>Trace</summary><div><a href="#/proof">Open #/proof</a></div></details></td></tr>
-      <tr><td>Contract tests 44/44</td><td><span class="pill live">PASS (RECORD)</span></td><td>44 #[test] functions in source; recorded run 27 Dec 2026</td><td>contracts/liqward-keeper-v2/src/test.rs; rerun: cargo test --locked</td><td>27 Dec 2026</td><td><details class="lw-trace"><summary>Trace</summary><div><a href="https://github.com/DarkFlamerDev/liqward/blob/main/contracts/liqward-keeper-v2/src/test.rs">Open contracts/liqward-keeper-v2/src/test.rs</a></div></details></td></tr>
-      <tr><td>WASM identity of judge fixture</td><td><span class="pill live">PASS</span></td><td>49,915 bytes, SHA-256 4665d514…cd5d1e, upload tx recorded</td><td>proof/judge-fixture-v3-2026-12-27.json</td><td>27 Dec 2026</td><td><details class="lw-trace"><summary>Trace</summary><div><a href="https://github.com/DarkFlamerDev/liqward/blob/main/proof/judge-fixture-v3-2026-12-27.json">Open proof/judge-fixture-v3-2026-12-27.json</a></div></details></td></tr>
+      <tr><td>Contract tests 44/44</td><td><span class="pill sim">RECORDED</span></td><td>44 #[test] functions in source; recorded run 27 Dec 2026</td><td>contracts/liqward-keeper-v2/src/test.rs; rerun: cargo test --locked</td><td>27 Dec 2026</td><td><details class="lw-trace"><summary>Trace</summary><div><a href="https://github.com/DarkFlamerDev/liqward/blob/main/contracts/liqward-keeper-v2/src/test.rs">Open contracts/liqward-keeper-v2/src/test.rs</a></div></details></td></tr>
+      <tr><td>WASM identity of judge fixture</td><td><span class="pill sim">RECORDED</span></td><td>49,915 bytes, SHA-256 4665d514…cd5d1e, upload tx recorded</td><td>proof/judge-fixture-v3-2026-12-27.json</td><td>27 Dec 2026</td><td><details class="lw-trace"><summary>Trace</summary><div><a href="https://github.com/DarkFlamerDev/liqward/blob/main/proof/judge-fixture-v3-2026-12-27.json">Open proof/judge-fixture-v3-2026-12-27.json</a></div></details></td></tr>
       <tr><td>First / unique / novel core idea</td><td><span class="pill pend">FAIL — NOT CLAIMED</span></td><td>Direct rivals Aegis and Parachute exist with larger verified repays</td><td>Census + rival table below, checked 26–28 Dec 2026</td><td>28 Dec 2026</td><td><details class="lw-trace"><summary>Trace</summary><div><a href="/claims.json">Open /claims.json</a></div></details></td></tr>
       <tr><td>Mainnet readiness</td><td><span class="pill pend">FAIL — NOT BUILT</span></td><td>No mainnet deployment; website mainnet mode is read-only with writes blocked in code</td><td>Header network selector + mode pill</td><td>29 Dec 2026</td><td><details class="lw-trace"><summary>Trace</summary><div><a href="/LIMITATIONS.md">Open /LIMITATIONS.md</a></div></details></td></tr>
     </table>
@@ -8356,7 +8356,7 @@ function initNet(){
 
 /* ---------- Show me around: 5-stop guided tour ---------- */
 var TOUR=[
- {hash:"#/home",title:"Stop 1 of 5 — Live judge position",body:"The open testnet position, its live health factor and reserve. READY is a simulation result at that ledger, not a guarantee."},
+ {hash:"#/home",title:"Stop 1 of 5 — Live judge position",body:"Check the current Testnet position, health factor and reserve. READY is a simulation result at that ledger, not a guarantee."},
  {hash:"#/dashboard",title:"Stop 2 of 5 — Simulator + Attack Lab",body:"Move the simulated price, then run the read-only Attack Lab. Check the returned codes. Healthy-position and stale-price cases are unit tests with mocks."},
  {hash:"#/proof",title:"Stop 3 of 5 — Rescue Proof",body:"58 transactions, failed attempts included. Press Verify-all to re-check every hash against Horizon live."},
  {hash:"#/honesty",title:"Stop 4 of 5 — Honesty & Lab",body:"Real / mocked / not-built in one table, named rules, census, source health and lab tools. UNKNOWN stays UNKNOWN."},
@@ -8831,8 +8831,11 @@ function init(){
     if(zones)new MutationObserver(labelRows).observe(zones,{childList:true});
   }
   document.querySelectorAll('[data-page="honesty"] table,.eng-table,.card-step4 details table,#protection-envelope table').forEach(compactTable);
-  const verdicts=document.getElementById("lw-ev-out");
-  new MutationObserver(()=>verdicts.querySelectorAll("table").forEach(compactTable)).observe(verdicts,{childList:true});
+  for(const id of ["lw-ev-out","lw-ab-out","lw-health-out","lw-toml-out"]){
+    const results=document.getElementById(id);
+    new MutationObserver(()=>results.querySelectorAll("table:not(.compact-rows)").forEach(compactTable))
+      .observe(results,{childList:true});
+  }
   initNet();initTour();initReport();initEval();initLook();initXdr();initHealth();initHealthHistory();}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
