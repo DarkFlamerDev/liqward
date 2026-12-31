@@ -24,6 +24,8 @@ const {pathToFileURL}=require('node:url');
     assert.equal(await el('check-total').textContent(),String(await page.locator('[data-check]').count()));
     await el('lw-net-select').selectOption('mainnet');
     assert.equal(await el('fund-btn').isDisabled(),true);
+    assert.equal(await el('gen-btn').isDisabled(),true);
+    assert.match(await el('net-text').textContent(),/^Mainnet/);
     assert.match(await el('lw-mode-pill').textContent(),/TESTNET DEMO/);
     await el('lw-net-select').selectOption('testnet');
     assert.equal(await el('fund-btn').isEnabled(),true);
@@ -32,6 +34,13 @@ const {pathToFileURL}=require('node:url');
     await el('swap-flip').click();
     assert.equal(await el('swap-usdc').textContent(),'Blend reserve');
     assert.equal(await page.locator('[data-check="blendusdc"]').isDisabled(),true);
+    assert.equal(await el('gen-btn').isEnabled(),true);
+    for(const x of ['0','-5','abc']){
+      await el('swap-amount').fill(x);
+      assert.match(await el('swap-amount-error').textContent(),/positive amount/);
+    }
+    await el('swap-amount').fill('10');
+    assert.equal(await el('swap-amount-error').textContent(),'');
     await el('fund-addr').fill('abc');
     assert.equal(await el('sr-use-generated').isDisabled(),true);
     assert.equal(await el('sr-caller').inputValue(),'');

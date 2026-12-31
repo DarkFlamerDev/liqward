@@ -6769,7 +6769,7 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
        :"Read-only rescue() simulation on the closed v3 contract at ledger "+latest.sequence+" was refused with an unclassified error: "+err+" — no refusal label is claimed for it.";}
   }catch(e){rl.textContent="Refusal simulation could not be read right now — no refusal is claimed without a live read.";}
  }
- queueMicrotask(function(){
+ document.addEventListener("DOMContentLoaded",function(){
  const parent=rl.closest("details");
  if(!parent||parent.open)refusalRead();
  else parent.addEventListener("toggle",refusalRead,{once:true});
