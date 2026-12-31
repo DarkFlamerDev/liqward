@@ -35,12 +35,7 @@
         if info.debt_underlying <= 0 || info.hf_scaled < 10500 || info.hf_scaled >= cfg.trigger_hf {
             panic_with_error!(&e, Error::InvalidConfig);
         }
-        // Conservative upper bound including rounding for the demo's 30 USDC debt.
-        let required = (info.debt_underlying + 2)/3;
-        let available = if info.hf_scaled < cfg.emergency_trigger_hf { reserve } else { reserve - cfg.reserve_floor };
-        if available < required || cfg.max_repay < required || Self::rolling_spent(&e,now)+required > cfg.daily_cap {
-            panic_with_error!(&e,Error::InsufficientReserve);
-        }
+        Self::repay_plan(&e, &cfg, &info, reserve, now);
         let until = now + 900;
         e.storage().instance().set(&DataKey::Guest,&guest);
         e.storage().instance().set(&DataKey::Expiry,&until);

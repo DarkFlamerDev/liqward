@@ -493,6 +493,54 @@ impl LiqWardKeeper {
         Self::rolling_spent(&e, e.ledger().timestamp())
     }
 
+    // Booking and execution check the same current debt, floor and cap room.
+    fn repay_plan(e: &Env, cfg: &Config, info: &HfInfo, reserve: i128, now: u64) -> (u32, i128, i128) {
+        let emergency = info.hf_scaled < cfg.emergency_trigger_hf;
+        let target = if emergency { cfg.emergency_target_hf } else { cfg.target_hf };
+        // Exact repay: debt_max = coll_base*(HF_SCALE/target)*l_factor/1e7
+        //              * 10^usdc_decimals / usdc_price   (floor, safe side)
+        let pool: Address = must(e, &DataKey::Pool);
+        let usdc: Address = must(e, &DataKey::Usdc);
+        let usdc_res: Reserve = e.invoke_contract(&pool, &Symbol::new(e, "get_reserve"), (usdc.clone(),).into_val(&e));
+        let debt_max = mul_div_floor(
+            mul_div_floor(info.coll_base, HF_SCALE as i128, target as i128),
+            usdc_res.config.l_factor as i128, 10_000_000);
+        let debt_max = mul_div_floor(debt_max, pow10(usdc_res.config.decimals), info.usdc_price);
+        if info.debt_underlying <= debt_max {
+            panic_with_error!(e, Error::HfAboveTrigger);
+        }
+        // Exact minimum repay to the band target, plus a documented
+        // +0.1% buffer so ceil-rounding cannot leave HF a tick short.
+        // This is "minimum + buffer", not a bare exact minimum.
+        let buffered = mul_div_ceil(info.debt_underlying - debt_max, 1001, 1000);
+        let needed = core::cmp::min(buffered, info.debt_underlying);
+        let spendable = if emergency { reserve } else { reserve - cfg.reserve_floor };
+        // Strict target rule (Dot P0): if any cap leaves less than the
+        // full needed repay, the rescue REJECTS before funds move.
+        // A capped partial rescue below target never succeeds.
+        if needed > cfg.max_repay {
+            panic_with_error!(e, Error::CapExceeded);
+        }
+        if needed > spendable || needed <= 0 {
+            panic_with_error!(e, Error::InsufficientReserve);
+        }
+        let repay = needed;
+        // True rolling trailing-24h cap on COMBINED repay+bounty.
+        let rolling = Self::rolling_spent(e, now);
+        let cap_remaining = cfg.daily_cap.checked_sub(rolling).unwrap_or(0);
+        if cap_remaining <= 0 || repay > cap_remaining {
+            panic_with_error!(e, Error::DailyCapExceeded);
+        }
+        // Bounty room: whatever is left under BOTH the reserve floor
+        // (via spendable) and the rolling daily cap after the repay.
+        // The bounty shrinks to fit; it can never push the combined
+        // spend past the floor or the cap (Dot P0).
+        let reserve_room = spendable.checked_sub(repay).unwrap_or(0).max(0);
+        let cap_room = cap_remaining.checked_sub(repay).unwrap_or(0).max(0);
+        let bounty_room = core::cmp::min(reserve_room, cap_room);
+        (target, repay, bounty_room)
+    }
+
     /// Permissionless verified rescue: ANY caller may trigger, but the
     /// contract itself reads Blend + oracle, rejects stale prices and
     /// healthy positions, calculates the exact repay for the band
@@ -520,50 +568,9 @@ impl LiqWardKeeper {
         if info.hf_scaled >= cfg.trigger_hf {
             panic_with_error!(&e, Error::HfAboveTrigger);
         }
-        let emergency = info.hf_scaled < cfg.emergency_trigger_hf;
-        let target = if emergency { cfg.emergency_target_hf } else { cfg.target_hf };
-        // Exact repay: debt_max = coll_base*(HF_SCALE/target)*l_factor/1e7
-        //              * 10^usdc_decimals / usdc_price   (floor, safe side)
-        let pool: Address = must(&e, &DataKey::Pool);
-        let usdc: Address = must(&e, &DataKey::Usdc);
-        let usdc_res: Reserve = e.invoke_contract(&pool, &Symbol::new(&e, "get_reserve"), (usdc.clone(),).into_val(&e));
-        let debt_max = mul_div_floor(
-            mul_div_floor(info.coll_base, HF_SCALE as i128, target as i128),
-            usdc_res.config.l_factor as i128, 10_000_000);
-        let debt_max = mul_div_floor(debt_max, pow10(usdc_res.config.decimals), info.usdc_price);
-        if info.debt_underlying <= debt_max {
-            panic_with_error!(&e, Error::HfAboveTrigger);
-        }
-        // Exact minimum repay to the band target, plus a documented
-        // +0.1% buffer so ceil-rounding cannot leave HF a tick short.
-        // This is "minimum + buffer", not a bare exact minimum.
-        let buffered = mul_div_ceil(info.debt_underlying - debt_max, 1001, 1000);
-        let needed = core::cmp::min(buffered, info.debt_underlying);
         let reserve: i128 = must(&e, &DataKey::Reserve);
-        let spendable = if emergency { reserve } else { reserve - cfg.reserve_floor };
-        // Strict target rule (Dot P0): if any cap leaves less than the
-        // full needed repay, the rescue REJECTS before funds move.
-        // A capped partial rescue below target never succeeds.
-        if needed > cfg.max_repay {
-            panic_with_error!(&e, Error::CapExceeded);
-        }
-        if needed > spendable || needed <= 0 {
-            panic_with_error!(&e, Error::InsufficientReserve);
-        }
-        let repay = needed;
-        // True rolling trailing-24h cap on COMBINED repay+bounty.
-        let rolling = Self::rolling_spent(&e, now);
-        let cap_remaining = cfg.daily_cap.checked_sub(rolling).unwrap_or(0);
-        if cap_remaining <= 0 || repay > cap_remaining {
-            panic_with_error!(&e, Error::DailyCapExceeded);
-        }
-        // Bounty room: whatever is left under BOTH the reserve floor
-        // (via spendable) and the rolling daily cap after the repay.
-        // The bounty shrinks to fit; it can never push the combined
-        // spend past the floor or the cap (Dot P0).
-        let reserve_room = spendable.checked_sub(repay).unwrap_or(0).max(0);
-        let cap_room = cap_remaining.checked_sub(repay).unwrap_or(0).max(0);
-        let bounty_room = core::cmp::min(reserve_room, cap_room);
+        let (target, repay, bounty_room) = Self::repay_plan(&e, &cfg, &info, reserve, now);
+        let usdc: Address = must(&e, &DataKey::Usdc);
         let me = e.current_contract_address();
         let vault_before = token::Client::new(&e, &usdc).balance(&me);
         let mut requests: Vec<BlendRequest> = vec![&e];

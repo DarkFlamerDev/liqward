@@ -35,7 +35,8 @@ fn booking_honors_configured_floor_and_cooldown(){
     let configure=|floor:i128| c.set_config(&owner,&12500,&13500,&100_0000000,&1200,&11500,&14500,&floor,&0,&0,&1800,&500_0000000);
     configure(14_0000000);
     assert!(c.try_reserve_demo(&guest).is_err());
-    configure(0);
+    // Four spendable USDC cover the exact normal repayment, below debt / 3.
+    configure(11_0000000);
     let end=c.reserve_demo(&guest);
     c.rescue(&guest,&end);
     e.ledger().set_timestamp(1_800_000_060);
