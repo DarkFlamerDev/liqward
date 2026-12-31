@@ -12,18 +12,22 @@ document.body.insertAdjacentHTML('beforeend',`
  ${btn('lp-card',avatar+'<span class="lp-copy"><b>Profile</b><small>Create your profile</small></span>›','lp-white')}
  <div class="lp-row"><h2>Menu</h2>${btn('lp-end','×','lp-close')}</div>
  <nav aria-label="Pages"></nav>
+ ${btn('lp-fast-lock','Lock profile')}
  ${btn('lp-theme','Switch theme','lp-white')}
 </dialog>
 <dialog class="lp-dialog" id="lp" aria-labelledby="lp-title">
  <div class="lp-stack">
-  <div class="lp-row"><h2 id="lp-title">Profile</h2>${btn('lp-close','×','lp-close')}</div>
-  <div id="lp-content" class="lp-stack"></div><p role="alert" id="lp-error"></p>
+  <div class="lp-row lp-sticky"><h2 id="lp-title">Profile</h2>${btn('lp-close','×','lp-close')}</div>
+  <p id="lp-conflict" role="alert"></p><div id="lp-content" class="lp-stack"></div><p role="alert" id="lp-error"></p>
  </div>
 </dialog>
 <dialog class="lp-dialog" id="lp-photo-dialog" aria-label="Profile picture">
  <div class="lp-stack"><div class="lp-row"><h2>Profile picture</h2>${btn('lp-back','×','lp-close')}</div>
  <span class="lp-avatar" id="lp-large"></span>
- <div id="cropStage" hidden><img id="cropImg" alt="Drag to position"></div>
+ <small>JPEG, PNG or WebP · up to 8 MB</small>
+ <small id="lp-pan" hidden>Drag or use arrow keys to position the photo.</small>
+ <div id="cropStage" hidden tabindex="0" role="group" aria-label="Crop photo" aria-describedby="lp-pan"><img id="cropImg" alt=""></div>
+ <output id="lp-scale" hidden></output>${btn('lp-reset','Reset crop')}
  <input id="cropZoom" hidden type="range" min="1" max="4" step=".01" aria-label="Photo zoom">
  <label class="btn ghost lp-file"><span id="lp-file-label">Add image</span><input type="file" id="photoInput" accept="image/png,image/jpeg,image/webp"></label>
  ${btn('lp-apply','Crop & set')}${btn('lp-remove','Remove photo')}<p id="lp-photo-error" role="alert"></p>
@@ -38,7 +42,7 @@ const err=message=>{$('lp-error').textContent=message;$('lp-error').scrollIntoVi
 const text=(id,v)=>$(id).textContent=v;
   var personSvg = '<svg width="55%" height="55%" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';
   function initials(name){
-    return name.trim().split(/\s+/).slice(0,2).map(function(w){ return w[0].toUpperCase(); }).join("");
+    return name.trim().split(/\s+/).slice(0,2).map(function(w){ return (Intl.Segmenter ? new Intl.Segmenter().segment(w)[Symbol.iterator]().next().value.segment : Array.from(w)[0]).toUpperCase(); }).join("");
   }
   function paintAvatar(el, photo, preset, name){
     el.style.background = preset || "";
@@ -50,6 +54,9 @@ const text=(id,v)=>$(id).textContent=v;
   function cropLayout(){
     var stage = $("cropStage"), img = $("cropImg");
     var S = stage.clientWidth;
+    if(!S||!crop.natW||!crop.natH)return;
+    if(crop.size&&crop.size!==S){crop.x*=S/crop.size;crop.y*=S/crop.size;crop.drag=null}
+    crop.size=S;text('lp-scale','Zoom '+Math.round(crop.zoom*100)+'%');
     var base = Math.max(S/crop.natW, S/crop.natH);
     var w = crop.natW*base*crop.zoom, h = crop.natH*base*crop.zoom;
     var maxX = Math.max(0,(w-S)/2), maxY = Math.max(0,(h-S)/2);
@@ -77,15 +84,27 @@ const text=(id,v)=>$(id).textContent=v;
 function paint(el,p){paintAvatar(el,p?.image,p?.color||colors[0],p?.name||'')}
 function readRecord(){try{return localStorage.getItem(keyName)}catch{return null}}
 function sync(){
+ $('lp-fast-lock').hidden=!profile;
  for(const x of document.querySelectorAll('.lp-entry .lp-avatar,#lp-card .lp-avatar'))paint(x,profile);
  $('lp-card').querySelector('b').textContent=profile?.name||'Profile';
- $('lp-card').querySelector('small').textContent=profile?.email||(record?'Unlock your profile':'Create your profile');
+ $('lp-card').querySelector('small').textContent=profile?'Unlocked on this device':(record?'Unlock your profile':'Create your profile');
+}
+on('lp-fast-lock',()=>{lock();$('lp-card').focus()});
+function expanded(value){
+ for(const id of ['menu-btn','lp-menu'])$(id).setAttribute('aria-expanded',String(value));
+}
+expanded(false);
+function focusRoute(){
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  const h=document.querySelector('.page.on h1,.page.on h2')||document.querySelector('.page.on');
+  if(h){h.tabIndex=-1;h.focus({preventScroll:true})}
+ }));
 }
 function menu(){
  const nav=drawer.querySelector('nav');
  const links=new Map([...document.querySelectorAll('#main-nav a,#menu-panel a')].map(a=>[a.dataset.nav,a]));
  nav.replaceChildren(...Array.from(links.values(),a=>{
-   const x=a.cloneNode(true);x.className='btn ghost';x.onclick=()=>drawer.close();return x;
+   const x=a.cloneNode(true);x.className='btn ghost';x.onclick=()=>{drawer.close();focusRoute()};return x;
  }));
  const light=document.documentElement.dataset.theme==='light'||(!document.documentElement.dataset.theme&&matchMedia('(prefers-color-scheme:light)').matches);
  text('lp-theme',light?'Dark theme':'Light theme');
@@ -93,9 +112,9 @@ function menu(){
 }
 for(const id of ['menu-btn','lp-menu']){
  $(id).setAttribute('aria-controls','lp-drawer');
- $(id).addEventListener('click',e=>{e.stopImmediatePropagation();menu();$(id).setAttribute('aria-expanded','true')},true);
+ $(id).addEventListener('click',e=>{e.stopImmediatePropagation();menu();expanded(true)},true);
 }
-drawer.onclose=()=>['menu-btn','lp-menu'].forEach(id=>$(id).setAttribute('aria-expanded','false'));
+drawer.onclose=()=>expanded(drawer.open);
 on('lp-theme',()=>{$('theme-btn').click();drawer.close()});
 on('lp-end',()=>drawer.close());
 drawer.onclick=e=>{if(e.target===drawer&&e.clientX<drawer.getBoundingClientRect().left)drawer.close()};
@@ -109,10 +128,19 @@ for(const id of ['lp-head','lp-mobile','lp-card'])on(id,()=>{
  if(drawer.open)drawer.close();
  modal.showModal();home();if(profile&&!$('judge-refresh').disabled)$('judge-refresh').click();
 });
-on('lp-close',()=>modal.close());
-modal.onclose=()=>{if(!modal.open){epoch++;content.replaceChildren();draft=null}};
+let dirty=false, conflict=false, saving=0;
+function canLeave(){
+ if(saving){err('Saving profile. Please wait.');return false}
+ return !dirty||confirm('Discard unsaved profile changes? Cancel to continue editing.');
+}
+on('lp-close',()=>{if(canLeave())modal.close()});
+modal.oncancel=e=>{if(!canLeave())e.preventDefault()};
+modal.onclose=()=>{if(!modal.open){
+ epoch++;content.replaceChildren();draft=null;dirty=false;
+ if(conflict)lock();
+}};
 function page(title,html){
- epoch++;text('lp-title',title);text('lp-error','');content.innerHTML=html;modal.scrollTop=0;
+ dirty=false;epoch++;text('lp-title',title);text('lp-error','');content.innerHTML=html;modal.scrollTop=0;
 }
 const bytes=n=>crypto.getRandomValues(new Uint8Array(n));
 const enc=new TextEncoder();
@@ -122,65 +150,182 @@ async function derive(password,s){
  const k=await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveKey']);
  return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt:s},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
 }
-function lock(){key=profile=draft=null;record=readRecord();sync();if(photo.open)photo.close();if(modal.open)home()}
-addEventListener('storage',e=>{if(!e.key||e.key===keyName)lock()});
-async function save(next,k=key,s=salt){
- const old=record,view=epoch,iv=bytes(12);
- const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,enc.encode(JSON.stringify(next)));
- if(view!==epoch||!modal.open)return;
- if(localStorage.getItem(keyName)!==old)throw Error('Profile changed in another tab. Reopen it.');
- const value=JSON.stringify({salt:b64(s),iv:b64(iv),data:b64(data)});
- localStorage.setItem(keyName,value);record=value;profile=next;key=k;salt=s;sync();home();
+function lock(){
+ conflict=false;text('lp-conflict','');key=profile=draft=null;record=readRecord();sync();
+ if(photo.open)photo.close();if(modal.open)home();
+}
+function external(){
+ if(modal.open&&(dirty||photo.open)){
+   conflict=true;
+   text('lp-conflict','Profile changed in another tab. Your draft is still here. Copy your edits before closing and reopening the latest version.');
+   $('lp-conflict').scrollIntoView({block:'nearest'});
+ }else lock();
+}
+addEventListener('storage',e=>{if((!e.key||e.key===keyName)&&readRecord()!==record)external()});
+function failure(e){
+ return ['QuotaExceededError','SecurityError'].includes(e.name)
+  ?'Browser storage is full or blocked. Keep this window open, enable storage or free space and retry.'
+  :e.message||'Could not save profile.';
+}
+let queue=Promise.resolve();
+function save(change,k=key,s=salt,done=home){
+ const view=epoch;
+ saving++;
+ const run=async()=>{
+   if(view!==epoch||!modal.open)return;
+   const next=typeof change==='function'?change(profile):change;
+   const iv=bytes(12);
+   const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,enc.encode(JSON.stringify(next)));
+   if(view!==epoch||!modal.open)return;
+   if(conflict||localStorage.getItem(keyName)!==record){external();throw Error('Changes not saved. Another tab changed the profile.')}
+   const value=JSON.stringify({salt:b64(s),iv:b64(iv),data:b64(data)});
+   localStorage.setItem(keyName,value);record=value;profile=next;key=k;salt=s;sync();text('lp-error','');done();
+ };
+ const result=queue.then(()=>navigator.locks?navigator.locks.request(keyName,run):run()).finally(()=>saving--);
+ queue=result.catch(()=>{});
+ return result;
+}
+function download(data,file){
+ const a=document.createElement('a');a.download=file;
+ a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+}
+function recovery(){
+ content.insertAdjacentHTML('beforeend',`<details class="lp-box"><summary>Reset local profile</summary>
+ <small>This permanently removes the local profile. Your wallet is unaffected. A backup still requires the original password.</small>
+ ${btn('lp-backup','Download encrypted record')}
+ <label>Type DELETE to confirm<input id="lp-delete-text" autocomplete="off"></label>${btn('lp-delete','Delete profile')}</details>`);
+ on('lp-backup',()=>download(record,'liqward-encrypted.json'));
+ const del=$('lp-delete'),input=$('lp-delete-text');
+ del.disabled=true;input.oninput=()=>del.disabled=input.value!=='DELETE';
+ del.onclick=()=>{
+   if(input.value!=='DELETE'||saving)return;
+   try{
+    if(localStorage.getItem(keyName)!==record)return external();
+    localStorage.removeItem(keyName);lock();modal.close();
+   }catch(e){err(failure(e))}
+ };
+}
+function fieldError(id,msg){
+ const x=$(id),out=$(id+'-error');
+ x.disabled=false;x.setAttribute('aria-invalid','true');out.textContent=msg;x.focus();
+}
+function validateField(id){
+ const x=$(id);x.insertAdjacentHTML('afterend','<small role="alert" id="'+id+'-error"></small>');
+ x.setAttribute('aria-describedby',id+'-error');
+ x.addEventListener('input',()=>{x.removeAttribute('aria-invalid');text(id+'-error','')});
 }
 function submit(fn){
  const form=content.querySelector('form');
  form.onsubmit=async e=>{
    e.preventDefault();const button=form.querySelector('[type=submit]');
    if(button.disabled)return;button.disabled=true;
-   try{await fn()}catch(ex){if(form.isConnected)err(ex.message||'Could not save this profile.')}
-   finally{button.disabled=false}
+   const controls=[...form.querySelectorAll('input,button[type=button]')].filter(x=>!x.disabled);
+   controls.forEach(x=>x.disabled=true);
+   try{await fn()}catch(ex){if(form.isConnected)err(failure(ex))}
+   finally{button.disabled=false;controls.forEach(x=>x.disabled=false);form.querySelector('[aria-invalid=true]')?.focus()}
  };
 }
 const legal='<small>One profile per browser. Encrypted here with your profile password. No cloud sync or password recovery. Never use your wallet password or secret key.</small>';
-function unlock(){
- page('Unlock profile',`<form>${legal}<label>Profile password<input type="password" autocomplete="current-password" id="lp-pass" required></label><button type=submit class="btn ghost">Unlock</button></form>`);
+const passwords=`<label>New profile password · 12+ characters<input type="password" autocomplete="new-password" id="lp-pass" minlength="12" required></label>
+<label>Confirm password<input type="password" autocomplete="new-password" id="lp-confirm" required></label>`;
+function passwordUI(){
+ const fields=[...content.querySelectorAll('input[type=password]')];
+ fields.at(-1).parentElement.insertAdjacentHTML('afterend',btn('lp-reveal','Show password'));
+ on('lp-reveal',()=>{
+  const show=fields[0].type==='password';
+  fields.forEach(f=>f.type=show?'text':'password');text('lp-reveal',show?'Hide password':'Show password');
+ });
+ if($('lp-confirm')){
+  const check=()=>$('lp-confirm').setCustomValidity($('lp-pass').value===$('lp-confirm').value?'':'Passwords do not match.');
+  $('lp-confirm').oninput=$('lp-pass').oninput=check;
+ }
+}
+function rotate(){
+ page('Change password',`<form>${legal}<label>Current profile password<input type="password" id="lp-current" autocomplete="current-password" required></label>${passwords}<button type="submit" class="btn ghost">Change password</button></form>${btn('lp-return','Cancel')}`);
+ passwordUI();on('lp-return',home);
  submit(async()=>{
-   const view=epoch,row=JSON.parse(record),s=raw(row.salt),k=await derive($('lp-pass').value,s);
-   const data=await crypto.subtle.decrypt({name:'AES-GCM',iv:raw(row.iv)},k,raw(row.data)).catch(()=>null);
-   if(view!==epoch||!modal.open)return;
-   if(!data){$('lp-pass').value='';return err('Incorrect password · Failed attempts '+(++attempts))}
-   attempts=0;profile=JSON.parse(new TextDecoder().decode(data));salt=s;key=k;sync();home();
+   const view=epoch,row=JSON.parse(record),k=await derive($('lp-current').value,salt);
+   const ok=await crypto.subtle.decrypt({name:'AES-GCM',iv:raw(row.iv)},k,raw(row.data)).catch(()=>null);
+   if(view!==epoch)return;
+   if(!ok)return err('Incorrect current password.');
+   const s=bytes(16),next=await derive($('lp-pass').value,s);
+   if(view===epoch)await save(profile,next,s);
  });
 }
+function damaged(){
+ page('Profile unavailable','<p>This browser’s profile record is damaged. Save a copy before resetting it.</p>');recovery();
+}
+function unlock(){
+ let row;
+ try{
+  row=JSON.parse(record);
+  if(raw(row.salt).length!==16||raw(row.iv).length!==12||raw(row.data).length<17)return damaged();
+ }catch{return damaged()}
+ page('Unlock profile',`<form>${legal}<label>Profile password<input type="password" autocomplete="current-password" id="lp-pass" required></label><button type=submit class="btn ghost">Unlock</button></form>`);
+ passwordUI();recovery();
+ submit(async()=>{
+   const view=epoch,s=raw(row.salt),k=await derive($('lp-pass').value,s);
+   const data=await crypto.subtle.decrypt({name:'AES-GCM',iv:raw(row.iv)},k,raw(row.data)).catch(()=>null);
+   if(view!==epoch||!modal.open)return;
+   if(!data){$('lp-pass').value='';return err('Incorrect password or damaged profile · Attempts '+(++attempts))}
+   let p;
+   try{
+    p=JSON.parse(new TextDecoder().decode(data));
+    if(typeof p.name!=='string'||!p.visible||!Array.isArray(p.wallets)||!p.wallets.every(a=>lwChecks.address(a)))return damaged();
+   }catch{return damaged()}
+   attempts=0;profile=p;salt=s;key=k;sync();home();
+ });
+}
+new ResizeObserver(()=>{if(crop.ready)cropLayout()}).observe($('cropStage'));
+$('cropStage').onkeydown=e=>{
+ const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
+ if(!d||!crop.ready)return;
+ e.preventDefault();crop.x+=d[0]*5;crop.y+=d[1]*5;cropLayout();
+};
+on('lp-reset',()=>{crop.x=crop.y=0;crop.zoom=1;$('cropZoom').value=1;cropLayout()});
+let selection=0;
+function clearCrop(){
+ selection++;crop.ready=false;crop.drag=null;crop.size=0;
+ $('cropImg').removeAttribute('src');$('lp-large').hidden=false;$('lp-apply').disabled=true;
+ for(const id of ['cropStage','cropZoom','lp-apply','lp-pan','lp-scale','lp-reset'])$(id).hidden=true;
+}
 function showPhoto(){
+ clearCrop();
  paint($('lp-large'),draft);
  $('lp-large').hidden=false;$('cropStage').hidden=$('cropZoom').hidden=$('lp-apply').hidden=true;
  $('lp-remove').hidden=!draft.image;text('lp-file-label',draft.image?'Change photo':'Add image');
  text('lp-photo-error','');$('photoInput').value='';photo.showModal();
 }
 on('lp-back',()=>photo.close());
-photo.onclose=()=>{$('cropImg').removeAttribute('src');$('lp-large').replaceChildren();$('photoInput').value=''};
+photo.onclose=()=>{if(photo.open)return;clearCrop();$('lp-large').replaceChildren();$('photoInput').value=''};
 $('photoInput').onchange=async e=>{
- const f=e.target.files[0];if(!f)return;
+ const f=e.target.files[0];if(!f)return;clearCrop();const seq=selection;e.target.value='';
  if(!/^image\/(jpeg|png|webp)$/.test(f.type)||f.size>8*1024*1024)return text('lp-photo-error','Choose a JPEG, PNG or WebP up to 8 MB.');
  const img=$('cropImg'),url=URL.createObjectURL(f);
  try{
-  img.src=url;await img.decode();if(!photo.open||img.src!==url)return;
+  img.src=url;await img.decode();if(!photo.open||seq!==selection)return;
+  if(!img.naturalWidth||!img.naturalHeight)throw Error();
+  crop.ready=true;$('lp-apply').disabled=false;
   Object.assign(crop,{natW:img.naturalWidth,natH:img.naturalHeight,x:0,y:0,zoom:1,drag:null});
   $('cropZoom').value=1;$('lp-large').hidden=true;
-  for(const id of ['cropStage','cropZoom','lp-apply','lp-remove'])$(id).hidden=false;
+  for(const id of ['cropStage','cropZoom','lp-apply','lp-pan','lp-scale','lp-reset'])$(id).hidden=false;
   text('lp-photo-error','');cropLayout();
- }catch{if(photo.open)text('lp-photo-error','Unable to open image. Try another file.')}
+ }catch{if(photo.open&&seq===selection){clearCrop();text('lp-photo-error','Unable to open image. Try another file.')}}
  finally{URL.revokeObjectURL(url)}
 };
 on('lp-apply',()=>{
+ if(!crop.ready||!$('cropImg').naturalWidth)return;
+ try{
  const l=cropLayout(),c=document.createElement('canvas');c.width=c.height=384;
  const r=384/l.S;c.getContext('2d').drawImage($('cropImg'),l.left*r,l.top*r,l.w*r,l.h*r);
- draft.image=c.toDataURL('image/webp',.85);photo.close();updatePhoto();
+ draft.image=c.toDataURL('image/webp',.85);dirty=true;photo.close();updatePhoto();
+ }catch{clearCrop();text('lp-photo-error','Unable to crop image. Try another file.')}
 });
-on('lp-remove',()=>{draft.image=null;photo.close();updatePhoto()});
+on('lp-remove',()=>{dirty=true;draft.image=null;photo.close();updatePhoto()});
 function updatePhoto(){
- draft.name=$('lp-name').value.trim();paint($('lp-photo').firstElementChild,draft);
+ draft.name=$('lp-name').value.trim();$('lp-photo').firstElementChild.setAttribute('aria-hidden','true');paint($('lp-photo').firstElementChild,draft);
+ $('lp-photo').setAttribute('aria-label','View profile picture'+(draft.name&&!draft.image?' · '+initials(draft.name):''));
  text('lp-add-image',draft.image?'Change photo':'Add image');
  for(const x of $('lp-colors').children)x.setAttribute('aria-pressed',String(x.dataset.color===draft.color));
 }
@@ -190,9 +335,13 @@ function edit(){
  ${btn('lp-photo',avatar)}${btn('lp-add-image','Add image')}
  <div id="lp-colors"></div>
  <label>Name<input id="lp-name" maxlength="50" autocomplete="nickname" required></label>
- <label>Email<input type="email" id="lp-email" maxlength="200" autocomplete="email" required></label>
- ${profile?'':'<label>Profile password · 12+ characters<input type="password" autocomplete="new-password" id="lp-pass" minlength="12" required></label><label>Stellar public address (optional)<input id="lp-address" placeholder="G…" maxlength="56" autocomplete="off"></label>'}
+ <label>Email (optional)<input type="email" id="lp-email" maxlength="200" autocomplete="email"></label>
+ ${profile?'':passwords+'<label>Stellar public address (optional)<input id="lp-address" placeholder="G…" maxlength="56" autocomplete="off"></label>'}
  ${legal}<button type="submit" class="btn primary">${profile?'Save changes':'Create profile'}</button></form>`);
+ if(!profile){passwordUI();validateField('lp-address')}
+ content.querySelector('form').oninput=()=>dirty=true;
+ content.insertAdjacentHTML('beforeend',btn('lp-cancel','Cancel'));
+ on('lp-cancel',()=>{if(canLeave()){dirty=false;if(conflict)lock();else if(profile)home();else modal.close()}});
  $('lp-name').value=draft.name||'';$('lp-email').value=draft.email||'';
  $('lp-photo').setAttribute('aria-label','View profile picture');
  on('lp-photo',showPhoto);on('lp-add-image',showPhoto);
@@ -200,7 +349,7 @@ function edit(){
  colors.forEach((value,i)=>{
    const x=document.createElement('button');x.type='button';x.dataset.color=value;
    x.setAttribute('aria-label',['Mint','Blue','Violet','Peach'][i]);x.style.setProperty('--swatch',value);
-   x.onclick=()=>{draft.color=value;updatePhoto()};$('lp-colors').append(x);
+   x.onclick=()=>{dirty=true;draft.color=value;updatePhoto()};$('lp-colors').append(x);
  });
  updatePhoto();
  submit(async()=>{
@@ -208,55 +357,103 @@ function edit(){
    if(!next.name)return err('Enter your name.');
    if(profile)return save(next);
    const addr=$('lp-address').value.trim();
-   if(addr&&!lwChecks.address(addr))return err('Enter a valid public Stellar address starting with G.');
+   if(addr&&!lwChecks.address(addr))return fieldError('lp-address','Enter a valid public Stellar address starting with G.');
    if(addr)next.wallets.push(addr);
    const view=epoch,s=bytes(16),k=await derive($('lp-pass').value,s);
    if(view===epoch)await save(next,k,s);
  });
 }
 const issuer='GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56';
+let staleTimer;
 function publicPosition(){
- const hf=$('judge-hf').textContent, n=Number(hf);
- const zone=Number.isFinite(n)&&n>0?(n>=1.35?'SAFE':n>=1.25?'WATCH':'DANGER'):'UNKNOWN';
+ clearTimeout(staleTimer);
  const line=$('lp-hf');if(!line)return;
+ const source=$('judge-status'),s=source.profileSnapshot;
+ const remaining=s?.expires-Date.now();
+ const valid=s?.verified&&remaining>0;
+ const zone=s?.debtFree&&remaining>0?'NO DEBT':!valid?'UNKNOWN':s.hf>=s.target?'SAFE':s.hf>=s.trigger?'WATCH':'DANGER';
  line.className=zone.toLowerCase();
- line.textContent=zone+' · Health factor '+hf+(zone==='UNKNOWN'?'':' · '+Math.abs(n-1.25).toFixed(4)+(n<1.25?' below':' above')+' trigger');
+ line.textContent=zone+(valid?' · Health factor '+(s.hf/10000).toFixed(4)+' · Trigger '+s.trigger/10000:'');
  text('lp-debt',$('judge-pos').textContent);
- text('lp-time',$('last-snapshot').textContent||$('judge-title').textContent);
+ text('lp-time',zone==='UNKNOWN'?(s?.verified?'Stale snapshot. Refresh to check again.':source.textContent):$('last-snapshot').textContent);
+ if(remaining>0)staleTimer=setTimeout(publicPosition,remaining+1);
 }
 const live=new MutationObserver(publicPosition);
-for(const id of ['judge-hf','judge-pos','judge-live-note','last-snapshot','judge-title'])live.observe($(id),{childList:true,subtree:true,characterData:true});
-async function balance(addr,out){
- const net=window.__lwNet, controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
- if(!['testnet','mainnet'].includes(net)){clearTimeout(timer);out.textContent='Network unavailable';return}
- out.textContent='Checking Horizon…';
- try{
-  const url=net==='testnet'?'https://horizon-testnet.stellar.org':'https://horizon.stellar.org';
-  const res=await fetch(url+'/accounts/'+addr,{cache:'no-store',signal:controller.signal});
-  if(res.status===404){out.textContent='No account found on '+net;return}
-  if(!res.ok)throw Error();
-  const data=await res.json();
-  if(net!==window.__lwNet||!lwChecks.account(data,addr))throw Error();
-  const xlm=data.balances.find(x=>x.asset_type==='native');
-  const usd=data.balances.filter(x=>x.asset_code==='USDC'&&(net!=='testnet'||x.asset_issuer===issuer));
-  const lines=usd.map(b=>b.balance+(net==='testnet'?' Blend USDC':' USDC · issuer '+b.asset_issuer));
-  out.textContent=[xlm.balance+' XLM',...(lines.length?lines:[net==='testnet'?'No Blend USDC trustline':'No USDC trustline'])].join('\n');
- }catch{out.textContent='Balance unavailable. Refresh to retry.'}
- finally{clearTimeout(timer)}
+for(const id of ['judge-status','judge-hf','judge-pos','judge-live-note','last-snapshot','judge-title'])live.observe($(id),{childList:true,subtree:true,characterData:true});
+function trustline(b,net){
+ const name=net==='testnet'?'Blend USDC':'USDC · issuer '+b.asset_issuer;
+ const state=b.is_authorized===true?'Authorized':b.is_authorized_to_maintain_liabilities===true?'Maintain liabilities only':b.is_authorized===false?'Unauthorized':'Authorization unknown';
+ let available='unknown';
+ if(b.is_authorized===true&&/^\d+(?:\.\d{1,7})?$/.test(b.selling_liabilities)){
+  const units=v=>{const [w,f='']=v.split('.');return BigInt(w)*10000000n+BigInt(f.padEnd(7,'0'))};
+  const diff=units(b.balance)-units(b.selling_liabilities);
+  if(diff>=0n)available=diff/10000000n+'.'+String(diff%10000000n).padStart(7,'0');
+ }else if(b.is_authorized===false)available='0';
+ return name+' · '+state+'\nTotal '+b.balance+' · Spendable '+available;
 }
-function wallets(preview=false){
- const active=lwChecks.profileWallet();
+function watchBalance(addr,box){
+ const net=window.__lwNet,out=document.createElement('output'),retry=document.createElement('button');
+ retry.className='btn ghost';retry.textContent='Retry balance';retry.hidden=true;
+ box.append(out,retry);
+ let controller,stale,last='';
+ async function refresh(){
+  controller?.abort();clearTimeout(stale);
+  const request=controller=new AbortController(),timer=setTimeout(()=>request.abort(),12000);
+  retry.disabled=true;out.textContent='Checking Horizon…';
+  try{
+   if(!['testnet','mainnet'].includes(net)||net!==window.__lwNet)throw Error('Network changed. Reopen profile.');
+   const url=net==='testnet'?'https://horizon-testnet.stellar.org':'https://horizon.stellar.org';
+   const res=await fetch(url+'/accounts/'+addr,{cache:'no-store',signal:request.signal});
+   if(res.status===404)throw Error('Account not found');
+   if(!res.ok)throw Error('HTTP '+res.status);
+   const data=await res.json();
+   if(controller!==request||!out.isConnected)return;
+   if(net!==window.__lwNet||!lwChecks.account(data,addr))throw Error('Unverified account response');
+   const xlm=data.balances.find(x=>x.asset_type==='native');
+   const lines=data.balances.filter(x=>x.asset_code==='USDC'&&(net!=='testnet'||x.asset_issuer===issuer)).map(b=>trustline(b,net));
+   last=[xlm.balance+' XLM total',...(lines.length?lines:[net==='testnet'?'No Blend USDC trustline':'No USDC trustline']),
+    'Horizon · '+net+' · '+new Date().toISOString()].join('\n');
+   out.textContent=last;retry.hidden=true;
+   stale=setTimeout(()=>{out.textContent='Stale · '+last;retry.hidden=false},60000);
+  }catch(e){
+   if(controller!==request)return;
+   out.textContent='Horizon · '+net+' · UNKNOWN · '+(request.signal.aborted?'Timed out':e instanceof TypeError?'Network unavailable':e.message)+(last?'\nLast known · '+last:'');
+   retry.hidden=false;
+  }finally{clearTimeout(timer);if(controller===request)retry.disabled=false}
+ }
+ retry.onclick=refresh;out.refresh=refresh;refresh();
+}
+function wallets(preview=false,focusAddr){
+ const active=lwChecks.profileWallet(),root=$('lp-wallets');
+ root.replaceChildren();
+ if(!preview)text('lp-count',profile.wallets.length+'/10 watched · '+(10-profile.wallets.length)+' slots left');
  const list=[...new Set([active,...profile.wallets].filter(Boolean))];
- for(const addr of list){
+ for(const [i,addr] of list.entries()){
    const box=document.createElement('div');box.className='lp-box';
-   const title=document.createElement('strong');title.textContent=preview?'Wallet':addr===active?'Active wallet':'Watch only';box.append(title);
+   const title=document.createElement('strong');title.textContent=preview?'Wallet '+(i+1):(profile.labels?.[addr]||'Wallet '+(i+1))+' · '+(addr===active?'Active wallet':'Watch only');box.append(title);
    if(!preview||profile.visible.wallet){const label=document.createElement('small');label.textContent=addr;box.append(label)}
-   if(!preview||profile.visible.balances){const out=document.createElement('output');box.append(out);balance(addr,out)}
+   if(!preview||profile.visible.balances)watchBalance(addr,box);
+   if(!preview){
+    const copy=document.createElement('button');copy.className='btn ghost';copy.textContent='Copy address';
+    copy.onclick=async()=>{try{await navigator.clipboard.writeText(addr);copy.textContent='Address copied'}catch{copy.textContent='Copy failed. Select address above.'}};
+    box.append(copy);
+    if(['mainnet','testnet'].includes(window.__lwNet)){
+     const a=document.createElement('a');a.target='_blank';a.rel='noopener noreferrer';a.textContent='View on Stellar Expert';
+     a.href='https://stellar.expert/explorer/'+(window.__lwNet==='testnet'?'testnet':'public')+'/account/'+addr;box.append(a);
+    }
+   }
    if(!preview&&profile.wallets.includes(addr)){
     const x=document.createElement('button');x.className='btn ghost';x.textContent='Remove from watchlist';
-    x.onclick=()=>save({...profile,wallets:profile.wallets.filter(a=>a!==addr)}).catch(e=>err(e.message));box.append(x);
+    x.onclick=()=>{
+     if(saving||!confirm('Remove this address from the watchlist? The wallet itself is unchanged.'))return;
+     save(p=>{
+      const labels={...p.labels};delete labels[addr];
+      return {...p,labels,wallets:p.wallets.filter(a=>a!==addr)};
+     },key,salt,()=>{wallets();$('lp-extra').focus()}).catch(e=>err(failure(e)));
+    };box.append(x);
    }
-   $('lp-wallets').append(box);
+   root.append(box);
+   if(addr===focusAddr){title.tabIndex=-1;title.focus()}
  }
  if(!list.length)text('lp-wallets','No wallets added.');
 }
@@ -273,61 +470,86 @@ function preview(){
  on('lp-return',home);
 }
 function home(){
- if(!profile)return record?unlock():edit();
+ if(!profile)return record!==null?unlock():edit();
  page('Your profile',`
  <section class="lp-box"><div class="lp-row">${btn('lp-photo',avatar)}${btn('lp-edit','Edit profile')}</div>
- <h3 id="lp-user"></h3><span id="lp-contact"></span><small>Local profile · Email unverified</small></section>
+ <h3 id="lp-user"></h3><span id="lp-contact"></span><small>Local profile · Unlocked</small></section>
  <div class="lp-row"><h3>Wallets · ${window.__lwNet==='testnet'?'Testnet':window.__lwNet==='mainnet'?'Mainnet':'Offline'}</h3>${btn('lp-refresh','Refresh')}</div>
  <div id="lp-wallets" class="lp-stack"></div>
  ${btn('lp-connect',$('wallet-header-btn').textContent==='Connect Wallet'?'Connect wallet':'Wallet options')}
- <form class="lp-box"><label>Watch a public address<input id="lp-extra" placeholder="G…" maxlength="56" required></label>
+ <form class="lp-box"><small id="lp-count"></small><label>Nickname (optional)<input id="lp-nick" maxlength="32"></label><label>Watch a public address<input id="lp-extra" placeholder="G…" maxlength="56" required></label>
  <button type="submit" class="btn ghost">Add wallet</button><small>Watch only. Adding an address cannot authorise transactions.</small></form>
  ${position}
  <details class="lp-box"><summary>Recorded Testnet rescues</summary><div id="lp-history" class="lp-stack"></div><a href="#/proof" class="btn ghost">Full rescue proof</a></details>
  <div class="lp-box"><h3>Privacy</h3><small>Choose what appears in your preview. Email is always hidden.</small><div id="lp-options" class="lp-stack"></div>${btn('lp-preview-btn','Public preview')}</div>
- ${btn('lp-lock','Lock profile')}${btn('lp-export','Download profile data')}
- <details class="lp-box"><summary>Delete local profile</summary><label>Type DELETE to confirm<input id="lp-delete-text" autocomplete="off"></label>${btn('lp-delete','Delete profile')}</details>`);
+ ${btn('lp-lock','Lock profile')}${btn('lp-rotate','Change password')}
+ <section class="lp-box"><small>Exports are for data portability only. This app cannot import them. Plaintext includes contact information and watched addresses.</small>
+ ${btn('lp-export','Download unencrypted JSON')}</section>`);
+ recovery();on('lp-rotate',rotate);
+ validateField('lp-extra');
  text('lp-user',profile.name);text('lp-contact',profile.email);
- paint($('lp-photo').firstElementChild,profile);
- $('lp-photo').setAttribute('aria-label','View or edit photo');
+ $('lp-photo').firstElementChild.setAttribute('aria-hidden','true');paint($('lp-photo').firstElementChild,profile);
+ $('lp-photo').setAttribute('aria-label','View or edit photo'+(profile.image?'':' · '+initials(profile.name)));
  on('lp-photo',()=>{edit();showPhoto()});on('lp-edit',edit);
  wallets();publicPosition();
- on('lp-refresh',()=>{$('judge-refresh').click();home()});
- on('lp-connect',()=>{modal.close();$('wallet-header-btn').click()});
+ on('lp-refresh',()=>{$('judge-refresh').click();for(const out of $('lp-wallets').querySelectorAll('output'))out.refresh()});
+ on('lp-connect',()=>{$('wallet-header-btn').click()});
  submit(async()=>{
   const a=$('lp-extra').value.trim();
-  if(!lwChecks.address(a))return err('Invalid public address. Use a Stellar G address.');
-  if(profile.wallets.includes(a))return err('Already on your watchlist.');
-  if(profile.wallets.length>=10)return err('Remove a wallet before adding another.');
-  await save({...profile,wallets:[...profile.wallets,a]});
+  if(saving)await queue;
+  if(!profile||!modal.open)return;
+  if(!lwChecks.address(a))return fieldError('lp-extra','Invalid public address. Use a Stellar G address.');
+  if(profile.wallets.includes(a))return fieldError('lp-extra','Already on your watchlist.');
+  if(profile.wallets.length>=10)return fieldError('lp-extra','Remove a wallet before adding another.');
+  const label=$('lp-nick').value.trim();
+  await save(p=>({...p,labels:{...p.labels,[a]:label},wallets:[...p.wallets,a]}),key,salt,()=>{
+   $('lp-extra').value=$('lp-nick').value='';wallets(false,a);
+  });
  });
  for(const row of document.querySelectorAll('table.timeline tr')){
   const hash=row.querySelector('.addr')?.textContent.trim(),title=row.cells[0]?.firstChild?.textContent;
   if(!/^[0-9a-f]{64}$/.test(hash)||!/rescue|repay/i.test(title)||!/SUCCESS/.test(row.cells[2]?.textContent))continue;
-  const a=document.createElement('a');a.textContent=title+' · '+row.cells[1].textContent;
+  const a=document.createElement('a');a.textContent=title+' · Testnet ledger '+row.cells[1].textContent;
+  const details=$('lp-history').closest('details');
+  details.addEventListener('toggle',async()=>{
+   if(!details.open||a.dataset.loaded)return;
+   a.dataset.loaded='1';
+   const label=title+' · Testnet ledger '+row.cells[1].textContent;
+   try{
+    const response=await fetch('https://horizon-testnet.stellar.org/transactions/'+hash,{signal:AbortSignal.timeout(10000)});
+    const tx=await response.json();
+    if(!response.ok||tx.hash!==hash||typeof tx.created_at!=='string')throw Error();
+    a.textContent=label+' · '+new Date(tx.created_at).toISOString().replace('T',' ').replace('.000Z',' UTC');
+   }catch{a.textContent=label+' · Time unavailable';delete a.dataset.loaded}
+  });
   a.href='https://stellar.expert/explorer/testnet/tx/'+hash;a.target='_blank';a.rel='noopener noreferrer';$('lp-history').append(a);
  }
  for(const [k,label] of Object.entries({name:'Name',image:'Photo',wallet:'Wallet addresses',balances:'Balances',positions:'Demo position'})){
   const l=document.createElement('label'),x=document.createElement('input');x.type='checkbox';x.checked=!!profile.visible[k];
   l.append(x,' '+label);$('lp-options').append(l);
   x.onchange=async()=>{
-   const y=modal.scrollTop;
-   try{await save({...profile,visible:{...profile.visible,[k]:x.checked}});modal.scrollTop=y}catch(e){err(e.message)}
+   const checked=x.checked;
+   try{
+    await save(p=>({...p,visible:{...p.visible,[k]:checked}}),key,salt,()=>{});
+   }catch(e){x.checked=!!profile?.visible[k];err(failure(e))}
   };
  }
  on('lp-preview-btn',preview);on('lp-lock',lock);
+ for(const id of ['lp-preview-btn','lp-lock','lp-rotate','lp-photo','lp-edit','lp-connect']){
+  const action=$(id).onclick;
+  $(id).onclick=async()=>{const view=epoch;if(saving)await queue;if(view===epoch&&modal.open)action()};
+ }
  on('lp-export',()=>{
-  const a=document.createElement('a');a.download='liqward-profile.json';
-  a.href=URL.createObjectURL(new Blob([JSON.stringify(profile,null,2)],{type:'application/json'}));a.click();
-  setTimeout(()=>URL.revokeObjectURL(a.href),1500);
- });
- on('lp-delete',()=>{
-   if($('lp-delete-text').value!=='DELETE')return err('Type DELETE to remove this profile.');
-   if(localStorage.getItem(keyName)===record)localStorage.removeItem(keyName);
-   lock();modal.close();
+  if(confirm('Save an unencrypted file? Anyone with the file can read your profile data.'))download(JSON.stringify(profile,null,2),'liqward-profile.json');
  });
 }
-modal.addEventListener('click',e=>{if(e.target.closest('a[href^="#/"]'))modal.close()});
-addEventListener('hashchange',()=>{if(drawer.open)drawer.close();if(modal.open)modal.close()});
+$('wallet-choices').addEventListener('click',e=>{
+ if(modal.open&&e.target.closest('[data-wallet-choice]:not([data-wallet-choice=close])'))modal.close();
+});
+modal.addEventListener('click',e=>{if(e.target.closest('a[href^="#/"]')){modal.close();focusRoute()}});
+addEventListener('hashchange',()=>{if(drawer.open)drawer.close();if(modal.open&&!dirty&&!saving)modal.close()});
+new ResizeObserver(([entry])=>{
+ document.documentElement.style.setProperty('--lp-height',entry.target.offsetHeight+'px');
+}).observe($('lp-bar'));
 sync();
 })();

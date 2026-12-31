@@ -33,6 +33,11 @@ async function judge(mode,lag=0){
  },()=>{},'fixture');
  await els['judge-refresh'].fn();
  const status=els['judge-status'].textContent;
+ const snapshot=els['judge-status'].profileSnapshot;
+ if(['bad config','bad band','bad price type','wrong XLM price','wrong USDC price','negative price','future','missing timestamp','missing ledger','timeout'].includes(mode))
+   assert.ok(!snapshot?.verified,mode+' must not present a verified profile health zone');
+ if(mode==='closed'||mode==='collateral remains')assert.equal(snapshot.debtFree,true);
+ if(mode==='normal'&&lag===0)assert.equal(snapshot.verified,true);
  assert.equal(status.startsWith('READY'),mode==='normal'&&lag<=5,mode+' '+status);
  assert.equal(els['judge-refresh'].disabled,false);
  if(mode==='missing timestamp')assert.match(status,/TIMESTAMP UNVERIFIED/);

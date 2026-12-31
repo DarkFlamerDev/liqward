@@ -71,10 +71,9 @@ header.site .brand{flex:none}
  #lp-bar button{justify-content:center;flex:1;max-width:260px}
  body{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
  body:has(dialog[open]) #lp-bar{visibility:hidden}
- #toast.show{bottom:calc(85px + env(safe-area-inset-bottom))!important}
  header.site .head-in{padding:6px;gap:4px}
  header.site .head-actions{margin:0;gap:4px;flex:1;min-width:0}
- header.site .head-actions :is(#wallet-header-btn,#lw-net-select){font-size:12px;min-width:0;flex:1;margin:0;height:48px}
+ header.site .head-actions :is(#wallet-header-btn,#lw-net-select){font-size:12px;min-width:0;flex:1;margin:0;height:auto}
  header.site .head-actions #wallet-header-btn{padding:2px;white-space:normal;line-height:1.12}
  header.site .head-actions #lw-net-select{padding:0 15px 0 3px;max-width:100px}
  header.site .brand small{display:none!important}
@@ -89,3 +88,40 @@ header.site .brand{flex:none}
 :root body #lp #lp-colors button{background:var(--swatch)!important}
 :root body #lp #lp-photo{background:none!important}
 :root body .lp-dialog button:disabled{opacity:.7}
+
+/* Keep profile controls usable with enlarged text and a short viewport. */
+.lp-dialog :is(.lp-box,.lp-stack,form){grid-template-columns:minmax(0,1fr)}
+.lp-dialog :is(.lp-box,form)>*{min-width:0;overflow-wrap:anywhere}
+.lp-dialog input:not([type=checkbox],[type=file],[type=range]){
+ box-sizing:border-box;min-width:0;padding:10px;border-radius:12px;
+ border:1px solid var(--line);background:var(--input);color:var(--ink);font-size:16px;
+}
+.lp-dialog input[aria-invalid=true]{border-color:var(--red-ink)}
+#lp{padding-top:0;scroll-padding-top:84px}
+#lp .lp-sticky{position:sticky;top:0;z-index:4;background:var(--panel2);padding:10px 0;flex-wrap:nowrap;border-bottom:1px solid var(--line)}
+#lp-title{min-width:0;font-size:1.15rem}
+#lp-close{flex:none}
+#lp-drawer nav{grid-template-columns:repeat(auto-fit,minmax(min(135px,100%),1fr))}
+#lp-drawer nav a,.lp-dialog .btn{min-width:0;height:auto;white-space:normal;overflow-wrap:anywhere;max-width:100%}
+#lp-drawer nav a{word-break:break-word}
+#cropStage,#lp-large{max-width:100%}
+#cropStage:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+#cropImg{max-height:none}
+#lp-wallets output{font-variant-numeric:tabular-nums}
+#lp-wallets strong{scroll-margin-top:16px}
+#toast.show{bottom:calc(24px + var(--lp-height,0px) + env(safe-area-inset-bottom,0px))}
+body.update-open #toast.show{bottom:calc(28px + var(--lp-height,0px) + var(--update-bar-h,64px) + env(safe-area-inset-bottom,0px))}
+@media(max-width:760px){
+ header.site .head-in #menu-btn{display:none!important}
+ header.site .head-actions #wallet-header-btn{height:auto!important;padding-block:5px;overflow-wrap:anywhere;max-height:none}
+ body:has(#lw-tour-bar:not([hidden])) #lp-bar{display:none}
+ body:has(#lw-tour-bar:not([hidden])) header.site .head-in #menu-btn{display:inline-flex!important}
+ body{--bottom-padding:var(--lp-height,70px);padding-bottom:calc(12px + var(--bottom-padding))}
+ #lp-bar button{min-width:0;white-space:normal;overflow-wrap:anywhere}
+}
+@media(max-height:480px) and (orientation:landscape){
+ header.site{position:static!important}
+ #lp-bar{position:static}
+ body{--bottom-padding:0px;padding-bottom:0}
+ #toast.show{--lp-height:0px}
+}
