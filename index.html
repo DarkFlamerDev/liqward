@@ -15,7 +15,7 @@ else if(s.indexOf("https://friendbot.stellar.org")===0){u="/api/friendbot"+s.sli
 <!-- Single live version: bump liqward-build (and BUILD_ID in the script + footer stamp) on every deploy.
      Open tabs compare this stamp against the live page and offer a reload when a newer build is live,
      so nobody — user, judge or agent — stays stuck reviewing an old copy. -->
-<meta name="liqward-build" content="2026-12-31.1618-ist">
+<meta name="liqward-build" content="2026-12-31.1635-ist">
 <script>try{var _t=localStorage.getItem("liqward-theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -130,11 +130,13 @@ header.site{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);-webkit-
 nav.main{margin-left:auto;display:flex;align-items:center;gap:1px;flex-wrap:nowrap;justify-content:flex-end;white-space:nowrap}
 :root{--button-shadow:0 8px 20px rgba(15, 23, 42, 0.12)}
 button,.btn,[role="button"],input:is([type="button"],[type="submit"],[type="reset"]),nav.main a,.menu-panel a,#lw-net-select{
-  box-shadow:var(--button-shadow)
+  box-shadow:var(--button-shadow);
+  /* Preserve button dimensions and keyboard focus across component styles. */
+  border-color:transparent!important
 }
 nav.main a{text-decoration:none;font-size:13px;font-weight:600;color:var(--muted);padding:5px 8px;border-radius:9px;min-height:34px;display:inline-flex;align-items:center;transition:none}
 nav.main a:hover{color:var(--ink)}
-nav.main a.active{color:var(--ink);background:var(--tint-mint);box-shadow:var(--button-shadow),inset 0 0 0 1px rgba(46,230,168,.45)}
+nav.main a.active{color:var(--ink);background:var(--tint-mint)}
 .icon-btn{width:36px;height:36px;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;border:1px solid var(--line);background:var(--panel)}
 .icon-btn svg{width:19px;height:19px}
 #menu-btn{display:none}
@@ -167,7 +169,7 @@ h2{font-size:15.5px;font-weight:800;margin-bottom:7px}
 .btn:active{transform:scale(.97)}
 .btn.primary{background:var(--grad);color:#04121f}
 .btn.ghost{border:1px solid var(--line);background:var(--panel);color:var(--ink)}
-.btn.ghost:hover{border-color:rgba(46,230,168,.6)}
+.btn.ghost:hover{background:var(--tint-mint)}
 .btn[disabled]{opacity:.55;pointer-events:none}
 .btn.small{min-height:44px;padding:8px 14px;font-size:13px;border-radius:10px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2.4vw,22px);box-shadow:var(--shadow);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
@@ -517,7 +519,7 @@ details:not([open])>*:not(summary){display:none!important}
 .page-intro{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2.4vw,22px);box-shadow:var(--shadow);max-width:100%;min-width:0;margin-bottom:16px}
 .page-intro .lede{color:var(--ink);max-width:90ch;text-shadow:none;overflow-wrap:anywhere}
 .page-intro .route-title,.page-intro .kicker{text-shadow:none}
-@keyframes btnpulse{0%,100%{box-shadow:var(--button-shadow),0 0 0 0 rgba(52,211,153,.45)}50%{box-shadow:var(--button-shadow),0 0 0 7px rgba(52,211,153,0)}}
+@keyframes btnpulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.08)}}
 .btn.pulse{animation:btnpulse 2.4s ease-in-out infinite;transition:transform .15s ease}
 .btn.pulse:hover{transform:translateY(-1px)}
 @media (prefers-reduced-motion:reduce){.btn.pulse{animation:none;transition:none}.btn.pulse:hover{transform:none}}
@@ -845,7 +847,7 @@ header.site .netbar{row-gap:6px}
 #wallet-choices{position:fixed;inset:0;margin:auto;max-height:calc(100dvh - 32px);max-width:calc(100vw - 32px);overscroll-behavior:contain}
 header.site .menu-panel.open{position:absolute;top:100%;inset-inline:0;background:var(--panel);box-shadow:var(--shadow);max-height:min(56dvh,var(--menu-room,56dvh));overflow:auto}
 header.site #main-nav button[aria-controls],header.site #menu-more{background:var(--panel2);color:var(--ink);border-color:var(--line)}
-header.site :is(#main-nav button,#menu-btn,#menu-more).current-group{box-shadow:var(--button-shadow),inset 0 0 0 2px var(--mint-ink)}
+header.site :is(#main-nav button,#menu-btn,#menu-more).current-group{background:var(--tint-mint);color:var(--mint-ink)}
 #menu-btn[aria-expanded=true] svg{display:none}
 #menu-btn[aria-expanded=true]::after{content:"×";font-size:24px}
 header.site :is(#menu-btn,#theme-btn){width:44px;height:44px}
@@ -878,7 +880,7 @@ body:has(.page.on[data-page=docs]) canvas.bg{visibility:hidden}
 #app .check{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:start;gap:10px}
 #app .check>div{min-width:0!important}
 #app .check .box{width:44px;height:44px;min-height:44px;min-width:0;padding:0}
-#app .check:not(.done) .box{font-size:0}
+#app .check:not(.done) .box{font-size:0;background:var(--input)}
 #app .check:not(.done) .box::after{content:"○";color:var(--muted);font-size:20px}
 #app .check>a{grid-column:2;justify-self:start}
 #app .review-calc{margin-top:16px;padding:0 14px}
@@ -904,7 +906,7 @@ header.site #lw-mode-pill{position:static;max-width:100%;white-space:normal;line
 #app [data-page=judges] table td,#app [data-page=judges] table td :is(code,.mono,.addr){
  white-space:normal!important;overflow-wrap:anywhere!important;min-width:0;max-width:100%
 }
-#app :is(.radar-preset,[data-chapter])[aria-pressed=true]{background:var(--mint-ink);color:var(--panel);box-shadow:var(--button-shadow),inset 0 0 0 2px currentColor}
+#app :is(.radar-preset,[data-chapter])[aria-pressed=true]{background:var(--mint-ink);color:var(--panel)}
 #app :is(#fund-error,#amount-error):not(:empty){display:block;margin:6px 0;font-weight:700}
 #temp-status:not([hidden]){display:inline-block;font-weight:700;color:var(--mint-ink)}
 .step-return{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
@@ -2418,7 +2420,7 @@ header.site #wallet-header-btn{height:auto;white-space:normal;overflow-wrap:anyw
       <tr class="lw-num-row"><td class="mono">Friendbot 10,000 test XLM</td><td>Instant wallet funding amount (XLM only, no USDC)</td><td><span class="pill live lw-num-label">LIVE AT VISIT · TESTNET</span></td><td>At your click</td><td>friendbot.stellar.org via Test Lab</td></tr>
       <tr class="lw-num-row"><td class="mono">SpendLog ~1,040 bytes at full scale</td><td>Storage margin estimate</td><td><span class="pill pend lw-num-label">DOCUMENTED · NOT PROVEN AT MAX SCALE</span></td><td>29 Dec 2026</td><td>Contract storage notes; see Limitations</td></tr>
       <tr class="lw-num-row"><td class="mono">DoraHacks Build 57198</td><td>Stellar Hacks: Full Orbit submission</td><td><span class="pill live lw-num-label">RECORD</span></td><td>28 Dec 2026</td><td>Submitted 28 Dec 2026; team Gaurav, Akash</td></tr>
-      <tr class="lw-num-row"><td class="mono">Build 2026-12-31.1618-ist</td><td>This deployed website build</td><td><span class="pill live lw-num-label">LIVE AT VISIT</span></td><td>30 Dec 2026</td><td>Footer build stamp + claims.json build field (same stamp)</td></tr>
+      <tr class="lw-num-row"><td class="mono">Build 2026-12-31.1635-ist</td><td>This deployed website build</td><td><span class="pill live lw-num-label">LIVE AT VISIT</span></td><td>30 Dec 2026</td><td>Footer build stamp + claims.json build field (same stamp)</td></tr>
       <tr class="lw-num-row"><td class="mono">Live HF / reserve / ledger / balances</td><td>Any number read from Horizon or Soroban RPC in your tab</td><td><span class="pill live lw-num-label">LIVE AT VISIT</span></td><td>Timestamp shown beside it</td><td>Horizon testnet / Soroban RPC; a failed read is UNKNOWN</td></tr>
     </table>
   </div>
@@ -2620,7 +2622,7 @@ header.site #wallet-header-btn{height:auto;white-space:normal;overflow-wrap:anyw
 
 <section class="page" data-page="limitations">
   <div class="page-intro card">
-    <div class="kicker">Limitations · own page · as of 30 Dec 2026 · build 2026-12-31.1618-ist</div>
+    <div class="kicker">Limitations · own page · as of 30 Dec 2026 · build 2026-12-31.1635-ist</div>
     <h1 class="route-title">Limitations, plainly — everything LiqWard cannot do</h1>
     <p class="lede">This page is the complete limitations list in one place: each limit, why it exists, what would change it, its state label and as-of date. The same list is machine-readable in <a href="/LIMITATIONS.md" target="_blank" rel="noopener" style="font-weight:800">LIMITATIONS.md</a> and summarised on <a href="#/honesty" style="font-weight:800">Honesty &amp; Lab</a>. Nothing here is hidden in a footnote: if a limit matters to your decision, it is on this page. A failed lookup anywhere on this site is UNKNOWN — missing is never a pass.</p>
     <div class="row" style="margin-top:14px">
@@ -2678,7 +2680,7 @@ header.site #wallet-header-btn{height:auto;white-space:normal;overflow-wrap:anyw
         <a href="https://stellar.expert/explorer/testnet/contract/CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX" target="_blank" rel="noopener">Judge contract (current)</a><a href="https://github.com/DarkFlamerDev/liqward" target="_blank" rel="noopener">GitHub</a><a href="#/testlab">Test Lab</a><a href="#/proof">Proof</a><a href="#/checklist">Checklist</a><a href="#/docs">Docs</a>
       </div>
     </div>
-    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 2026-12-31.1618-ist</span> · <span class="pill live">CARGO TEST 44/44</span> <span class="mono">WASM SHA-256 4665d514…cd5d1e</span> · <span class="mono" id="footer-commit">Source DarkFlamerDev/liqward (main; build stamp identifies this deployed version)</span> · <a href="/claims.json" target="_blank" rel="noopener">claims.json</a> · <a href="/llms.txt" target="_blank" rel="noopener">llms.txt</a> · <a href="#/honesty">Honesty &amp; Lab</a> · <a href="#/limitations">Limitations</a> · <a href="/LIMITATIONS.md" target="_blank" rel="noopener">LIMITATIONS.md</a> · <a href="https://github.com/DarkFlamerDev/liqward/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a></p>
+    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 2026-12-31.1635-ist</span> · <span class="pill live">CARGO TEST 44/44</span> <span class="mono">WASM SHA-256 4665d514…cd5d1e</span> · <span class="mono" id="footer-commit">Source DarkFlamerDev/liqward (main; build stamp identifies this deployed version)</span> · <a href="/claims.json" target="_blank" rel="noopener">claims.json</a> · <a href="/llms.txt" target="_blank" rel="noopener">llms.txt</a> · <a href="#/honesty">Honesty &amp; Lab</a> · <a href="#/limitations">Limitations</a> · <a href="/LIMITATIONS.md" target="_blank" rel="noopener">LIMITATIONS.md</a> · <a href="https://github.com/DarkFlamerDev/liqward/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a></p>
   </div>
 </footer>
 <div class="update-bar" id="update-bar" role="status" hidden>
@@ -7679,7 +7681,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)poll
    tag and the footer stamp). An open tab periodically re-reads the live
    page's stamp; if a newer build is live it offers a reload, so no one
    keeps reviewing an old copy. Fails silently offline / in sandboxes. */
-var BUILD_ID="2026-12-31.1618-ist";
+var BUILD_ID="2026-12-31.1635-ist";
 var updateDismissed=false,updateShown=false,updateInFlight=false;
 function checkForUpdate(){
   if(document.hidden||updateDismissed||updateShown||updateInFlight)return;
@@ -8330,7 +8332,7 @@ function download(name,content,type){
   setTimeout(function(){URL.revokeObjectURL(url);a.remove();},500);
 }
 var REPORT={project:"LiqWard — Blend Liquidation Guardian on Stellar",team:["Gaurav","Akash"],
- asOf:"2026-12-30",build:"2026-12-31.1618-ist",
+ asOf:"2026-12-30",build:"2026-12-31.1635-ist",
  submission:"Submitted to Stellar Hacks: Full Orbit (DoraHacks Build 57198) on 2026-12-28",
  judgeContract:JUDGE,blendUsdcIssuer:BLEND_ISSUER,
  networkModes:{testnet:"default, full write path, instant wallet + Friendbot",mainnet:"READ-ONLY, writes blocked in code, no mainnet deployment"},
