@@ -15,7 +15,7 @@ else if(s.indexOf("https://friendbot.stellar.org")===0){u="/api/friendbot"+s.sli
 <!-- Single live version: bump liqward-build (and BUILD_ID in the script + footer stamp) on every deploy.
      Open tabs compare this stamp against the live page and offer a reload when a newer build is live,
      so nobody — user, judge or agent — stays stuck reviewing an old copy. -->
-<meta name="liqward-build" content="2026-12-31.2137-ist">
+<meta name="liqward-build" content="2026-12-31.2156-ist">
 <script>try{var _t=localStorage.getItem("liqward-theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -134,7 +134,7 @@ nav.main{margin-left:auto;display:flex;align-items:center;gap:1px;flex-wrap:nowr
   --label-gradient:linear-gradient(92deg,#2ee6a8 30%,#4db2ff 52%,#a78bff 70%);
   --dark-button-glow:-4px 0 12px rgba(46,230,168,.16), 0 0 16px rgba(77,178,255,.16), 4px 0 12px rgba(167,139,255,.16);
   --button-shadow:-6px 8px 20px -5px rgba(48, 237, 187, .12), 6px 8px 20px -5px rgba(47, 191, 228, .12);
-  --light-button-shadow:0 8px 20px rgba(15, 23, 42, 0.12)
+  --light-button-shadow:0 0 4px -1px rgba(15,23,42,.24),0 0 2px rgba(15,23,42,.08)
 }
 @media (prefers-color-scheme:light){
   :root:not([data-theme="dark"]){--button-shadow:var(--light-button-shadow)}
@@ -1081,7 +1081,7 @@ header.site #main-nav button[aria-controls]:active,
   select option{-webkit-text-fill-color:currentColor}
  }
 }
-</style><link rel="stylesheet" href="profile/profile.css?v=5"></head>
+</style><link rel="stylesheet" href="profile/profile.css?v=6"></head>
 <body>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
  <linearGradient id="control-spectrum" gradientUnits="userSpaceOnUse" x1="2" x2="22">
@@ -2537,7 +2537,7 @@ header.site #main-nav button[aria-controls]:active,
       <tr class="lw-num-row"><td class="mono">Friendbot 10,000 test XLM</td><td>Instant wallet funding amount (XLM only, no USDC)</td><td><span class="pill live lw-num-label">LIVE AT VISIT · TESTNET</span></td><td>At your click</td><td>friendbot.stellar.org via Test Lab</td></tr>
       <tr class="lw-num-row"><td class="mono">SpendLog ~1,040 bytes at full scale</td><td>Storage margin estimate</td><td><span class="pill pend lw-num-label">DOCUMENTED · NOT PROVEN AT MAX SCALE</span></td><td>29 Dec 2026</td><td>Contract storage notes; see Limitations</td></tr>
       <tr class="lw-num-row"><td class="mono">DoraHacks Build 57198</td><td>Stellar Hacks: Full Orbit submission</td><td><span class="pill live lw-num-label">RECORD</span></td><td>28 Dec 2026</td><td>Submitted 28 Dec 2026; team Gaurav, Akash</td></tr>
-      <tr class="lw-num-row"><td class="mono">Build 2026-12-31.2137-ist</td><td>This deployed website build</td><td><span class="pill live lw-num-label">LIVE AT VISIT</span></td><td>30 Dec 2026</td><td>Footer build stamp + claims.json build field (same stamp)</td></tr>
+      <tr class="lw-num-row"><td class="mono">Build 2026-12-31.2156-ist</td><td>This deployed website build</td><td><span class="pill live lw-num-label">LIVE AT VISIT</span></td><td>30 Dec 2026</td><td>Footer build stamp + claims.json build field (same stamp)</td></tr>
       <tr class="lw-num-row"><td class="mono">Live HF / reserve / ledger / balances</td><td>Any number read from Horizon or Soroban RPC in your tab</td><td><span class="pill live lw-num-label">LIVE AT VISIT</span></td><td>Timestamp shown beside it</td><td>Horizon testnet / Soroban RPC; a failed read is UNKNOWN</td></tr>
     </table>
   </div>
@@ -2740,7 +2740,7 @@ header.site #main-nav button[aria-controls]:active,
 
 <section class="page" data-page="limitations">
   <div class="page-intro card">
-    <div class="kicker">Limitations · own page · as of 30 Dec 2026 · build 2026-12-31.2137-ist</div>
+    <div class="kicker">Limitations · own page · as of 30 Dec 2026 · build 2026-12-31.2156-ist</div>
     <h1 class="route-title">Limitations, plainly — everything LiqWard cannot do</h1>
     <p class="lede">This page is the complete limitations list in one place: each limit, why it exists, what would change it, its state label and as-of date. The same list is machine-readable in <a href="/LIMITATIONS.md" target="_blank" rel="noopener" style="font-weight:800">LIMITATIONS.md</a> and summarised on <a href="#/honesty" style="font-weight:800">Honesty &amp; Lab</a>. Nothing here is hidden in a footnote: if a limit matters to your decision, it is on this page. A failed lookup anywhere on this site is UNKNOWN — missing is never a pass.</p>
     <div class="row" style="margin-top:14px">
@@ -2798,7 +2798,7 @@ header.site #main-nav button[aria-controls]:active,
         <a href="https://stellar.expert/explorer/testnet/contract/CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX" target="_blank" rel="noopener">Judge contract (current)</a><a href="https://github.com/DarkFlamerDev/liqward" target="_blank" rel="noopener">GitHub</a><a href="#/testlab">Test Lab</a><a href="#/proof">Proof</a><a href="#/checklist">Checklist</a><a href="#/docs">Docs</a>
       </div>
     </div>
-    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 2026-12-31.2137-ist</span> · <span class="pill live">CARGO TEST 44/44</span> <span class="mono">WASM SHA-256 4665d514…cd5d1e</span> · <span class="mono" id="footer-commit">Source DarkFlamerDev/liqward (main; build stamp identifies this deployed version)</span> · <a href="/claims.json" target="_blank" rel="noopener">claims.json</a> · <a href="/llms.txt" target="_blank" rel="noopener">llms.txt</a> · <a href="#/honesty">Honesty &amp; Lab</a> · <a href="#/limitations">Limitations</a> · <a href="/LIMITATIONS.md" target="_blank" rel="noopener">LIMITATIONS.md</a> · <a href="https://github.com/DarkFlamerDev/liqward/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a></p>
+    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 2026-12-31.2156-ist</span> · <span class="pill live">CARGO TEST 44/44</span> <span class="mono">WASM SHA-256 4665d514…cd5d1e</span> · <span class="mono" id="footer-commit">Source DarkFlamerDev/liqward (main; build stamp identifies this deployed version)</span> · <a href="/claims.json" target="_blank" rel="noopener">claims.json</a> · <a href="/llms.txt" target="_blank" rel="noopener">llms.txt</a> · <a href="#/honesty">Honesty &amp; Lab</a> · <a href="#/limitations">Limitations</a> · <a href="/LIMITATIONS.md" target="_blank" rel="noopener">LIMITATIONS.md</a> · <a href="https://github.com/DarkFlamerDev/liqward/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a></p>
   </div>
 </footer>
 <div class="update-bar" id="update-bar" role="status" hidden>
@@ -7860,7 +7860,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)poll
    tag and the footer stamp). An open tab periodically re-reads the live
    page's stamp; if a newer build is live it offers a reload, so no one
    keeps reviewing an old copy. Fails silently offline / in sandboxes. */
-var BUILD_ID="2026-12-31.2137-ist";
+var BUILD_ID="2026-12-31.2156-ist";
 var updateDismissed="",updateShown="",updateInFlight=false;
 function checkForUpdate(){
   if(document.hidden||updateShown||updateInFlight)return;
@@ -8518,7 +8518,7 @@ function download(name,content,type){
   setTimeout(function(){URL.revokeObjectURL(url);a.remove();},500);
 }
 var REPORT={project:"LiqWard — Blend Liquidation Guardian on Stellar",team:["Gaurav","Akash"],
- asOf:"2026-12-30",build:"2026-12-31.2137-ist",
+ asOf:"2026-12-30",build:"2026-12-31.2156-ist",
  submission:"Submitted to Stellar Hacks: Full Orbit (DoraHacks Build 57198) on 2026-12-28",
  judgeContract:JUDGE,blendUsdcIssuer:BLEND_ISSUER,
  networkModes:{testnet:"default, full write path, instant wallet + Friendbot",mainnet:"READ-ONLY, writes blocked in code, no mainnet deployment"},
@@ -9219,4 +9219,4 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
  addEventListener('scroll',markStep,{passive:true});addEventListener('hashchange',markStep);markStep();
 })();
 
-</script><script src="profile/profile.js?v=4"></script></body></html>
+</script><script src="profile/profile.js?v=5"></script></body></html>

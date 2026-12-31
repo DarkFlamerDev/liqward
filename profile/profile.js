@@ -4,7 +4,7 @@
 const $=id=>document.getElementById(id);
 const btn=(id,title,cls='')=>'<button type="button" class="btn ghost '+cls+'" id="'+id+'">'+title+'</button>';
 const avatar='<span class="lp-avatar" aria-hidden="true"></span>';
-const entry=id=>btn(id,avatar+'Profile','lp-white lp-entry');
+const entry=id=>btn(id,avatar+'<span>Profile</span>','lp-white lp-entry');
 $('wallet-header-btn').insertAdjacentHTML('afterend',entry('lp-head'));
 document.body.insertAdjacentHTML('beforeend',`
 <div id="lp-bar">${entry('lp-mobile')}${btn('lp-menu','Menu')}</div>
@@ -12,7 +12,7 @@ document.body.insertAdjacentHTML('beforeend',`
  ${btn('lp-card',avatar+'<span class="lp-copy"><b>Profile</b><small>Create your profile</small></span>›','lp-white')}
  <div class="lp-row"><h2>Menu</h2>${btn('lp-end','×','lp-close')}</div>
  <nav aria-label="Pages"></nav>
- ${btn('lp-fast-lock','Lock profile')}
+ ${btn('lp-fast-lock','Log out')}
  ${btn('lp-theme','Switch theme','lp-white')}
 </dialog>
 <dialog class="lp-dialog" id="lp" aria-labelledby="lp-title">
@@ -85,9 +85,10 @@ function paint(el,p){paintAvatar(el,p?.image,p?.color||colors[0],p?.name||'')}
 function readRecord(){try{return localStorage.getItem(keyName)}catch{return null}}
 function sync(){
  $('lp-fast-lock').hidden=!profile;
+ for(const x of document.querySelectorAll('.lp-entry>span:last-child'))x.textContent=record&&!profile?'Sign in':'Profile';
  for(const x of document.querySelectorAll('.lp-entry .lp-avatar,#lp-card .lp-avatar'))paint(x,profile);
  $('lp-card').querySelector('b').textContent=profile?.name||'Profile';
- $('lp-card').querySelector('small').textContent=profile?'Unlocked on this device':(record?'Unlock your profile':'Create your profile');
+ $('lp-card').querySelector('small').textContent=profile?'Signed in on this device':(record?'Sign in to your profile':'Create your profile');
 }
 on('lp-fast-lock',()=>{lock();$('lp-card').focus()});
 function expanded(value){
@@ -146,9 +147,9 @@ const bytes=n=>crypto.getRandomValues(new Uint8Array(n));
 const enc=new TextEncoder();
 const b64=a=>{let s='';for(const x of new Uint8Array(a))s+=String.fromCharCode(x);return btoa(s)};
 const raw=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-async function derive(password,s){
+async function derive(password,s,exportable=false){
  const k=await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveKey']);
- return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt:s},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+ return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt:s},k,{name:'AES-GCM',length:256},exportable,['encrypt','decrypt']);
 }
 function lock(){
  conflict=false;text('lp-conflict','');key=profile=draft=null;record=readRecord();sync();
@@ -168,7 +169,7 @@ function failure(e){
   :e.message||'Could not save profile.';
 }
 let queue=Promise.resolve();
-function save(change,k=key,s=salt,done=home){
+function save(change,k=key,s=salt,done=home,recoveryBox=undefined){
  const view=epoch;
  saving++;
  const run=async()=>{
@@ -178,7 +179,9 @@ function save(change,k=key,s=salt,done=home){
    const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,enc.encode(JSON.stringify(next)));
    if(view!==epoch||!modal.open)return;
    if(conflict||localStorage.getItem(keyName)!==record){external();throw Error('Changes not saved. Another tab changed the profile.')}
-   const value=JSON.stringify({salt:b64(s),iv:b64(iv),data:b64(data)});
+   // Preserve the wrapped key only while the password-derived key is unchanged.
+   const rescue=recoveryBox===undefined&&k===key&&record?JSON.parse(record).recovery:recoveryBox;
+   const value=JSON.stringify({salt:b64(s),iv:b64(iv),data:b64(data),recovery:rescue});
    localStorage.setItem(keyName,value);record=value;profile=next;key=k;salt=s;sync();text('lp-error','');done();
  };
  const result=queue.then(()=>navigator.locks?navigator.locks.request(keyName,run):run()).finally(()=>saving--);
@@ -226,7 +229,7 @@ function submit(fn){
    finally{button.disabled=false;controls.forEach(x=>x.disabled=false);form.querySelector('[aria-invalid=true]')?.focus()}
  };
 }
-const legal='<small>One profile per browser. Encrypted here with your profile password. No cloud sync or password recovery. Never use your wallet password or secret key.</small>';
+const legal='<small>One profile per browser. Encrypted here with your profile password. No cloud sync or email reset. Set up a recovery code after signing in. Never use your wallet password or secret key.</small>';
 const passwords=`<label>New profile password · 12+ characters<input type="password" autocomplete="new-password" id="lp-pass" minlength="12" required></label>
 <label>Confirm password<input type="password" autocomplete="new-password" id="lp-confirm" required></label>`;
 function passwordUI(){
@@ -241,8 +244,65 @@ function passwordUI(){
   $('lp-confirm').oninput=$('lp-pass').oninput=check;
  }
 }
+// A user-held random code wraps only the local data key. The code is never persisted.
+async function recoveryKey(code,usage){
+ return crypto.subtle.importKey('raw',code,'AES-GCM',false,[usage]);
+}
+function setupRecovery(){
+ page('Recovery code',`<form><p>Keep the code outside this browser. Anyone with the code and your stored profile can reset your password.</p>
+ <small>Creating a code replaces any previous code. Changing your password also revokes it.</small>
+ <label>Current password<input type="password" id="lp-current" autocomplete="current-password" required></label>
+ <button type="submit" class="btn primary">Generate recovery code</button></form>${btn('lp-return','Cancel')}`);
+ passwordUI();on('lp-return',home);
+ submit(async()=>{
+   const view=epoch,row=JSON.parse(record);
+   const current=await derive($('lp-current').value,salt,true);
+   const valid=await crypto.subtle.decrypt({name:'AES-GCM',iv:raw(row.iv)},current,raw(row.data)).catch(()=>null);
+   if(view!==epoch||!modal.open)return;
+   if(!valid)return err('Incorrect password.');
+   const code=bytes(32),iv=bytes(12),wrapping=await recoveryKey(code,'wrapKey');
+   const wrapped=await crypto.subtle.wrapKey('raw',current,wrapping,{name:'AES-GCM',iv});
+   if(view!==epoch||!modal.open)return;
+   await save(profile,key,salt,()=>{
+    page('Save your code',`<p>This code is shown once. Store it privately. It only works with this browser’s saved profile.</p>
+    <code id="lp-code" class="lp-box"></code>${btn('lp-copy-code','Copy recovery code')}${btn('lp-return','Done')}`);
+    text('lp-code',Array.from(code,b=>b.toString(16).padStart(2,'0')).join('').match(/.{8}/g).join('-'));
+    on('lp-copy-code',async e=>{
+      const button=e.currentTarget;
+      try{await navigator.clipboard.writeText($('lp-code').textContent);button.textContent='Copied'}
+      catch{button.textContent='Select the code above to copy'}
+    });
+    on('lp-return',home);
+   },{iv:b64(iv),wrapped:b64(wrapped)});
+ });
+}
+function forgot(row){
+ const box=row.recovery;
+ page('Forgot password?',box?`<form><p>Use your saved code to set a new password. The code expires after a successful reset.</p>
+ <label>Recovery code<input type="password" id="lp-recovery" autocomplete="off" required></label>
+ ${passwords}<button type="submit" class="btn primary">Reset password</button></form>`:
+ '<p>No recovery code was set up. Try signing in again, or delete this local profile to start over. Deletion cannot be undone.</p>');
+ content.insertAdjacentHTML('beforeend',btn('lp-return','Back to sign in'));
+ on('lp-return',unlock);recovery();
+ if(!box)return;
+ passwordUI();
+ submit(async()=>{
+   const view=epoch,code=$('lp-recovery').value.replace(/[-\s]/g,'');
+   if(!/^[0-9a-f]{64}$/i.test(code))return err('Enter your complete recovery code.');
+   let data;
+   try{
+    const wrapping=await recoveryKey(Uint8Array.from(code.match(/../g),x=>parseInt(x,16)),'unwrapKey');
+    const old=await crypto.subtle.unwrapKey('raw',raw(box.wrapped),wrapping,{name:'AES-GCM',iv:raw(box.iv)},'AES-GCM',false,['decrypt']);
+    const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:raw(row.iv)},old,raw(row.data));
+    data=JSON.parse(new TextDecoder().decode(clear));
+   }catch{if(view===epoch)err('Code did not match this profile. No changes made.');return}
+   if(view!==epoch||!modal.open)return;
+   const s=bytes(16),next=await derive($('lp-pass').value,s);
+   if(view===epoch)await save(data,next,s,()=>{home();$('lp-recovery-note').textContent='Password reset. Generate a new recovery code.'},null);
+ });
+}
 function rotate(){
- page('Change password',`<form>${legal}<label>Current profile password<input type="password" id="lp-current" autocomplete="current-password" required></label>${passwords}<button type="submit" class="btn ghost">Change password</button></form>${btn('lp-return','Cancel')}`);
+ page('Change password',`<form><small>Changing your password revokes the old recovery code.</small>${legal}<label>Current profile password<input type="password" id="lp-current" autocomplete="current-password" required></label>${passwords}<button type="submit" class="btn ghost">Change password</button></form>${btn('lp-return','Cancel')}`);
  passwordUI();on('lp-return',home);
  submit(async()=>{
    const view=epoch,row=JSON.parse(record),k=await derive($('lp-current').value,salt);
@@ -262,8 +322,8 @@ function unlock(){
   row=JSON.parse(record);
   if(raw(row.salt).length!==16||raw(row.iv).length!==12||raw(row.data).length<17)return damaged();
  }catch{return damaged()}
- page('Unlock profile',`<form>${legal}<label>Profile password<input type="password" autocomplete="current-password" id="lp-pass" required></label><button type=submit class="btn ghost">Unlock</button></form>`);
- passwordUI();recovery();
+ page('Sign in',`<form><img class="lp-sign-logo" src="/icon-192.png" width="48" height="48" alt="LiqWard">${legal}<label>Profile password<input type="password" autocomplete="current-password" id="lp-pass" required></label><button type=submit class="btn ghost">Sign in</button></form>${btn('lp-forgot','Forgot password?')}`);
+ passwordUI();on('lp-forgot',()=>forgot(row));
  submit(async()=>{
    const view=epoch,s=raw(row.salt),k=await derive($('lp-pass').value,s);
    const data=await crypto.subtle.decrypt({name:'AES-GCM',iv:raw(row.iv)},k,raw(row.data)).catch(()=>null);
@@ -473,7 +533,7 @@ function home(){
  if(!profile)return record!==null?unlock():edit();
  page('Your profile',`
  <section class="lp-box"><div class="lp-row">${btn('lp-photo',avatar)}${btn('lp-edit','Edit profile')}</div>
- <h3 id="lp-user"></h3><span id="lp-contact"></span><small>Local profile · Unlocked</small></section>
+ <h3 id="lp-user"></h3><span id="lp-contact"></span><small>Local profile · Signed in</small></section>
  <div class="lp-row"><h3>Wallets · ${window.__lwNet==='testnet'?'Testnet':window.__lwNet==='mainnet'?'Mainnet':'Offline'}</h3>${btn('lp-refresh','Refresh')}</div>
  <div id="lp-wallets" class="lp-stack"></div>
  ${btn('lp-connect',$('wallet-header-btn').textContent==='Connect Wallet'?'Connect wallet':'Wallet options')}
@@ -482,10 +542,13 @@ function home(){
  ${position}
  <details class="lp-box"><summary>Recorded Testnet rescues</summary><div id="lp-history" class="lp-stack"></div><a href="#/proof" class="btn ghost">Full rescue proof</a></details>
  <div class="lp-box"><h3>Privacy</h3><small>Choose what appears in your preview. Email is always hidden.</small><div id="lp-options" class="lp-stack"></div>${btn('lp-preview-btn','Public preview')}</div>
- ${btn('lp-lock','Lock profile')}${btn('lp-rotate','Change password')}
+ <section class="lp-box"><h3>Sign-in settings</h3>
+ <small id="lp-recovery-note" role="status">${JSON.parse(record).recovery?'Recovery code active.':'Set up a code now to recover a forgotten password.'}</small>
+ ${btn('lp-setup','Manage recovery code')}${btn('lp-rotate','Change password')}${btn('lp-lock','Log out')}
+ <small>Logging out locks this profile only. Manage your wallet separately.</small></section>
  <section class="lp-box"><small>Exports are for data portability only. This app cannot import them. Plaintext includes contact information and watched addresses.</small>
  ${btn('lp-export','Download unencrypted JSON')}</section>`);
- recovery();on('lp-rotate',rotate);
+ recovery();on('lp-rotate',rotate);on('lp-setup',setupRecovery);
  validateField('lp-extra');
  text('lp-user',profile.name);text('lp-contact',profile.email);
  $('lp-photo').firstElementChild.setAttribute('aria-hidden','true');paint($('lp-photo').firstElementChild,profile);
@@ -535,7 +598,7 @@ function home(){
   };
  }
  on('lp-preview-btn',preview);on('lp-lock',lock);
- for(const id of ['lp-preview-btn','lp-lock','lp-rotate','lp-photo','lp-edit','lp-connect']){
+ for(const id of ['lp-preview-btn','lp-lock','lp-rotate','lp-setup','lp-photo','lp-edit','lp-connect']){
   const action=$(id).onclick;
   $(id).onclick=async()=>{const view=epoch;if(saving)await queue;if(view===epoch&&modal.open)action()};
  }
