@@ -33,7 +33,11 @@ const decode=new Function('lwChecks','colors',section('function decodeProfile','
 const fixture={name:'QA',wallets:['valid'],visible:{name:true}};
 const read=changes=>decode(Buffer.from(JSON.stringify({...fixture,...changes})));
 assert.deepEqual(read({}),fixture);
-for(const changes of [{wallets:undefined},{wallets:'valid'},{wallets:['invalid']},{wallets:['valid','valid']},{visible:undefined},{visible:[]},{visible:{name:'false'}},{name:'  '},{image:'https://example.com'}]){
+assert.deepEqual(read({wallets:['valid','valid']}).wallets,['valid']);
+assert.throws(()=>read({visible:'false'}),/Invalid profile/);
+els['judge-status'].profileSnapshot={...sample,paused:true};
+show();assert.match(els['lp-hf'].textContent,/SAFE.*Rescue paused/);
+for(const changes of [{wallets:undefined},{wallets:'valid'},{wallets:['invalid']},{visible:undefined},{visible:[]},{visible:{name:'false'}},{name:'  '},{image:'https://example.com'}]){
  assert.throws(()=>read(changes),/Invalid profile/);
 }
 const usd={...total,is_authorized:true,limit:'10.0000000',buying_liabilities:'0'};

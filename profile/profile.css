@@ -47,7 +47,7 @@ body button.lp-white.lp-white:active{box-shadow:0 0 3px rgba(15,23,42,.14)!impor
 #lp-card{min-height:76px!important;display:flex;align-items:center;text-align:left;gap:12px;justify-content:start}
 #lp-card .lp-avatar{width:52px}
 #lp-card .lp-copy{min-width:0;flex:1}
-#lp-card :is(b,small){display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#lp-card :is(b,small){display:block;white-space:normal;overflow-wrap:anywhere;line-height:1.35}
 #lp-card small{color:#4c5d76}
 #lp-colors{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 #lp-colors button{width:48px;border-radius:50%;padding:0;background:var(--swatch)!important;background-image:none!important;background-color:var(--swatch)!important}
@@ -101,10 +101,10 @@ header.site .brand{flex:none}
  border:1px solid var(--line);background:var(--input);color:var(--ink);font-size:16px;
 }
 .lp-dialog input[aria-invalid=true]{border-color:var(--red-ink)}
-#lp{padding-top:0;scroll-padding-top:84px}
-#lp .lp-sticky{position:sticky;top:0;z-index:4;background:var(--bg);padding:10px 0;flex-wrap:nowrap}
+#lp,#lp-photo-dialog{padding-top:0;scroll-padding-top:84px}
+.lp-dialog .lp-sticky{position:sticky;top:0;z-index:4;background:var(--bg);padding:10px 0;flex-wrap:nowrap}
 #lp-title{min-width:0;font-size:1.15rem}
-#lp-close{flex:none}
+#lp-close,#lp-back{flex:none}
 #lp-drawer nav{grid-template-columns:repeat(auto-fit,minmax(min(135px,100%),1fr))}
 #lp-drawer nav a,.lp-dialog .btn{min-width:0;height:auto;white-space:normal;overflow-wrap:anywhere;max-width:100%}
 #lp-drawer nav a{word-break:break-word}

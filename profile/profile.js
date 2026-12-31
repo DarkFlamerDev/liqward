@@ -17,12 +17,12 @@ document.body.insertAdjacentHTML('beforeend',`
 </dialog>
 <dialog class="lp-dialog" id="lp" aria-labelledby="lp-title">
  <div class="lp-stack">
-  <div class="lp-row lp-sticky"><h2 id="lp-title">Profile</h2>${btn('lp-close','×','lp-close')}</div>
+  <div class="lp-row lp-sticky"><h2 id="lp-title" tabindex="-1">Profile</h2>${btn('lp-close','×','lp-close')}</div>
   <p id="lp-conflict" role="alert"></p><div id="lp-content" class="lp-stack"></div><p role="alert" id="lp-error"></p>
  </div>
 </dialog>
 <dialog class="lp-dialog" id="lp-photo-dialog" aria-label="Profile picture">
- <div class="lp-stack"><div class="lp-row"><h2>Profile picture</h2>${btn('lp-back','×','lp-close')}</div>
+ <div class="lp-stack"><div class="lp-row lp-sticky"><h2>Profile picture</h2>${btn('lp-back','×','lp-close')}</div>
  <span class="lp-avatar" id="lp-large"></span>
  <small>JPEG, PNG or WebP · up to 8 MB</small>
  <small id="lp-pan" hidden>Drag or use arrow keys to position the photo.</small>
@@ -82,13 +82,13 @@ const text=(id,v)=>$(id).textContent=v;
     $("cropStage").addEventListener(ev, function(){ crop.drag = null; });
   });
 function paint(el,p){paintAvatar(el,p?.image,p?.color||colors[0],p?.name||'')}
-function readRecord(){try{return localStorage.getItem(keyName)}catch{return null}}
+function readRecord(){try{return localStorage.getItem(keyName)}catch{return undefined}}
 function sync(){
  $('lp-fast-lock').hidden=!profile;
  for(const x of document.querySelectorAll('.lp-entry>span:last-child'))x.textContent=record&&!profile?'Sign in':'Profile';
  for(const x of document.querySelectorAll('.lp-entry .lp-avatar,#lp-card .lp-avatar'))paint(x,profile);
  $('lp-card').querySelector('b').textContent=profile?.name||'Profile';
- $('lp-card').querySelector('small').textContent=profile?'Signed in on this device':(record?'Sign in to your profile':'Create your profile');
+ $('lp-card').querySelector('small').textContent=profile?'Signed in on this device':record===undefined?'Storage unavailable':(record?'Sign in to your profile':'Create your profile');
 }
 on('lp-fast-lock',()=>{lock();$('lp-card').focus()});
 function expanded(value){
@@ -177,21 +177,25 @@ drawer.addEventListener('touchend',e=>{
 },{passive:true});
 for(const id of ['lp-head','lp-mobile','lp-card'])on(id,()=>{
  if(drawer.open)drawer.close();
+ if(!profile){record=readRecord();sync()}
  markOverlay();modal.showModal();home();if(profile&&!$('judge-refresh').disabled)$('judge-refresh').click();
 });
 let dirty=false, conflict=false, saving=0;
 function canLeave(){
  if(saving){err('Saving profile. Please wait.');return false}
+ if($('lp-code'))return confirm('Discard this unsaved recovery code? Your existing sign-in settings will stay unchanged.');
  return !dirty||confirm('Discard unsaved profile changes? Cancel to continue editing.');
 }
 on('lp-close',()=>{if(canLeave())modal.close()});
 modal.oncancel=e=>{if(!canLeave())e.preventDefault()};
 modal.onclose=()=>{if(!modal.open){
- epoch++;content.replaceChildren();draft=null;dirty=false;
+ epoch++;content.replaceChildren();draft=null;dirty=false;watchDraft=null;
  if(conflict)lock();
 }};
 function page(title,html){
+ if(profile&&$('lp-extra'))watchDraft=[$('lp-extra').value,$('lp-nick').value];
  dirty=false;epoch++;text('lp-title',title);text('lp-error','');content.innerHTML=html;modal.scrollTop=0;
+ $('lp-title').focus({preventScroll:true});
 }
 const bytes=n=>crypto.getRandomValues(new Uint8Array(n));
 const enc=new TextEncoder();
@@ -203,7 +207,7 @@ async function derive(password,s,exportable=false){
 }
 function lock(){
  $('lp-resume')?.remove();
- conflict=false;text('lp-conflict','');key=profile=draft=null;record=readRecord();sync();
+ watchDraft=null;conflict=false;text('lp-conflict','');key=profile=draft=null;record=readRecord();sync();
  if(photo.open)photo.close();if(modal.open)home();
 }
 function external(){
@@ -239,6 +243,9 @@ function save(change,k=key,s=salt,done=home,recoveryBox=undefined){
  queue=result.catch(()=>{});
  return result;
 }
+function returnHome(id){
+ home();$(id)?.focus();
+}
 function download(data,file){
  const a=document.createElement('a');a.download=file;
  a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.click();
@@ -246,10 +253,13 @@ function download(data,file){
 }
 function recovery(){
  content.insertAdjacentHTML('beforeend',`<details class="lp-box"><summary>Reset local profile</summary>
- <small>Permanently deletes the encrypted profile, photo and watchlist from this browser. No cloud recovery. Wallet funds are unaffected. Save the encrypted record first if needed.</small>
+ <small>Permanently deletes the encrypted profile, photo and watchlist from this browser. No cloud recovery. Wallet funds are unaffected. Save the encrypted record first if needed. Protect it separately from the password and any matching recovery code. Either can unlock the corresponding backup when recovery was enabled.</small>
  ${btn('lp-backup','Download encrypted record')}
  <label>Type DELETE to confirm<input id="lp-delete-text" autocomplete="off"></label>${btn('lp-delete','Delete profile')}</details>`);
- on('lp-backup',()=>download(record,'liqward-encrypted.json'));
+ on('lp-backup',async()=>{
+  const view=epoch;await queue;
+  if(view===epoch&&modal.open)download(record,'liqward-encrypted.json');
+ });
  const del=$('lp-delete'),input=$('lp-delete-text');
  del.disabled=true;input.oninput=()=>del.disabled=input.value!=='DELETE';
  del.onclick=()=>{
@@ -285,14 +295,26 @@ const passwords=`<label>New profile password · Use a unique passphrase of 12+ c
 <label>Confirm password<input type="password" autocomplete="new-password" id="lp-confirm" required></label>`;
 function passwordUI(){
  const fields=[...content.querySelectorAll('input[type=password]')];
- fields.at(-1).parentElement.insertAdjacentHTML('afterend',btn('lp-reveal','Show password'));
- on('lp-reveal',()=>{
-  const show=fields[0].type==='password';
-  fields.forEach(f=>f.type=show?'text':'password');text('lp-reveal',show?'Hide password':'Show password');
- });
- if($('lp-confirm')){
-  const check=()=>$('lp-confirm').setCustomValidity($('lp-pass').value===$('lp-confirm').value?'':'Passwords do not match.');
-  $('lp-confirm').oninput=$('lp-pass').oninput=check;
+ for(const field of fields){
+  validateField(field.id);
+  const id=field.id==='lp-pass'?'lp-reveal':field.id+'-reveal';
+  const label=field.id==='lp-recovery'?'recovery code':field.id==='lp-current'?'current password':
+    field.id==='lp-confirm'?'confirmation':$('lp-confirm')?'new password':'password';
+  field.parentElement.insertAdjacentHTML('afterend',btn(id,'Show '+label));
+  $(id).setAttribute('aria-controls',field.id);
+  on(id,()=>{
+   const show=field.type==='password';
+   field.type=show?'text':'password';text(id,(show?'Hide ':'Show ')+label);
+  });
+ }
+ const confirmInput=$('lp-confirm');
+ if(confirmInput){
+  const check=()=>{
+   const msg=confirmInput.value&&$('lp-pass').value!==confirmInput.value?'Passwords do not match.':'';
+   confirmInput.setCustomValidity(msg);
+   confirmInput.setAttribute('aria-invalid',String(!!msg));text('lp-confirm-error',msg);
+  };
+  for(const el of [confirmInput,$('lp-pass')])el.addEventListener('input',check);
  }
 }
 // A user-held random code wraps only the local data key. The code is never persisted.
@@ -301,30 +323,39 @@ async function recoveryKey(code,usage){
 }
 function setupRecovery(){
  page('Recovery code',`<form><p>Keep the code outside this browser. Anyone with the code and your stored profile can reset your password.</p>
- <small>Creating a code replaces any previous code. Changing your password also revokes it.</small>
+ <small>Activating a code replaces any previous code. Changing your password also revokes it.</small>
  <label>Current password<input type="password" id="lp-current" autocomplete="current-password" required></label>
  <button type="submit" class="btn primary">Generate recovery code</button></form>${btn('lp-return','Cancel')}`);
- passwordUI();on('lp-return',home);
+ passwordUI();on('lp-return',()=>returnHome('lp-setup'));
  submit(async()=>{
    const view=epoch,row=JSON.parse(record);
    const current=await derive($('lp-current').value,salt,true);
    const valid=await crypto.subtle.decrypt({name:'AES-GCM',iv:raw(row.iv)},current,raw(row.data)).catch(()=>null);
    if(view!==epoch||!modal.open)return;
-   if(!valid)return err('Incorrect password.');
+   if(!valid)return fieldError('lp-current','Incorrect password.');
    const code=bytes(32),iv=bytes(12),wrapping=await recoveryKey(code,'wrapKey');
    const wrapped=await crypto.subtle.wrapKey('raw',current,wrapping,{name:'AES-GCM',iv});
    if(view!==epoch||!modal.open)return;
-   await save(profile,key,salt,()=>{
-    page('Save your code',`<p>This code is shown once. Store it privately. It only works with this browser’s saved profile.</p>
-    <code id="lp-code" class="lp-box"></code>${btn('lp-copy-code','Copy recovery code')}${btn('lp-return','Done')}`);
+   page('Save your code',`<p>Save this code privately. It will only work after activation. Until then, your existing sign-in settings stay unchanged.</p>
+    <code id="lp-code" class="lp-box"></code>${btn('lp-copy-code','Copy recovery code')}<label><input type="checkbox" id="lp-saved"> I saved this code privately</label>
+    ${btn('lp-activate','Activate code')}${btn('lp-return','Cancel')}`);
     text('lp-code',Array.from(code,b=>b.toString(16).padStart(2,'0')).join('').match(/.{8}/g).join('-'));
     on('lp-copy-code',async e=>{
       const button=e.currentTarget;
       try{await navigator.clipboard.writeText($('lp-code').textContent);button.textContent='Copied'}
       catch{button.textContent='Select the code above to copy'}
     });
-    on('lp-return',home);
-   },{iv:b64(iv),wrapped:b64(wrapped)});
+    const activate=$('lp-activate'),ack=$('lp-saved');
+    activate.disabled=true;
+    ack.onchange=()=>activate.disabled=!ack.checked;
+    on('lp-return',()=>{if(canLeave())returnHome('lp-setup')});
+    activate.onclick=async()=>{
+     if(!ack.checked||saving)return;
+     activate.disabled=ack.disabled=true;
+     try{
+      await save(profile,key,salt,()=>returnHome('lp-setup'),{iv:b64(iv),wrapped:b64(wrapped)});
+     }catch(e){activate.disabled=ack.disabled=false;err(failure(e))}
+    };
  });
 }
 function forgot(row){
@@ -339,14 +370,14 @@ function forgot(row){
  passwordUI();
  submit(async()=>{
    const view=epoch,code=$('lp-recovery').value.replace(/[-\s]/g,'');
-   if(!/^[0-9a-f]{64}$/i.test(code))return err('Enter your complete recovery code.');
+   if(!/^[0-9a-f]{64}$/i.test(code))return fieldError('lp-recovery','Enter your complete recovery code.');
    let data;
    try{
     const wrapping=await recoveryKey(Uint8Array.from(code.match(/../g),x=>parseInt(x,16)),'unwrapKey');
     const old=await crypto.subtle.unwrapKey('raw',raw(box.wrapped),wrapping,{name:'AES-GCM',iv:raw(box.iv)},'AES-GCM',false,['decrypt']);
     const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:raw(row.iv)},old,raw(row.data));
     data=decodeProfile(clear);
-   }catch{if(view===epoch)err('Code did not match this profile. No changes made.');return}
+   }catch{if(view===epoch)fieldError('lp-recovery','Code or profile data could not be verified. No changes made.');return}
    if(view!==epoch||!modal.open)return;
    const s=bytes(16),next=await derive($('lp-pass').value,s);
    if(view===epoch)await save(data,next,s,()=>{home();$('lp-recovery-note').textContent='Password reset. Generate a new recovery code.'},null);
@@ -354,14 +385,15 @@ function forgot(row){
 }
 function rotate(){
  page('Change password',`<form><small>Changing your password revokes the old recovery code.</small>${legal}<label>Current profile password<input type="password" id="lp-current" autocomplete="current-password" required></label>${passwords}<button type="submit" class="btn ghost">Change password</button></form>${btn('lp-return','Cancel')}`);
- passwordUI();on('lp-return',home);
+ passwordUI();on('lp-return',()=>returnHome('lp-rotate'));
  submit(async()=>{
    const view=epoch,row=JSON.parse(record),k=await derive($('lp-current').value,salt);
    const ok=await crypto.subtle.decrypt({name:'AES-GCM',iv:raw(row.iv)},k,raw(row.data)).catch(()=>null);
    if(view!==epoch)return;
-   if(!ok)return err('Incorrect current password.');
+   if(!ok)return fieldError('lp-current','Incorrect current password.');
+   if($('lp-current').value===$('lp-pass').value)return fieldError('lp-pass','Choose a different password. Your recovery settings are unchanged.');
    const s=bytes(16),next=await derive($('lp-pass').value,s);
-   if(view===epoch)await save(profile,next,s);
+   if(view===epoch)await save(profile,next,s,()=>returnHome('lp-rotate'));
  });
 }
 function decodeProfile(data){
@@ -369,11 +401,12 @@ function decodeProfile(data){
  const map=v=>v&&typeof v==='object'&&!Array.isArray(v);
  if(!map(p)||typeof p.name!=='string'||!p.name.trim()||p.name.length>50||
     !map(p.visible)||!Object.values(p.visible).every(x=>typeof x==='boolean')||
-    !Array.isArray(p.wallets)||p.wallets.length>10||new Set(p.wallets).size!==p.wallets.length||
+    !Array.isArray(p.wallets)||new Set(p.wallets).size>10||
     !p.wallets.every(a=>typeof a==='string'&&lwChecks.address(a))||
     (p.labels!=null&&(!map(p.labels)||!Object.values(p.labels).every(x=>typeof x==='string')))||
     (p.email!=null&&typeof p.email!=='string')||(p.color!=null&&!colors.includes(p.color))||
     (p.image!=null&&(typeof p.image!=='string'||!/^data:image\/(webp|png|jpeg);base64,/.test(p.image))))throw Error('Invalid profile');
+ p.wallets=[...new Set(p.wallets)];
  return p;
 }
 function damaged(){
@@ -391,7 +424,7 @@ function unlock(){
    const view=epoch,s=raw(row.salt),k=await derive($('lp-pass').value,s);
    const data=await crypto.subtle.decrypt({name:'AES-GCM',iv:raw(row.iv)},k,raw(row.data)).catch(()=>null);
    if(view!==epoch||!modal.open)return;
-   if(!data){$('lp-pass').value='';return err('Incorrect password or damaged profile · Attempts since sign-in or page load (no lockout) '+(++attempts))}
+   if(!data){$('lp-pass').value='';return fieldError('lp-pass','Incorrect password or damaged profile · Attempts since sign-in or page load (no lockout) '+(++attempts))}
    let p;
    try{
     p=decodeProfile(data);
@@ -412,15 +445,21 @@ function clearCrop(){
  $('cropImg').removeAttribute('src');$('lp-large').hidden=false;$('lp-apply').disabled=true;
  for(const id of ['cropStage','cropZoom','lp-apply','lp-pan','lp-scale','lp-reset'])$(id).hidden=true;
 }
-function showPhoto(){
+let photoOpener;
+function showPhoto(e){
+ photoOpener=e?.currentTarget||$('lp-photo');
  clearCrop();
  paint($('lp-large'),draft);
  $('lp-large').hidden=false;$('cropStage').hidden=$('cropZoom').hidden=$('lp-apply').hidden=true;
  $('lp-remove').hidden=!draft.image;text('lp-file-label',draft.image?'Change photo':'Add image');
- text('lp-photo-error','');$('photoInput').value='';photo.showModal();
+ text('lp-photo-error','');$('photoInput').value='';photo.showModal();photo.scrollTop=0;$('lp-back').focus();
 }
 on('lp-back',()=>photo.close());
-photo.onclose=()=>{if(photo.open)return;clearCrop();$('lp-large').replaceChildren();$('photoInput').value=''};
+new MutationObserver(()=>{
+ if(photo.open)return;
+ if(modal.open&&photoOpener?.isConnected)photoOpener.focus();
+ photoOpener=null;clearCrop();$('lp-large').replaceChildren();$('photoInput').value='';
+}).observe(photo,{attributes:true,attributeFilter:['open']});
 $('photoInput').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;clearCrop();const seq=selection;e.target.value='';
  if(!/^image\/(jpeg|png|webp)$/.test(f.type)||f.size>8*1024*1024)return text('lp-photo-error','Choose a JPEG, PNG or WebP up to 8 MB.');
@@ -451,7 +490,9 @@ function updatePhoto(){
  text('lp-add-image',draft.image?'Change photo':'Add image');
  for(const x of $('lp-colors').children)x.setAttribute('aria-pressed',String(x.dataset.color===draft.color));
 }
+let editOpener;
 function edit(){
+ editOpener=document.activeElement?.id==='lp-photo'?'lp-photo':'lp-edit';
  draft=profile?structuredClone(profile):{color:colors[0],wallets:[],visible:{name:true,image:true}};
  page(profile?'Edit profile':'Create your profile',`<form>
  ${btn('lp-photo',avatar)}${btn('lp-add-image','Add image')}
@@ -463,7 +504,7 @@ function edit(){
  if(!profile){passwordUI();validateField('lp-address')}
  content.querySelector('form').oninput=()=>dirty=true;
  content.insertAdjacentHTML('beforeend',btn('lp-cancel','Cancel'));
- on('lp-cancel',()=>{if(canLeave()){dirty=false;if(conflict)lock();else if(profile)home();else modal.close()}});
+ on('lp-cancel',()=>{if(canLeave()){dirty=false;if(conflict)lock();else if(profile)returnHome(editOpener);else modal.close()}});
  $('lp-name').value=draft.name||'';$('lp-email').value=draft.email||'';
  $('lp-photo').setAttribute('aria-label','View profile picture');
  on('lp-photo',showPhoto);on('lp-add-image',showPhoto);
@@ -478,7 +519,7 @@ function edit(){
  submit(async()=>{
    const next={...draft,name:$('lp-name').value.trim(),email:$('lp-email').value.trim()};
    if(!next.name)return fieldError('lp-name','Enter a name with at least one non-space character.');
-   if(profile)return save(next);
+   if(profile)return save(next,key,salt,()=>returnHome(editOpener));
    const addr=$('lp-address').value.trim();
    if(addr&&!lwChecks.address(addr))return fieldError('lp-address','Enter a valid public Stellar address starting with G.');
    if(addr)next.wallets.push(addr);
@@ -496,7 +537,7 @@ function publicPosition(){
  const valid=s?.verified&&remaining>0;
  const zone=s?.debtFree&&remaining>0?'NO DEBT':!valid?'UNKNOWN':s.hf<10000?'LIQUIDATION TERRITORY':s.hf>=s.target?'SAFE':s.hf>=s.trigger?'WATCH':'DANGER';
  line.className=zone.startsWith('LIQUIDATION')?'danger':zone.toLowerCase();
- line.textContent=zone+(valid?' · Health factor '+(s.hf/10000).toFixed(4)+' · Trigger '+s.trigger/10000+' · Target '+s.target/10000+(s.hf<s.trigger?' · Rescue is not guaranteed.':''):'');
+ line.textContent=zone+(valid?' · Health factor '+(s.hf/10000).toFixed(4)+' · Trigger '+s.trigger/10000+' · Target '+s.target/10000+(s.hf<s.trigger?' · Rescue is not guaranteed.':'')+(s.paused?' · Rescue paused':''):'');
  text('lp-debt',$('judge-pos').textContent);
  text('lp-time',zone==='UNKNOWN'?(s?.verified?'Stale snapshot. Refresh to check again.':source.textContent):$('last-snapshot').textContent);
  if(remaining>0)staleTimer=setTimeout(publicPosition,remaining+1);
@@ -591,6 +632,25 @@ function wallets(preview=false,focusAddr){
     box.append(watch);
    }
    if(!preview&&profile.wallets.includes(addr)){
+    const rename=document.createElement('button');rename.className='btn ghost';rename.textContent='Edit nickname';
+    rename.onclick=()=>{
+     const form=document.createElement('form');
+     form.innerHTML='<label>Wallet nickname<input maxlength="32" autocomplete="off"></label><button class="btn ghost" type="submit">Save nickname</button><button class="btn ghost" type="button">Cancel</button>';
+     const input=form.querySelector('input');input.value=profile.labels?.[addr]||'';
+     const finish=()=>{form.remove();rename.hidden=false;rename.focus()};
+     form.querySelector('[type=button]').onclick=finish;
+     form.onsubmit=async e=>{
+      e.preventDefault();if(saving)return;
+      const name=input.value.trim();
+      const controls=[...form.elements];controls.forEach(x=>x.disabled=true);
+      try{
+       await save(p=>({...p,labels:{...p.labels,[addr]:name}}),key,salt,()=>{
+        title.textContent=(name||'Wallet '+(i+1))+' · '+(addr===active?'Active · Watched':'Watch only');finish();
+       });
+      }catch(ex){controls.forEach(x=>x.disabled=false);err(failure(ex))}
+     };
+     rename.hidden=true;rename.after(form);input.focus();
+    };box.append(rename);
     const x=document.createElement('button');x.className='btn ghost';x.textContent='Remove from watchlist';
     x.onclick=()=>{
      if(saving||!confirm('Remove this address from the watchlist? The wallet itself is unchanged.'))return;
@@ -606,7 +666,7 @@ function wallets(preview=false,focusAddr){
  if(!list.length)text('lp-wallets','No wallets added.');
 }
 const position='<section class="lp-box"><h3>Public demo · Testnet</h3><strong id="lp-hf"></strong><span id="lp-debt"></span><small id="lp-time"></small><a href="#/position" class="btn ghost">View position</a></section>';
-let previewScroll=0;
+let previewScroll=0,watchDraft=null;
 function preview(){
  previewScroll=modal.scrollTop;
  const v=profile.visible;
@@ -621,6 +681,10 @@ function preview(){
  on('lp-return',()=>{home();modal.scrollTop=previewScroll;$('lp-preview-btn').focus({preventScroll:true})});
 }
 function home(){
+ if(!profile&&record===undefined){
+  page('Storage unavailable',`<p>Browser storage is blocked. Enable site storage for LiqWard in this browser, then retry. Your saved profile cannot be checked yet.</p>${btn('lp-retry','Retry storage')}`);
+  on('lp-retry',lock);return;
+ }
  if(!profile)return record!==null?unlock():edit();
  page('Your profile',`
  <section class="lp-box"><div class="lp-row">${btn('lp-photo',avatar)}${btn('lp-edit','Edit profile')}</div>
@@ -643,6 +707,7 @@ function home(){
  ${btn('lp-export','Download unencrypted JSON')}</section>`);
  recovery();on('lp-rotate',rotate);on('lp-setup',setupRecovery);
  validateField('lp-extra');
+ if(watchDraft){[$('lp-extra').value,$('lp-nick').value]=watchDraft;watchDraft=null}
  text('lp-user',profile.name);text('lp-contact',profile.email);
  $('lp-photo').firstElementChild.setAttribute('aria-hidden','true');paint($('lp-photo').firstElementChild,profile);
  $('lp-photo').setAttribute('aria-label','View or edit photo'+(profile.image?'':' · '+initials(profile.name)));
@@ -695,7 +760,9 @@ function home(){
   const action=$(id).onclick;
   $(id).onclick=async()=>{const view=epoch;if(saving)await queue;if(view===epoch&&modal.open)action()};
  }
- on('lp-export',()=>{
+ on('lp-export',async()=>{
+  const view=epoch;await queue;
+  if(view!==epoch||!modal.open||!profile)return;
   if(confirm('Save an unencrypted file? Anyone with the file can read your profile data.'))download(JSON.stringify(profile,null,2),'liqward-profile.json');
  });
 }
