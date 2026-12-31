@@ -128,7 +128,15 @@ header.site{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);-webkit-
 .logo .ring{transform-box:view-box;transform-origin:50% 50%;animation:spin 14s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 nav.main{margin-left:auto;display:flex;align-items:center;gap:1px;flex-wrap:nowrap;justify-content:flex-end;white-space:nowrap}
-:root{--button-shadow:0 8px 20px rgba(15, 23, 42, 0.12)}
+/* Offset the two soft colours without tinting the button face. */
+:root{
+  --button-shadow:-6px 8px 20px -5px rgba(48, 237, 187, .12), 6px 8px 20px -5px rgba(47, 191, 228, .12);
+  --light-button-shadow:0 8px 20px rgba(15, 23, 42, 0.12)
+}
+@media (prefers-color-scheme:light){
+  :root:not([data-theme="dark"]){--button-shadow:var(--light-button-shadow)}
+}
+:root[data-theme="light"]{--button-shadow:var(--light-button-shadow)}
 button,.btn,[role="button"],input:is([type="button"],[type="submit"],[type="reset"]),nav.main a,.menu-panel a,#lw-net-select{
   box-shadow:var(--button-shadow);
   /* Preserve button dimensions and keyboard focus across component styles. */
