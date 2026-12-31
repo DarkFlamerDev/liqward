@@ -50,3 +50,21 @@ const native=new Function('lwChecks',section('function nativeSummary','function 
 assert.match(native({subentry_count:2,num_sponsoring:1,num_sponsored:1},total),/minimum 2.0000000 XLM · Spendable before fees 5.9999999/);
 assert.match(native({},total),/unknown/);
 console.log('Live thresholds, liquidation, profile validation, liabilities, reserves and headroom passed');
+
+// C04: the shortcut must not touch the separate manual watch form.
+const current={wallets:[],labels:{}};
+const add=new Function('lwChecks','save','key','salt',section('function watchError','function wallets(')+';return addWatch')(
+ {address:a=>a.startsWith('G')},(change,k,s,done)=>{Object.assign(current,change(current));done()});
+const watch={};
+new Function('watch','addr','addWatch','wallets',section("watch.type='button';",'box.append(watch);'))(
+ watch,'Gactive',add,()=>{});
+watch.onclick().then(()=>{
+ assert.deepEqual(current,{wallets:['Gactive'],labels:{Gactive:''}});
+ assert.throws(()=>add('Gactive','',()=>{}),/Already/);
+ assert.throws(()=>add('bad','',()=>{}),/Invalid/);
+ add('Gother','Draft',()=>{});
+ assert.equal(current.labels.Gother,'Draft');
+ while(current.wallets.length<10)add('G'+current.wallets.length,'',()=>{});
+ assert.throws(()=>add('Goverflow','',()=>{}),/Remove a wallet/);
+ console.log('Watch shortcut, separate nickname, duplicate and capacity checks passed');
+}).catch(e=>{console.error(e);process.exitCode=1});

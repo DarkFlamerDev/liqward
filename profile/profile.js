@@ -257,7 +257,7 @@ function recovery(){
  ${btn('lp-backup','Download encrypted record')}
  <label>Type DELETE to confirm<input id="lp-delete-text" autocomplete="off"></label>${btn('lp-delete','Delete profile')}</details>`);
  on('lp-backup',async()=>{
-  const view=epoch;await queue;
+  const view=epoch;while(saving)await queue;
   if(view===epoch&&modal.open)download(record,'liqward-encrypted.json');
  });
  const del=$('lp-delete'),input=$('lp-delete-text');
@@ -607,6 +607,20 @@ function watchBalance(addr,box){
  }
  retry.onclick=refresh;out.refresh=refresh;refresh();
 }
+// Validate against the latest queued profile so concurrent clicks cannot
+// duplicate an address or exceed the ten-wallet limit.
+function watchError(p,addr){
+ if(!lwChecks.address(addr))return 'Invalid public address. Use a Stellar G address.';
+ if(p.wallets.includes(addr))return 'Already on your watchlist.';
+ if(p.wallets.length>=10)return 'Remove a wallet before adding another.';
+}
+function addWatch(addr,label,done){
+ return save(p=>{
+  const message=watchError(p,addr);
+  if(message)throw Error(message);
+  return {...p,labels:{...p.labels,[addr]:label},wallets:[...p.wallets,addr]};
+ },key,salt,done);
+}
 function wallets(preview=false,focusAddr){
  const active=lwChecks.profileWallet(),root=$('lp-wallets');
  root.replaceChildren();
@@ -628,7 +642,16 @@ function wallets(preview=false,focusAddr){
    }
    if(!preview&&addr===active&&!profile.wallets.includes(addr)){
     const watch=document.createElement('button');watch.className='btn ghost';watch.textContent='Watch this address';
-    watch.onclick=()=>{const field=$('lp-extra');field.value=addr;field.dispatchEvent(new Event('input'));$('lp-nick').value='';field.form.requestSubmit()};
+    watch.type='button';
+    watch.onclick=async()=>{
+     if(watch.disabled)return;
+     watch.disabled=true;
+     try{
+      await addWatch(addr,'',()=>wallets(false,addr));
+     }catch(e){
+      if(watch.isConnected){watch.disabled=false;err(failure(e))}
+     }
+    };
     box.append(watch);
    }
    if(!preview&&profile.wallets.includes(addr)){
@@ -717,13 +740,9 @@ function home(){
  on('lp-connect',()=>{$('wallet-header-btn').click()});
  submit(async()=>{
   const a=$('lp-extra').value.trim();
-  if(saving)await queue;
-  if(!profile||!modal.open)return;
-  if(!lwChecks.address(a))return fieldError('lp-extra','Invalid public address. Use a Stellar G address.');
-  if(profile.wallets.includes(a))return fieldError('lp-extra','Already on your watchlist.');
-  if(profile.wallets.length>=10)return fieldError('lp-extra','Remove a wallet before adding another.');
-  const label=$('lp-nick').value.trim();
-  await save(p=>({...p,labels:{...p.labels,[a]:label},wallets:[...p.wallets,a]}),key,salt,()=>{
+  const problem=watchError(profile,a);
+  if(problem)return fieldError('lp-extra',problem);
+  await addWatch(a,$('lp-nick').value.trim(),()=>{
    $('lp-extra').value=$('lp-nick').value='';wallets(false,a);
   });
  });
@@ -761,7 +780,7 @@ function home(){
   $(id).onclick=async()=>{const view=epoch;if(saving)await queue;if(view===epoch&&modal.open)action()};
  }
  on('lp-export',async()=>{
-  const view=epoch;await queue;
+  const view=epoch;while(saving)await queue;
   if(view!==epoch||!modal.open||!profile)return;
   if(confirm('Save an unencrypted file? Anyone with the file can read your profile data.'))download(JSON.stringify(profile,null,2),'liqward-profile.json');
  });
