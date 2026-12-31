@@ -107,7 +107,7 @@ header.site{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);-webkit-
   border:1.5px solid var(--line);white-space:nowrap;appearance:none;-webkit-appearance:none}
 #lw-net-select{padding-right:24px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6' fill='none'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%237d8aa5' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-position:right 9px center;background-size:10px 6px;background-repeat:no-repeat;text-overflow:clip}
 #wallet-header-btn:hover,#lw-net-select:hover{border-color:rgba(46,230,168,.6)}
-#wallet-header-btn[disabled]{opacity:.65;pointer-events:none}
+#wallet-header-btn[disabled]{pointer-events:none}
 @media (max-width:1400px){.brand small{display:none!important}nav.main a{padding:5px 3px!important;font-size:11.5px!important}.head-in{gap:5px;flex-wrap:nowrap}#lw-net-select{width:104px}#wallet-header-btn{padding:2px 10px}}
 @media (max-width:620px){
   /* Noah 2026-12-30: logo, Testnet, Connect Wallet, theme aur menu —
@@ -145,19 +145,23 @@ nav.main{margin-left:auto;display:flex;align-items:center;gap:1px;flex-wrap:nowr
 }
 button,.btn,[role="button"],input:is([type="button"],[type="submit"],[type="reset"]),nav.main a,.menu-panel a,#lw-net-select{
   box-shadow:var(--button-shadow);
+  text-align:center;
+  align-items:center;
+  justify-content:center;
+  -webkit-tap-highlight-color:transparent;
   /* Preserve button dimensions and keyboard focus across component styles. */
   border-color:transparent!important
 }
 nav.main a{text-decoration:none;font-size:13px;font-weight:600;color:var(--muted);padding:5px 8px;border-radius:9px;min-height:34px;display:inline-flex;align-items:center;transition:none}
 nav.main a:hover{color:var(--ink)}
-nav.main a.active{color:var(--ink);background:var(--tint-mint)}
+nav.main a.active{color:var(--ink);background:var(--button-press)}
 .icon-btn{width:36px;height:36px;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;border:1px solid var(--line);background:var(--panel)}
 .icon-btn svg{width:19px;height:19px}
 #menu-btn{display:none}
 .menu-panel{display:none;border-top:1px solid var(--line);padding:10px clamp(14px,3vw,30px) 16px}
 .menu-panel.open{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .menu-panel a{text-decoration:none;font-weight:700;font-size:14.5px;padding:12px 14px;border-radius:11px;border:1px solid var(--line);background:var(--panel);min-height:48px;display:flex;align-items:center}
-.menu-panel a.active{border-color:rgba(46,230,168,.6);background:var(--tint-mint)}
+.menu-panel a.active{border-color:rgba(46,230,168,.6);background:var(--button-press)}
 @media (max-width:1140px){nav.main{display:none}#theme-btn{margin-left:auto}#menu-btn{display:inline-flex}}
 @media (min-width:1511px){.menu-panel{display:none!important}}
 
@@ -183,8 +187,10 @@ h2{font-size:15.5px;font-weight:800;margin-bottom:7px}
 .btn:active{transform:scale(.97)}
 .btn.primary{background:var(--grad);color:#04121f}
 .btn.ghost{border:1px solid var(--line);background:var(--panel);color:var(--ink)}
-.btn.ghost:hover{background:var(--tint-mint)}
-.btn[disabled]{opacity:.55;pointer-events:none}
+/* A solid base also covers touch browsers that retain hover after a tap. */
+:root{--button-press:color-mix(in srgb,var(--mint) 14%,var(--bg))}
+.btn.ghost:hover{background-color:var(--button-press)}
+.btn[disabled]{pointer-events:none}
 .btn.small{min-height:44px;padding:8px 14px;font-size:13px;border-radius:10px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2.4vw,22px);box-shadow:var(--shadow);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .grid{display:grid;gap:12px}
@@ -273,14 +279,14 @@ footer a{color:var(--ink);font-weight:700;display:inline-flex;align-items:center
 
 /* checklist */
 .check{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
-.check .box{width:38px;height:38px;flex:none;border-radius:8px;border:2px solid var(--faint);display:flex;align-items:center;justify-content:center;font-weight:800;color:transparent;transition:all .25s;margin-top:2px}
+.check .box{width:38px;height:38px;flex:none;border-radius:8px;border:2px solid var(--faint);display:flex;align-items:center;justify-content:center;font-weight:800;color:transparent;transition:transform .25s;margin-top:2px}
 .check.done .box{background:var(--mint);border-color:var(--mint);color:#04121f}
 .check.done h2{color:var(--mint-ink)}
 details{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:2px 16px}
 summary{cursor:pointer;font-weight:800;font-size:14.5px;padding:12px 0;min-height:46px;display:flex;align-items:center}
 details p{padding:0 0 14px;color:var(--muted);line-height:1.62;font-size:14px}
-.scene{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel);min-height:56px}
-.scene.active{border-color:rgba(46,230,168,.65);background:var(--tint-mint)}
+.scene{display:flex;gap:12px;align-items:center;width:100%;text-align:center;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel);min-height:56px}
+.scene.active{border-color:rgba(46,230,168,.65);background:var(--button-press)}
 .scene .play{width:40px;height:40px;flex:none;border-radius:50%;background:var(--grad);color:#04121f;display:flex;align-items:center;justify-content:center;font-weight:800}
 .demo-intro{background:var(--panel2);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,26px);box-shadow:var(--shadow)}
 .demo-intro .lede{max-width:760px}
@@ -724,7 +730,7 @@ footer{margin-top:auto}
 #swap-est{color:var(--mint-ink)}
 #swap-pcts,.swap-actions{display:flex;gap:8px;flex-wrap:wrap}
 #swap-pcts button{min-height:38px;padding:4px 12px;color:var(--mint-ink);border-radius:12px;border:1px solid var(--line);background:var(--panel2);font-weight:750}
-#exchange button:disabled{opacity:.55;cursor:not-allowed}
+:is(button,.btn,input):disabled{filter:grayscale(.8);cursor:not-allowed;text-shadow:none}
 .swap-info>div{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px 0;color:var(--muted);font-size:13px}
 .swap-info b{color:var(--ink);text-align:right;margin-left:auto;overflow-wrap:anywhere}
 .swap-actions,.swap-info,#swap-result:not(:empty){margin:14px 0}
@@ -795,7 +801,7 @@ header.site .netbar{row-gap:6px}
 #app #kp-reset{margin-top:12px}
 #app #lw-tour-header{min-height:44px!important;margin-top:6px}
 
-#main-nav button[aria-controls="menu-panel"],#menu-more{background:#edf0f3;color:#182335;text-align:left;padding:10px 14px;border:1px solid #bcc6d2;border-radius:11px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+#main-nav button[aria-controls="menu-panel"],#menu-more{background:#edf0f3;color:#182335;text-align:center;padding:10px 14px;border:1px solid #bcc6d2;border-radius:11px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 #menu-more[aria-expanded=true]{border-color:var(--mint-ink)}
 #menu-extra:not([hidden]){grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 #menu-extra a{display:flex;align-items:center;min-height:44px;overflow-wrap:anywhere}
@@ -861,7 +867,7 @@ header.site .netbar{row-gap:6px}
 #wallet-choices{position:fixed;inset:0;margin:auto;max-height:calc(100dvh - 32px);max-width:calc(100vw - 32px);overscroll-behavior:contain}
 header.site .menu-panel.open{position:absolute;top:100%;inset-inline:0;background:var(--panel);box-shadow:var(--shadow);max-height:min(56dvh,var(--menu-room,56dvh));overflow:auto}
 header.site #main-nav button[aria-controls],header.site #menu-more{background:var(--panel2);color:var(--button-label,var(--ink));border-color:var(--line)}
-header.site :is(#main-nav button,#menu-btn,#menu-more).current-group{background:var(--tint-mint);color:var(--mint-ink)}
+header.site :is(#main-nav button,#menu-btn,#menu-more).current-group{background:var(--button-press);color:var(--mint-ink)}
 #menu-btn[aria-expanded=true] svg{display:none}
 #menu-btn[aria-expanded=true]::after{content:"×";font-size:24px}
 header.site :is(#menu-btn,#theme-btn){width:44px;height:44px}
@@ -900,7 +906,7 @@ body:has(.page.on[data-page=docs]) canvas.bg{visibility:hidden}
 #app .review-calc{margin-top:16px;padding:0 14px}
 #app .step-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
 #app .step-links button{min-height:44px;padding:6px;font-size:13px}
-#app [data-page=testlab] .step-links button[aria-current]{border-color:var(--mint-ink);background:var(--tint-mint);color:var(--ink)}
+#app [data-page=testlab] .step-links button[aria-current]{border-color:var(--mint-ink);background:var(--button-press);color:var(--ink)}
 #app [data-page=proof] table:not(.timeline){table-layout:fixed;width:100%;min-width:0}
 #app [data-page=proof] table:not(.timeline) :is(td,th):nth-child(n){min-width:0;white-space:normal!important;overflow-wrap:anywhere!important}
 #app .timeline tr[hidden]{display:none!important}
@@ -979,6 +985,11 @@ header.site #wallet-header-btn{height:auto;white-space:normal;overflow-wrap:anyw
 #app [data-page=judges] td>.btn{min-width:0;max-width:calc(100% - 6px);height:auto;overflow-wrap:anywhere;white-space:normal}
 #dual-keeper-race .note .mono,#attack-lab #atk-rows code,#env-now,#cost-result{white-space:normal;overflow-wrap:anywhere}
 #app #env-zones td{white-space:normal;overflow-wrap:anywhere;min-width:0}
+#lw-net-select{text-align-last:center}
+header.site #main-nav button[aria-controls]:active,
+:is(button,.btn,[role="button"],input:is([type="button"],[type="submit"],[type="reset"]),nav.main a,.menu-panel a,#lw-net-select):is(:active,:disabled):not(.primary,.check.done .box,[aria-pressed=true],[data-page=testlab] *){
+  background-color:var(--button-press)
+}
 @media(forced-colors:active){
  .gauge,.playbar{background:Canvas;border:2px solid CanvasText}
  .gauge .needle,.playbar .needle{forced-color-adjust:none;background:Highlight;outline:2px solid CanvasText;box-shadow:none}
