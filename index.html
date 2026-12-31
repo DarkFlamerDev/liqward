@@ -5721,8 +5721,20 @@ async function srPrepare(){
         "Simulation response is malformed or incomplete (missing/invalid latest ledger or return value) — UNVERIFIED. No transaction was prepared; re-run preflight.");
       srRenderPreflight(rows,true);return;
     }
+    // Read the same contract independently before presenting a monetary result.
+    const reserveTx=new S.TransactionBuilder(new S.Account(caller,sequence),
+      {networkPassphrase:S.Networks.TESTNET,fee:"100"})
+      .addOperation(new S.Contract(SR_CONTRACT).call("get_reserve"))
+      .setTimeout(SR_TX_TIMEOUT_SEC).build();
+    const before=await srWithTimeout(rpc.simulateTransaction(reserveTx),12000,"Reserve check");
+    const value=before?.result?.retval;
+    const available=value&&S.scValToNative(value);
+    if(!S.rpc.Api.isSimulationSuccess(before)||!value||!window.rescueRetvalOk(value,available)||simRetvalNative>=available){
+      add("Reserve cross-check","FAIL","Remaining reserve is inconsistent or unverified. Refresh the position and retry.");
+      srRenderPreflight(rows,true);return;
+    }
     var head=await srWithTimeout(rpc.getLatestLedger(),12000,"Current RPC ledger");
-    if(!srRecent(head,[simLedger,root.j.history_latest_ledger])){
+    if(!srRecent(head,[simLedger,before.latestLedger,root.j.history_latest_ledger])){
       add("Ledger freshness","FAIL","UNVERIFIED — simulation, Horizon or current RPC ledger is missing, stale or inconsistent. Retry preflight.");
       srRenderPreflight(rows,true);return;
     }

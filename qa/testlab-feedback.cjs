@@ -45,6 +45,12 @@ const {pathToFileURL} = require('node:url');
       await page.waitForFunction(text=>document.querySelector('#toast.show')?.textContent.includes(text),expected);
     }
     await action('gen-btn','Wallet generated');
+    await page.locator('#toggle-sec').click();
+    assert.equal(await page.locator('#secret-val').textContent(),'fixture');
+    await page.evaluate(()=>location.hash='#/home');
+    await page.waitForFunction(()=>document.querySelector('#toggle-sec').getAttribute('aria-pressed')==='false');
+    await page.evaluate(()=>location.hash='#/testlab');
+    assert.doesNotMatch(await page.locator('#secret-val').textContent(),/fixture/);
     await action('fund-btn','Receipt pending');
     assert.doesNotMatch(await page.innerText('#fund-result'),/received/);
     await page.evaluate(()=>window.receiptOK=false);
