@@ -25,6 +25,18 @@ for(let h=1000;h<1250;h++){
 function populate(prefix,values){
   for(const [key,value] of Object.entries(values))get(prefix+key).value=String(value);
 }
+populate('kp-',{trigger:1.25,target:1.35,hf:0.999,reserve:500});
+for(const value of ['0.001','0.990','0.999']){
+ get('kp-hf').value=value;
+ assert.equal(ctx.renderKeeper(),false);
+ assert.match(get('kp-result').innerHTML,/Liquidation zone/);
+ assert.doesNotMatch(get('kp-result').innerHTML,/minimum repay/i);
+}
+for(const [value,expected] of [['1.000','1.45'],['1.149','1.45'],['1.150','1.35'],['1.249','1.35'],['1.250','No fire']]){
+ get('kp-hf').value=value;
+ assert.equal(ctx.renderKeeper(),true);
+ assert.ok(get('kp-result').innerHTML.includes(expected));
+}
 populate('kp-',{trigger:1.25,target:1.35,hf:1.2,reserve:'33.3666667'});
 assert.equal(ctx.renderKeeper(),false);
 get('kp-reserve').value='33.3666668';
