@@ -30,13 +30,18 @@ const check=new Function('REPORT','liveFetch',html.slice(html.indexOf('async fun
  const args={window:{lwChecks:{address:()=>true,account:a=>!!a},addEventListener:(k,f)=>{storageChange=f}},
    document:{querySelectorAll:()=>[]},$:get,esc:String,note:(_,s)=>s,pill:String,
    localStorage:{getItem:()=>saved,setItem:(_,value)=>{if(blocked)throw Error();saved=value}},liveFetch:async()=>reply};
- const init=html.slice(html.indexOf('function validHead('),html.indexOf('function liveFetch('))+html.slice(html.indexOf('function initHealth('),html.indexOf('function init(){',html.indexOf('function initHealth(')));
- const record=new Function(...Object.keys(args),init+';initHealth();initHealthHistory();return recordHealthRun')(...Object.values(args));
- const rows=[{state:'PASS',detail:'ok',ms:3,name:'test'}];
- record('now',rows);assert.match(get('lw-uptime-history').innerHTML,/1 recorded/);
+ const init=html.slice(html.indexOf('function validHead('),html.indexOf('function liveFetch('))+html.slice(html.indexOf('function healthSources('),html.indexOf('function init(){',html.indexOf('function initHealth(')));
+ const [record,sources]=new Function(...Object.keys(args),init+';initHealth();initHealthHistory();return [recordHealthRun,healthSources()]')(...Object.values(args));
+ const rows=sources.map(([name,url])=>({name,url,state:'PASS',detail:'ok',ms:3}));
+ const stamp=n=>new Date(n*1000).toISOString();
+ saved=JSON.stringify([{at:'not-a-timestamp',rows},{at:stamp(0),rows:rows.slice(1)}]);
+ record(stamp(1),rows);assert.match(get('lw-uptime-history').innerHTML,/1 recorded/);
  saved='[]';storageChange({key:'liqward-health-history-v1',newValue:null});
  assert(get('lw-uptime-export').disabled);
- blocked=true;record('again',rows);assert.match(get('lw-uptime-history').innerHTML,/not saved/);
+ blocked=true;record(stamp(2),rows);assert.match(get('lw-uptime-history').innerHTML,/not saved/);
+ saved=JSON.stringify([{at:stamp(3),rows}]);
+ blocked=false;record(stamp(4),rows);
+ assert.deepEqual(JSON.parse(saved).map(r=>r.at),[stamp(2),stamp(3),stamp(4)]);
  const click=async id=>{get(id).click();await new Promise(resolve=>setImmediate(resolve))};
  reply={status:404};await click('lw-main-btn');assert.match(get('lw-main-out').innerHTML,/not found/);
  reply={ok:true,json:async()=>({_embedded:{records:[{sequence:123,closed_at:'2020-01-01T00:00:00Z'}]}})};

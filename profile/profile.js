@@ -103,8 +103,10 @@ function focusRoute(){
 }
 // One history entry covers the drawer and its profile. No private data enters history.
 let afterOverlay=null,leavingOverlay=false;
-function markOverlay(){
- if(!history.state?.lpOpen)history.pushState({...history.state,lpOpen:true},'');
+function markOverlay(kind='profile'){
+ const state={...history.state,lpOpen:true,lpKind:kind};
+ if(!history.state?.lpOpen)history.pushState(state,'');
+ else if(history.state.lpKind!==kind)history.replaceState(state,'');
 }
 function releaseOverlay(){
  if(!drawer.open&&!modal.open&&history.state?.lpOpen&&!leavingOverlay){
@@ -129,7 +131,10 @@ function navigateFromOverlay(e,link){
 addEventListener('popstate',()=>{
  leavingOverlay=false;
  if(history.state?.lpOpen){
-  if(!drawer.open&&!modal.open){menu();expanded(true)}
+  if(!drawer.open&&!modal.open){
+   if(history.state.lpKind==='profile')openProfile();
+   else{menu();expanded(true)}
+  }
   return;
  }
  if(modal.open){
@@ -143,7 +148,7 @@ addEventListener('popstate',()=>{
 });
 if(history.state?.lpOpen)history.replaceState({...history.state,lpOpen:false},'');
 function menu(){
- markOverlay();
+ markOverlay('menu');
  const nav=drawer.querySelector('nav');
  const links=new Map([...document.querySelectorAll('#main-nav a,#menu-panel a')].map(a=>[a.dataset.nav,a]));
  nav.replaceChildren(...Array.from(links.values(),a=>{
@@ -159,6 +164,7 @@ for(const id of ['menu-btn','lp-menu']){
 }
 // A WebView may defer dialog close events until a later animation frame.
 const overlayObserver=new MutationObserver(()=>{
+ if(!modal.open)stopBalances();
  expanded(drawer.open);
  releaseOverlay();
 });
@@ -175,24 +181,35 @@ drawer.addEventListener('touchend',e=>{
  const t=e.changedTouches[0];if(touch&&t.clientX-touch.clientX>60&&Math.abs(t.clientY-touch.clientY)<55)drawer.close();
  touch=null;
 },{passive:true});
-for(const id of ['lp-head','lp-mobile','lp-card'])on(id,()=>{
+function openProfile(){
  if(drawer.open)drawer.close();
  if(!profile){record=readRecord();sync()}
  markOverlay();modal.showModal();home();if(profile&&!$('judge-refresh').disabled)$('judge-refresh').click();
-});
+}
+for(const id of ['lp-head','lp-mobile','lp-card'])on(id,openProfile);
+const nickDrafts=new Map(),balanceStops=new Set();
+function pendingEdits(){
+ return dirty||nickDrafts.size||watchDraft?.some(Boolean)||$('lp-extra')?.value||$('lp-nick')?.value;
+}
+function stopBalances(rebuilding=false){
+ for(const stop of balanceStops)stop();
+ balanceStops.clear();
+ if(!rebuilding)clearTimeout(staleTimer);
+}
 let dirty=false, conflict=false, saving=0;
-function canLeave(){
+function canLeave(editOnly=false){
  if(saving){err('Saving profile. Please wait.');return false}
  if($('lp-code'))return confirm('Discard this unsaved recovery code? Your existing sign-in settings will stay unchanged.');
- return !dirty||confirm('Discard unsaved profile changes? Cancel to continue editing.');
+ return !(editOnly?dirty:pendingEdits())||confirm('Discard unsaved profile changes? Cancel to continue editing.');
 }
 on('lp-close',()=>{if(canLeave())modal.close()});
 modal.oncancel=e=>{if(!canLeave())e.preventDefault()};
 modal.onclose=()=>{if(!modal.open){
- epoch++;content.replaceChildren();draft=null;dirty=false;watchDraft=null;
+ epoch++;stopBalances();nickDrafts.clear();content.replaceChildren();draft=null;dirty=false;watchDraft=null;
  if(conflict)lock();
 }};
 function page(title,html){
+ stopBalances();
  if(profile&&$('lp-extra'))watchDraft=[$('lp-extra').value,$('lp-nick').value];
  dirty=false;epoch++;text('lp-title',title);text('lp-error','');content.innerHTML=html;modal.scrollTop=0;
  $('lp-title').focus({preventScroll:true});
@@ -206,12 +223,17 @@ async function derive(password,s,exportable=false){
  return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt:s},k,{name:'AES-GCM',length:256},exportable,['encrypt','decrypt']);
 }
 function lock(){
- $('lp-resume')?.remove();
+ nickDrafts.clear();$('lp-resume')?.remove();
  watchDraft=null;conflict=false;text('lp-conflict','');key=profile=draft=null;record=readRecord();sync();
  if(photo.open)photo.close();if(modal.open)home();
 }
 function external(){
- if(modal.open&&(dirty||photo.open)){
+ if(modal.open&&$('lp-code')){
+  lock();
+  text('lp-error','Another tab changed your profile. The pending recovery code was never activated. Discard it, then log in again to generate a new code.');
+  return;
+ }
+ if(modal.open&&(pendingEdits()||photo.open)){
    conflict=true;
    text('lp-conflict','Profile changed in another tab. Your draft is still here. Copy your edits before closing and reopening the latest version.');
    $('lp-conflict').scrollIntoView({block:'nearest'});
@@ -280,7 +302,7 @@ function validateField(id){
  x.addEventListener('input',()=>{x.removeAttribute('aria-invalid');text(id+'-error','')});
 }
 function submit(fn){
- const form=content.querySelector('form');
+ const form=content.querySelector(':scope > form');
  form.onsubmit=async e=>{
    e.preventDefault();const button=form.querySelector('[type=submit]');
    if(button.disabled)return;button.disabled=true;
@@ -514,7 +536,7 @@ function edit(){
  if(!profile){passwordUI();validateField('lp-address')}
  content.querySelector('form').oninput=()=>dirty=true;
  content.insertAdjacentHTML('beforeend',btn('lp-cancel','Cancel'));
- on('lp-cancel',()=>{if(canLeave()){dirty=false;if(conflict)lock();else if(profile)returnHome(editOpener);else{draft=null;returnHome('lp-create')}}});
+ on('lp-cancel',()=>{if(canLeave(true)){dirty=false;if(conflict)lock();else if(profile)returnHome(editOpener);else{draft=null;returnHome('lp-create')}}});
  $('lp-name').value=draft.name||'';$('lp-email').value=draft.email||'';
  $('lp-photo').setAttribute('aria-label','View profile picture');
  on('lp-photo',showPhoto);on('lp-add-image',showPhoto);
@@ -588,6 +610,10 @@ function watchBalance(addr,box){
  retry.className='btn ghost';retry.textContent='Retry balance';retry.hidden=true;
  box.append(out,retry);
  let controller,stale,last='';
+ balanceStops.add(()=>{
+  const old=controller;controller=null;
+  old?.abort();clearTimeout(stale);
+ });
  async function refresh(){
   controller?.abort();clearTimeout(stale);
   const request=controller=new AbortController(),timer=setTimeout(()=>request.abort(),12000);
@@ -633,7 +659,7 @@ function addWatch(addr,label,done){
 }
 function wallets(preview=false,focusAddr){
  const active=lwChecks.profileWallet(),root=$('lp-wallets');
- root.replaceChildren();
+ stopBalances(true);root.replaceChildren();
  if(!preview)text('lp-count',profile.wallets.length+'/10 watched · '+(10-profile.wallets.length)+' slots left');
  const list=[...new Set([active,...profile.wallets].filter(Boolean))];
  for(const [i,addr] of list.entries()){
@@ -666,11 +692,13 @@ function wallets(preview=false,focusAddr){
    }
    if(!preview&&profile.wallets.includes(addr)){
     const rename=document.createElement('button');rename.className='btn ghost';rename.textContent='Edit nickname';
-    rename.onclick=()=>{
+    rename.onclick=event=>{
      const form=document.createElement('form');
      form.innerHTML='<label>Wallet nickname<input maxlength="32" autocomplete="off"></label><button class="btn ghost" type="submit">Save nickname</button><button class="btn ghost" type="button">Cancel</button>';
-     const input=form.querySelector('input');input.value=profile.labels?.[addr]||'';
-     const finish=()=>{form.remove();rename.hidden=false;rename.focus()};
+     const input=form.querySelector('input');const initial=profile.labels?.[addr]||'';
+     input.value=nickDrafts.get(addr)??initial;
+     input.oninput=()=>{if(input.value===initial)nickDrafts.delete(addr);else nickDrafts.set(addr,input.value)};
+     const finish=()=>{nickDrafts.delete(addr);form.remove();rename.hidden=false;rename.focus()};
      form.querySelector('[type=button]').onclick=finish;
      form.onsubmit=async e=>{
       e.preventDefault();if(saving)return;
@@ -682,15 +710,15 @@ function wallets(preview=false,focusAddr){
        });
       }catch(ex){controls.forEach(x=>x.disabled=false);err(failure(ex))}
      };
-     rename.hidden=true;rename.after(form);input.focus();
-    };box.append(rename);
+     rename.hidden=true;rename.after(form);if(event)input.focus();
+    };box.append(rename);if(nickDrafts.has(addr))rename.onclick();
     const x=document.createElement('button');x.className='btn ghost';x.textContent='Remove from watchlist';
     x.onclick=()=>{
      if(saving||!confirm('Remove this address from the watchlist? The wallet itself is unchanged.'))return;
      save(p=>{
       const labels={...p.labels};delete labels[addr];
       return {...p,labels,wallets:p.wallets.filter(a=>a!==addr)};
-     },key,salt,()=>{wallets();text('lp-count', $('lp-count').textContent+' · Removed from watchlist.'+(addr===active?' Wallet remains active.':''));$('lp-extra').focus()}).catch(e=>err(failure(e)));
+     },key,salt,()=>{nickDrafts.delete(addr);wallets();text('lp-count', $('lp-count').textContent+' · Removed from watchlist.'+(addr===active?' Wallet remains active.':''));$('lp-extra').focus()}).catch(e=>err(failure(e)));
     };box.append(x);
    }
    root.append(box);
@@ -780,7 +808,7 @@ function home(){
    }catch(e){x.checked=!!profile?.visible[k];err(failure(e))}
   };
  }
- on('lp-preview-btn',preview);on('lp-lock',lock);
+ on('lp-preview-btn',preview);on('lp-lock',()=>{if(canLeave())lock()});
  for(const id of ['lp-preview-btn','lp-lock','lp-rotate','lp-setup','lp-photo','lp-edit','lp-connect']){
   const action=$(id).onclick;
   $(id).onclick=async()=>{const view=epoch;if(saving)await queue;if(view===epoch&&modal.open)action()};
@@ -792,10 +820,13 @@ function home(){
  });
 }
 $('wallet-choices').addEventListener('click',e=>{
- if(modal.open&&e.target.closest('[data-wallet-choice]:not([data-wallet-choice=close])'))modal.close();
-});
+ if(!modal.open||!e.target.closest('[data-wallet-choice]:not([data-wallet-choice=close])'))return;
+ if(!canLeave()){e.preventDefault();e.stopImmediatePropagation();return}
+ modal.close();
+},true);
 modal.addEventListener('click',e=>{
  const link=e.target.closest('a[href^="#/"]');if(!link)return;
+ if(!canLeave()){e.preventDefault();return}
  if($('lp-preview')){
   const host=document.querySelector('.page[data-page="position"]');
   if(host&&!$('lp-resume')){
@@ -805,9 +836,10 @@ modal.addEventListener('click',e=>{
  }
  navigateFromOverlay(e,link);
 });
-addEventListener('hashchange',()=>{if(drawer.open)drawer.close();if(modal.open&&!dirty&&!saving)modal.close()});
+addEventListener('hashchange',()=>{if(drawer.open)drawer.close();if(modal.open&&!pendingEdits()&&!saving)modal.close()});
 new ResizeObserver(([entry])=>{
  document.documentElement.style.setProperty('--lp-height',entry.target.offsetHeight+'px');
 }).observe($('lp-bar'));
 sync();
+document.body.classList.add('lp-ready');
 })();

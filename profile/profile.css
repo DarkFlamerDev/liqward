@@ -63,14 +63,14 @@ body button.lp-white.lp-white:active{box-shadow:0 0 3px rgba(15,23,42,.14)!impor
 #lp-bar{display:none}
 header.site #menu-btn{display:inline-flex!important;width:48px;flex:none}
 header.site #theme-btn{width:48px;flex:none}
-header.site #main-nav button[aria-controls]{display:none}
+body.lp-ready header.site #main-nav button[aria-controls]{display:none}
 header.site .head-in{display:flex!important;flex-wrap:nowrap!important;align-items:center;justify-content:space-between;gap:7px}
 header.site .head-actions{display:flex!important;width:auto!important;gap:6px}
 header.site .brand{flex:none}
-@media(max-width:1300px){header.site #main-nav{display:none!important}header.site #theme-btn{margin:0}header.site .head-actions{margin-left:auto}}
+@media(max-width:1300px){body.lp-ready header.site #main-nav{display:none!important}header.site #theme-btn{margin:0}header.site .head-actions{margin-left:auto}}
 @media(max-width:760px){
  #lp-head{display:none}
- #lp-bar{position:fixed;bottom:0;left:0;right:0;background:var(--panel2);display:flex;align-items:center;justify-content:center;gap:12px;padding:8px 14px calc(8px + env(safe-area-inset-bottom));z-index:35;border-top:1px solid var(--line)}
+ body.lp-ready #lp-bar{position:fixed;bottom:0;left:0;right:0;background:var(--panel2);display:flex;align-items:center;justify-content:center;gap:12px;padding:8px 14px calc(8px + env(safe-area-inset-bottom));z-index:35;border-top:1px solid var(--line)}
  #lp-bar button{justify-content:center;flex:1;max-width:260px}
  body{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
  body:has(dialog[open]) #lp-bar{visibility:hidden}
@@ -121,7 +121,7 @@ header.site .brand{flex:none}
 #toast.show{bottom:calc(24px + var(--lp-height,0px) + env(safe-area-inset-bottom,0px))}
 body.update-open #toast.show{bottom:calc(28px + var(--lp-height,0px) + var(--update-bar-h,64px) + env(safe-area-inset-bottom,0px))}
 @media(max-width:760px){
- header.site .head-in #menu-btn{display:none!important}
+ body.lp-ready header.site .head-in #menu-btn{display:none!important}
  header.site .head-actions #wallet-header-btn{height:auto!important;padding-block:5px;overflow-wrap:anywhere;max-height:none}
  body:has(#lw-tour-bar:not([hidden])) #lp-bar{display:none}
  body:has(#lw-tour-bar:not([hidden])) header.site .head-in #menu-btn{display:inline-flex!important}
@@ -130,7 +130,7 @@ body.update-open #toast.show{bottom:calc(28px + var(--lp-height,0px) + var(--upd
 }
 @media(max-height:480px) and (orientation:landscape){
  header.site{position:static!important}
- #lp-bar{position:static}
+ body.lp-ready #lp-bar{position:static}
  body{--bottom-padding:0px;padding-bottom:0}
  #toast.show{--lp-height:0px}
 }
