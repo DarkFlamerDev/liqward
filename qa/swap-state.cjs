@@ -5,9 +5,10 @@ const nodes={},buttons=[{},{},{}];
 const $=id=>nodes[id]??={value:'',dataset:{},addEventListener(){},replaceChildren(){},add(){}};
 const kp={publicKey:()=>'test'};
 let ok=true,status=200,delay=0,clock=1000;
-const row={source_asset_type:'native',source_amount:'10',destination_asset_code:'USDC',destination_asset_issuer:'blend',destination_amount:'2',path:[]};
+const row={source_asset_type:'native',source_amount:'10',destination_asset_type:'credit_alphanum4',destination_asset_code:'USDC',destination_asset_issuer:'blend',destination_amount:'2',path:[]};
 const account={subentry_count:0,num_sponsoring:0,num_sponsored:0,balances:[{asset_type:'native',balance:'11',selling_liabilities:'0'}]};
-const globals={$,Date:class extends Date{static now(){return clock}},document:{querySelectorAll:()=>buttons},window:{__lwNet:'testnet',addEventListener(){}},
+const listeners={};
+const globals={$,Date:class extends Date{static now(){return clock}},document:{addEventListener:(name,fn)=>listeners[name]=fn,querySelectorAll:()=>buttons},window:{__lwNet:'testnet',addEventListener(){}},
  Option:class {},BLEND_USDC_ISSUER:'blend',CIRCLE_USDC_ISSUER:'circle',setupBusy:false,
  HORIZON:'mock',lwInstantKp:()=>kp,esc:String,validAccountData:()=>true,
  fetchJson:async url=>{
@@ -40,6 +41,8 @@ const {swapWalletChanged,bestRoute,swapLimits}=new Function(...Object.keys(globa
  swapWalletChanged();
  assert.equal($('#swap-from').value,'USDC:blend');
  $('#swap-flip').onclick();
+ assert.equal($('#swap-amount').value,'');
+ $('#swap-amount').value='10';
  ok=false;
  await $('#swap-quote-btn').onclick();
  assert.equal($('#swap-xlm').textContent,'Balance unavailable');
@@ -83,6 +86,10 @@ const {swapWalletChanged,bestRoute,swapLimits}=new Function(...Object.keys(globa
  $('#swap-amount').value='10';delay=8000;
  await $('#swap-quote-btn').onclick();
  assert.equal($('#swap-ttl').textContent,'22s');
+ globals.window.__lwNet='mainnet';listeners['lw-network']();
+ globals.window.__lwNet='testnet';listeners['lw-network']();
+ assert.equal($('#swap-btn').hidden,true);
+ assert.equal($('#swap-info').hidden,true);
  delay=31000;
  await $('#swap-quote-btn').onclick();
  assert.match($('#swap-result').innerHTML,/Quote expired/);

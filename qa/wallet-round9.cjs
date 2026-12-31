@@ -59,3 +59,19 @@ assert.equal(reads,1);
  assert(!out.innerHTML.includes('Connected on Stellar Testnet'));
  console.log('Wallet approval, asset identities, address autofill, independent lookup and stale balances passed');
 })().catch(e=>{console.error(e);process.exitCode=1});
+for(const key of ['balance','buying_liabilities','selling_liabilities','limit']){
+  assert(valid({...line,[key]:'922337203685.4775807'}));
+  for(const value of ['922337203685.4775808','-1','1.00000001',null,1]){
+    assert(!valid({...line,[key]:value}));
+    assert(!validAccountData({account_id:target,sequence:'1',balances:[{...native,[key]:value}]},target));
+  }
+}
+assert(!valid({...line,asset_code:'USDC',asset_type:'credit_alphanum12'}));
+const render=new Function('BLEND_USDC_ISSUER','CIRCLE_USDC_ISSUER','pageSlice','esc',
+  part('function toStroops(','function bindBalances(')+';return balancesHtml')(target,'circle',items=>({items,pages:1}),String);
+const response={sequence:'5',balances:[native,{...line,asset_code:'USDC',limit:'50',is_authorized:true,selling_liabilities:'0',buying_liabilities:'0'}]};
+for(const snapshot of [{cached:true},{stale:true}]){
+  const output=render(response,target,false,1,{...snapshot,readAt:Date.now()});
+  assert.match(output,/balance and capacity/);
+  assert.doesNotMatch(output,/note ok|pill live|Spendable:|Live from Horizon/);
+}
