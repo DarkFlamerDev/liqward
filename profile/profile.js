@@ -745,7 +745,6 @@ function home(){
  <form class="lp-box"><small role="status" id="lp-count"></small><label>Nickname (optional)<input id="lp-nick" maxlength="32"></label><label>Watch a public address<input id="lp-extra" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="G…" maxlength="56" required></label>
  <button type="submit" class="btn ghost">Add wallet</button><small>Watch only. Adding an address cannot authorise transactions.</small></form>
  ${position}
- <details class="lp-box"><summary>LiqWard public demo history · Testnet</summary><small>Project rescues only. Your personal wallet transactions are separate.</small><div id="lp-history" class="lp-stack"></div><a href="#/proof" class="btn ghost">Full rescue proof</a></details>
  <div class="lp-box"><h3>Privacy</h3><small>Choose what appears in your preview. Email is always hidden.</small><div id="lp-options" class="lp-stack"></div>${btn('lp-preview-btn','Public preview')}</div>
  <section class="lp-box"><h3>Sign-in settings</h3>
  <small id="lp-recovery-note" role="status">${JSON.parse(record).recovery?'Recovery code active.':'Set up a code now to recover a forgotten password.'}</small>
@@ -771,24 +770,6 @@ function home(){
    $('lp-extra').value=$('lp-nick').value='';wallets(false,a);
   });
  });
- for(const row of document.querySelectorAll('table.timeline tr')){
-  const hash=row.querySelector('.addr')?.textContent.trim(),title=row.cells[0]?.firstChild?.textContent;
-  if(!/^[0-9a-f]{64}$/.test(hash)||!/rescue|repay/i.test(title)||!/SUCCESS/.test(row.cells[2]?.textContent))continue;
-  const a=document.createElement('a');a.textContent=title+' · Testnet ledger '+row.cells[1].textContent;
-  const details=$('lp-history').closest('details');
-  details.addEventListener('toggle',async()=>{
-   if(!details.open||a.dataset.loaded)return;
-   a.dataset.loaded='1';
-   const label=title+' · Testnet ledger '+row.cells[1].textContent;
-   try{
-    const response=await fetch('https://horizon-testnet.stellar.org/transactions/'+hash,{signal:AbortSignal.timeout(10000)});
-    const tx=await response.json();
-    if(!response.ok||tx.hash!==hash||typeof tx.created_at!=='string')throw Error();
-    a.textContent=label+' · '+new Date(tx.created_at).toISOString().replace('T',' ').replace('.000Z',' UTC');
-   }catch{a.textContent=label+' · Time unavailable';delete a.dataset.loaded}
-  });
-  a.href='https://stellar.expert/explorer/testnet/tx/'+hash;a.target='_blank';a.rel='noopener noreferrer';$('lp-history').append(a);
- }
  for(const [k,label] of Object.entries({name:'Name',image:'Photo',wallet:'Wallet addresses',balances:'Balances',positions:'Demo position'})){
   const l=document.createElement('label'),x=document.createElement('input');x.type='checkbox';x.checked=!!profile.visible[k];
   l.append(x,' '+label);$('lp-options').append(l);
