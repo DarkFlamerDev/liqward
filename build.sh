@@ -3,6 +3,8 @@ set -e
 rm -rf public
 mkdir -p public
 cp index.html public/
+mkdir -p public/profile
+cp profile/profile.css profile/profile.js public/profile/
 cp claims.json llms.txt AGENTS.md openapi.json mcp.json proof.mjs LIMITATIONS.md package.json robots.txt public/
 cp README.md LICENSE public/
 cp -R vendor favicon.ico icon-*.png preview.png sitemap.xml manifest.json public/
