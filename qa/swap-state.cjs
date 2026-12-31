@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const s=require('fs').readFileSync('index.html','utf8');
 const nodes={},buttons=[{},{},{}];
 const $=id=>nodes[id]??={value:'',dataset:{},addEventListener(){},replaceChildren(){},add(){}};
-const kp={publicKey:()=>'test'};
+let kp={publicKey:()=>'test'};
 let ok=true,status=200,delay=0,clock=1000;
 const row={source_asset_type:'native',source_amount:'10',destination_asset_type:'credit_alphanum4',destination_asset_code:'USDC',destination_asset_issuer:'blend',destination_amount:'2',path:[]};
 const account={subentry_count:0,num_sponsoring:0,num_sponsored:0,balances:[{asset_type:'native',balance:'11',selling_liabilities:'0'}]};
@@ -23,7 +23,15 @@ const code=s.slice(s.indexOf('function normalizeAddr('),s.indexOf('window.lwChec
  'return sync;})();return {swapWalletChanged,bestRoute,swapLimits}';
 const {swapWalletChanged,bestRoute,swapLimits}=new Function(...Object.keys(globals),code)(...Object.values(globals));
 (async()=>{
+ const wallet=kp;
+ kp=null;
  swapWalletChanged();
+ assert.equal($('#swap-start').hidden,false);
+ assert.equal($('#swap-quote-btn').disabled,true);
+ assert.equal($('#swap-quote-btn').textContent,'Review swap');
+ kp=wallet;
+ swapWalletChanged();
+ assert.equal($('#swap-start').hidden,true);
  assert.throws(()=>swapLimits('922337203685.4775808',50));
  assert.equal(bestRoute([null,{...row,path:[null],destination_amount:'40'},row],'10'),row);
  const hop={asset_type:'credit_alphanum4',asset_code:'USDC',asset_issuer:'GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56'};
