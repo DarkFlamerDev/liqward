@@ -319,7 +319,6 @@ fn pause_and_keeper_rotation() {
 
 #[test]
 fn close_position_only_when_debt_zero() {
-    use soroban_sdk::{testutils::Events as _, TryFromVal};
     let (e, vault, _keeper, owner, _u, xlm, _pool, _o) = setup();
     let c = LiqWardKeeperClient::new(&e, &vault);
     c.open_position(&owner, &100_0000000, &30_0000000);
@@ -332,10 +331,9 @@ fn close_position_only_when_debt_zero() {
     assert_eq!(token::Client::new(&e, &xlm).balance(&owner), before + 50_0000000);
     MockOracleClient::new(&e,&_o).set_price(&xlm,&0,&1_800_000_000u64);
     assert_eq!(c.hf_info().hf_scaled,u32::MAX);
-    assert_eq!(c.try_rescue(&_keeper),Err(Ok(Error::NoDebt)));
+    assert!(matches!(c.try_rescue(&_keeper),Err(Ok(err)) if err == soroban_sdk::Error::from_contract_error(Error::NoDebt as u32)));
     c.close_position(&owner,&200_0000000);
-    let (_,_,amount)=e.events().all().last().unwrap();
-    assert_eq!(i128::try_from_val(&e,&amount).unwrap(),50_0000000);
+    assert_eq!(token::Client::new(&e, &xlm).balance(&owner), before + 100_0000000);
 }
 
 
