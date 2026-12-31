@@ -14,12 +14,13 @@ vm.runInContext(html.slice(html.indexOf('var walletProbe='),html.indexOf('$("#wa
   for(const [value,expected] of [
     [{isConnected:true},/^Browser wallet detected/],
     [{isConnected:false},/^No Varial/],
-    [{error:'locked'},/^Could not check/],
-    [{isConnected:'false'},/^Could not check/]
+    [{error:'locked'},/^Wallet extension unavailable/],
+    [{isConnected:'false'},/^Wallet extension unavailable/]
   ]){
     response=value;
     await ctx.checkBrowserWallet();
     assert.match(status.textContent,expected);
+    assert.equal(status.disabled,value.isConnected!==true);
   }
   let release;
   response=new Promise(resolve=>{release=resolve});

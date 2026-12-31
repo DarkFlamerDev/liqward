@@ -20,6 +20,26 @@ module.exports=async function round6(page,go,el){
   for(const [w,h] of [[320,640],[390,844]]){
     await resize(w,h);
     for(const route of ['home','dashboard','engineering','honesty','testlab'])await openAndMeasure(route);
+    await openAndMeasure('dashboard');
+    const overflow=await page.evaluate(()=>{
+      const q=s=>document.querySelector(s);
+      const set=(id,value)=>{
+        const input=q('#env-'+id);
+        input.value=value;
+        input.dispatchEvent(new Event('input'));
+      };
+      set('coll','0.0000001');set('debt','1000000');set('price','0.0000001');
+      const sample=q('#atk-rows td[id^=atk-out]');
+      const previous=sample.textContent;
+      sample.textContent='Error(Contract, #7) HfAboveTrigger · '+('A'.repeat(64));
+      const issues=[...document.querySelectorAll('#env-now,#env-zones td,#dual-keeper-race .note,#atk-rows td[id^=atk-out]')]
+        .filter(t=>t.clientWidth&&t.scrollWidth>t.clientWidth+3)
+        .map(t=>t.textContent.slice(0,48));
+      sample.textContent=previous;
+      set('coll','100');set('debt','30');set('price','0.42');
+      return issues;
+    });
+    assert.deepEqual(overflow,[],'Dashboard extreme values at '+w+'px '+JSON.stringify(overflow));
     assert.equal(await el('.card-step4 td[data-field="Repay?"]').count()>=2,true);
     for(const id of ['sim-budget','radar-rate','radar-rate-num']){
       await go('dashboard');

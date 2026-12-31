@@ -80,6 +80,28 @@ module.exports=async function round3(browser,base){
   await require('./round7.cjs')(page,go,el);
   await require('./round9.cjs')(page,go,el);
   await require('./round10.cjs')(page,go,el);
+  await go('home');
+  assert.equal(await el('.hero .badge').count(),0);
+  await go('testlab');
+  assert(await el('.lab-network').isVisible());
+  await page.goto(base+'#/testlab/demo');
+  await page.reload();
+  await el('#demo-pool[open]').waitFor();
+  assert(page.url().endsWith('#/testlab/demo'));
+  await page.goto(base+'#/testlab/usdc');
+  await el('#blend-heading:focus').waitFor();
+  await go('docs');
+  await el('#docs-search').fill('wallet connect');
+  await page.waitForTimeout(400);
+  assert(await el('#docs-list details:visible').count());
+  await go('honesty');
+  await page.evaluate(()=>{
+    const b=document.getElementById('lw-ev-btn');
+    for(let n=b;n;n=n.parentElement)if(n.tagName==='DETAILS')n.open=true;
+    b.click();
+  });
+  await el('#lw-ev-out .compact-rows').waitFor();
+  assert(await el('#lw-ev-out .pill').evaluateAll(ns=>ns.length>0&&ns.every(n=>n.offsetWidth>n.offsetHeight)));
   assert.deepEqual(errors,[]);
   await context.close();
   console.log('Round 3 controls passed');

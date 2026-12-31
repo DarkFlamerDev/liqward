@@ -21,6 +21,12 @@ ctx.window=ctx;
 vm.runInNewContext(html.slice(html.indexOf('/* ---------- dashboard simulator'),html.indexOf('$("#pos-lookup").addEventListener')),ctx);
 const set=(selector,v)=>{$(selector).value=v;$(selector).input()};
 assert.equal($('#sim-hf').textContent,'1.197');
+assert.match($('#sim-price')['aria-valuetext'],/health factor 1.197/);
+assert.match(html,/id="radar-rate-num" aria-describedby="radar-rate-note"/);
+set('#sim-price',.46);
+assert.match($('#sim-price')['aria-valuetext'],/health factor 1.311/);
+assert.equal($('#sim-repay').textContent,'Not callable');
+set('#sim-price',.42);
 assert.equal($('#sim-repay').textContent,'34.034');
 set('#radar-rate-num',10);
 assert.equal($('#radar-time').textContent,'≈1.7 days');
@@ -56,7 +62,21 @@ for(let p=300;p<=650;p++){
   assert.ok(ctx.simHF(p/1000)>=target);
   set('#radar-rate-num',5);
   assert.equal($('#delta').hidden,false);
+  set('#sim-budget',10);
+  assert.equal($('#delta').hidden,false);
+  assert.match($('#delta').innerHTML,/Historical simulated rescue/);
   set('#sim-price',.42);
   assert.equal($('#delta').hidden,true);
 }
 console.log('351 dashboard slider positions passed, including '+fired+' rescue boundaries');
+
+const inputs=[30,10,.0000001].map(valueAsNumber=>({valueAsNumber,value:String(valueAsNumber),validity:{valid:true}}));
+const result={};
+vm.runInNewContext(html.slice(html.indexOf('for(const x of inputs)x.oninput='),html.indexOf("window.addEventListener('pageshow',inputs[0]")),{inputs,q:()=>result});
+assert.match(result.textContent,/rescue costs 0.0000001 USDC/);
+inputs[0].valueAsNumber=0;
+inputs[0].oninput();
+assert.match(result.textContent,/minus costs\) -0.0000001 USDC/);
+const race=html.slice(html.indexOf('id="dual-keeper-race"'),html.indexOf('id="race-out"'));
+assert.equal([...race.matchAll(/explorer\/testnet\/tx\/[a-f0-9]{64}/g)].length,2);
+assert.doesNotMatch(html,/pre-race snapshot|can avoid even that|owner can always leave/i);

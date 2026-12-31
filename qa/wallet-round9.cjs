@@ -21,6 +21,7 @@ const env={window:{freighterApi:api,addEventListener(){}},document,$,esc:String,
 const code=part('function normalizeAddr(','window.lwChecks=')+
   part('function toStroops(','function blendLineCapacity(')+
   part('async function verifyApprovedWallet(','/* === TASKAB-JS-START')+
+  part('function redrawBalances(','function bindBalances(')+
   part('function resumeBalances(','function lookupAccount(')+
   part('var balManual=false;','var loadScriptCache=')+
   'var walletPending=false,connectedAddr="other";return {validAccountData,connectFreighter,resumeBalances,setTestAddr}';
@@ -40,6 +41,7 @@ for(const id of ['bal-addr','blend-addr']){
 $('#bal-addr').input();
 assert(!retired);
 const result=$('#bal-result');
+result.contains=()=>false;
 result._balSnapshot={addr:target,readAt:Date.now()-120000};
 resumeBalances();
 assert(result._balSnapshot.stale);

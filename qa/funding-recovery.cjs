@@ -4,11 +4,11 @@ const part=(from,to)=>src.slice(src.indexOf(from),src.indexOf(to,src.indexOf(fro
 const addr='GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56',hash='b'.repeat(64);
 const prior={addr,value:'25',hash,expires:Math.floor(Date.now()/1000)-120};
 let receipt=null,removed=false,requests=0,wait=32,trustlines=0;
-const nodes={},$=id=>nodes[id]??=( {value:'',dataset:{},querySelector:()=>null,addEventListener(k,f){this[k]=f},append(n){this.clear=n}} );
-const context={$,document:{createElement:()=>({}),getElementById:id=>$('#'+id),addEventListener(){}},
+const nodes={},$=id=>nodes[id]??=( {value:'',dataset:{},querySelector:()=>null,setAttribute(){},addEventListener(k,f){this[k]=f},append(n){this.clear=n}} );
+const context={$,document:{createElement:()=>({}),getElementById:id=>$('#'+id),addEventListener(k,f){this[k]=f}},
   sessionStorage:{getItem:()=>JSON.stringify(prior),removeItem:()=>removed=true},
   window:{__lwNet:'testnet',__lwGuardWrite:()=>true},FRIENDBOT:'f',HORIZON:'h',testSeq:{blend:0},
-  setTimeout:()=>0,clearTimeout(){},esc:String,labNotice(){},fundingWait:()=>wait,
+  setTimeout:()=>0,clearTimeout(){},esc:String,loadingHtml:String,labNotice(){},fundingWait:()=>wait,
   lwInstantKp:()=>kp,confirm:()=>true,ensureSdk:async()=>true,swapWalletChanged(){},tick(){},toast(){},
   setTestAddr:(id,value)=>$('#'+id).value=value,requestNewFunding:async()=>({ok:true,j:{hash}}),
   lwAddTrustline:async()=>{trustlines++;return {already:true}},
@@ -46,5 +46,14 @@ context.setSetupBusy=v=>{context.setupBusy=v;context.syncFunding()};
  assert.equal(trustlines,1);
  assert.match($('#assets-all-result').innerHTML,/No trustline transaction submitted/);
  assert.doesNotMatch($('#assets-all-result').innerHTML,/Trustline added/);
+ const amount=$('#custom-amount'),source='GDCM2A3N4RI4LWXHE5IHUQKMFH67RTVPZNSHEEHFO22ALYJM4MIFGLFR';
+ context.window.StellarSdk={Keypair:{random:()=>({publicKey:()=>source})}};
+ context.fetchJson=async url=>{assert.equal(url,'h/accounts/'+addr);return {status:404}};
+ amount.value='0.5';await review.click();
+ assert.match(out.innerHTML,/at least 1 test XLM/);assert.doesNotMatch(review.textContent,/Confirm/);
+ amount.value='1';await review.click();
+ assert.match(out.innerHTML,/100 stroops/);assert(out.innerHTML.includes(source));assert.match(review.textContent,/Confirm/);
+ context.document['lw-network']();
+ assert.doesNotMatch(review.textContent,/Confirm/);
  console.log('Pending recovery, recheck, failed receipts, cooldown and setup conflicts passed');
 })();

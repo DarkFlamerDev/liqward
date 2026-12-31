@@ -36,7 +36,7 @@ const SDK={rpc:{Server:class{constructor(){return rpc}},Api:{isSimulationSuccess
  Contract:class{constructor(id){this.id=id}call(method,...args){return {method,args,id:this.id}}},
  Address:class{toScVal(){return who}},nativeToScVal:x=>x,scValToNative:x=>x.value};
 const window={__lwNet:network,__lwGuardWrite:()=>true,StellarSdk:SDK,addEventListener(){}};
-const ctx={window,srCheckBudget(){},validAddr:a=>a===alice||a===bob,$,document:{addEventListener(){}},MutationObserver:class{constructor(fn){observe=fn}observe(){}},
+const ctx={OWNER:bob,window,srCheckBudget(){},validAddr:a=>a===alice||a===bob,$,document:{addEventListener(){}},MutationObserver:class{constructor(fn){observe=fn}observe(){}},
  connectedAddr:'',walletPending:false,lwInstantKp:()=>who?{publicKey:()=>who,sign:()=>{}}:null,
  ensureSdk:async()=>true,srWithTimeout:p=>p,SR_RPC_URL:'mock',HORIZON:'mock',queueMicrotask,
  sessionStorage:{getItem:()=>storage,setItem:(k,v)=>storage=v,removeItem:()=>storage=null},
@@ -46,7 +46,10 @@ vm.runInNewContext(src,ctx);
 const btn=$('#pool-check'),sign=$('#pool-sign'),state=$('#pool-state');
 (async()=>{
  window.__lwNet='mainnet';await btn.onclick();assert.equal(reads,0);
- window.__lwNet=network;who=null;await btn.onclick();assert.equal(reads,0);
+ window.__lwNet=network;who=null;await btn.onclick();assert.equal(reads,3);
+ assert.match(state.textContent,/3 \/ 3 demo positions available/);assert.equal(sent,0);
+ statuses[0]=[bob,150n,100n];await btn.onclick();assert.match(state.textContent,/2 \/ 3/);
+ statuses[0]=[null,0n,100n];
  who=alice;
  for(const malformed of [[null,'oops','oops'],[null,0n,-1n],[null,0n,2n**64n],[null,2n**64n,100n],[null,161n,100n],['G'+'X'.repeat(55),200n,100n],[alice,1001n,100n],[alice,100n,100n]]){
    statuses[1]=malformed;await btn.onclick();assert.equal(sign.hidden,true);assert.match(state.textContent,/Pool status unavailable/);

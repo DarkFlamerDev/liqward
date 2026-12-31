@@ -28,9 +28,12 @@ module.exports=async(page,go,el)=>{
   const button=el('table.timeline [data-verify-tx]').first();
   const data=await button.evaluate(b=>({...b.dataset}));
   const detail=button.locator('xpath=ancestor::tr').locator('details.tx-detail');
-  let wrong=false,offline=false;
-  await page.route(url=>url.searchParams.get('path')==='/transactions/'+data.verifyTx,r=>offline?r.abort():r.fulfill({status:200,headers:{'Access-Control-Allow-Origin':'*'},json:{hash:wrong?'b'.repeat(64):data.verifyTx,successful:data.expectSuccess==='true',ledger:Number(data.expectLedger)}}));
+  let wrong=false,offline=false,partial=true;
+  await page.route(url=>url.searchParams.get('path')==='/transactions/'+data.verifyTx,r=>offline?r.abort():r.fulfill({status:200,headers:{'Access-Control-Allow-Origin':'*'},json:{...(partial?{}:{created_at:'2026-12-26T11:22:50Z',source_account:addr,operation_count:1}),hash:wrong?'b'.repeat(64):data.verifyTx,successful:data.expectSuccess==='true',ledger:Number(data.expectLedger)}}));
   await button.evaluate(b=>b.click());
+  await detail.filter({hasText:'UNKNOWN'}).waitFor({state:'attached'});
+  assert.match(await el('#individual-proof').textContent(),/1 errors/);
+  partial=false;await button.evaluate(b=>b.click());
   await detail.locator('summary').filter({hasText:'Verified'}).waitFor({state:'attached'});
   await detail.evaluate(d=>d.open=true);
   wrong=true;
