@@ -37,6 +37,7 @@ module.exports=async function round7(page,go,el){
     }
   });
   await el('#env-zones td:nth-child(3)').first().waitFor();
+  assert.match(await el('#env-zones').textContent(),/14619883040934\.2105264/);
   assert(await el('#env-zones td').evaluateAll(nodes=>nodes.every(t=>t.scrollWidth<=t.clientWidth+1)));
   await size(390,844);
   if(page.context().browser().browserType().name()==='chromium'){
@@ -62,7 +63,12 @@ module.exports=async function round7(page,go,el){
   }
   await go('home');
   await page.evaluate(()=>document.querySelectorAll('.page.on details').forEach(d=>d.open=true));
-  await page.waitForTimeout(100);
+  // Ensure this assertion also runs when wrapping removes native overflow.
+  await page.addStyleTag({content:'#refusal-receipt .note{max-height:78px;overflow:auto}'});
+  await page.waitForFunction(()=>document.querySelectorAll('#refusal-receipt .note[role=region][aria-label]').length===3);
+  const labels=await el('#refusal-receipt .note').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('aria-label')));
+  assert.match(labels[1],/Cap \/ reserve reject/);
+  assert.match(labels[2],/Stale \/ future price reject/);
   const names=await el('.page.on [role=region][data-liqward-scroll-label]').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('aria-label')));
   assert.equal(names.length,new Set(names).size);
   await go('judges');
