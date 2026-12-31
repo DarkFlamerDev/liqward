@@ -1,0 +1,44 @@
+name: Capture LiqWard UI
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - run: |
+        npm install --prefix /tmp/cap playwright
+        /tmp/cap/node_modules/.bin/playwright install chromium --only-shell
+        sudo apt-get update -qq && sudo apt-get install -y ffmpeg
+        bash build.sh
+        python3 -m http.server 8787 -d public >/tmp/serverlog 2>&1 &
+        NODE_PATH=/tmp/cap/node_modules node <<'NODE'
+        (async()=>{
+        const b=await require('playwright').chromium.launch(),p=await b.newPage({viewport:{width:1280,height:800},recordVideo:{dir:'film',size:{width:1280,height:800}}});
+        const wait=n=>p.waitForTimeout(n);
+        await p.goto('http://127.0.0.1:8787/#/home',{waitUntil:'domcontentloaded'});
+        await wait(2800);
+        await p.addStyleTag({content:'.rec{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:120;background:#09152a;color:white;border:2px solid #31dfb6;padding:14px 20px;border-radius:14px;font:600 21px system-ui;white-space:nowrap}'});
+        async function caption(text){await p.evaluate(t=>{const a=document.querySelector('.rec')||document.body.appendChild(document.createElement('div'));a.className='rec';a.textContent=t},text)}
+        async function show(id,t){await caption(t);await p.locator(id).evaluate(e=>e.scrollIntoView({block:'center',behavior:'smooth'}));await wait(3900)}
+        await caption('LiqWard   /   Explore a Blend rescue on Stellar Testnet');await wait(3000);
+        await p.locator('.hero a[href="#/dashboard"]').click();
+        await show('#sim-price','In the simulator, move the XLM price to see how risk changes.');
+        for(let v of ['0.49','0.42']){await p.locator('#sim-price').fill(v);await wait(2000)}
+        await show('#sim-rescue','Below a health factor of 1.25, check the available reserve.');
+        await p.locator('#sim-rescue').click();
+        await show('#delta','Review the simulated repayment. No funds moved.');
+        await p.evaluate(()=>location.hash='/proof');await wait(400);
+        await show('#verify-all','Rescue Proof checks recorded transactions against Horizon.');
+        await p.evaluate(()=>location.hash='/testlab');await wait(400);
+        await show('.step-links','Test Lab   /   Start with a temporary wallet and test XLM.');
+        await show('#sr-card','Preview the rescue before deciding whether to sign.');
+        await p.context().close();await b.close();
+        })().catch(e=>{console.error(e);process.exit(1)})
+        NODE
+        ffmpeg -loglevel error -ss 2 -i film/*.webm -an -c:v libx264 -crf 23 -pix_fmt yuv420p -movflags +faststart walkthrough.mp4
+    - uses: actions/upload-artifact@v4
+      with:
+        name: walkthrough
+        path: walkthrough.mp4
