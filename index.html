@@ -139,9 +139,21 @@ nav.main{margin-left:auto;display:flex;align-items:center;gap:1px;flex-wrap:nowr
 }
 :root[data-theme="light"]{--button-shadow:var(--light-button-shadow)}
 /* Match the Dashboard label on dark surfaces only. */
-:root[data-theme="dark"] :is(button,.btn,[role="button"],input:is([type="button"],[type="submit"],[type="reset"]),nav.main a,.menu-panel a,#lw-net-select):not(:where(.primary,.danger,[data-page="testlab"] *,[aria-pressed=true],.check.done .box)){--button-shadow:var(--dark-button-glow);--button-label:var(--mint-ink);color:var(--button-label);text-shadow:0 0 8px rgba(46,230,168,.32)}
+:root[data-theme="dark"] :is(button,.btn,[role="button"],input:is([type="button"],[type="submit"],[type="reset"]),nav.main a,.menu-panel a,#lw-net-select):not(:where(.primary,.danger,[data-page="testlab"] *)){
+    --button-shadow:var(--dark-button-glow);
+    --button-label:var(--mint-ink);
+    background-color:#000!important;
+    color:var(--button-label)!important;
+    text-shadow:0 0 8px rgba(46,230,168,.32)
+  }
 @media (prefers-color-scheme:dark){
-  :root:not([data-theme]) :is(button,.btn,[role="button"],input:is([type="button"],[type="submit"],[type="reset"]),nav.main a,.menu-panel a,#lw-net-select):not(:where(.primary,.danger,[data-page="testlab"] *,[aria-pressed=true],.check.done .box)){--button-shadow:var(--dark-button-glow);--button-label:var(--mint-ink);color:var(--button-label);text-shadow:0 0 8px rgba(46,230,168,.32)}
+  :root:not([data-theme]) :is(button,.btn,[role="button"],input:is([type="button"],[type="submit"],[type="reset"]),nav.main a,.menu-panel a,#lw-net-select):not(:where(.primary,.danger,[data-page="testlab"] *)){
+    --button-shadow:var(--dark-button-glow);
+    --button-label:var(--mint-ink);
+    background-color:#000!important;
+    color:var(--button-label)!important;
+    text-shadow:0 0 8px rgba(46,230,168,.32)
+  }
 }
 button,.btn,[role="button"],input:is([type="button"],[type="submit"],[type="reset"]),nav.main a,.menu-panel a,#lw-net-select{
   box-shadow:var(--button-shadow);
@@ -188,7 +200,16 @@ h2{font-size:15.5px;font-weight:800;margin-bottom:7px}
 .btn.primary{background:var(--grad);color:#04121f}
 .btn.ghost{border:1px solid var(--line);background:var(--panel);color:var(--ink)}
 /* A solid base also covers touch browsers that retain hover after a tap. */
-:root{--button-press:color-mix(in srgb,var(--mint) 14%,var(--bg))}
+:root{--button-press:#000;--selected-label:underline;--light-press:color-mix(in srgb,var(--mint) 14%,var(--bg))}
+:root[data-theme="light"]{--button-press:var(--light-press);--selected-label:none}
+@media (prefers-color-scheme:light){
+  :root:not([data-theme="dark"]){--button-press:var(--light-press);--selected-label:none}
+}
+/* Keep selection visible even when the fill stays black. */
+:is(nav.main a.active,.menu-panel a.active,.current-group,.scene.active,.step-links button[aria-current],.radar-preset[aria-pressed=true],[data-chapter][aria-pressed=true]){
+  text-decoration:var(--selected-label);
+  text-underline-offset:3px
+}
 .btn.ghost:hover{background-color:var(--button-press)}
 .btn[disabled]{pointer-events:none}
 .btn.small{min-height:44px;padding:8px 14px;font-size:13px;border-radius:10px}
@@ -906,7 +927,7 @@ body:has(.page.on[data-page=docs]) canvas.bg{visibility:hidden}
 #app .review-calc{margin-top:16px;padding:0 14px}
 #app .step-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
 #app .step-links button{min-height:44px;padding:6px;font-size:13px}
-#app [data-page=testlab] .step-links button[aria-current]{border-color:var(--mint-ink);background:var(--button-press);color:var(--ink)}
+#app [data-page=testlab] .step-links button.btn[aria-current]{border-color:var(--mint-ink);background:var(--button-press);color:var(--ink)}
 #app [data-page=proof] table:not(.timeline){table-layout:fixed;width:100%;min-width:0}
 #app [data-page=proof] table:not(.timeline) :is(td,th):nth-child(n){min-width:0;white-space:normal!important;overflow-wrap:anywhere!important}
 #app .timeline tr[hidden]{display:none!important}
@@ -3497,7 +3518,7 @@ function renderChecks(){
   var ae=document.activeElement,focusId=ae&&ae.getAttribute?ae.getAttribute("data-check"):null;
   $("#check-list").innerHTML=CHECKS.map(function(c){
     var locked=verifiedOnly(c.id),done=!!checkState[c.id];var auto=checkState[c.id]==='auto';
-    return '<div class="check'+(done?" done":"")+'"><button class="box" data-check="'+c.id+'" aria-label="'+(auto?"Verified automatically: ":locked?"Requires live check: ":"Toggle step: ")+c.title+'" aria-pressed="'+done+'"'+(locked?' disabled title="Requires a live check"':auto?' aria-disabled="true" title="Verified automatically — locked"':"")+'>✓</button>'
+    return '<div class="check'+(done?" done":"")+'"><button class="box" data-check="'+c.id+'" aria-label="'+(auto?"Verified automatically: ":locked?"Requires live check: ":"Toggle step: ")+c.title+'" aria-pressed="'+done+'"'+(locked?' disabled title="Requires a live check"':auto?' aria-disabled="true" title="Verified automatically — locked"':"")+'>'+(done?"✓":"")+'</button>'
       +'<div style="flex:1;min-width:200px"><h2 style="margin-bottom:4px">'+c.title+(auto?' <span class="pill live">AUTO-VERIFIED</span>':done?' <span class="pill sim">MANUALLY TICKED</span>':"")+'</h2><p class="mut small">'+c.desc+'</p></div>'
       +'<a class="btn ghost small" data-step-link="'+c.id+'" href="'+c.href+'"'+(c.href.indexOf("http")===0?' target="_blank" rel="noopener"':"")+'>'+c.cta+'</a></div>';
   }).join("");
