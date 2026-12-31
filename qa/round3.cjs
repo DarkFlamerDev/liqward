@@ -74,6 +74,7 @@ module.exports=async function round3(browser,base){
   await el('[data-chapter="97"]').click();
   assert.equal(await el('[data-chapter][aria-pressed=true]').getAttribute('data-chapter'),'97');
   assert.match(await el('#demo-video-embed').getAttribute('src'),/start=97/);
+  await require('./round4.cjs')(page,go,el);
   assert.deepEqual(errors,[]);
   await page.close();
   console.log('Round 3 controls passed');

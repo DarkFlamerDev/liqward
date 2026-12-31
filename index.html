@@ -15,7 +15,7 @@ else if(s.indexOf("https://friendbot.stellar.org")===0){u="/api/friendbot"+s.sli
 <!-- Single live version: bump liqward-build (and BUILD_ID in the script + footer stamp) on every deploy.
      Open tabs compare this stamp against the live page and offer a reload when a newer build is live,
      so nobody — user, judge or agent — stays stuck reviewing an old copy. -->
-<meta name="liqward-build" content="2026-12-31.1145-ist">
+<meta name="liqward-build" content="2026-12-31.1215-ist">
 <script>try{var _t=localStorage.getItem("liqward-theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -894,6 +894,13 @@ header.site #lw-mode-pill{position:static;max-width:100%;white-space:normal;line
 #app :is(.radar-preset,[data-chapter])[aria-pressed=true]{background:var(--mint-ink);color:var(--panel);box-shadow:inset 0 0 0 2px currentColor}
 #app :is(#fund-error,#amount-error):not(:empty){display:block;margin:6px 0;font-weight:700}
 #temp-status:not([hidden]){display:inline-block;font-weight:700;color:var(--mint-ink)}
+.step-return{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+#app .step-return button{flex:1 1 auto;min-height:44px;padding:8px 10px}
+.short-film{position:relative}
+#walkthrough{max-height:clamp(180px,42dvh,460px);object-fit:contain}
+#play-short:not([hidden]){position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max-content;max-width:95%}
+#new-receipts{margin:14px 0}
+#new-receipts .addr{display:block;overflow-wrap:anywhere}
 </style></head>
 <body>
 <canvas class="bg" id="cvA" aria-hidden="true"></canvas>
@@ -1003,7 +1010,7 @@ header.site #lw-mode-pill{position:static;max-width:100%;white-space:normal;line
     <button class="btn ghost small" id="judge-refresh" type="button" style="margin-top:8px">Refresh live state</button>
     <a class="btn ghost small" style="margin:8px 0 0 6px" href="#/testlab">Open Test Lab</a>
     <div class="grid g3" id="judge-steps" style="margin-top:12px">
-      <div><div class="step-num">1</div> <h3>Testnet wallet + Friendbot</h3> <p class="mut small">Use a fresh testnet-only wallet (never a mainnet seed). Claim test XLM for fees from <a href="https://friendbot.stellar.org" target="_blank" rel="noopener" style="font-weight:800">Friendbot</a> — verified working.</p></div>
+      <div><div class="step-num">1</div> <h3>Testnet wallet + Friendbot</h3> <p class="mut small">Use a fresh testnet-only wallet (never a mainnet seed). Claim test XLM for fees from <a href="#/testlab/fund" style="font-weight:800">Friendbot in Test Lab step 2</a>.</p></div>
       <div><div class="step-num">2</div> <h3>Add the Blend USDC trustline</h3> <p class="mut small">Asset <strong>USDC</strong>, issuer <span class="addr">GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56</span>. The trustline is required or the bounty transfer fails. No USDC purchase is needed — the reserve is prefunded. <strong>Easiest way:</strong> <a href="#/testlab" style="font-weight:800">Test Lab → Start here</a> — one tap creates an instant testnet wallet, funds it with 10,000 test XLM from Friendbot and adds this trustline; the same card swaps testnet XLM → Blend USDC if you want the token itself.</p></div>
       <div><div class="step-num">3</div> <h3>Call rescue(caller)</h3> <p class="mut small">Call <strong>rescue</strong> on the judge contract with your wallet as caller (Stellar Lab or Soroban RPC). You supply no numbers: the contract reads the Blend position and fresh oracle prices on-chain, computes the minimum repay, and verifies HF after. The contract computes the exact repay at call time — see the live estimate in the note above (opened-at estimate was ~3.403 USDC, HF ~1.1969 → ~1.3501; live HF moves with the oracle).</p></div>
     </div>
@@ -1151,14 +1158,14 @@ header.site #lw-mode-pill{position:static;max-width:100%;white-space:normal;line
     <tr>
       <td class="mono">1:40–2:00</td>
       <td>Skim the limits, then optionally start the video or the checklist.</td>
-      <td><a href="#/docs" style="font-weight:800">Docs / FAQ</a> · <a href="#/video" style="font-weight:800">Demo Video (3:40)</a> · <a href="#/checklist" style="font-weight:800">Test Checklist</a></td>
+      <td><a href="#/docs" style="font-weight:800">Docs / FAQ</a> · <a href="#/video" style="font-weight:800">Demo videos (0:34 and 3:40)</a> · <a href="#/checklist" style="font-weight:800">Test Checklist</a></td>
       <td>Testnet only; contract-owned position only; no always-on keeper; caller needs a Blend USDC trustline; exact Blend USDC issuer <span class="addr">GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56</span> (Circle test USDC does not count); Blend faucet claim flow UNTESTED and not needed. The video is a screen recording of this site — no rescue is executed on camera.</td>
       <td>Every limit you would ask about is already written down, with the same numbers as the proof page.</td>
     </tr>
     <tr>
       <td class="mono">Optional</td>
-      <td>Run the rescue yourself: fresh testnet wallet, Friendbot test XLM, Blend USDC trustline, then call <span class="mono">rescue(caller)</span> via Stellar Lab or Soroban RPC. You supply no numbers.</td>
-      <td><a href="#/home" style="font-weight:800">Home</a> live card · <a href="#/testlab" style="font-weight:800">Test Lab</a> steps 1–4</td>
+      <td>Run the rescue yourself: fresh testnet wallet, Friendbot test XLM, Blend USDC trustline, then run preflight in step 6. Review the fee and simulated impact before signing with the Varial (Freighter) Testnet extension. Stellar Lab or Soroban RPC is optional.</td>
+      <td><a href="#/home" style="font-weight:800">Home</a> live card · <a href="#/testlab" style="font-weight:800">Test Lab</a> steps 1–4 · <a href="#/testlab/rescue">Step 6 · Rescue preflight</a></td>
       <td>First caller wins; after one rescue HF is ~1.35 and a second call is rejected as healthy, by design. Bounty is 1% of repay, capped at 0.1 USDC, and can shrink if floor/cap room is tight. If someone beats you to it, the Phase 1 stranger cycle at ledger 6457295 shows exactly what happens.</td>
       <td>Your wallet receives the bounty and the reserve/HF move on-chain — or the contract refuses with a labelled reason and no funds move.</td>
     </tr>
@@ -1175,12 +1182,12 @@ header.site #lw-mode-pill{position:static;max-width:100%;white-space:normal;line
     <tr>
       <td><strong>Live judge position is open</strong> — 100 XLM / 30 USDC / 10 USDC reserve, opened at HF 1.1969, ledger 6472797, waiting for a live rescue test. Live HF moves with the oracle; refresh on Home.</td>
       <td><a class="btn ghost small" href="https://stellar.expert/explorer/testnet/contract/CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX" target="_blank" rel="noopener">Judge contract</a> <a class="btn ghost small" href="https://stellar.expert/explorer/testnet/tx/f9b93e3ce33e2fe7befe5263fcb655bb72bea6917a6989fc48e1ed47c6262e4b" target="_blank" rel="noopener">Open-position tx</a></td>
-      <td><a class="btn ghost small" href="https://github.com/DarkFlamerDev/liqward/blob/main/contracts/JUDGE_WALLET_FLOW_2026-12-27.md" target="_blank" rel="noopener">Wallet flow</a> <a class="btn ghost small" href="https://github.com/DarkFlamerDev/liqward/blob/main/contracts/liqward-keeper-v2/src/lib.rs" target="_blank" rel="noopener">rescue() in lib.rs</a></td>
+      <td><a class="btn ghost small" href="https://github.com/DarkFlamerDev/liqward/blob/main/contracts/JUDGE_WALLET_FLOW_2026-12-27.md" target="_blank" rel="noopener">Wallet flow</a> <a class="btn ghost small" href="https://github.com/DarkFlamerDev/liqward/blob/c2225b84cdbfd8379f172017bba9bd406201510a/contracts/liqward-keeper-v2/src/lib.rs#L495-L608" target="_blank" rel="noopener">rescue() in lib.rs</a></td>
     </tr>
     <tr>
       <td><strong>Permissionless stranger rescue (v3 proof, closed)</strong> — HF 1.1969 → 1.3501 computed on-chain, repay 3.4033881 + bounty 0.0340338 = 3.4374219 USDC, reserve 10 → 6.5625781 USDC, ledger 6452102.</td>
       <td><a class="btn ghost small" href="https://stellar.expert/explorer/testnet/tx/31c4166a4826b5a4447af28cb8139d93e256f5a0595e42444f4d9007a89735ad" target="_blank" rel="noopener">Rescue tx</a> <a class="btn ghost small" href="https://stellar.expert/explorer/testnet/contract/CDUNDKOJLWKJRLXHYIO6SUEFHFRILSXMZLBMTQDEF54HGC2HRSYUQV2W" target="_blank" rel="noopener">v3 contract</a></td>
-      <td><a class="btn ghost small" href="https://github.com/DarkFlamerDev/liqward/blob/main/contracts/liqward-keeper-v2/src/lib.rs" target="_blank" rel="noopener">compute_hf + rescue</a> <a class="btn ghost small" href="https://github.com/DarkFlamerDev/liqward/blob/main/contracts/DEPLOY_RECORD_V3.json" target="_blank" rel="noopener">V3 deploy record</a></td>
+      <td><a class="btn ghost small" href="https://github.com/DarkFlamerDev/liqward/blob/c2225b84cdbfd8379f172017bba9bd406201510a/contracts/liqward-keeper-v2/src/lib.rs#L412-L608" target="_blank" rel="noopener">compute_hf + rescue</a> <a class="btn ghost small" href="https://github.com/DarkFlamerDev/liqward/blob/main/contracts/DEPLOY_RECORD_V3.json" target="_blank" rel="noopener">V3 deploy record</a></td>
     </tr>
     <tr>
       <td><strong>Second stranger proof cycle (Phase 1)</strong> — permissionless rescue at ledger 6457295, HF 1.1969 → 1.3501, reserve 10 → 6.5625780 USDC, then refund and close. Same WASM as v3.</td>
@@ -1190,7 +1197,7 @@ header.site #lw-mode-pill{position:static;max-width:100%;white-space:normal;line
     <tr>
       <td><strong>Owner exit works</strong> — overpay excess refunded to the owner (not trapped in the vault), debt to zero, then <span class="mono">close_position</span> returned 100 XLM (0.0001447 XLM collateral dust remains in the closed v3 position — not exactly 0). V3 ledgers 6452104–6452105; first overpay attempt failed at 6452103, reason UNKNOWN.</td>
       <td><a class="btn ghost small" href="https://stellar.expert/explorer/testnet/tx/6800ec42dc0d318c8b7752bfdbee760e16a8452e429fcbc75c3524db30da437c" target="_blank" rel="noopener">Refund tx</a> <a class="btn ghost small" href="https://stellar.expert/explorer/testnet/tx/ae3bfc5a4d4504afec149a8789748b35c54c8726ee1304b9e474318ae9061b25" target="_blank" rel="noopener">Close tx</a></td>
-      <td><a class="btn ghost small" href="https://github.com/DarkFlamerDev/liqward/blob/main/contracts/liqward-keeper-v2/src/lib.rs" target="_blank" rel="noopener">owner_repay + close</a> <a class="btn ghost small" href="https://github.com/DarkFlamerDev/liqward/blob/main/contracts/liqward-keeper-v2/src/test.rs" target="_blank" rel="noopener">Exit tests</a></td>
+      <td><a class="btn ghost small" href="https://github.com/DarkFlamerDev/liqward/blob/c2225b84cdbfd8379f172017bba9bd406201510a/contracts/liqward-keeper-v2/src/lib.rs#L636-L736" target="_blank" rel="noopener">owner_repay + close</a> <a class="btn ghost small" href="https://github.com/DarkFlamerDev/liqward/blob/main/contracts/liqward-keeper-v2/src/test.rs" target="_blank" rel="noopener">Exit tests</a></td>
     </tr>
     <tr>
       <td><strong>58 proof transactions, failures included</strong> — assisted rescue, superseded contracts, v3, Phase 1 and judge-ready setup, each with ledger, success flag, Horizon verify and explorer link. Failed first attempts are labelled FAILED · REASON UNKNOWN.</td>
@@ -1200,17 +1207,17 @@ header.site #lw-mode-pill{position:static;max-width:100%;white-space:normal;line
     <tr>
       <td><strong>On-chain HF + fresh-oracle guard</strong> — the contract reads the Blend position, reserve factors and the pool SEP-40 oracle itself; prices older than 1,800 seconds (30 minutes) or future-stamped on either asset reject the rescue, before and after the repay. The caller supplies no number.</td>
       <td><a class="btn ghost small" href="https://stellar.expert/explorer/testnet/contract/CDUNDKOJLWKJRLXHYIO6SUEFHFRILSXMZLBMTQDEF54HGC2HRSYUQV2W" target="_blank" rel="noopener">v3 contract</a> <a class="btn ghost small" href="https://stellar.expert/explorer/testnet/contract/CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF" target="_blank" rel="noopener">Blend TestnetV2 pool</a></td>
-      <td><a class="btn ghost small" href="https://github.com/DarkFlamerDev/liqward/blob/main/contracts/liqward-keeper-v2/src/lib.rs" target="_blank" rel="noopener">compute_hf + freshness</a> <a class="btn ghost small" href="https://github.com/DarkFlamerDev/liqward/blob/main/contracts/liqward-keeper-v2/src/test.rs" target="_blank" rel="noopener">Stale/future tests</a></td>
+      <td><a class="btn ghost small" href="https://github.com/DarkFlamerDev/liqward/blob/c2225b84cdbfd8379f172017bba9bd406201510a/contracts/liqward-keeper-v2/src/lib.rs#L412-L465" target="_blank" rel="noopener">compute_hf + freshness</a> <a class="btn ghost small" href="https://github.com/DarkFlamerDev/liqward/blob/main/contracts/liqward-keeper-v2/src/test.rs" target="_blank" rel="noopener">Stale/future tests</a></td>
     </tr>
     <tr>
       <td><strong>Bounded spend</strong> — per-rescue cap 100 USDC, reserve floor (0 in the current on-chain config, so this guard is off; emergency band waives a non-zero floor), true rolling trailing-24h cap 500 USDC, cooldown 60s, bounty 1% capped at 0.1 USDC and clamped so combined repay+bounty cannot breach floor or cap. If the full needed repay does not fit, the rescue rejects before funds move; the bounty itself can shrink to fit the remaining room.</td>
       <td><a class="btn ghost small" href="https://stellar.expert/explorer/testnet/tx/31c4166a4826b5a4447af28cb8139d93e256f5a0595e42444f4d9007a89735ad" target="_blank" rel="noopener">Bounded rescue tx</a></td>
-      <td><a class="btn ghost small" href="https://github.com/DarkFlamerDev/liqward/blob/main/contracts/liqward-keeper-v2/src/lib.rs" target="_blank" rel="noopener">Caps in rescue()</a> <a class="btn ghost small" href="https://github.com/DarkFlamerDev/liqward/blob/main/contracts/liqward-keeper-v2/src/test.rs" target="_blank" rel="noopener">Cap/floor tests</a></td>
+      <td><a class="btn ghost small" href="https://github.com/DarkFlamerDev/liqward/blob/c2225b84cdbfd8379f172017bba9bd406201510a/contracts/liqward-keeper-v2/src/lib.rs#L518-L588" target="_blank" rel="noopener">Caps in rescue()</a> <a class="btn ghost small" href="https://github.com/DarkFlamerDev/liqward/blob/main/contracts/liqward-keeper-v2/src/test.rs" target="_blank" rel="noopener">Cap/floor tests</a></td>
     </tr>
     <tr>
       <td><strong>Contract-owned position, by necessity</strong> — Blend requires the position owner's authorization, so no guardian can autonomously repay an external borrower's position. LiqWard's contract is the position owner and repays from its own reserve. Guarding someone else's wallet position is <strong>not</strong> what this build does.</td>
       <td><a class="btn ghost small" href="https://stellar.expert/explorer/testnet/contract/CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF" target="_blank" rel="noopener">Blend pool</a> <a class="btn ghost small" href="https://stellar.expert/explorer/testnet/tx/8579956ba712770f7873d1fbc76d61a2ac4dc1c14263e33e1a5463e13e457fe0" target="_blank" rel="noopener">Open-position tx</a></td>
-      <td><a class="btn ghost small" href="https://github.com/DarkFlamerDev/liqward/blob/main/contracts/liqward-keeper-v2/src/lib.rs" target="_blank" rel="noopener">Design note + open_position</a></td>
+      <td><a class="btn ghost small" href="https://github.com/DarkFlamerDev/liqward/blob/c2225b84cdbfd8379f172017bba9bd406201510a/contracts/liqward-keeper-v2/src/lib.rs#L387-L411" target="_blank" rel="noopener">Design note + open_position</a></td>
     </tr>
     <tr>
       <td><strong>Tests, stated precisely</strong> — original v3 suite 22/22 cargo tests passed; a later expanded run executed 27 functional/security tests plus one known-limitation diagnostic (28 executions). The diagnostic shows a wrongly configured reserve index can mask debt — it is a limitation, not a safety guarantee. This is not an external security audit.</td>
@@ -1775,9 +1782,9 @@ header.site #lw-mode-pill{position:static;max-width:100%;white-space:normal;line
       <div class="card card-wallet">
         <h3>Using a phone wallet?</h3>
         <p class="small">Copy your public address from the wallet app to see its testnet balance. This does not connect the app or allow signing. Never paste your secret key.</p>
-        <label class="f" for="phone-addr">Public Stellar address</label>
+        <form id="phone-lookup"><label class="f" for="phone-addr">Public Stellar address</label>
         <input id="phone-addr" type="text" placeholder="G…" autocomplete="off" spellcheck="false" maxlength="56">
-        <button type="button" id="phone-check" class="btn primary" style="margin-top:12px">Check wallet balance</button>
+        <button type="submit" id="phone-check" class="btn primary" style="margin-top:12px">Check wallet balance</button></form>
         <div id="phone-result" style="margin:12px 0"></div>
         <details id="extension-settings"><summary>Varial extension settings</summary>
         <p class="small">For signing, use the Varial (Freighter) extension on Testnet. The mobile app uses WalletConnect, which is not enabled here. Review each transaction in the demo panel or in step 6 before approving.</p>
@@ -2022,7 +2029,7 @@ header.site #lw-mode-pill{position:static;max-width:100%;white-space:normal;line
 
   </details>
   <div class="card" style="margin-top:16px">
-    <div class="spread"><h3 style="margin:0">Full transaction timeline — check any of them</h3><span class="pill live">TESTNET · 25–26 DEC 2026</span></div>
+    <div class="spread"><h3 style="margin:0">Historical timeline · 25–26 Dec 2026</h3><span class="pill live">TESTNET · 25–26 DEC 2026</span></div>
     <p class="mut small" style="margin-top:8px">Every step of every rescue, in ledger order: the earlier assisted rescue, the previous contract (labelled superseded — history, not current), then the refund-fix redeploy of 26 Dec 2026, then the v3 proof contract (closed) — on-chain HF, fresh-oracle guard, permissionless stranger rescue with bounded bounty, graduated policy — with its owner overpay-refund and close proof. <strong>Trustline note:</strong> a wallet calling a v3 rescue must hold a Blend USDC trustline, otherwise the bounty transfer fails. “Verify” reads the transaction live from Horizon and checks the ledger and success flag against this table; the explorer link opens the same transaction outside this page.</p>
     <div class="row" style="margin-top:12px"><button class="btn primary small" id="verify-all">Verify all 58 transactions live</button> <button class="btn ghost small" type="button" id="verify-stop" hidden>Stop checks</button> <button class="btn ghost small" id="verify-toggle" type="button" aria-expanded="true" aria-controls="verify-results">Hide timeline</button><span class="mut small mono" id="verify-all-status" role="status"></span></div>
     <details class="review-fold"><summary>Check the contract and ledger</summary><div class="row"><a class="btn ghost small" href="https://stellar.expert/explorer/testnet/contract/CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX" target="_blank" rel="noopener">Testnet contract</a><a class="btn ghost small" href="https://horizon-testnet.stellar.org/ledgers?order=desc&amp;limit=1" target="_blank" rel="noopener">Testnet ledger</a></div></details>
@@ -2100,7 +2107,10 @@ header.site #lw-mode-pill{position:static;max-width:100%;white-space:normal;line
     <p class="lede" id="demo-lede">Stellar Testnet · Watch the short walkthrough or try the interactive tour. <button type="button" class="btn ghost small" id="current-tour">Show me around</button>. Live balances and ledger numbers change.</p>
   </div>
   <div class="card" style="margin-top:20px;padding:14px">
-    <video id="walkthrough" aria-label="LiqWard simulator, proof and Test Lab walkthrough" controls playsinline preload="none" width="1280" height="800" style="display:block;width:100%;height:auto;background:#060e23;border-radius:14px" src="walkthrough.mp4"></video>
+    <div class="short-film">
+    <video poster="preview.png" id="walkthrough" aria-label="LiqWard simulator, proof and Test Lab walkthrough" controls playsinline preload="none" width="1280" height="800" style="display:block;width:100%;height:auto;background:#060e23;border-radius:14px" src="walkthrough.mp4"></video>
+    <button type="button" id="play-short" class="btn primary">▶ Play walkthrough · 0:34</button>
+    </div>
     <p id="demo-caption">No rescue is submitted in the recording. Leaving this page stops playback.</p>
     <details id="long-demo" style="margin-top:16px"><summary>Extended recording · 3:40 · English captions</summary>
     <div id="demo-video-wrap" style="position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#0f172a">
@@ -2127,7 +2137,7 @@ header.site #lw-mode-pill{position:static;max-width:100%;white-space:normal;line
   <div class="grid" style="gap:12px;margin-top:20px" id="check-list"></div>
   <div class="card" style="margin-top:16px">
     <div class="spread">
-      <div><div class="stat-num" id="check-score">0 / 12</div><div class="stat-lbl">Checklist progress · USDC checks require fresh readings</div></div>
+      <div><div class="stat-num" id="check-score" role="status" aria-label="Checklist progress" aria-live="polite" aria-atomic="true">0 / 12</div><div class="stat-lbl">Checklist progress · USDC checks require fresh readings</div></div>
       <span class="row"><button class="btn ghost" id="check-reset" type="button">Reset progress</button></span>
     </div>
   </div>
@@ -2140,6 +2150,7 @@ header.site #lw-mode-pill{position:static;max-width:100%;white-space:normal;line
   <h2>How it works, and what it does not do yet</h2>
   <label class="f" for="docs-search" style="margin-top:18px">Search these answers</label>
   <input type="search" id="docs-search" placeholder="Wallet, USDC, keeper…" autocomplete="off">
+  <div role="status" aria-live="polite" id="docs-count"></div>
   <div class="empty" id="docs-empty" style="margin-top:14px" hidden>No answer matches that search. Try a shorter word — for example “USDC”, “keeper” or “testnet” — or clear the search to see every answer.</div>
   </div>
   <div class="grid" style="gap:12px;margin-top:20px" id="docs-list">
@@ -2189,7 +2200,7 @@ header.site #lw-mode-pill{position:static;max-width:100%;white-space:normal;line
       <div class="spread"><h3 style="margin:0">In-page integration tests</h3><span class="pill live">RUNS HERE</span></div>
       <p class="mut small" style="margin-top:8px">Assertions against this page's own logic: rescue maths (HF 1.197, exact repay 34.00), address validation, HTML escaping, cache expiry, debounce, pagination, percentile maths and the job-queue concurrency cap. Contract unit tests live with the contract code, not in this page: the v3 proof contract (closed) (<span class="addr">CDUNDKOJLWKJRLXHYIO6SUEFHFRILSXMZLBMTQDEF54HGC2HRSYUQV2W</span>, 26 Dec 2026) passed the original <strong>22/22 Cargo tests</strong>; a separate expanded run executed <a href="https://github.com/DarkFlamerDev/liqward/actions/runs/51973833530" target="_blank" rel="noopener noreferrer">27 functional/security tests plus one known-limitation diagnostic</a>. <a href="https://github.com/DarkFlamerDev/liqward/actions/runs/51967546563" target="_blank" rel="noopener noreferrer">Independent byte-for-byte rebuild of the pinned v3 proof source</a> matches that deployed WASM (49,415 bytes); the owner-exit surplus fix was proven on-chain on two fresh positions with surplus above debt; current source with the AGY contract fixes (44/44 Cargo tests) was deployed on testnet 27 Dec 2026 as WASM 49,915 bytes, SHA-256 4665d514…d1e, and the current judge fixture CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX runs this WASM (previous fixtures CAPONT3F…/CCFV6D3S… are superseded history). This is not an external security audit.</p>
       <button class="btn primary" id="eng-test-btn" style="margin-top:14px">Run tests</button>
-      <div id="eng-test-out" style="margin-top:14px"><div class="empty">Not run yet in this tab. Tap “Run tests” — results appear here, pass or fail, with counts.</div></div>
+      <div role="status" aria-live="polite" id="eng-count"></div><div id="eng-test-out" style="margin-top:14px"><div class="empty">Not run yet in this tab. Tap “Run tests” — results appear here, pass or fail, with counts.</div></div>
     </div>
     <div class="card">
       <div class="spread"><h3 style="margin:0">Structured log + traces</h3><span class="pill live">IN-TAB ONLY</span></div>
@@ -2220,7 +2231,7 @@ header.site #lw-mode-pill{position:static;max-width:100%;white-space:normal;line
       <tr><td>10</td><td>Argon2id password hashing</td><td><span class="pill sim">N/A · NO PASSWORDS</span></td><td>There are no accounts or passwords to hash. If a backend with logins is ever added, Argon2id is the requirement then.</td></tr>
       <tr><td>11</td><td>Secure cookies</td><td><span class="pill sim">N/A · NO COOKIES</span></td><td>This page sets no cookies. It stores only UI settings between visits — theme and checklist progress in localStorage, and the generated public address (never the secret) in sessionStorage. No keys, seeds or auth secrets are ever stored.</td></tr>
       <tr><td>12</td><td>Prevent SQL injection</td><td><span class="pill sim">N/A · NO SQL</span></td><td>No database exists. The equivalent input risks are handled: addresses are validated (checksum included), URL parts are encoded, and everything rendered from the network is HTML-escaped.</td></tr>
-      <tr><td>13</td><td>RBAC</td><td><span class="pill live">ON-CHAIN</span></td><td>Roles live in the contract and are bound atomically by its <span class="mono">__constructor</span> at creation (no separate initialize): anyone may call the v2 rescue when on-chain HF is below trigger (bounded bounty), only the owner controls config and can use <span class="mono">owner_repay</span> to exit, including while paused. This web app is read-only for everyone. Demo limit: keeper and owner are the same account today.</td></tr>
+      <tr><td>13</td><td>RBAC</td><td><span class="pill live">ON-CHAIN</span></td><td>Roles live in the contract and are bound atomically by its <span class="mono">__constructor</span> at creation (no separate initialize): anyone may call the v2 rescue when on-chain HF is below trigger (bounded bounty), only the owner controls config and can use <span class="mono">owner_repay</span> to exit, including while paused. Mainnet is read-only. Testnet supports funding, trustlines, wallet swaps, demo reservations and reviewed rescue signing on allowed contracts. Demo limit: keeper and owner are the same account today.</td></tr>
       <tr><td>14</td><td>Automated rollbacks</td><td><span class="pill pend">DEPLOY LEVEL</span></td><td>Every build carries a version stamp and open tabs offer a reload when a newer build is live. The site deploys from the GitHub repo <span class="mono">DarkFlamerDev/liqward</span> to Vercel production (live at liqward-rkwok777s-projects.vercel.app), so a previous deployment can be promoted again from Vercel; automated rollback on a failed health check is not set up.</td></tr>
       <tr><td>15</td><td>Monitor p95 latency</td><td><span class="pill live">DONE IN PAGE</span></td><td>p50/p95 Horizon latency is measured live in this tab and shown at the top of this page, from requests made in this tab — not sample data.</td></tr>
       <tr><td>16</td><td>API timeouts</td><td><span class="pill live">DONE IN PAGE</span></td><td>Every network call has a hard timeout (Horizon/Friendbot 12s, ledger poll 8s, wallet calls 6–60s by step) and fails with a retry path instead of hanging.</td></tr>
@@ -2238,7 +2249,7 @@ header.site #lw-mode-pill{position:static;max-width:100%;white-space:normal;line
       <tr><td>28</td><td>Horizontal scaling</td><td><span class="pill sim">N/A · STATIC</span></td><td>One static file scales by being copied by the CDN/host — there are no app servers to scale; the two proxy endpoints are stateless Vercel functions.</td></tr>
       <tr><td>29</td><td>Load balancing</td><td><span class="pill sim">N/A · STATIC</span></td><td>Same reason: the host/CDN distributes the file; Horizon is Stellar's own load-balanced service.</td></tr>
       <tr><td>30</td><td>Circuit breakers</td><td><span class="pill live">DONE IN PAGE</span></td><td>After repeated Horizon failures the auto-poll breaker opens and backs off instead of hammering; your manual actions always attempt a fresh read. State is shown above.</td></tr>
-      <tr><td>31</td><td>Idempotency keys</td><td><span class="pill live">DONE IN PAGE</span></td><td>Funding and verification are deduplicated per address/hash while in flight, so a double-tap cannot double-submit; Friendbot itself refuses already-created accounts.</td></tr>
+      <tr><td>31</td><td>In-flight duplicate prevention</td><td><span class="pill live">DONE IN PAGE</span></td><td>Funding and verification suppress duplicate requests while in flight. Persistent idempotency keys are not built.</td></tr>
       <tr><td>32</td><td>Stateless servers</td><td><span class="pill sim">DONE · STATELESS</span></td><td>The page keeps its state in your tab, and the <span class="mono">/api/horizon</span> / <span class="mono">/api/friendbot</span> proxy functions hold no state between requests.</td></tr>
     </table>
   </div>
@@ -2302,7 +2313,7 @@ header.site #lw-mode-pill{position:static;max-width:100%;white-space:normal;line
       <tr><th scope="col">Claim</th><th scope="col">Verdict</th><th scope="col">Named reason</th><th scope="col">Field / raw record</th><th scope="col">As of</th><th scope="col">Trace</th></tr>
       <tr><td>Stranger rescue restored HF 1.1969 → 1.3501</td><td><span class="pill live">PASS</span></td><td>Transfer effects reconcile: 3.4033881 to pool + 0.0340338 bounty = 3.4374219</td><td>Horizon tx 31c4166a…35ad effects, ledger 6452102</td><td>26 Dec 2026</td><td><details class="lw-trace"><summary>Trace</summary><div>Line-map: Stranger rescue restored HF 1.1969 → 1.3501 → PASS → Transfer effects reconcile: 3.4033881 to pool + 0.0340338 bounty = 3.4374219 → Horizon tx 31c4166a…35ad effects, ledger 6452102 → 26 Dec 2026<br>Code / verify: Horizon / proof/ records named in the row; re-verify with node proof.mjs</div></details></td></tr>
       <tr><td>Judge fixture open, rescue unspent</td><td><span class="pill live">PASS</span></td><td>Open-position tx succeeded below trigger; team did not call rescue</td><td>Tx f9b93e3c…e4b, ledger 6472797, contract CD6QHC…ZKQX</td><td>27 Dec 2026</td><td><details class="lw-trace"><summary>Trace</summary><div>Line-map: Judge fixture open, rescue unspent → PASS → Open-position tx succeeded below trigger; team did not call rescue → Tx f9b93e3c…e4b, ledger 6472797, contract CD6QHC…ZKQX → 27 Dec 2026<br>Code / verify: Horizon / proof/ records named in the row; re-verify with node proof.mjs</div></details></td></tr>
-      <tr><td>Refusals move no funds</td><td><span class="pill live">PASS</span></td><td>Attack Lab returns the actual chain error code per scenario</td><td>simulateTransaction result + ledger shown per row</td><td>Live at visit</td><td><details class="lw-trace"><summary>Trace</summary><div>Line-map: Refusals move no funds → PASS → Attack Lab returns the actual chain error code per scenario → simulateTransaction result + ledger shown per row → Live at visit<br>Code / verify: Horizon / proof/ records named in the row; re-verify with node proof.mjs</div></details></td></tr>
+      <tr><td>Read-only refusal checks</td><td><span id="attack-evidence" class="pill pend">NOT RUN</span></td><td id="attack-count">Run Attack Lab on Dashboard</td><td id="attack-ledgers">No ledger yet</td><td id="attack-date">Not run this visit</td><td><details class="lw-trace"><summary>Trace</summary><div>Compare the expected and observed results for each Dashboard simulation, including the control. No transaction is submitted.</div></details></td></tr>
       <tr><td>Owner exit while paused</td><td><span class="pill live">PASS</span></td><td>Repay + close succeeded; surplus left untouched in fix proof</td><td>Ledgers 6468764–6468765; proof/owner-exit-surplus-proof-2026-12-27.json</td><td>27 Dec 2026</td><td><details class="lw-trace"><summary>Trace</summary><div>Line-map: Owner exit while paused → PASS → Repay + close succeeded; surplus left untouched in fix proof → Ledgers 6468764–6468765; proof/owner-exit-surplus-proof-2026-12-27.json → 27 Dec 2026<br>Code / verify: Horizon / proof/ records named in the row; re-verify with node proof.mjs</div></details></td></tr>
       <tr><td>Proof timeline</td><td><span id="proof-state" class="pill pend">UNKNOWN UNTIL RUN</span></td><td>Only true after Verify-all re-reads Horizon in your tab</td><td>#/proof expected ledger + success flag per row</td><td>At your click</td><td><details class="lw-trace"><summary>Trace</summary><div>Line-map: 58/58 proof timeline → UNKNOWN UNTIL RUN → Only true after Verify-all re-reads Horizon in your tab → #/proof expected ledger + success flag per row → At your click<br>Code / verify: Horizon / proof/ records named in the row; re-verify with node proof.mjs</div></details></td></tr>
       <tr><td>Contract tests 44/44</td><td><span class="pill live">PASS (RECORD)</span></td><td>44 #[test] functions in source; recorded run 27 Dec 2026</td><td>contracts/liqward-keeper-v2/src/test.rs; rerun: cargo test --locked</td><td>27 Dec 2026</td><td><details class="lw-trace"><summary>Trace</summary><div>Line-map: Contract tests 44/44 → PASS (RECORD) → 44 #[test] functions in source; recorded run 27 Dec 2026 → contracts/liqward-keeper-v2/src/test.rs; rerun: cargo test --locked → 27 Dec 2026<br>Code / verify: Horizon / proof/ records named in the row; re-verify with node proof.mjs</div></details></td></tr>
@@ -2339,7 +2350,7 @@ header.site #lw-mode-pill{position:static;max-width:100%;white-space:normal;line
       <tr class="lw-num-row"><td class="mono">Friendbot 10,000 test XLM</td><td>Instant wallet funding amount (XLM only, no USDC)</td><td><span class="pill live lw-num-label">LIVE AT VISIT · TESTNET</span></td><td>At your click</td><td>friendbot.stellar.org via Test Lab</td></tr>
       <tr class="lw-num-row"><td class="mono">SpendLog ~1,040 bytes at full scale</td><td>Storage margin estimate</td><td><span class="pill pend lw-num-label">DOCUMENTED · NOT PROVEN AT MAX SCALE</span></td><td>29 Dec 2026</td><td>Contract storage notes; see Limitations</td></tr>
       <tr class="lw-num-row"><td class="mono">DoraHacks Build 57198</td><td>Stellar Hacks: Full Orbit submission</td><td><span class="pill live lw-num-label">RECORD</span></td><td>28 Dec 2026</td><td>Submitted 28 Dec 2026; team Gaurav, Akash</td></tr>
-      <tr class="lw-num-row"><td class="mono">Build 2026-12-31.1145-ist</td><td>This deployed website build</td><td><span class="pill live lw-num-label">LIVE AT VISIT</span></td><td>30 Dec 2026</td><td>Footer build stamp + claims.json build field (same stamp)</td></tr>
+      <tr class="lw-num-row"><td class="mono">Build 2026-12-31.1215-ist</td><td>This deployed website build</td><td><span class="pill live lw-num-label">LIVE AT VISIT</span></td><td>30 Dec 2026</td><td>Footer build stamp + claims.json build field (same stamp)</td></tr>
       <tr class="lw-num-row"><td class="mono">Live HF / reserve / ledger / balances</td><td>Any number read from Horizon or Soroban RPC in your tab</td><td><span class="pill live lw-num-label">LIVE AT VISIT</span></td><td>Timestamp shown beside it</td><td>Horizon testnet / Soroban RPC; a failed read is UNKNOWN</td></tr>
     </table>
   </div>
@@ -2381,7 +2392,7 @@ header.site #lw-mode-pill{position:static;max-width:100%;white-space:normal;line
     <div class="grid g2" style="margin-top:14px;gap:12px">
       <div>
         <label class="f" for="lw-ev-hf">Health factor</label><input type="number" id="lw-ev-hf" value="1.197" step="0.001" min="0">
-        <label class="f" for="lw-ev-age" style="margin-top:8px">Oracle price age (seconds)</label><input type="number" id="lw-ev-age" value="120" step="1" min="0">
+        <label class="f" for="lw-ev-age" style="margin-top:8px">Oracle age in seconds (try −1 for a future timestamp)</label><input type="number" id="lw-ev-age" value="120" step="1" min="-1000000000000">
         <label class="f" for="lw-ev-reserve" style="margin-top:8px">Reserve (USDC)</label><input type="number" id="lw-ev-reserve" value="10" step="0.0000001" max="100000000" min="0">
         <label class="f" for="lw-ev-debt" style="margin-top:8px">Debt (USDC)</label><input type="number" id="lw-ev-debt" value="30" step="0.0000001" max="100000000" min="0">
         <button class="btn primary" id="lw-ev-btn" type="button" style="margin-top:12px">Evaluate rules</button>
@@ -2428,7 +2439,7 @@ header.site #lw-mode-pill{position:static;max-width:100%;white-space:normal;line
       <tr><td>Verify 58 proof txs live, download offline report</td><td class="mono">index.html Proof + Honesty; proof.mjs</td><td>Prove historical FAILED reasons</td><td>Reasons UNKNOWN, labelled as such</td></tr>
     </table>
     <div class="note" style="margin-top:14px"><strong>What stays classic:</strong> classic Stellar accounts and trustlines, classic Horizon reads, a plain Soroban contract with owner/keeper authorization, wallet-extension signing, and a static website. No new account model, no custom chain, no token of our own, no off-chain price feed invented by us — the Blend SEP-40 oracle and the chain itself decide.</div>
-    <p class="mut small" style="margin-top:10px"><strong>Not-built list (complete):</strong> mainnet deployment · always-on hosted keeper · alerts · multi-position support · external-borrower guarding · website position creation · external security audit · SEP-55 attestation · SEP badge · quantum signer · CAP-85 support · bond product · peg quorum · server-side uptime monitoring (browser-local probe history exists below) · hosted check API / live MCP server (static openapi.json + mcp.json manifests only, labelled as such).</p>
+    <p class="mut small" style="margin-top:10px"><strong>Not-built list (complete):</strong> mobile WalletConnect signing (phone wallets support public-address lookup only, rescue signing requires a desktop extension) · mainnet deployment · always-on hosted keeper · alerts · multi-position support · external-borrower guarding · website position creation · external security audit · SEP-55 attestation · SEP badge · quantum signer · CAP-85 support · bond product · peg quorum · server-side uptime monitoring (browser-local probe history exists below) · hosted check API / live MCP server (static openapi.json + mcp.json manifests only, labelled as such).</p>
   </div>
 
   <div class="card" style="margin-top:16px" id="lw-census">
@@ -2451,15 +2462,15 @@ header.site #lw-mode-pill{position:static;max-width:100%;white-space:normal;line
 
   <div class="card" style="margin-top:16px" id="lw-health">
     <div class="kicker" style="margin-bottom:6px">Source health + uptime history · live probes, recorded in your browser</div>
-    <h3 style="margin:0">Check every source this page depends on, right now</h3>
+    <h3 style="margin:0">Core source probes</h3><p class="small">Checks Testnet Horizon and RPC, Mainnet Horizon, claims.json and llms.txt. Excludes Friendbot funding, wallet SDKs and video playback.</p>
     <p class="mut small" style="margin-top:8px"><strong>Uptime honesty:</strong> there is no server-side uptime monitor, so uptime before your first probe here is <strong>UNKNOWN</strong> and is never invented. What exists now: this live probe set, run in your tab, each row PASS / FAIL / UNKNOWN with latency, probed URL and as-of time — and <strong>every run is recorded in your browser</strong> (localStorage, this device only) as the uptime history below, with a success rate computed only from your recorded probes. A failed probe is unavailable evidence, never a pass.</p>
     <button class="btn primary" id="lw-health-btn" type="button" style="margin-top:10px">Run source-health probes</button>
     <div id="lw-health-out" style="margin-top:12px"><div class="empty">Not run yet in this tab.</div></div>
     <h4 style="margin-top:20px">Uptime history (recorded in this browser)</h4>
     <div id="lw-uptime-history" style="margin-top:10px"><div class="empty">Loading recorded probe history…</div></div>
     <div class="row" style="margin-top:10px"><button class="btn ghost small" id="lw-uptime-export" type="button">Download probe history (JSON)</button><button class="btn ghost small" id="lw-uptime-clear" type="button">Clear recorded history</button></div>
-    <div class="note" style="margin-top:14px"><strong>SEP probe chain:</strong> (1) SEP-40 oracle price + timestamp read live on Home with the 1,800s freshness guard; (2) contract ↔ Blend pool ↔ exact USDC issuer cross-check below; (3) issuer home_domain → stellar.toml attempt below — if the fetch fails or no domain is published, the result is UNKNOWN, not a pass. SEP-55 attestation: not built. SEP badge: none claimed.</div>
-    <button class="btn ghost" id="lw-toml-btn" type="button" style="margin-top:10px">Run contract ↔ issuer ↔ stellar.toml cross-check</button>
+    <div class="note" style="margin-top:14px"><strong>SEP probe chain:</strong> (1) SEP-40 oracle price + timestamp read live on Home with the 1,800s freshness guard; (2) issuer account lookup only. This check does not verify contract, pool or asset bindings; (3) issuer home_domain → stellar.toml attempt below — if the fetch fails or no domain is published, the result is UNKNOWN, not a pass. SEP-55 attestation: not built. SEP badge: none claimed.</div>
+    <button class="btn ghost" id="lw-toml-btn" type="button" style="margin-top:10px">Check issuer account and stellar.toml availability</button>
     <div id="lw-toml-out" style="margin-top:12px"></div>
   </div>
 
@@ -2515,6 +2526,7 @@ header.site #lw-mode-pill{position:static;max-width:100%;white-space:normal;line
     <div class="note warn" style="margin-top:10px">Verdict: <strong>WARN</strong> — checklist only, no CAP-85 implementation exists in this project.</div>
 
     <h4 style="margin-top:22px">Bond / reserve-coverage checker</h4>
+    <p class="small">PASS ≥33% · WARN ≥15% and below 33% · FAIL below 15%. The upper band approximates the demo reserve of one third of debt. Below 15%, less than half that buffer remains. These are illustrative bands. PASS does not guarantee a rescue.</p>
     <p class="mut small" style="margin-top:6px"><strong>Honest state: there is no bond product.</strong> What exists is a prefunded reserve. This checker measures reserve coverage of the debt (simulated maths, labelled) so the backing claim can be judged numerically.</p>
     <label class="f" for="lw-bond-reserve">Reserve (USDC)</label><input type="number" id="lw-bond-reserve" value="10" step="0.0000001" max="100000000" min="0">
     <label class="f" for="lw-bond-debt" style="margin-top:8px">Debt (USDC)</label><input type="number" id="lw-bond-debt" value="30" step="0.0000001" max="100000000" min="0">
@@ -2540,7 +2552,7 @@ header.site #lw-mode-pill{position:static;max-width:100%;white-space:normal;line
 
 <section class="page" data-page="limitations">
   <div class="page-intro card">
-    <div class="kicker">Limitations · own page · as of 30 Dec 2026 · build 2026-12-31.1145-ist</div>
+    <div class="kicker">Limitations · own page · as of 30 Dec 2026 · build 2026-12-31.1215-ist</div>
     <h2>Limitations, plainly — everything LiqWard cannot do</h2>
     <p class="lede">This page is the complete limitations list in one place: each limit, why it exists, what would change it, its state label and as-of date. The same list is machine-readable in <a href="/LIMITATIONS.md" style="font-weight:800">LIMITATIONS.md</a> and summarised on <a href="#/honesty" style="font-weight:800">Honesty &amp; Lab</a>. Nothing here is hidden in a footnote: if a limit matters to your decision, it is on this page. A failed lookup anywhere on this site is UNKNOWN — missing is never a pass.</p>
     <div class="row" style="margin-top:14px">
@@ -2573,7 +2585,7 @@ header.site #lw-mode-pill{position:static;max-width:100%;white-space:normal;line
       <tr class="lw-lim-row"><td>Lab tools</td><td>XDR decoder is a basic summary (signatures counted, not verified). Signer check is StrKey shape only — quantum/post-quantum signer NOT BUILT. CAP-85 support NOT BUILT, checklist only. No bond product — reserve-coverage maths only.</td><td>Small honest checks, not full inspectors or products.</td><td>Full XDR inspector; CAP-85 implementation if applicable</td><td><span class="pill pend lw-num-label">LIMIT</span></td><td>30 Dec 2026</td></tr>
       <tr class="lw-lim-row"><td>API / MCP</td><td>openapi.json and mcp.json are static manifests, labelled as such. No hosted check API and no live MCP server.</td><td>Static site plus two same-origin proxy routes only.</td><td>Hosted API / MCP server</td><td><span class="pill pend lw-num-label">STATIC ONLY</span></td><td>30 Dec 2026</td></tr>
     </table>
-    <p class="mut small" style="margin-top:12px">Not-built list (complete): mainnet deployment · always-on hosted keeper · alerts · multi-position support · external-borrower guarding · website position creation · external security audit · SEP-55 attestation · SEP badge · quantum signer · CAP-85 support · bond product · peg quorum · server-side uptime monitoring · hosted check API / live MCP server. Team: Gaurav, Akash. Verify the positive claims yourself: <a href="#/proof" style="font-weight:800">Proof</a> · <a href="/claims.json">claims.json</a> · <span class="mono">node proof.mjs</span></p>
+    <p class="mut small" style="margin-top:12px">Not-built list (complete): mobile WalletConnect signing (phone wallets support public-address lookup only, rescue signing requires a desktop extension) · mainnet deployment · always-on hosted keeper · alerts · multi-position support · external-borrower guarding · website position creation · external security audit · SEP-55 attestation · SEP badge · quantum signer · CAP-85 support · bond product · peg quorum · server-side uptime monitoring · hosted check API / live MCP server. Team: Gaurav, Akash. Verify the positive claims yourself: <a href="#/proof" style="font-weight:800">Proof</a> · <a href="/claims.json">claims.json</a> · <span class="mono">node proof.mjs</span></p>
   </div>
 </section>
 
@@ -2598,7 +2610,7 @@ header.site #lw-mode-pill{position:static;max-width:100%;white-space:normal;line
         <a href="https://stellar.expert/explorer/testnet/contract/CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX" target="_blank" rel="noopener">Judge contract (current)</a><a href="https://github.com/DarkFlamerDev/liqward" target="_blank" rel="noopener">GitHub</a><a href="#/testlab">Test Lab</a><a href="#/proof">Proof</a><a href="#/checklist">Checklist</a><a href="#/docs">Docs</a>
       </div>
     </div>
-    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 2026-12-31.1145-ist</span> · <span class="pill live">CARGO TEST 44/44</span> <span class="mono">WASM SHA-256 4665d514…cd5d1e</span> · <span class="mono" id="footer-commit">Source DarkFlamerDev/liqward (main; build stamp identifies this deployed version)</span> · <a href="/claims.json">claims.json</a> · <a href="/llms.txt">llms.txt</a> · <a href="#/honesty">Honesty &amp; Lab</a> · <a href="#/limitations">Limitations</a> · <a href="/LIMITATIONS.md">LIMITATIONS.md</a> · <a href="https://github.com/DarkFlamerDev/liqward/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a></p>
+    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 2026-12-31.1215-ist</span> · <span class="pill live">CARGO TEST 44/44</span> <span class="mono">WASM SHA-256 4665d514…cd5d1e</span> · <span class="mono" id="footer-commit">Source DarkFlamerDev/liqward (main; build stamp identifies this deployed version)</span> · <a href="/claims.json">claims.json</a> · <a href="/llms.txt">llms.txt</a> · <a href="#/honesty">Honesty &amp; Lab</a> · <a href="#/limitations">Limitations</a> · <a href="/LIMITATIONS.md">LIMITATIONS.md</a> · <a href="https://github.com/DarkFlamerDev/liqward/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a></p>
   </div>
 </footer>
 <div class="update-bar" id="update-bar" role="status" hidden>
@@ -3182,9 +3194,10 @@ function route(){
   requestAnimationFrame(function(){setBackground(page.bg);});
   if(page.id==="engineering"&&typeof renderEng==="function")renderEng();
   restoreVisit();
-  if(id==="testlab"&&locationBeforeRoute==="#/testlab/demo"){
-    const target=$("#pool-check");
-    $("#demo-pool").open=true;
+  const labJump={"#/testlab/demo":"#pool-check","#/testlab/fund":"#fund-addr","#/testlab/rescue":"#sr-caller"}[locationBeforeRoute];
+  if(id==="testlab"&&labJump){
+    const target=$(labJump);
+    if(labJump==="#pool-check")$("#demo-pool").open=true;
     target.style.scrollMarginTop=($("header.site").offsetHeight+32)+"px";
     target.scrollIntoView({block:"start",behavior:"instant"});
     target.focus({preventScroll:true});
@@ -3262,7 +3275,7 @@ $("#skip-link").addEventListener("click",function(e){
 
 /* ---------- checklist ---------- */
 var CHECKS=[
- {id:"account",title:"Create a testnet account",desc:"In the Test Lab, generate a keypair in your browser. The secret key is hidden until you reveal it, and shown only to you.",href:"#/testlab",cta:"Open Test Lab"},
+ {id:"account",title:"Generate a local Testnet keypair",desc:"In the Test Lab, generate a keypair in your browser. Funding creates the ledger account in step 2. The secret key is hidden until you reveal it, and shown only to you.",href:"#/testlab",cta:"Open Test Lab"},
  {id:"fund",title:"Claim 10,000 test XLM from Friendbot",desc:"One click funds the account from Stellar's official faucet. Friendbot gives XLM only — no USDC. Success shows only after Horizon confirms the receipt.",href:"#/testlab",cta:"Fund account"},
  {id:"balance",title:"Read the live balance from Horizon",desc:"See the funded XLM balance read from horizon-testnet.stellar.org. If the live read is blocked, use the raw Horizon and explorer links in the error message.",href:"#/testlab",cta:"Check balance"},
  {id:"blendusdc",title:"Manual repay coverage — exact Blend USDC",desc:"In Test Lab step 4, this ticks only when a fresh (non-cached) Horizon read shows spendable exact Blend USDC (exact issuer, after selling liabilities) covering the full amount checked — one stroop short does not tick. A zero balance does not tick this, and that is expected for a rescue caller: the reserve pays. Generic Circle test USDC is labelled NOT Blend and never counts.",href:"#/testlab",cta:"Run exact check"},
@@ -4415,8 +4428,9 @@ $("#fund-btn").addEventListener("click",function(){
     });
 });
 $("#phone-addr").addEventListener("input",function(){retireBalance("phone-result","phone-check",null);});
-$("#phone-check").addEventListener("click",function(){
-  lookupAccount(normalizeAddr($("#phone-addr").value),$("#phone-result"),null,this);
+$("#phone-lookup").addEventListener("submit",function(event){
+  event.preventDefault();
+  lookupAccount(normalizeAddr($("#phone-addr").value),$("#phone-result"),null,$("#phone-check"));
 });
 
 /* ===== Get testnet XLM / Blend USDC trustline / swap (Noah 2026-12-30) ===== */
@@ -5263,6 +5277,31 @@ function srCovers(prepared,required){
   }
   return true;
 }
+// The return value is the remaining reserve. Only a matching rescue event
+// carries the repayment, caller bounty and before/after health factors.
+function rescueImpact(S,sim,contract,caller,remaining){
+  const matches=[];
+  for(const diag of Array.isArray(sim.events)?sim.events:[]){
+    try{
+      const event=diag.event();
+      if(!diag.inSuccessfulContractCall()||event.type().name!=="contract"||
+        S.StrKey.encodeContract(event.contractId())!==contract)continue;
+      const body=event.body().v0(),topics=body.topics();
+      if(topics.length!==2||S.scValToNative(topics[0])!=="rescue"||
+        S.scValToNative(topics[1])!==caller)continue;
+      const values=S.scValToNative(body.data());
+      if(!Array.isArray(values)||values.length!==5)continue;
+      const [before,after,spent,bounty,reserve]=values;
+      if(![before,after].every(n=>Number.isInteger(n)&&n>=0&&n<=4294967295)||
+        after<=before||typeof spent!=="bigint"||spent<=0n||typeof bounty!=="bigint"||
+        bounty<0n||reserve!==remaining)continue;
+      matches.push("Repayment "+stroopsToStr(spent)+" Blend USDC · Caller bounty "+
+        stroopsToStr(bounty)+" Blend USDC · HF "+(before/10000).toFixed(4)+" → "+
+        (after===4294967295?"No debt":(after/10000).toFixed(4)));
+    }catch(e){continue;}
+  }
+  return matches.length===1?matches[0]:"Repayment, caller bounty and HF change unavailable. No unique matching simulation event.";
+}
 async function srPrepare(){
   if(SR.busy||SR.phase==="pending"||SR.phase==="unverified")return;
   var caller=normalizeAddr(srEl("sr-caller").value);
@@ -5430,6 +5469,7 @@ async function srPrepare(){
       +"<tr><td>Method</td><td><span class=\"mono\">rescue(caller)</span> · 1 operation · allowlist verified</td></tr>"
       +"<tr><td>Caller / source</td><td><span class=\"addr\">"+esc(caller)+"</span></td></tr>"
       +"<tr><td>Sequence</td><td><span class=\"mono\">"+esc(SR.seq)+"</span></td></tr>"
+      +"<tr><td>Estimated rescue impact</td><td>"+esc(rescueImpact(S,sim,SR_CONTRACT,caller,simRetvalNative))+" · Simulation ledger "+simLedger+". Final amounts may change.</td></tr>"
       +"<tr><td>Maximum fee (estimate)</td><td><span class=\"mono\">"+esc(srFmtStroops(SR.feeStroops))+"</span> · minimum resource fee <span class=\"mono\">"+esc(minResourceFee)+"</span> stroops</td></tr>"
       +"<tr><td>Resources (estimate)</td><td><span class=\"mono\">"+esc(resources)+"</span> · footprint "+esc(footprint)+" · auth entries "+esc(String(authCount))+"</td></tr>"
       +"<tr><td>Prepared XDR</td><td><details><summary>View XDR</summary><span class=\"addr\">"+esc(SR.preparedXdr)+"</span></details></td></tr>"
@@ -6187,6 +6227,17 @@ var atkSeq=0;
 async function runAttackLab(){
   var btn=document.getElementById("atk-run"),sum=document.getElementById("atk-summary");
   if(!btn||!sum)return;
+  const ledgers=[];
+  function evidence(state){
+    const label=document.getElementById("attack-evidence");
+    label.textContent=state;
+    label.className="pill "+(state==="PASS"?"live":"pend");
+    document.getElementById("attack-count").textContent=(verified||0)+"/"+ATK.length+" matched";
+    document.getElementById("attack-ledgers").textContent=ledgers.length?"Ledgers "+Math.min(...ledgers)+"–"+Math.max(...ledgers):"No ledger returned";
+    document.getElementById("attack-date").textContent=new Date().toISOString();
+  }
+  var verified=0;
+  evidence("CHECKING");
   var my=++atkSeq;btn.disabled=true;btn.textContent="Running simulations…";
   sum.textContent="Running read-only simulations against testnet RPC…";
   ATK.forEach(function(a){
@@ -6194,7 +6245,7 @@ async function runAttackLab(){
     if(p){p.textContent="CHECKING";p.className="pill pend";}
     if(o)o.textContent="Waiting for this run’s read-only simulation…";
   });
-  var verified=0,refused=0,controlOk=false;
+  var refused=0,controlOk=false;
   try{
     var ctx=await rpcCtx(true);
     /* Ephemeral caller for the no-trustline row: generated locally, never
@@ -6210,6 +6261,7 @@ async function runAttackLab(){
       catch(e){r={ok:false,ledger:null,error:String(e.message||e)};}
       if(my!==atkSeq)return;
       var code=errCode(r.error),ledgerTxt=r.ledger?(" · ledger "+r.ledger):" · no ledger returned";
+      if(Number.isSafeInteger(r.ledger)&&r.ledger>0)ledgers.push(r.ledger);
       var cls=atkClassify(a,r,controlOk);
       if(cls.verified)verified++;
       if(cls.refused)refused++;
@@ -6239,9 +6291,11 @@ async function runAttackLab(){
       else
         out.textContent="refused: "+r.error+ledgerTxt+" — observed "+(code!=null?("#"+code+" "+(ERR_NAMES[code]||"")):"no contract error code")+", expected #"+a.expect.code+" "+(ERR_NAMES[a.expect.code]||"")+"; label NOT claimed";
     }
+    if(my===atkSeq)evidence(verified===ATK.length&&ledgers.length===ATK.length?"PASS":"UNVERIFIED");
     if(my===atkSeq)sum.textContent="Done: "+verified+"/"+ATK.length+" rows matched expectation this run ("+refused+" refusals). Read-only simulations only — no transaction was submitted and no hash exists for these rows.";
   }catch(e){
     if(my===atkSeq){
+      evidence("UNVERIFIED");
       sum.textContent="Attack lab could not reach testnet RPC — no refusal is claimed without a live answer. Retry.";
       ATK.forEach(function(a){
         var p=document.getElementById("atk-pill-"+a.key),o=document.getElementById("atk-out-"+a.key);
@@ -6788,6 +6842,10 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
  if(demb&&DEMO_YT_ID){
   // Unload the external player even when leaving via browser history.
   var selectedChapter=null;
+  const film=document.getElementById("walkthrough"),play=document.getElementById("play-short");
+  play.onclick=()=>film.play().catch(()=>{play.textContent="Retry walkthrough · 0:34";play.hidden=false;});
+  film.addEventListener("play",()=>{play.hidden=true;});
+  film.addEventListener("ended",()=>{play.hidden=false;});
   function syncDemo(){
     var active=!!document.querySelector('.page.on[data-page="video"]');
     const short=document.getElementById("walkthrough"),extra=document.getElementById("long-demo");
@@ -7056,7 +7114,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)poll
    tag and the footer stamp). An open tab periodically re-reads the live
    page's stamp; if a newer build is live it offers a reload, so no one
    keeps reviewing an old copy. Fails silently offline / in sandboxes. */
-var BUILD_ID="2026-12-31.1145-ist";
+var BUILD_ID="2026-12-31.1215-ist";
 var updateDismissed=false,updateShown=false,updateInFlight=false;
 function checkForUpdate(){
   if(document.hidden||updateDismissed||updateShown||updateInFlight)return;
@@ -7113,6 +7171,7 @@ if(docsSearch){
       if(hit)shown++;
     });
     $("#docs-empty").hidden=shown>0;
+    $("#docs-count").textContent=shown?shown+" answers shown":"No matching answers. Try a shorter search.";
   },250));
 }
 /* debounced address validation on every address field */
@@ -7224,6 +7283,7 @@ var SELF_TESTS=[
 ];
 var engTestBtn=$("#eng-test-btn");
 if(engTestBtn)engTestBtn.addEventListener("click",function(){
+  $("#eng-count").textContent="Running checks…";
   var out=$("#eng-test-out"),btn=this,passed=0,rows=[];
   btn.disabled=true;
   out.innerHTML=loadingHtml("Running "+SELF_TESTS.length+" integration tests in this tab…");
@@ -7240,7 +7300,8 @@ if(engTestBtn)engTestBtn.addEventListener("click",function(){
   chain.then(function(){
     btn.disabled=false;
     var all=passed===SELF_TESTS.length;
-    out.innerHTML='<div class="note '+(all?"ok":"err")+'"><strong>'+passed+" / "+SELF_TESTS.length+" tests passed</strong> · run "+new Date().toISOString().slice(11,19).concat(" UTC")+' in this tab.</div>'
+    $("#eng-count").textContent=passed+" / "+SELF_TESTS.length+" tests passed";
+    out.innerHTML='<div class="note '+(all?"ok":"err")+'">Checked at '+new Date().toISOString().slice(11,19).concat(" UTC")+' in this tab.</div>'
       +'<div class="grid" style="gap:8px;margin-top:12px">'+rows.join("")+"</div>";
     logEvent(all?"info":"error","self_tests",{passed:passed,total:SELF_TESTS.length});
     renderEng();
@@ -7644,7 +7705,7 @@ function download(name,content,type){
   setTimeout(function(){URL.revokeObjectURL(url);a.remove();},500);
 }
 var REPORT={project:"LiqWard — Blend Liquidation Guardian on Stellar",team:["Gaurav","Akash"],
- asOf:"2026-12-30",build:"2026-12-31.1145-ist",
+ asOf:"2026-12-30",build:"2026-12-31.1215-ist",
  submission:"Submitted to Stellar Hacks: Full Orbit (DoraHacks Build 57198) on 2026-12-28",
  judgeContract:JUDGE,blendUsdcIssuer:BLEND_ISSUER,
  networkModes:{testnet:"default, full write path, instant wallet + Friendbot",mainnet:"READ-ONLY, writes blocked in code, no mainnet deployment"},
@@ -7702,14 +7763,14 @@ function initEval(){
     var repay=hf<1.25?reserveNeeded(debt,hf,target):0;
     var rows=[
       ["TRIGGER",hf<1.25?"PASS":"FAIL",hf<1.25?"HF "+hf+" below 1.25 — trigger met, other checks still apply":"HF "+hf+" at/above 1.25 — contract rejects (error 7)"],
-      ["ORACLE-FRESHNESS",age<=1800?"PASS":"FAIL","price age "+age+"s vs 1,800s limit"+(age>1800?" — rejects (error 14)":"")],
+      ["ORACLE-FRESHNESS",age>=0&&age<=1800?"PASS":"FAIL",age<0?"Future timestamp by "+(-age)+"s — rejects (error 14)":"price age "+age+"s vs 1,800s limit"+(age>1800?" — rejects (error 14)":"")],
       ["REPAY-CAP-ESTIMATE",hf>=1.25?"N/A":repay<=100?"PASS":"FAIL","needed repay ≈ "+repay.toFixed(7)+" USDC toward target "+target+" vs 100 USDC cap"],
       ["RESERVE",hf>=1.25?"N/A":res>=repay?"PASS":"FAIL","reserve "+res+" USDC vs needed ≈ "+repay.toFixed(7)+(res<repay?" — rejects, no partial spend (error 6)":"")],
       ["PEG-QUORUM","WARN","one SEP-40 oracle only — no second source to agree with"],
       ["RESERVE-FLOOR","WARN","floor is 0 in current config — guard off"]];
     var traces={
       "TRIGGER":"Input HF "+hf+" → threshold 1.25 → lib.rs error 7 HfAboveTrigger",
-      "ORACLE-FRESHNESS":"Input price age "+age+"s → limit 1,800s → error 14 for stale prices, 15 for missing prices",
+      "ORACLE-FRESHNESS":"Input price age "+age+"s → valid range 0–1,800s → error 14 for future or stale prices, 15 for missing prices",
       "REPAY-CAP-ESTIMATE":"Debt "+debt+" USDC, target "+target+" → needed repay ≈ "+repay.toFixed(4)+" vs 100 USDC cap (error 11)",
       "RESERVE":"Input reserve "+res+" USDC → needed ≈ "+repay.toFixed(4)+" → error 6, no partial spend",
       "PEG-QUORUM":"One SEP-40 oracle → no second source exists to agree → WARN, stated",
@@ -7862,7 +7923,7 @@ function initHealth(){
   });
   var t=$("lw-toml-btn");
   if(t)t.addEventListener("click",function(){
-    var out=$("lw-toml-out");out.innerHTML='<div class="empty">Cross-checking contract, issuer and stellar.toml…</div>';
+    var out=$("lw-toml-out");out.innerHTML='<div class="empty">Checking issuer account and stellar.toml availability…</div>';
     t.disabled=true;
     liveFetch("https://horizon-testnet.stellar.org/accounts/"+BLEND_ISSUER).then(function(r){
       if(!r.ok)throw new Error("Horizon HTTP "+r.status);
@@ -7875,7 +7936,7 @@ function initHealth(){
         "<tr><td>Configured judge contract</td><td>"+pill("REFERENCE")+"</td><td class=addr>"+JUDGE+"</td></tr>"+
         "<tr><td>Blend USDC issuer account exists on testnet</td><td>"+pill("PASS")+"</td><td class=addr>"+BLEND_ISSUER+"</td></tr>"+
         "<tr><td>Issuer home_domain</td><td>"+pill(domain?"PASS":"UNKNOWN")+"</td><td>"+esc(domain||"none published on the account — stellar.toml cross-check cannot complete")+"</td></tr>";
-      if(!domain){out.innerHTML=head+"</table><p class='mut small' style='margin-top:8px'>stellar.toml verdict: UNKNOWN (no home_domain). That is stated, not hidden.</p>"+traceHtml(["Chain: judge contract "+JUDGE+" → Blend issuer "+BLEND_ISSUER+" → Horizon account home_domain: none published","Rule: missing home_domain = UNKNOWN, never a pass","As of "+new Date().toISOString()+" · live Horizon read in your tab"]);return;}
+      if(!domain){out.innerHTML=head+"</table><p class='mut small' style='margin-top:8px'>stellar.toml verdict: UNKNOWN (no home_domain). That is stated, not hidden.</p>"+traceHtml(["Configured issuer "+BLEND_ISSUER+" → Horizon account home_domain: none published","Rule: missing home_domain = UNKNOWN, never a pass","As of "+new Date().toISOString()+" · live Horizon read in your tab"]);return;}
       return liveFetch("https://"+domain+"/.well-known/stellar.toml").then(function(r){
         out.innerHTML=head+"<tr><td>stellar.toml fetch</td><td>"+pill(r.ok?"PASS":"UNKNOWN")+"</td><td>https://"+esc(domain)+"/.well-known/stellar.toml — HTTP "+r.status+"</td></tr></table>"+
           "<p class='mut small' style='margin-top:8px'>Content is not parsed for currency claims here; open the file and compare the USDC issuer yourself.</p>";
@@ -8124,6 +8185,18 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
  <label>Search transactions<input type="search" id="tx-search" placeholder="Step, ledger or hash"></label>
  <label>Recorded outcome <select id="tx-outcome"><option value="">All</option><option value="true">Successful</option><option value="false">Failed</option></select></label>
  <small role="status" id="tx-count"></small></div>`);
+ const newer=document.createElement("section");
+ newer.id="new-receipts";
+ newer.innerHTML="<h4>Signed Testnet rescues · 27 Dec 2026</h4>";
+ const recent=[
+   ["Stranger rescue","6468745","8d1840c36c827324c440d08ed897360bf44288291fe007f925f1b4cb26f01073"],
+   ["V3 signed rescue","6472826","115ce525a7923e8a56b922a8b330a34e896958152f0273c158066c9569361888"]
+ ].map(([name,ledger,hash])=>{
+   const item=document.createElement("p");
+   item.innerHTML='<strong>'+name+'</strong> · Ledger '+ledger+' · Successful <a class="addr" target="_blank" rel="noopener" href="https://stellar.expert/explorer/testnet/tx/'+hash+'">'+hash+'</a>';
+   newer.append(item);return item;
+ });
+ timeline.before(newer);
  function filterProof(){
    const term=q('#tx-search').value.trim().toLowerCase(),result=q('#tx-outcome').value;
    let total=0;
@@ -8135,7 +8208,13 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
      row.hidden=!!((result&&tx.expectSuccess!==result)||!(row.textContent+tx.verifyTx).toLowerCase().includes(term));
      if(!row.hidden)total++;
    }
-   q('#tx-count').textContent=total+' of '+rows.length+' shown · Verify all checks the full timeline.';
+   let count=0;
+   for(const item of recent){
+     item.hidden=result==='false'||!item.textContent.toLowerCase().includes(term);
+     if(!item.hidden)count++;
+   }
+   newer.hidden=!count;
+   q('#tx-count').textContent=total+' of '+rows.length+' shown in history · '+count+' newer receipt'+(count===1?'':'s')+' · Verify all checks history only.';
  }
  q('#tx-search').oninput=q('#tx-outcome').onchange=filterProof;
  filterProof();
@@ -8182,6 +8261,20 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
      const heading=card.querySelector('h3');heading.tabIndex=-1;heading.focus({preventScroll:true});
    };
    shortcuts.append(button);
+   const nav=document.createElement('nav');
+   nav.className='step-return';nav.setAttribute('aria-label','Step '+(i+1)+' navigation');
+   function action(title,dest){
+     const b=document.createElement('button');b.type='button';b.className='btn ghost small';b.textContent=title;
+     b.onclick=()=>{if(dest!==null)return shortcuts.children[dest].click();
+       shortcuts.style.scrollMarginTop=(q('header.site').offsetHeight+12)+'px';
+       shortcuts.scrollIntoView({block:'start'});button.focus({preventScroll:true});
+     };
+     nav.append(b);
+   }
+   if(i)action('← Previous',i-1);
+   action('Back to steps',null);
+   if(i<steps.length-1)action('Next →',i+1);
+   card.append(nav);
  });
  function markStep(){
    if(!page('testlab').classList.contains('on'))return;

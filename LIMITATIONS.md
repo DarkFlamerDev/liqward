@@ -1,6 +1,6 @@
 # LiqWard — Limitations
 
-As of 30 Dec 2026 · build 2026-12-31.1145-ist · team Gaurav, Akash · testnet only.
+As of 30 Dec 2026 · build 2026-12-31.1215-ist · team Gaurav, Akash · testnet only.
 Same list as the website Limitations page (#/limitations). A failed lookup is UNKNOWN — missing is never a pass.
 
 ## Network — NOT BUILT (as of 30 Dec 2026)
@@ -123,6 +123,8 @@ Why: Static site plus two same-origin proxy routes only.
 What would change it: Hosted API / MCP server
 
 ## Not-built list (complete)
+
+Mobile WalletConnect signing is unavailable. Phone wallets support public-address lookups only. Step 6 rescue signing requires the Varial (Freighter) desktop extension.
 
 Mainnet deployment · always-on hosted keeper · alerts · multi-position support · external-borrower guarding · website position creation · external security audit · SEP-55 attestation · SEP badge · quantum signer · CAP-85 support · bond product · peg quorum · server-side uptime monitoring · hosted check API / live MCP server (static openapi.json + mcp.json manifests only).
 
