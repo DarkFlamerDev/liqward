@@ -4,13 +4,13 @@ const s=require('fs').readFileSync('index.html','utf8');
 const nodes={},buttons=[{},{},{}];
 const $=id=>nodes[id]??={value:'',dataset:{},addEventListener(){},replaceChildren(){}};
 const kp={publicKey:()=>'test'};
-let ok=true;
+let ok=true,status=200;
 const row={source_asset_type:'native',source_amount:'10',destination_asset_code:'USDC',destination_asset_issuer:'blend',destination_amount:'2',path:[]};
 const account={subentry_count:0,balances:[{asset_type:'native',balance:'11',selling_liabilities:'0'}]};
 const globals={$,document:{querySelectorAll:()=>buttons},window:{__lwNet:'testnet',addEventListener(){}},
  Option:class {},BLEND_USDC_ISSUER:'blend',CIRCLE_USDC_ISSUER:'circle',setupBusy:false,
  HORIZON:'mock',lwInstantKp:()=>kp,esc:String,validAccountData:()=>true,
- fetchJson:async url=>url.includes('accounts')?{ok,j:account}:{ok:true,j:{_embedded:{records:[row]}}}};
+ fetchJson:async url=>url.includes('accounts')?{ok,status,j:account}:{ok:true,j:{_embedded:{records:[row]}}}};
 const code=s.slice(s.indexOf('function normalizeAddr('),s.indexOf('window.lwChecks='))+
  s.slice(s.indexOf('function toStroops('),s.indexOf('function validAccountData('))+
  s.slice(s.indexOf('function blendLineCapacity('),s.indexOf('function capacityDescription('))+
@@ -40,5 +40,21 @@ const {swapWalletChanged,bestRoute,swapLimits}=new Function(...Object.keys(globa
  await $('#swap-quote-btn').onclick();
  assert.equal($('#swap-xlm').textContent,'Balance unavailable');
  assert.ok(buttons.every(b=>b.disabled));
- console.log('11 offline route, fee and UI checks passed');
+ assert.equal($('#swap-quote-btn').disabled,true);
+ status=404;
+ swapWalletChanged();
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.match($('#temp-status').textContent,/Unfunded/);
+ assert.equal($('#swap-funding').hidden,false);
+ assert.equal($('#swap-quote-btn').disabled,true);
+ ok=true;status=200;
+ $('#swap-refresh').onclick();
+ assert.equal($('#swap-quote-btn').disabled,true);
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal($('#swap-quote-btn').disabled,false);
+ assert.equal($('#swap-funding').hidden,true);
+ globals.window.__lwNet='mainnet';
+ $('#swap-amount').oninput();
+ assert.equal($('#swap-quote-btn').disabled,true);
+ console.log('Offline route, fee, readiness and UI checks passed');
 })();

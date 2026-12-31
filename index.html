@@ -708,6 +708,7 @@ footer{margin-top:auto}
 .swap-info>div{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px 0;color:var(--muted);font-size:13px}
 .swap-info b{color:var(--ink);text-align:right;margin-left:auto;overflow-wrap:anywhere}
 .swap-actions,.swap-info,#swap-result:not(:empty){margin:14px 0}
+#swap-funding:not([hidden]){display:flex;flex-wrap:wrap;gap:10px;flex:1 1 100%}
 .swap-actions button{flex:1 1 135px}
 #exchange [hidden]{display:none!important}
 </style>
@@ -1385,7 +1386,7 @@ header.site #lw-mode-pill{position:static;max-width:100%;white-space:normal;line
     </tr>
     <tr>
       <td><strong>Code</strong></td>
-      <td>Public MIT repo <a class="btn ghost small" href="https://github.com/DarkFlamerDev/liqward" target="_blank" rel="noopener">DarkFlamerDev/liqward</a>: Soroban contract + tests (<span class="mono">contracts/liqward-keeper-v2</span>). Recorded contract tests 44/44 passed (27 Dec 2026). Judge fixture WASM 49,915 bytes, SHA-256 <span class="mono">4665d514…cd5d1e</span>.<details><summary>Earlier builds</summary>Original 22/22 cargo suite and expanded 27+1 run, reproducible WASM for the pinned v3 proof source (49,415 bytes) and the owner-exit surplus fix deployed on testnet with on-chain proof (49,620 bytes, hash prefix 3fb50df2…).</details>See deploy records and captured proof JSON, in-page integration tests on <a href="#/engineering" style="font-weight:800">Engineering</a>, and a static site whose live reads fail honestly with retry/raw links.</td>
+      <td>Public MIT repo <a class="btn ghost small" href="https://github.com/DarkFlamerDev/liqward" target="_blank" rel="noopener">DarkFlamerDev/liqward</a>: Soroban contract + tests (<span class="mono">contracts/liqward-keeper-v2</span>). Recorded contract tests 44/44 passed (27 Dec 2026). Judge fixture WASM 49,915 bytes, SHA-256 <span class="mono">4665d51449cd22948d8e5893f8c1af7f293e2a308eb25411fc1e6d0a88cd5d1e</span>.<details><summary>Earlier builds</summary>Original 22/22 cargo suite and expanded 27+1 run, reproducible WASM for the pinned v3 proof source (49,415 bytes) and the owner-exit surplus fix deployed on testnet with on-chain proof (49,620 bytes, hash prefix 3fb50df2…).</details>See deploy records and captured proof JSON, in-page integration tests on <a href="#/engineering" style="font-weight:800">Engineering</a>, and a static site whose live reads fail honestly with retry/raw links.</td>
       <td>No external security audit. One diagnostic test documents a reserve-index misconfiguration that can mask debt. Single-owner powers (pause/config/withdraw) remain a trust assumption. Site is one large HTML file — readable, but not a componentised codebase.</td>
     </tr>
   </table>
@@ -1727,7 +1728,7 @@ header.site #lw-mode-pill{position:static;max-width:100%;white-space:normal;line
     </div>
     <div id="swap-result" aria-live="polite"></div>
     <div class="swap-actions">
-      <span id="swap-funding" hidden><button type="button" class="btn ghost small" data-jump="fund-addr">Fund wallet in step 2</button> <button type="button" class="btn ghost small" id="swap-refresh">Recheck balance</button></span>
+      <span id="swap-funding" hidden><button type="button" class="btn ghost small" id="swap-fund-link" data-jump="fund-addr">Fund wallet in step 2</button> <button type="button" class="btn ghost small" id="swap-refresh">Recheck balance</button></span>
       <button class="btn primary" id="swap-quote-btn" type="button">Review swap</button>
       <button class="btn primary" id="swap-btn" type="button" hidden disabled>Confirm swap</button>
     </div>
@@ -4608,7 +4609,7 @@ var swapWalletChanged=(function(){
   function balances(){
     var f=from.value,t=to.value,add=snapshot&&needsLine(snapshot,t);
     available=snapshot?spendable(snapshot,f,add):0n;
-    $("#swap-xlm").textContent=snapshot?stroopsToStr(available)+" spendable":"Testnet";
+    $("#swap-xlm").textContent=snapshot?stroopsToStr(available)+" spendable":lwInstantKp()?funding:"Testnet";
     $("#swap-usdc").textContent=!snapshot?(t===blendKey?"Blend reserve":"Testnet"):add?"Trustline needed":stroopsToStr(toStroops(t==="native"?snapshot.balances.find(b=>b.asset_type==="native").balance:line(snapshot,t).balance))+" held";
     $("#swap-issuers").textContent=[f,t].filter(k=>k!=="native").join(" · ");
     $("#swap-fee").textContent=!snapshot?"0.00001 XLM per operation":add?"0.00002 XLM":"0.00001 XLM";
@@ -4634,12 +4635,15 @@ var swapWalletChanged=(function(){
     badge.hidden=!kp;
     if(kp){
       const addr=kp.publicKey();
-      const label="Temporary Testnet · "+addr.slice(0,5)+"…"+addr.slice(-4)+" · "+funding;
+      const label="Temporary wallet · Testnet · "+addr.slice(0,5)+"…"+addr.slice(-4)+" · "+funding;
       if(badge.textContent!==label)badge.textContent=label;
     }
-    $("#swap-funding").hidden=!unfunded||blocked||locked||setupBusy;
-    review.disabled=busy||blocked||loading||invalid||setupBusy||unfunded||(!pending&&!kp);
-    review.textContent=blocked?"Switch to Testnet":unfunded?"Funding required":pending?"Check transaction":invalid?"Correct the amount":!lwInstantKp()?"Create a temporary wallet in step 1":quote?"Refresh quote":"Review swap";
+    const needsBalance=!!kp&&!snapshot&&!pending;
+    const checking=needsBalance&&funding==="Checking balance";
+    $("#swap-funding").hidden=!needsBalance||checking||blocked||locked||setupBusy;
+    $("#swap-fund-link").hidden=!unfunded;
+    review.disabled=busy||blocked||loading||invalid||setupBusy||needsBalance||(!pending&&!kp);
+    review.textContent=blocked?"Switch to Testnet":unfunded?"Funding required":needsBalance?funding:pending?"Check transaction":invalid?"Correct the amount":!lwInstantKp()?"Create a temporary wallet in step 1":quote?"Refresh quote":"Review swap";
     review.className="btn "+(quote?"ghost":"primary");
     send.hidden=!quote;send.disabled=!quote||locked||blocked||setupBusy;
     buttons.forEach(function(b){b.disabled=locked||!available;});
@@ -4672,12 +4676,14 @@ var swapWalletChanged=(function(){
   };
   $("#swap-refresh").onclick=()=>sync();
   async function readWallet(kp){
-    var id=++readId,res=await fetchJson(HORIZON+"/accounts/"+kp.publicKey(),true,{force:true});
+    var id=++readId,res;
+    try{res=await fetchJson(HORIZON+"/accounts/"+kp.publicKey(),true,{force:true});}
+    catch(e){res={ok:false};}
     if(!res.ok||!validAccountData(res.j,kp.publicKey())){
       if(kp===lwInstantKp()&&id===readId){
         funding=res.status===404?"Unfunded":"Balance unavailable";
         snapshot=null;balances();controls();
-        $("#swap-xlm").textContent=res.status===404?"Unfunded":"Balance unavailable";
+
       }
       throw Error(res.status===404?"Fund the instant wallet first.":"Cannot verify balance. Retry.");
     }

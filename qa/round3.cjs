@@ -17,6 +17,9 @@ module.exports=async function round3(browser,base){
   assert(await el('#menu-panel a:focus').count(),'More focus');
   await page.keyboard.press('Escape');
   assert(await el('#main-nav button:focus').count(),'More restore');
+  await go('judges');
+  assert.equal(await page.evaluate(()=>Array.from(document.querySelectorAll('.page.on td')).filter(t=>t.clientWidth&&t.scrollWidth>t.clientWidth+3).map(t=>t.textContent.slice(0,30)).join()),'');
+  await go('home');
   await page.setViewportSize({width:390,height:820});
   await el('a[href="#/testlab/demo"]').click();
   await el('#demo-pool[open] #pool-check:focus').waitFor();
@@ -34,7 +37,20 @@ module.exports=async function round3(browser,base){
   assert.equal(await el('#swap-from').inputValue(),receive);
   assert.equal(await el('#swap-to').inputValue(),'native');
   assert.notEqual(await el('label[for=bal-addr]').textContent(),await el('label[for=blend-addr]').textContent());
+  await page.evaluate(()=>{
+    sessionStorage.setItem('liqward-test-addr','GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5');
+    localStorage.setItem('liqward-network','mainnet');
+  });
+  await page.reload();
+  assert.equal(await el('#fund-addr').inputValue(),'');
+  assert(await el('#restored-funding').isVisible());
+  assert.equal(await el('#lw-net-select').inputValue(),'mainnet');
+  assert(await el('#swap-quote-btn').isDisabled());
+  await el('#lw-net-select').selectOption('testnet');
+  assert(await el('#swap-quote-btn').isDisabled());
   await go('dashboard');
+  await el('#sim-price').press('Home');
+  assert.equal(await el('#sim-status').textContent(),'Liquidation zone');
   await el('.radar-preset[data-rate="5"]').click();
   assert.equal(await el('.radar-preset[aria-pressed=true]').getAttribute('data-rate'),'5');
   await el('#radar-rate-num').fill('4');
