@@ -1,7 +1,11 @@
 // playwright regression cases for the audit viewports. No wallet writes.
 const assert=require('node:assert/strict');
 module.exports=async function round6(page,go,el){
-  const resize=(width,height)=>page.setViewportSize({width,height});
+  const resize=async(width,height)=>{
+    await page.setViewportSize({width,height});
+    await page.waitForFunction(([w,h])=>innerWidth===w&&innerHeight===h,[width,height]);
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+  };
   const openAndMeasure=async route=>{
     await go(route);
     const problems=await page.evaluate(()=>{
@@ -30,7 +34,10 @@ module.exports=async function round6(page,go,el){
   assert.equal(await el('#lw-verify-cmd button').count(),5);
   await resize(844,390);
   await openAndMeasure('honesty');
-  assert(await el('.lw-trace').first().evaluate(n=>n.clientWidth>innerWidth/2));
+  await page.waitForFunction(()=>{
+    const traces=[...document.querySelectorAll('.page.on table.compact-rows .lw-trace[open]')];
+    return traces.length>0&&traces.every(t=>t.clientWidth>innerWidth/2);
+  });
   await el('#wallet-header-btn').click();
   assert(await el('#wallet-choices').evaluate(d=>{
     d.scrollTop=d.scrollHeight;

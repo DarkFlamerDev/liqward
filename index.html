@@ -817,13 +817,14 @@ header.site .netbar{row-gap:6px}
  #app table.compact-rows tr th:nth-child(n){display:block;min-width:0;width:auto;padding:0;white-space:normal;overflow-wrap:anywhere}
  #app table.compact-rows tr td:nth-child(n){display:block;width:auto;min-width:0;max-width:100%;padding:6px 0;white-space:normal;overflow-wrap:anywhere;border:0}
  #app .compact-rows td[data-field]::before{content:attr(data-field);display:block;color:var(--mint-ink);font:700 12px/1.4 system-ui;margin-bottom:3px}
+ #app .compact-rows .lw-trace{display:block;width:100%;min-width:0}
  #app .compact-rows .lw-trace summary{min-height:44px}
  #app .eng-table.compact-rows tr:not(:has(th)){display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px}
  #app .eng-table.compact-rows td:nth-child(n+3){grid-column:1/-1}
 }
 @media(min-width:640px) and (max-width:1050px){
  #app table.compact-rows:not(.eng-table) tr:not(:has(th)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px}
- #app .compact-rows td:has(details),#app .compact-rows td:last-child:nth-child(odd){grid-column:1/-1}
+ #app .compact-rows td.trace-cell,#app .compact-rows td:last-child:nth-child(odd){grid-column:1/-1}
 }
 #demo-pool{margin-top:16px;padding:14px 18px}
 #demo-pool summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:800;color:var(--mint-ink)}
@@ -8106,7 +8107,8 @@ function init(){
     function labelRows(){
       for(const row of Array.from(table.rows).slice(1)){
         Array.from(row.cells).forEach((cell,i)=>{
-          if(fields[i]&&cell.colSpan===1&&!cell.querySelector('.lw-trace'))cell.dataset.field=fields[i];
+          if(cell.querySelector('.lw-trace'))cell.classList.add('trace-cell');
+          else if(fields[i]&&cell.colSpan===1)cell.dataset.field=fields[i];
         });
       }
     }
