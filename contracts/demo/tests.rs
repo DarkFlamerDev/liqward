@@ -24,3 +24,22 @@ fn private_roundtrip(){
     assert_eq!(c.get_reserve(),15_0000000);
     assert_eq!(c.hf_info().debt_underlying,30_0000000);
 }
+
+#[test]
+fn booking_honors_configured_floor_and_cooldown(){
+    let (e,v,_,owner,_,_,_,_)=setup();
+    let c=LiqWardKeeperClient::new(&e,&v);
+    let guest=Address::generate(&e);
+    c.open_position(&owner,&100_0000000,&30_0000000);
+    c.deposit_reserve(&owner,&15_0000000);
+    let configure=|floor:i128| c.set_config(&owner,&12500,&13500,&100_0000000,&1200,&11500,&14500,&floor,&0,&0,&1800,&500_0000000);
+    configure(14_0000000);
+    assert!(c.try_reserve_demo(&guest).is_err());
+    configure(0);
+    let end=c.reserve_demo(&guest);
+    c.rescue(&guest,&end);
+    e.ledger().set_timestamp(1_800_000_060);
+    assert!(c.try_reserve_demo(&guest).is_err());
+    e.ledger().set_timestamp(1_800_001_200);
+    c.reserve_demo(&guest);
+}

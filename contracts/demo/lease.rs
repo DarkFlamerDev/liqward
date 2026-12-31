@@ -2,7 +2,10 @@
     pub fn booking(e: Env) -> (Option<Address>, u64, u64) {
         let now = e.ledger().timestamp();
         let end = get::<u64>(&e, &DataKey::Expiry).unwrap_or(0);
-        let free = get::<u64>(&e, &DataKey::LastRescue).unwrap_or(0).saturating_add(60);
+        let free = get::<u64>(&e, &DataKey::LastRescue).map(|last| {
+            let cfg: Config = must(&e, &DataKey::Config);
+            last.saturating_add(cfg.cooldown_secs)
+        }).unwrap_or(0);
         (if now < end { get::<Address>(&e, &DataKey::Guest) } else { None }, end.max(free), now)
     }
 
@@ -34,7 +37,8 @@
         }
         // Conservative upper bound including rounding for the demo's 30 USDC debt.
         let required = (info.debt_underlying + 2)/3;
-        if reserve < required || cfg.max_repay < required || Self::rolling_spent(&e,now)+required > cfg.daily_cap {
+        let available = if info.hf_scaled < cfg.emergency_trigger_hf { reserve } else { reserve - cfg.reserve_floor };
+        if available < required || cfg.max_repay < required || Self::rolling_spent(&e,now)+required > cfg.daily_cap {
             panic_with_error!(&e,Error::InsufficientReserve);
         }
         let until = now + 900;

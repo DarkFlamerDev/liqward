@@ -319,6 +319,7 @@ fn pause_and_keeper_rotation() {
 
 #[test]
 fn close_position_only_when_debt_zero() {
+    use soroban_sdk::{testutils::Events as _, TryFromVal};
     let (e, vault, _keeper, owner, _u, xlm, _pool, _o) = setup();
     let c = LiqWardKeeperClient::new(&e, &vault);
     c.open_position(&owner, &100_0000000, &30_0000000);
@@ -329,6 +330,12 @@ fn close_position_only_when_debt_zero() {
     let before = token::Client::new(&e, &xlm).balance(&owner);
     c.close_position(&owner, &50_0000000);
     assert_eq!(token::Client::new(&e, &xlm).balance(&owner), before + 50_0000000);
+    MockOracleClient::new(&e,&_o).set_price(&xlm,&0,&1_800_000_000u64);
+    assert_eq!(c.hf_info().hf_scaled,u32::MAX);
+    assert_eq!(c.try_rescue(&_keeper),Err(Ok(Error::NoDebt)));
+    c.close_position(&owner,&200_0000000);
+    let (_,_,amount)=e.events().all().last().unwrap();
+    assert_eq!(i128::try_from_val(&e,&amount).unwrap(),50_0000000);
 }
 
 
@@ -355,6 +362,16 @@ fn owner_repay_overpay_refund_goes_to_owner() {
 
 #[test]
 fn rescue_spends_only_exact_needed() {
+    for (reserve, cap) in [(30_0000000, 100_0000000), (50_0000000, 30_0000000)] {
+        let (e,v,caller,owner,_,xlm,_,oracle)=setup();
+        let c=LiqWardKeeperClient::new(&e,&v);
+        c.set_config(&owner,&12500,&13500,&cap,&60,&11500,&14500,&0,&0,&0,&1800,&500_0000000);
+        c.open_position(&owner,&100_0000000,&30_0000000);
+        c.deposit_reserve(&owner,&reserve);
+        MockOracleClient::new(&e,&oracle).set_price(&xlm,&1,&1_800_000_000u64);
+        assert_eq!(c.rescue(&caller),reserve-30_0000000);
+        assert_eq!(c.hf_info().debt_underlying,0);
+    }
     // Contract computes repay itself: reserve falls by needed+bounty,
     // never by an arbitrary keeper-supplied amount.
     let (e, vault, keeper, owner, usdc, _xlm, _pool, _o) = setup();

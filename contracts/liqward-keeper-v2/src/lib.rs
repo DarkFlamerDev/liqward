@@ -419,6 +419,16 @@ impl LiqWardKeeper {
         let usdc_index: u32 = must(e, &DataKey::UsdcReserveIndex);
         let xlm_res: Reserve = e.invoke_contract(&pool, &Symbol::new(e, "get_reserve"), (xlm.clone(),).into_val(e));
         let usdc_res: Reserve = e.invoke_contract(&pool, &Symbol::new(e, "get_reserve"), (usdc.clone(),).into_val(e));
+        let coll_shares = positions.collateral.get(xlm_index).unwrap_or(0);
+        let debt_shares = positions.liabilities.get(usdc_index).unwrap_or(0);
+        let coll_under = mul_div_floor(coll_shares, xlm_res.data.b_rate, 1_000_000_000_000);
+        // A debt-free position has no price-dependent health ratio.
+        // Zero prices and timestamps explicitly mean no oracle read.
+        if debt_shares == 0 {
+            return HfInfo { hf_scaled: u32::MAX, coll_base: 0, liab_base: 0,
+                debt_underlying: 0, collateral_underlying: coll_under,
+                xlm_price: 0, usdc_price: 0, xlm_price_ts: 0, usdc_price_ts: 0 };
+        }
         let pool_cfg: PoolConfig = e.invoke_contract(&pool, &Symbol::new(e, "get_config"), ().into_val(e));
         let oracle = pool_cfg.oracle;
         let xlm_pd: Option<PriceData> = e.invoke_contract(&oracle, &Symbol::new(e, "lastprice"),
@@ -430,9 +440,6 @@ impl LiqWardKeeper {
         if xlm_pd.price <= 0 || usdc_pd.price <= 0 {
             panic_with_error!(e, Error::PriceMissing);
         }
-        let coll_shares = positions.collateral.get(xlm_index).unwrap_or(0);
-        let debt_shares = positions.liabilities.get(usdc_index).unwrap_or(0);
-        let coll_under = mul_div_floor(coll_shares, xlm_res.data.b_rate, 1_000_000_000_000);
         let coll_eff = mul_div_floor(coll_under, xlm_res.config.c_factor as i128, 10_000_000);
         let coll_base = mul_div_floor(xlm_pd.price, coll_eff, pow10(xlm_res.config.decimals));
         let debt_under = mul_div_ceil(debt_shares, usdc_res.data.d_rate, 1_000_000_000_000);
@@ -530,7 +537,8 @@ impl LiqWardKeeper {
         // Exact minimum repay to the band target, plus a documented
         // +0.1% buffer so ceil-rounding cannot leave HF a tick short.
         // This is "minimum + buffer", not a bare exact minimum.
-        let needed = mul_div_ceil(info.debt_underlying - debt_max, 1001, 1000);
+        let buffered = mul_div_ceil(info.debt_underlying - debt_max, 1001, 1000);
+        let needed = core::cmp::min(buffered, info.debt_underlying);
         let reserve: i128 = must(&e, &DataKey::Reserve);
         let spendable = if emergency { reserve } else { reserve - cfg.reserve_floor };
         // Strict target rule (Dot P0): if any cap leaves less than the
@@ -542,7 +550,7 @@ impl LiqWardKeeper {
         if needed > spendable || needed <= 0 {
             panic_with_error!(&e, Error::InsufficientReserve);
         }
-        let repay = if needed > info.debt_underlying { info.debt_underlying } else { needed };
+        let repay = needed;
         // True rolling trailing-24h cap on COMBINED repay+bounty.
         let rolling = Self::rolling_spent(&e, now);
         let cap_remaining = cfg.daily_cap.checked_sub(rolling).unwrap_or(0);
@@ -570,7 +578,9 @@ impl LiqWardKeeper {
         // HF actually improved AND reached the band target —
         // otherwise the whole transaction reverts (atomic rollback).
         let after = Self::compute_hf(&e);
-        Self::check_price_freshness(&e, &after, now, cfg.max_price_age_secs);
+        if after.debt_underlying > 0 {
+            Self::check_price_freshness(&e, &after, now, cfg.max_price_age_secs);
+        }
         if after.hf_scaled <= info.hf_scaled || after.hf_scaled < target {
             panic_with_error!(&e, Error::HfNotRestored);
         }
@@ -729,9 +739,14 @@ impl LiqWardKeeper {
         let mut requests: Vec<BlendRequest> = vec![&e];
         // Blend RequestType::WithdrawCollateral = 3; pool sends to owner.
         requests.push_back(BlendRequest { amount: collateral_xlm, request_type: 3, address: xlm.clone() });
+        let asset = token::Client::new(&e, &xlm);
+        let before = asset.balance(&owner);
         pool_submit(&e, &owner, requests, &xlm, 0);
+        let received = asset.balance(&owner).checked_sub(before)
+            .unwrap_or_else(|| panic_with_error!(&e, Error::InvalidAmount));
+        if received < 0 { panic_with_error!(&e, Error::InvalidAmount); }
         extend_ttl(&e);
-        e.events().publish((symbol_short!("close"), owner), collateral_xlm);
+        e.events().publish((symbol_short!("close"), owner), received);
     }
 
     pub fn is_paused(e: Env) -> bool {
