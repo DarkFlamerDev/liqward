@@ -2086,15 +2086,18 @@ header.site #lw-mode-pill{position:static;max-width:100%;white-space:normal;line
   <div class="demo-intro page-intro card">
     <div class="kicker">Demo Video</div>
     <h2>See a simulated rescue</h2>
-    <p class="lede" id="demo-lede">3:40 · Stellar Testnet · English captions. For the current interface, use <button type="button" class="btn ghost small" id="current-tour">Show me around</button>. Live balances and ledger numbers change.</p>
+    <p class="lede" id="demo-lede">Stellar Testnet · Watch the short walkthrough or try the interactive tour. <button type="button" class="btn ghost small" id="current-tour">Show me around</button>. Live balances and ledger numbers change.</p>
   </div>
   <div class="card" style="margin-top:20px;padding:14px">
+    <video id="walkthrough" aria-label="LiqWard simulator, proof and Test Lab walkthrough" controls playsinline preload="none" width="1280" height="800" style="display:block;width:100%;height:auto;background:#060e23;border-radius:14px" src="assets/walkthrough.mp4"></video>
+    <p id="demo-caption">No rescue is submitted in the recording. Leaving this page stops playback.</p>
+    <details id="long-demo" style="margin-top:16px"><summary>Extended recording · 3:40 · English captions</summary>
     <div id="demo-video-wrap" style="position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#0f172a">
       <iframe loading="lazy" id="demo-video-embed" title="LiqWard live screen recording — operating the website" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
     </div>
     <div id="demo-video-status" class="note warn" role="status" style="margin-top:10px"><strong>Demo video coming soon.</strong> A fresh recording is being prepared and will play here. Until then, verify the receipts on the Proof page.</div>
     <div class="row" id="demo-video-row" style="margin-top:10px" hidden><span class="mut small">Small English subtitles via the player's CC button — toggle them on or off any time.</span> <a id="demo-video-ytlink" class="btn ghost small" href="#" target="_blank" rel="noopener" hidden>Watch on YouTube</a></div>
-    <p id="demo-caption">No rescue is submitted in the recording. Leaving this page stops playback.</p>
+    </details>
     <div id="demo-actions" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:16px">
       <a class="btn" href="#/dashboard">Try simulator</a>
       <a class="btn ghost" href="#/proof">Verify 58 records</a>
@@ -6720,6 +6723,9 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
   // Unload the external player even when leaving via browser history.
   function syncDemo(){
     var active=!!document.querySelector('.page.on[data-page="video"]');
+    const short=document.getElementById("walkthrough"),extra=document.getElementById("long-demo");
+    if(!active||extra.open)short.pause();
+    active=active&&extra.open;
     if(active===demb.hasAttribute("src"))return;
     // Navigating an attached frame can consume a browser Back action.
     var frame=demb.cloneNode(false);
@@ -6736,6 +6742,8 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
     frame.src=src.href;demb.replaceWith(frame);demb=frame;
     frame.style.scrollMarginTop=(document.querySelector('header.site').offsetHeight+10)+'px';frame.scrollIntoView({behavior:'instant'});
   });
+  document.getElementById("long-demo").addEventListener("toggle",syncDemo);
+  document.getElementById("walkthrough").addEventListener("play",()=>document.getElementById("long-demo").open=false);
   queueMicrotask(syncDemo);
   window.addEventListener("hashchange",syncDemo);
   if(dstat2)dstat2.hidden=true;
@@ -6761,9 +6769,11 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
        :"Read-only rescue() simulation on the closed v3 contract at ledger "+latest.sequence+" was refused with an unclassified error: "+err+" — no refusal label is claimed for it.";}
   }catch(e){rl.textContent="Refusal simulation could not be read right now — no refusal is claimed without a live read.";}
  }
+ queueMicrotask(function(){
  const parent=rl.closest("details");
  if(!parent||parent.open)refusalRead();
  else parent.addEventListener("toggle",refusalRead,{once:true});
+ });
 })();
 
 /* Independent read-only live Guardian RPC panel. No signing or writes. */
@@ -7998,7 +8008,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
  n.parentElement.insertAdjacentHTML('beforebegin','<p class="small">Expected outcomes · '+count('true')+' successful · '+count('false')+' failed. Run verification for the current match count.</p>');
  fold(q('#receipt-proof-text').closest('.card').nextElementSibling,'Older contract and exit');
  q('#verify-all').parentElement.after(q('[data-page=proof] .review-actions'));
- q('#demo-actions').insertAdjacentHTML('beforebegin','<div class="review-actions" id="chapter-links" aria-label="Video chapters"></div>');
+ q('#long-demo').insertAdjacentHTML('beforeend','<div class="review-actions" id="chapter-links" aria-label="Video chapters"></div>');
  for(const [sec,name] of [[30,'Position'],[55,'Wallet'],[97,'Simulator'],[115,'Radar'],[136,'Proof'],[159,'Attack Lab']]){
    const button=document.createElement('button');button.className='btn ghost small';
    button.textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')+' · '+name;
