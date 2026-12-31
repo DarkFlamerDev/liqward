@@ -14,5 +14,5 @@ assert.equal(swapLimits('0.0000001',200),'0.0000001');
 assert.equal(swapLimits('10',50),'9.95');
 assert.equal(swapLimits('1.0000001',100),'0.9900001');
 assert.throws(()=>swapLimits('1',500));
-assert.equal(swapAvailable({subentry_count:1,balances:[{asset_type:'native',balance:'10',selling_liabilities:'2'}]}),64999900n);
+assert.equal(swapAvailable({subentry_count:1,num_sponsoring:0,num_sponsored:0,balances:[{asset_type:'native',balance:'10',selling_liabilities:'2'}]}),64999900n);
 console.log('8 swap checks passed');

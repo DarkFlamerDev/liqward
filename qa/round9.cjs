@@ -1,0 +1,41 @@
+// playwright tests in the isolated browser context.
+const assert=require('node:assert/strict');
+module.exports=async(page,go,el)=>{
+  await page.setViewportSize({width:390,height:844});
+  await go('dashboard');
+  const labels=await el('#dual-keeper-race tr').filter({hasText:'Loser refusal'}).locator('td').evaluateAll(ns=>ns.map(n=>n.dataset.column));
+  assert.deepEqual(labels,['Reconciliation check','Keeper A / Keeper B','Expected']);
+  await go('video');
+  await el('#play-short').focus();
+  await el('#walkthrough').dispatchEvent('play');
+  assert(await el('#walkthrough:focus').count());
+  await go('testlab');
+  const addr='GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56';
+  await el('#phone-addr').evaluate((n,a)=>{n.value=' '+a;n.dispatchEvent(new Event('input'))},addr);
+  assert.equal(await el('#phone-addr').inputValue(),addr);
+  assert.equal(await el('footer a[href="/claims.json"]').getAttribute('target'),'_blank');
+  await page.evaluate(()=>window.dispatchEvent(new StorageEvent('storage',{key:'liqward-theme',newValue:'dark'})));
+  assert.equal(await el('html').getAttribute('data-theme'),'dark');
+  await go('checklist');
+  await page.evaluate(()=>{
+    const orig=Storage.prototype.setItem;
+    Storage.prototype.setItem=function(){throw Error('denied')};
+    document.querySelector('[data-check]:not(:disabled):not([aria-disabled=true])').click();
+    Storage.prototype.setItem=orig;
+  });
+  assert.match(await el('#check-storage').textContent(),/only in this tab/);
+  await go('proof');
+  const button=el('table.timeline [data-verify-tx]').first();
+  const data=await button.evaluate(b=>({...b.dataset}));
+  const detail=button.locator('xpath=ancestor::tr').locator('details.tx-detail');
+  let wrong=false;
+  await page.route('**/transactions/'+data.verifyTx,r=>r.fulfill({status:200,headers:{'Access-Control-Allow-Origin':'*'},json:{hash:wrong?'b'.repeat(64):data.verifyTx,successful:data.expectSuccess==='true',ledger:Number(data.expectLedger)}}));
+  await button.evaluate(b=>b.click());
+  await detail.locator('summary').filter({hasText:'Verified'}).waitFor({state:'attached'});
+  await detail.evaluate(d=>d.open=true);
+  wrong=true;
+  await button.evaluate(b=>b.click());
+  await detail.locator('summary').filter({hasText:'Mismatch'}).waitFor({state:'attached'});
+  assert(await detail.evaluate(d=>d.open));
+  console.log('Round 9 navigation, storage, timeline and focus checks passed');
+};

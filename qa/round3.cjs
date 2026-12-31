@@ -77,6 +77,7 @@ module.exports=async function round3(browser,base){
   await require('./round4.cjs')(page,go,el);
   await require('./round6.cjs')(page,go,el);
   await require('./round7.cjs')(page,go,el);
+  await require('./round9.cjs')(page,go,el);
   assert.deepEqual(errors,[]);
   await page.close();
   console.log('Round 3 controls passed');

@@ -16,7 +16,7 @@ const rpc={
    const value=method==='booking'?statuses[slots.indexOf(id)]:method==='rescue'?100000000n:1000n;
    return {result:{retval:value},ok:!fail||method==='booking'};
  },
- sendTransaction:async()=>{sent++;return {status:'PENDING',hash}}
+ sendTransaction:async tx=>{if(tx.method==='reserve_demo')statuses[slots.indexOf(tx.id)]=[who,1000n,100n];sent++;return {status:'PENDING',hash}}
 };
 let prepared;
 class Builder{
@@ -67,5 +67,6 @@ const btn=$('#pool-check'),sign=$('#pool-sign'),state=$('#pool-state');
  ctx.fetchJson=async()=>({ok:true,j:{hash:'b'.repeat(64),ledger:8,successful:true}});
  await btn.onclick();assert.equal(sent,3);assert.match(state.textContent,/unverified/);
  ctx.fetchJson=success;await btn.onclick();assert.equal(sent,3);assert.match(state.textContent,/Reserved/);
+ statuses=slots.map(()=>[null,0n,100n]);ctx.fetchJson=async()=>({ok:true,j:{hash,ledger:8,successful:true,created_at:new Date(Date.now()-3600000).toISOString()}});await btn.onclick();await sign.onclick();assert.match(state.textContent,/expired/);assert.doesNotMatch(btn.textContent,/Review my rescue/);
  console.log('Demo panel passed network, identity, expiry, capacity, fee, stale review, double click, receipt and session checks');
 })().catch(e=>{console.error(e);process.exitCode=1});

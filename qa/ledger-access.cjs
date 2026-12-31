@@ -34,6 +34,7 @@ async function run(mode){
  };
  const sdk={Networks:{TESTNET:'test'},TransactionBuilder:{fromXDR:()=>({signatures:mode==='unsigned'?[]:[1]})},
  scValToNative:v=>v,rpc:{Api:{isSimulationSuccess:f=>!!f.result},Server:class{
+ async getLatestLedger(){return {sequence:mode==="far"?100:11,closeTime:Math.floor(Date.now()/1000)}}
  async simulateTransaction(){
  reads++;
  let write=mode==='upgrade'?['reserve','EmisData6']:['reserve'];
@@ -51,8 +52,8 @@ async function run(mode){
  if(!submits&&mode!=='unchecked')assert(invalid);
  if(mode==='delay')assert.equal(reads,2);
 }
-(async()=>{for(const test of ['ok','delay','unchecked','network','caller','unsigned','changed','bad','stale','upgrade'])await run(test);
- console.log('10 wallet flow cases passed')})().catch(e=>{console.error(e);process.exitCode=1});
+(async()=>{for(const test of ['ok','delay','unchecked','network','caller','unsigned','changed','bad','stale','far','upgrade'])await run(test);
+ console.log('11 wallet flow cases passed')})().catch(e=>{console.error(e);process.exitCode=1});
 
 // Verify receipt fallback without accepting undecodable transaction metadata.
 async function receiptCases(){
@@ -77,3 +78,23 @@ async function receiptCases(){
  console.log('Receipt fallback checks passed');
 }
 receiptCases().catch(e=>{console.error(e);process.exitCode=1});
+
+// PDF 177, 185 and 186. Read-only fixtures use the same gates as the UI.
+const {srRecent,srAvailable}=new Function(s.slice(begin,end)+"return {srRecent,srAvailable}")();
+const head={sequence:1234567,closeTime:String(Math.floor(Date.now()/1000))};
+assert(srRecent(head,[1234567,1234565]));
+for(const n of [0,undefined,null,'1234567',1234568,1000])assert(!srRecent(head,[1234567,n]));
+assert(!srRecent({...head,closeTime:1},[1234567]));
+const a={num_sponsoring:4,num_sponsored:0,subentry_count:1};
+assert.equal(srAvailable(a,20000000n,0n),-15000000n);
+assert.equal(srAvailable({...a,num_sponsored:1},20000000n,0n),-10000000n);
+assert.equal(srAvailable({...a,num_sponsoring:undefined},20000000n,0n),null);
+const w={};
+new Function('window',s.slice(s.indexOf('window.rescueRetvalOk='),s.indexOf('function simNeedStroops')))(w);
+const classify=new Function('window',s.slice(s.indexOf('function atkClassify('),s.indexOf('async function runAttackLab('))+';return atkClassify')(w);
+const control=(name,value,ledger=123)=>classify({expect:{control:true}},{ok:true,retval:{switch:()=>({name})},value,ledger},false).controlOk;
+assert(control('scvI128',0n));
+assert(!control('scvBool',true));
+assert(!control('scvI128',-1n));
+assert(!control('scvI128',1n,Number.MAX_SAFE_INTEGER+1));
+console.log('Ledger freshness, sponsorship and control result checks passed');

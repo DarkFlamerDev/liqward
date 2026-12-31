@@ -2,15 +2,19 @@
 const assert=require('node:assert/strict');
 const s=require('fs').readFileSync('index.html','utf8');
 const nodes={},buttons=[{},{},{}];
-const $=id=>nodes[id]??={value:'',dataset:{},addEventListener(){},replaceChildren(){}};
+const $=id=>nodes[id]??={value:'',dataset:{},addEventListener(){},replaceChildren(){},add(){}};
 const kp={publicKey:()=>'test'};
-let ok=true,status=200;
+let ok=true,status=200,delay=0,clock=1000;
 const row={source_asset_type:'native',source_amount:'10',destination_asset_code:'USDC',destination_asset_issuer:'blend',destination_amount:'2',path:[]};
-const account={subentry_count:0,balances:[{asset_type:'native',balance:'11',selling_liabilities:'0'}]};
-const globals={$,document:{querySelectorAll:()=>buttons},window:{__lwNet:'testnet',addEventListener(){}},
+const account={subentry_count:0,num_sponsoring:0,num_sponsored:0,balances:[{asset_type:'native',balance:'11',selling_liabilities:'0'}]};
+const globals={$,Date:class extends Date{static now(){return clock}},document:{querySelectorAll:()=>buttons},window:{__lwNet:'testnet',addEventListener(){}},
  Option:class {},BLEND_USDC_ISSUER:'blend',CIRCLE_USDC_ISSUER:'circle',setupBusy:false,
  HORIZON:'mock',lwInstantKp:()=>kp,esc:String,validAccountData:()=>true,
- fetchJson:async url=>url.includes('accounts')?{ok,status,j:account}:{ok:true,j:{_embedded:{records:[row]}}}};
+ fetchJson:async url=>{
+   if(!url.includes('accounts'))return {ok:true,j:{_embedded:{records:[row]}}};
+   if(delay){await new Promise(resolve=>setImmediate(resolve));clock+=delay;}
+   return {ok,status,j:account}
+ }};
 const code=s.slice(s.indexOf('function normalizeAddr('),s.indexOf('window.lwChecks='))+
  s.slice(s.indexOf('function toStroops('),s.indexOf('function validAccountData('))+
  s.slice(s.indexOf('function blendLineCapacity('),s.indexOf('function capacityDescription('))+
@@ -52,7 +56,37 @@ const {swapWalletChanged,bestRoute,swapLimits}=new Function(...Object.keys(globa
  assert.equal($('#swap-quote-btn').disabled,true);
  await new Promise(resolve=>setImmediate(resolve));
  assert.equal($('#swap-quote-btn').disabled,false);
- assert.equal($('#swap-funding').hidden,true);
+ assert.equal($('#swap-funding').hidden,false);
+ assert.throws(()=>bestRoute({},'10'),/Invalid quote response/);
+ delete account.balances[0].selling_liabilities;
+ swapWalletChanged();
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal($('#swap-xlm').textContent,'Balance unavailable');
+ assert.equal($('#swap-funding').hidden,false);
+ account.balances[0].selling_liabilities='0';
+ const updated={...account,balances:[{...account.balances[0],balance:'50'}]};
+ swapWalletChanged.observe('test',updated);
+ assert.equal($('#swap-xlm').textContent,'48.49998 spendable');
+ swapWalletChanged.observe('test',{...updated,balances:[{...updated.balances[0],balance:'1.5000201'}]});
+ assert.deepEqual(buttons.map(b=>b.disabled),[true,true,false]);
+ buttons[2].onclick();
+ assert.equal($('#swap-amount').value,'0.0000001');
+ const token={...hop,asset_code:'ZZZZ',balance:'2'};
+ swapWalletChanged.observe('test',{...updated,balances:updated.balances.concat(token)});
+ $('#swap-from').value='ZZZZ:'+token.asset_issuer;
+ $('#swap-from').onchange();
+ swapWalletChanged.observe('test',updated);
+ assert.equal($('#swap-from').value,'');
+ assert.equal($('#swap-amount').value,'');
+ assert.match($('#swap-result').innerHTML,/Trustline removed for ZZZZ/);
+ $('#swap-from').value='native';$('#swap-from').onchange();
+ $('#swap-amount').value='10';delay=8000;
+ await $('#swap-quote-btn').onclick();
+ assert.equal($('#swap-ttl').textContent,'22s');
+ delay=31000;
+ await $('#swap-quote-btn').onclick();
+ assert.match($('#swap-result').innerHTML,/Quote expired/);
+ assert.equal($('#swap-btn').hidden,true);
  globals.window.__lwNet='mainnet';
  $('#swap-amount').oninput();
  assert.equal($('#swap-quote-btn').disabled,true);
