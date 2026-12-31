@@ -131,7 +131,8 @@ nav.main{margin-left:auto;display:flex;align-items:center;gap:1px;flex-wrap:nowr
 /* Offset the two soft colours without tinting the button face. */
 :root{
   --dark-button-fill:#090f25;
-  --dark-button-glow:0 0 8px rgba(48,237,187,.14), 0 0 18px rgba(47,191,228,.12);
+  --label-gradient:linear-gradient(92deg,#2ee6a8 30%,#4db2ff 52%,#a78bff 70%);
+  --dark-button-glow:-4px 0 12px rgba(46,230,168,.16), 0 0 16px rgba(77,178,255,.16), 4px 0 12px rgba(167,139,255,.16);
   --button-shadow:-6px 8px 20px -5px rgba(48, 237, 187, .12), 6px 8px 20px -5px rgba(47, 191, 228, .12);
   --light-button-shadow:0 8px 20px rgba(15, 23, 42, 0.12)
 }
@@ -139,7 +140,7 @@ nav.main{margin-left:auto;display:flex;align-items:center;gap:1px;flex-wrap:nowr
   :root:not([data-theme="dark"]){--button-shadow:var(--light-button-shadow)}
 }
 :root[data-theme="light"]{--button-shadow:var(--light-button-shadow)}
-/* Match the Dashboard label on dark surfaces only. */
+/* Solid mint fallback for icons and browsers without text clipping. */
 :root[data-theme="dark"] :is(button,.btn,[role="button"],input:is([type="button"],[type="submit"],[type="reset"]),nav.main a,.menu-panel a,#lw-net-select){
     --button-shadow:var(--dark-button-glow);
     --button-label:var(--mint-ink);
@@ -148,7 +149,7 @@ nav.main{margin-left:auto;display:flex;align-items:center;gap:1px;flex-wrap:nowr
     --disabled-filter:none;
     --disabled-label:var(--muted);
     color:var(--button-label)!important;
-    text-shadow:0 0 8px rgba(46,230,168,.32)
+    text-shadow:none
   }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme]) :is(button,.btn,[role="button"],input:is([type="button"],[type="submit"],[type="reset"]),nav.main a,.menu-panel a,#lw-net-select){
@@ -159,7 +160,7 @@ nav.main{margin-left:auto;display:flex;align-items:center;gap:1px;flex-wrap:nowr
     --disabled-filter:none;
     --disabled-label:var(--muted);
     color:var(--button-label)!important;
-    text-shadow:0 0 8px rgba(46,230,168,.32)
+    text-shadow:none
   }
 }
 button,.btn,[role="button"],input:is([type="button"],[type="submit"],[type="reset"]),nav.main a,.menu-panel a,#lw-net-select{
@@ -1029,6 +1030,26 @@ header.site #main-nav button[aria-controls]:active,
 @media(max-width:480px){
  #lw-verify-cmd>div{flex-direction:column;align-items:stretch;gap:6px;margin-bottom:16px}
  #lw-verify-cmd button{align-self:flex-end}
+}
+@supports (background-clip:text) and (-webkit-text-fill-color:transparent){
+ @media screen and (forced-colors:none){
+  :root[data-theme="dark"] :is(button,.btn,[role="button"],input:is([type="button"],[type="submit"],[type="reset"]),nav.main a,.menu-panel a):not(.icon-btn){
+    /* Clip the hero gradient to the glyphs, keeping the navy base opaque. */
+    background-image:var(--label-gradient),none!important;
+    -webkit-background-clip:text,border-box!important;
+    background-clip:text,border-box!important;
+    -webkit-text-fill-color:transparent;
+  }
+  @media (prefers-color-scheme:dark){
+   :root:not([data-theme]) :is(button,.btn,[role="button"],input:is([type="button"],[type="submit"],[type="reset"]),nav.main a,.menu-panel a):not(.icon-btn){
+    /* Clip the hero gradient to the glyphs, keeping the navy base opaque. */
+    background-image:var(--label-gradient),none!important;
+    -webkit-background-clip:text,border-box!important;
+    background-clip:text,border-box!important;
+    -webkit-text-fill-color:transparent;
+  }
+  }
+ }
 }
 </style></head>
 <body>
