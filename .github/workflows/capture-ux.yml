@@ -1,5 +1,5 @@
 name: Capture LiqWard UI
-on: workflow_dispatch
+on: {push: {branches: [qa/film31]}}
 permissions:
   contents: read
 jobs:
@@ -9,7 +9,7 @@ jobs:
     - uses: actions/checkout@v4
     - run: |
         npm install --prefix /tmp/cap playwright
-        /tmp/cap/node_modules/.bin/playwright install chromium --only-shell
+        /tmp/cap/node_modules/.bin/playwright install chromium --only-shell && /tmp/cap/node_modules/.bin/playwright install ffmpeg
         sudo apt-get update -qq && sudo apt-get install -y ffmpeg
         bash build.sh
         python3 -m http.server 8787 -d public >/tmp/serverlog 2>&1 &
