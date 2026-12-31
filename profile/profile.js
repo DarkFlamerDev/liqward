@@ -101,11 +101,53 @@ function focusRoute(){
   if(h){h.tabIndex=-1;h.focus({preventScroll:true})}
  }));
 }
+// One history entry covers the drawer and its profile. No private data enters history.
+let afterOverlay=null,leavingOverlay=false;
+function markOverlay(){
+ if(!history.state?.lpOpen)history.pushState({...history.state,lpOpen:true},'');
+}
+function releaseOverlay(){
+ if(!drawer.open&&!modal.open&&history.state?.lpOpen&&!leavingOverlay){
+  leavingOverlay=true;
+  history.back();
+ }
+}
+function navigateFromOverlay(e,link){
+ if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+ e.preventDefault();
+ const hash=link.hash;
+ const move=()=>{
+  if(location.hash===hash)window.scrollTo({top:0,behavior:'instant'});
+  else location.hash=hash;
+  focusRoute();
+ };
+ if(history.state?.lpOpen)afterOverlay=move;
+ if(drawer.open)drawer.close();
+ if(modal.open)modal.close();
+ if(!afterOverlay)move();else releaseOverlay();
+}
+addEventListener('popstate',()=>{
+ leavingOverlay=false;
+ if(history.state?.lpOpen){
+  if(!drawer.open&&!modal.open){menu();expanded(true)}
+  return;
+ }
+ if(modal.open){
+  if(photo.open){photo.close();markOverlay();return}
+  if(!canLeave()){markOverlay();return}
+  modal.close();
+ }
+ if(drawer.open)drawer.close();
+ const move=afterOverlay;afterOverlay=null;
+ if(move)move();
+});
+if(history.state?.lpOpen)history.replaceState({...history.state,lpOpen:false},'');
 function menu(){
+ markOverlay();
  const nav=drawer.querySelector('nav');
  const links=new Map([...document.querySelectorAll('#main-nav a,#menu-panel a')].map(a=>[a.dataset.nav,a]));
  nav.replaceChildren(...Array.from(links.values(),a=>{
-   const x=a.cloneNode(true);x.className='btn ghost';x.onclick=()=>{drawer.close();focusRoute()};return x;
+   const x=a.cloneNode(true);x.className='btn ghost';x.onclick=e=>navigateFromOverlay(e,x);return x;
  }));
  const light=document.documentElement.dataset.theme==='light'||(!document.documentElement.dataset.theme&&matchMedia('(prefers-color-scheme:light)').matches);
  text('lp-theme',light?'Dark theme':'Light theme');
@@ -115,8 +157,16 @@ for(const id of ['menu-btn','lp-menu']){
  $(id).setAttribute('aria-controls','lp-drawer');
  $(id).addEventListener('click',e=>{e.stopImmediatePropagation();menu();expanded(true)},true);
 }
-drawer.onclose=()=>expanded(drawer.open);
-on('lp-theme',()=>{$('theme-btn').click();drawer.close()});
+// A WebView may defer dialog close events until a later animation frame.
+const overlayObserver=new MutationObserver(()=>{
+ expanded(drawer.open);
+ releaseOverlay();
+});
+for(const dialog of [drawer,modal])overlayObserver.observe(dialog,{attributes:true,attributeFilter:['open']});
+on('lp-theme',()=>{
+ $('theme-btn').click();
+ text('lp-theme',document.documentElement.dataset.theme==='light'?'Dark theme':'Light theme');
+});
 on('lp-end',()=>drawer.close());
 drawer.onclick=e=>{if(e.target===drawer&&e.clientX<drawer.getBoundingClientRect().left)drawer.close()};
 let touch;
@@ -127,7 +177,7 @@ drawer.addEventListener('touchend',e=>{
 },{passive:true});
 for(const id of ['lp-head','lp-mobile','lp-card'])on(id,()=>{
  if(drawer.open)drawer.close();
- modal.showModal();home();if(profile&&!$('judge-refresh').disabled)$('judge-refresh').click();
+ markOverlay();modal.showModal();home();if(profile&&!$('judge-refresh').disabled)$('judge-refresh').click();
 });
 let dirty=false, conflict=false, saving=0;
 function canLeave(){
@@ -152,6 +202,7 @@ async function derive(password,s,exportable=false){
  return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt:s},k,{name:'AES-GCM',length:256},exportable,['encrypt','decrypt']);
 }
 function lock(){
+ $('lp-resume')?.remove();
  conflict=false;text('lp-conflict','');key=profile=draft=null;record=readRecord();sync();
  if(photo.open)photo.close();if(modal.open)home();
 }
@@ -195,7 +246,7 @@ function download(data,file){
 }
 function recovery(){
  content.insertAdjacentHTML('beforeend',`<details class="lp-box"><summary>Reset local profile</summary>
- <small>This permanently removes the local profile. Your wallet is unaffected. A backup still requires the original password.</small>
+ <small>Permanently deletes the encrypted profile, photo and watchlist from this browser. No cloud recovery. Wallet funds are unaffected. Save the encrypted record first if needed.</small>
  ${btn('lp-backup','Download encrypted record')}
  <label>Type DELETE to confirm<input id="lp-delete-text" autocomplete="off"></label>${btn('lp-delete','Delete profile')}</details>`);
  on('lp-backup',()=>download(record,'liqward-encrypted.json'));
@@ -206,7 +257,7 @@ function recovery(){
    try{
     if(localStorage.getItem(keyName)!==record)return external();
     localStorage.removeItem(keyName);lock();modal.close();
-   }catch(e){err(failure(e))}
+   }catch(e){err('Deletion failed. Your profile was not removed. Enable browser storage and retry.')}
  };
 }
 function fieldError(id,msg){
@@ -230,7 +281,7 @@ function submit(fn){
  };
 }
 const legal='<small>One profile per browser. Encrypted here with your profile password. No cloud sync or email reset. Set up a recovery code after signing in. Never use your wallet password or secret key.</small>';
-const passwords=`<label>New profile password · 12+ characters<input type="password" autocomplete="new-password" id="lp-pass" minlength="12" required></label>
+const passwords=`<label>New profile password · Use a unique passphrase of 12+ characters<input type="password" autocomplete="new-password" id="lp-pass" minlength="12" pattern=".*\\S.*" title="Include a non-space character" required></label>
 <label>Confirm password<input type="password" autocomplete="new-password" id="lp-confirm" required></label>`;
 function passwordUI(){
  const fields=[...content.querySelectorAll('input[type=password]')];
@@ -294,7 +345,7 @@ function forgot(row){
     const wrapping=await recoveryKey(Uint8Array.from(code.match(/../g),x=>parseInt(x,16)),'unwrapKey');
     const old=await crypto.subtle.unwrapKey('raw',raw(box.wrapped),wrapping,{name:'AES-GCM',iv:raw(box.iv)},'AES-GCM',false,['decrypt']);
     const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:raw(row.iv)},old,raw(row.data));
-    data=JSON.parse(new TextDecoder().decode(clear));
+    data=decodeProfile(clear);
    }catch{if(view===epoch)err('Code did not match this profile. No changes made.');return}
    if(view!==epoch||!modal.open)return;
    const s=bytes(16),next=await derive($('lp-pass').value,s);
@@ -313,6 +364,18 @@ function rotate(){
    if(view===epoch)await save(profile,next,s);
  });
 }
+function decodeProfile(data){
+ const p=JSON.parse(new TextDecoder().decode(data));
+ const map=v=>v&&typeof v==='object'&&!Array.isArray(v);
+ if(!map(p)||typeof p.name!=='string'||!p.name.trim()||p.name.length>50||
+    !map(p.visible)||!Object.values(p.visible).every(x=>typeof x==='boolean')||
+    !Array.isArray(p.wallets)||p.wallets.length>10||new Set(p.wallets).size!==p.wallets.length||
+    !p.wallets.every(a=>typeof a==='string'&&lwChecks.address(a))||
+    (p.labels!=null&&(!map(p.labels)||!Object.values(p.labels).every(x=>typeof x==='string')))||
+    (p.email!=null&&typeof p.email!=='string')||(p.color!=null&&!colors.includes(p.color))||
+    (p.image!=null&&(typeof p.image!=='string'||!/^data:image\/(webp|png|jpeg);base64,/.test(p.image))))throw Error('Invalid profile');
+ return p;
+}
 function damaged(){
  page('Profile unavailable','<p>This browser’s profile record is damaged. Save a copy before resetting it.</p>');recovery();
 }
@@ -328,11 +391,10 @@ function unlock(){
    const view=epoch,s=raw(row.salt),k=await derive($('lp-pass').value,s);
    const data=await crypto.subtle.decrypt({name:'AES-GCM',iv:raw(row.iv)},k,raw(row.data)).catch(()=>null);
    if(view!==epoch||!modal.open)return;
-   if(!data){$('lp-pass').value='';return err('Incorrect password or damaged profile · Attempts '+(++attempts))}
+   if(!data){$('lp-pass').value='';return err('Incorrect password or damaged profile · Attempts since sign-in or page load (no lockout) '+(++attempts))}
    let p;
    try{
-    p=JSON.parse(new TextDecoder().decode(data));
-    if(typeof p.name!=='string'||!p.visible||!Array.isArray(p.wallets)||!p.wallets.every(a=>lwChecks.address(a)))return damaged();
+    p=decodeProfile(data);
    }catch{return damaged()}
    attempts=0;profile=p;salt=s;key=k;sync();home();
  });
@@ -393,10 +455,10 @@ function edit(){
  draft=profile?structuredClone(profile):{color:colors[0],wallets:[],visible:{name:true,image:true}};
  page(profile?'Edit profile':'Create your profile',`<form>
  ${btn('lp-photo',avatar)}${btn('lp-add-image','Add image')}
- <div id="lp-colors"></div>
+ <small>Initials color · visible when there is no photo</small><div id="lp-colors"></div>
  <label>Name<input id="lp-name" maxlength="50" autocomplete="nickname" required></label>
  <label>Email (optional)<input type="email" id="lp-email" maxlength="200" autocomplete="email"></label>
- ${profile?'':passwords+'<label>Stellar public address (optional)<input id="lp-address" placeholder="G…" maxlength="56" autocomplete="off"></label>'}
+ ${profile?'':passwords+'<label>Stellar public address (optional)<input id="lp-address" autocapitalize="off" spellcheck="false" placeholder="G…" maxlength="56" autocomplete="off"></label>'}
  ${legal}<button type="submit" class="btn primary">${profile?'Save changes':'Create profile'}</button></form>`);
  if(!profile){passwordUI();validateField('lp-address')}
  content.querySelector('form').oninput=()=>dirty=true;
@@ -405,16 +467,17 @@ function edit(){
  $('lp-name').value=draft.name||'';$('lp-email').value=draft.email||'';
  $('lp-photo').setAttribute('aria-label','View profile picture');
  on('lp-photo',showPhoto);on('lp-add-image',showPhoto);
- $('lp-name').oninput=updatePhoto;
+ validateField('lp-name');
+ $('lp-name').oninput=()=>{updatePhoto();if(!draft.name&&$('lp-name').value)fieldError('lp-name','Enter a name with at least one non-space character.')};
  colors.forEach((value,i)=>{
    const x=document.createElement('button');x.type='button';x.dataset.color=value;
-   x.setAttribute('aria-label',['Mint','Blue','Violet','Peach'][i]);x.style.setProperty('--swatch',value);
+   x.setAttribute('aria-label',['Mint','Blue','Violet','Peach'][i]);x.title=x.getAttribute('aria-label');x.style.setProperty('--swatch',value);
    x.onclick=()=>{dirty=true;draft.color=value;updatePhoto()};$('lp-colors').append(x);
  });
  updatePhoto();
  submit(async()=>{
    const next={...draft,name:$('lp-name').value.trim(),email:$('lp-email').value.trim()};
-   if(!next.name)return err('Enter your name.');
+   if(!next.name)return fieldError('lp-name','Enter a name with at least one non-space character.');
    if(profile)return save(next);
    const addr=$('lp-address').value.trim();
    if(addr&&!lwChecks.address(addr))return fieldError('lp-address','Enter a valid public Stellar address starting with G.');
@@ -431,9 +494,9 @@ function publicPosition(){
  const source=$('judge-status'),s=source.profileSnapshot;
  const remaining=s?.expires-Date.now();
  const valid=s?.verified&&remaining>0;
- const zone=s?.debtFree&&remaining>0?'NO DEBT':!valid?'UNKNOWN':s.hf>=s.target?'SAFE':s.hf>=s.trigger?'WATCH':'DANGER';
- line.className=zone.toLowerCase();
- line.textContent=zone+(valid?' · Health factor '+(s.hf/10000).toFixed(4)+' · Trigger '+s.trigger/10000:'');
+ const zone=s?.debtFree&&remaining>0?'NO DEBT':!valid?'UNKNOWN':s.hf<10000?'LIQUIDATION TERRITORY':s.hf>=s.target?'SAFE':s.hf>=s.trigger?'WATCH':'DANGER';
+ line.className=zone.startsWith('LIQUIDATION')?'danger':zone.toLowerCase();
+ line.textContent=zone+(valid?' · Health factor '+(s.hf/10000).toFixed(4)+' · Trigger '+s.trigger/10000+' · Target '+s.target/10000+(s.hf<s.trigger?' · Rescue is not guaranteed.':''):'');
  text('lp-debt',$('judge-pos').textContent);
  text('lp-time',zone==='UNKNOWN'?(s?.verified?'Stale snapshot. Refresh to check again.':source.textContent):$('last-snapshot').textContent);
  if(remaining>0)staleTimer=setTimeout(publicPosition,remaining+1);
@@ -441,15 +504,33 @@ function publicPosition(){
 const live=new MutationObserver(publicPosition);
 for(const id of ['judge-status','judge-hf','judge-pos','judge-live-note','last-snapshot','judge-title'])live.observe($(id),{childList:true,subtree:true,characterData:true});
 function trustline(b,net){
- const name=net==='testnet'?'Blend USDC':'USDC · issuer '+b.asset_issuer;
+ const units=v=>{const [w,f='']=v.split('.');return BigInt(w)*10000000n+BigInt(f.padEnd(7,'0'))};
+ const format=n=>n/10000000n+'.'+String(n%10000000n).padStart(7,'0');
+ const name=net==='testnet'?'Blend USDC':'USDC · unverified issuer '+b.asset_issuer;
  const state=b.is_authorized===true?'Authorized':b.is_authorized_to_maintain_liabilities===true?'Maintain liabilities only':b.is_authorized===false?'Unauthorized':'Authorization unknown';
  let available='unknown';
  if(b.is_authorized===true&&/^\d+(?:\.\d{1,7})?$/.test(b.selling_liabilities)){
-  const units=v=>{const [w,f='']=v.split('.');return BigInt(w)*10000000n+BigInt(f.padEnd(7,'0'))};
   const diff=units(b.balance)-units(b.selling_liabilities);
   if(diff>=0n)available=diff/10000000n+'.'+String(diff%10000000n).padStart(7,'0');
  }else if(b.is_authorized===false)available='0';
- return name+' · '+state+'\nTotal '+b.balance+' · Spendable '+available;
+ let room='unknown';
+ if(b.is_authorized===false||b.limit===b.balance)room=b.limit===b.balance?'0 (full)':'0';
+ else if(b.is_authorized===true&&b.limit&&b.buying_liabilities){
+  const free=units(b.limit)-units(b.balance)-units(b.buying_liabilities);
+  room=free>0n?format(free):'0 (full)';
+ }
+ return name+' · '+state+'\nTotal '+b.balance+' · Spendable '+available+
+  '\nSelling liabilities '+(b.selling_liabilities??'unknown')+' · Receive capacity '+room;
+}
+function nativeSummary(data,x){
+ const total=x.balance+' XLM total',selling=x.selling_liabilities;
+ if(!selling)return total+' · Spendable unknown';
+ const amount=v=>{const [whole,fraction='']=v.split('.');return BigInt(whole)*10000000n+BigInt(fraction.padEnd(7,'0'))};
+ const free=lwChecks.available(data,amount(x.balance),amount(selling));
+ if(free===null)return total+' · Minimum and spendable unknown';
+ const show=n=>n/10000000n+'.'+String(n%10000000n).padStart(7,'0');
+ return total+' · Selling liabilities '+selling+'\nEstimated minimum '+show(amount(x.balance)-amount(selling)-free)+
+  ' XLM · Spendable before fees '+show(free>0n?free:0n)+' XLM';
 }
 function watchBalance(addr,box){
  const net=window.__lwNet,out=document.createElement('output'),retry=document.createElement('button');
@@ -464,14 +545,16 @@ function watchBalance(addr,box){
    if(!['testnet','mainnet'].includes(net)||net!==window.__lwNet)throw Error('Network changed. Reopen profile.');
    const url=net==='testnet'?'https://horizon-testnet.stellar.org':'https://horizon.stellar.org';
    const res=await fetch(url+'/accounts/'+addr,{cache:'no-store',signal:request.signal});
-   if(res.status===404)throw Error('Account not found');
+   if(res.status===404)throw Error('Account not found. Confirm the network and address. This account may be unfunded on this network.');
    if(!res.ok)throw Error('HTTP '+res.status);
    const data=await res.json();
    if(controller!==request||!out.isConnected)return;
    if(net!==window.__lwNet||!lwChecks.account(data,addr))throw Error('Unverified account response');
    const xlm=data.balances.find(x=>x.asset_type==='native');
    const lines=data.balances.filter(x=>x.asset_code==='USDC'&&(net!=='testnet'||x.asset_issuer===issuer)).map(b=>trustline(b,net));
-   last=[xlm.balance+' XLM total',...(lines.length?lines:[net==='testnet'?'No Blend USDC trustline':'No USDC trustline']),
+   const others=data.balances.filter(x=>net==='testnet'&&x.asset_code==='USDC'&&x.asset_issuer!==issuer);
+   last=['XLM and USDC only · Other assets and pool shares excluded',nativeSummary(data,xlm),...(lines.length?lines:[net==='testnet'?'No Blend USDC trustline':'No USDC trustline']),
+    ...others.map(x=>'Other USDC (not Blend) · '+x.balance+' · issuer '+x.asset_issuer),
     'Horizon · '+net+' · '+new Date().toISOString()].join('\n');
    out.textContent=last;retry.hidden=true;
    stale=setTimeout(()=>{out.textContent='Stale · '+last;retry.hidden=false},60000);
@@ -490,7 +573,7 @@ function wallets(preview=false,focusAddr){
  const list=[...new Set([active,...profile.wallets].filter(Boolean))];
  for(const [i,addr] of list.entries()){
    const box=document.createElement('div');box.className='lp-box';
-   const title=document.createElement('strong');title.textContent=preview?'Wallet '+(i+1):(profile.labels?.[addr]||'Wallet '+(i+1))+' · '+(addr===active?'Active wallet':'Watch only');box.append(title);
+   const title=document.createElement('strong');title.textContent=preview?'Wallet '+(i+1):(profile.labels?.[addr]||'Wallet '+(i+1))+' · '+(addr===active?(profile.wallets.includes(addr)?'Active · Watched':'Active wallet'):'Watch only');box.append(title);
    if(!preview||profile.visible.wallet){const label=document.createElement('small');label.textContent=addr;box.append(label)}
    if(!preview||profile.visible.balances)watchBalance(addr,box);
    if(!preview){
@@ -498,9 +581,14 @@ function wallets(preview=false,focusAddr){
     copy.onclick=async()=>{try{await navigator.clipboard.writeText(addr);copy.textContent='Address copied'}catch{copy.textContent='Copy failed. Select address above.'}};
     box.append(copy);
     if(['mainnet','testnet'].includes(window.__lwNet)){
-     const a=document.createElement('a');a.target='_blank';a.rel='noopener noreferrer';a.textContent='View on Stellar Expert';
+     const a=document.createElement('a');a.target='_blank';a.rel='noopener noreferrer';a.textContent='All assets and issuers on Stellar Expert';
      a.href='https://stellar.expert/explorer/'+(window.__lwNet==='testnet'?'testnet':'public')+'/account/'+addr;box.append(a);
     }
+   }
+   if(!preview&&addr===active&&!profile.wallets.includes(addr)){
+    const watch=document.createElement('button');watch.className='btn ghost';watch.textContent='Watch this address';
+    watch.onclick=()=>{const field=$('lp-extra');field.value=addr;field.dispatchEvent(new Event('input'));$('lp-nick').value='';field.form.requestSubmit()};
+    box.append(watch);
    }
    if(!preview&&profile.wallets.includes(addr)){
     const x=document.createElement('button');x.className='btn ghost';x.textContent='Remove from watchlist';
@@ -509,7 +597,7 @@ function wallets(preview=false,focusAddr){
      save(p=>{
       const labels={...p.labels};delete labels[addr];
       return {...p,labels,wallets:p.wallets.filter(a=>a!==addr)};
-     },key,salt,()=>{wallets();$('lp-extra').focus()}).catch(e=>err(failure(e)));
+     },key,salt,()=>{wallets();text('lp-count', $('lp-count').textContent+' · Removed from watchlist.'+(addr===active?' Wallet remains active.':''));$('lp-extra').focus()}).catch(e=>err(failure(e)));
     };box.append(x);
    }
    root.append(box);
@@ -518,16 +606,19 @@ function wallets(preview=false,focusAddr){
  if(!list.length)text('lp-wallets','No wallets added.');
 }
 const position='<section class="lp-box"><h3>Public demo · Testnet</h3><strong id="lp-hf"></strong><span id="lp-debt"></span><small id="lp-time"></small><a href="#/position" class="btn ghost">View position</a></section>';
+let previewScroll=0;
 function preview(){
+ previewScroll=modal.scrollTop;
  const v=profile.visible;
  page('Public preview',`<div id="lp-preview" class="lp-box">
  ${v.image?avatar:''}<h3 id="lp-public"></h3><small>Preview only. Nothing is published.</small>
- <div id="lp-wallets" class="lp-stack"></div></div>${v.positions?position:''}${btn('lp-return','Back to profile')}`);
+ <div id="lp-wallets" class="lp-stack"></div></div>${v.positions?position:''}${btn('lp-privacy','Edit privacy')}${btn('lp-return','Back to profile')}`);
  text('lp-public',v.name?profile.name:'Private profile');
  if(v.image)paint($('lp-preview').firstElementChild,{...profile,name:v.name?profile.name:''});
  if(v.wallet||v.balances)wallets(true);
  if(v.positions)publicPosition();
- on('lp-return',home);
+ on('lp-privacy',()=>{home();$('lp-options').querySelector('input').focus();$('lp-options').scrollIntoView({block:'center'})});
+ on('lp-return',()=>{home();modal.scrollTop=previewScroll;$('lp-preview-btn').focus({preventScroll:true})});
 }
 function home(){
  if(!profile)return record!==null?unlock():edit();
@@ -536,17 +627,19 @@ function home(){
  <h3 id="lp-user"></h3><span id="lp-contact"></span><small>Local profile · Signed in</small></section>
  <div class="lp-row"><h3>Wallets · ${window.__lwNet==='testnet'?'Testnet':window.__lwNet==='mainnet'?'Mainnet':'Offline'}</h3>${btn('lp-refresh','Refresh')}</div>
  <div id="lp-wallets" class="lp-stack"></div>
+ <a href="#/docs">Account troubleshooting</a>
+ ${window.__lwNet==='testnet'?'<a href="#/testlab/usdc">Compare USDC issuers</a><a href="#/testlab/rescue">Check bounty readiness</a>':''}
  ${btn('lp-connect',$('wallet-header-btn').textContent==='Connect Wallet'?'Connect wallet':'Wallet options')}
- <form class="lp-box"><small id="lp-count"></small><label>Nickname (optional)<input id="lp-nick" maxlength="32"></label><label>Watch a public address<input id="lp-extra" placeholder="G…" maxlength="56" required></label>
+ <form class="lp-box"><small role="status" id="lp-count"></small><label>Nickname (optional)<input id="lp-nick" maxlength="32"></label><label>Watch a public address<input id="lp-extra" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="G…" maxlength="56" required></label>
  <button type="submit" class="btn ghost">Add wallet</button><small>Watch only. Adding an address cannot authorise transactions.</small></form>
  ${position}
- <details class="lp-box"><summary>Recorded Testnet rescues</summary><div id="lp-history" class="lp-stack"></div><a href="#/proof" class="btn ghost">Full rescue proof</a></details>
+ <details class="lp-box"><summary>LiqWard public demo history · Testnet</summary><small>Project rescues only. Your personal wallet transactions are separate.</small><div id="lp-history" class="lp-stack"></div><a href="#/proof" class="btn ghost">Full rescue proof</a></details>
  <div class="lp-box"><h3>Privacy</h3><small>Choose what appears in your preview. Email is always hidden.</small><div id="lp-options" class="lp-stack"></div>${btn('lp-preview-btn','Public preview')}</div>
  <section class="lp-box"><h3>Sign-in settings</h3>
  <small id="lp-recovery-note" role="status">${JSON.parse(record).recovery?'Recovery code active.':'Set up a code now to recover a forgotten password.'}</small>
  ${btn('lp-setup','Manage recovery code')}${btn('lp-rotate','Change password')}${btn('lp-lock','Log out')}
  <small>Logging out locks this profile only. Manage your wallet separately.</small></section>
- <section class="lp-box"><small>Exports are for data portability only. This app cannot import them. Plaintext includes contact information and watched addresses.</small>
+ <section class="lp-box"><small>Exports include saved watchlist addresses. An active wallet is included only if watched. This app cannot import them. Plaintext includes contact information and watched addresses.</small>
  ${btn('lp-export','Download unencrypted JSON')}</section>`);
  recovery();on('lp-rotate',rotate);on('lp-setup',setupRecovery);
  validateField('lp-extra');
@@ -609,7 +702,17 @@ function home(){
 $('wallet-choices').addEventListener('click',e=>{
  if(modal.open&&e.target.closest('[data-wallet-choice]:not([data-wallet-choice=close])'))modal.close();
 });
-modal.addEventListener('click',e=>{if(e.target.closest('a[href^="#/"]')){modal.close();focusRoute()}});
+modal.addEventListener('click',e=>{
+ const link=e.target.closest('a[href^="#/"]');if(!link)return;
+ if($('lp-preview')){
+  const host=document.querySelector('.page[data-page="position"]');
+  if(host&&!$('lp-resume')){
+   host.insertAdjacentHTML('afterbegin',btn('lp-resume','Return to profile preview'));
+   on('lp-resume',()=>{markOverlay();modal.showModal();if(profile)preview();else home()});
+  }
+ }
+ navigateFromOverlay(e,link);
+});
 addEventListener('hashchange',()=>{if(drawer.open)drawer.close();if(modal.open&&!dirty&&!saving)modal.close()});
 new ResizeObserver(([entry])=>{
  document.documentElement.style.setProperty('--lp-height',entry.target.offsetHeight+'px');

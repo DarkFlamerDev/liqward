@@ -20,3 +20,29 @@ for(const [state,expected] of [[null,'UNKNOWN'],[sample,'SAFE'],[{...sample,veri
  els['judge-status'].profileSnapshot=state;show();assert.ok(els['lp-hf'].textContent.startsWith(expected));
 }
 console.log('Profile health, trustline availability and ripple removal passed');
+// Additional QA N002–N008, N012 and N019–N023
+for (const [hf,trigger,target,zone] of [
+ [14000,14500,15000,'DANGER'],[12000,11500,13500,'WATCH'],
+ [14000,12500,15000,'WATCH'],[9999,12500,13500,'LIQUIDATION TERRITORY'],
+ [10000,12500,13500,'DANGER'],[12500,12500,13500,'WATCH'],[13500,12500,13500,'SAFE']
+]){
+ els['judge-status'].profileSnapshot={...sample,hf,trigger,target};
+ show();assert.ok(els['lp-hf'].textContent.startsWith(zone),zone);
+}
+const decode=new Function('lwChecks','colors',section('function decodeProfile','function damaged')+';return decodeProfile')({address:a=>a==='valid'},['#abc']);
+const fixture={name:'QA',wallets:['valid'],visible:{name:true}};
+const read=changes=>decode(Buffer.from(JSON.stringify({...fixture,...changes})));
+assert.deepEqual(read({}),fixture);
+for(const changes of [{wallets:undefined},{wallets:'valid'},{wallets:['invalid']},{wallets:['valid','valid']},{visible:undefined},{visible:[]},{visible:{name:'false'}},{name:'  '},{image:'https://example.com'}]){
+ assert.throws(()=>read(changes),/Invalid profile/);
+}
+const usd={...total,is_authorized:true,limit:'10.0000000',buying_liabilities:'0'};
+assert.match(trust(usd,'testnet'),/Receive capacity 0 \(full\)/);
+assert.match(trust({...usd,limit:'15',buying_liabilities:'1.5'},'testnet'),/Receive capacity 3.5000000/);
+assert.match(trust({...usd,asset_issuer:'G1'},'mainnet'),/unverified issuer G1/);
+const site=fs.readFileSync('index.html','utf8');
+const available=new Function(site.slice(site.indexOf('function srAvailable('),site.indexOf('async function srPrepare('))+';return srAvailable')();
+const native=new Function('lwChecks',section('function nativeSummary','function watchBalance')+';return nativeSummary')({available});
+assert.match(native({subentry_count:2,num_sponsoring:1,num_sponsored:1},total),/minimum 2.0000000 XLM · Spendable before fees 5.9999999/);
+assert.match(native({},total),/unknown/);
+console.log('Live thresholds, liquidation, profile validation, liabilities, reserves and headroom passed');

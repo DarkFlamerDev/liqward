@@ -51,7 +51,8 @@ body button.lp-white.lp-white:active{box-shadow:0 0 3px rgba(15,23,42,.14)!impor
 #lp-card small{color:#4c5d76}
 #lp-colors{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 #lp-colors button{width:48px;border-radius:50%;padding:0;background:var(--swatch)!important;background-image:none!important;background-color:var(--swatch)!important}
-#lp-colors [aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+#lp-colors [aria-pressed=true]::after{content:"✓";font-size:22px;font-weight:900;color:#07152b;-webkit-text-fill-color:#07152b}
+#lp-colors button:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 #lp-large{width:min(80vw,340px);margin:auto;font-size:48px}
 #cropStage{width:min(72vw,320px);aspect-ratio:1;position:relative;overflow:hidden;touch-action:none;border-radius:50%;margin:auto;cursor:move}
 #cropImg{max-width:none;position:absolute;pointer-events:none}
@@ -139,3 +140,17 @@ summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-r
 #lp-code{user-select:all;white-space:normal;overflow-wrap:anywhere}
 @media(min-width:1301px){header.site nav.main{gap:6px}}
 #app table.timeline td>button[data-verify-tx]+a.btn{margin-inline-start:6px;margin-block:5px}
+@media(forced-colors:active){
+ #lp-colors button{forced-color-adjust:none}
+ #lp-colors button:focus-visible{outline-color:Highlight}
+}
+@media print{
+ :root body :is(header.site,footer,#lp-bar,#lw-tour-bar,#update-bar,dialog,.toast,canvas,.veil){display:none!important}
+ :root body,:root body #app,:root body #app *{
+  color:#111!important;-webkit-text-fill-color:#111!important;background:white!important;
+  box-shadow:none!important;text-shadow:none!important;filter:none!important;opacity:1!important;
+  animation:none!important;transition:none!important;overflow:visible!important;max-height:none!important
+ }
+ :root body #app a{text-decoration:underline}
+ :root body #app .page.on[data-page=judges] details{display:block!important;break-inside:auto}
+}

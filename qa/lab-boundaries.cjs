@@ -39,6 +39,8 @@ assert.match(get('env-now').innerHTML,/reduced bounty/);
 ctx.initEval();
 for(const field of ['ev-hf','ab-hf','bond-debt','look-input','signer-input','xdr-input']){
   const out=get('lw-'+field.split('-')[0]+'-out');
+  get('lw-'+field).input();
+  assert.equal(out.textContent,'Ready to check.');
   out.textContent='PASS';
   get('lw-'+field).input();
   assert.match(out.textContent,/Input changed/);

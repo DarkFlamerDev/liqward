@@ -70,13 +70,26 @@ for(let p=300;p<=650;p++){
 }
 console.log('351 dashboard slider positions passed, including '+fired+' rescue boundaries');
 
-const inputs=[30,10,.0000001].map(valueAsNumber=>({valueAsNumber,value:String(valueAsNumber),validity:{valid:true}}));
+const inputs=[30,10,.0000001].map((valueAsNumber,i)=>({
+ valueAsNumber,value:String(valueAsNumber),validity:{valid:true},max:i===1?'100':'1000000',
+ labels:[{textContent:['Debt','Premium','Fees'][i]}],
+ setAttribute(k,v){this[k]=v},removeAttribute(k){delete this[k]}
+}));
 const result={};
 vm.runInNewContext(html.slice(html.indexOf('for(const x of inputs)x.oninput='),html.indexOf("window.addEventListener('pageshow',inputs[0]")),{inputs,q:()=>result});
 assert.match(result.textContent,/rescue costs 0.0000001 USDC/);
 inputs[0].valueAsNumber=0;
 inputs[0].oninput();
 assert.match(result.textContent,/minus costs\) -0.0000001 USDC/);
+for(const field of inputs){
+ field.validity.valid=false;field.oninput();
+ assert.equal(field['aria-invalid'],'true');
+ assert.equal(field['aria-describedby'],'cost-result');
+ assert.ok(result.textContent.includes(field.labels[0].textContent));
+ field.validity.valid=true;field.oninput();
+ assert.equal(field['aria-invalid'],'false');
+ assert.equal(field['aria-describedby'],undefined);
+}
 const race=html.slice(html.indexOf('id="dual-keeper-race"'),html.indexOf('id="race-out"'));
 assert.equal([...race.matchAll(/explorer\/testnet\/tx\/[a-f0-9]{64}/g)].length,2);
 assert.doesNotMatch(html,/pre-race snapshot|can avoid even that|owner can always leave/i);
