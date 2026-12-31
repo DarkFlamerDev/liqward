@@ -2,8 +2,8 @@
 const assert=require('node:assert/strict');
 module.exports=async(page,go,el)=>{
   assert.equal(await el('#attack-evidence').textContent(),'NOT RUN');
-  assert.equal(await el('#walkthrough').getAttribute('poster'),'preview.png');
-  assert(await el('#play-short').isVisible());
+  assert.equal(await el('#walkthrough,#play-short,#current-tour').count(),0);
+  assert.match(await el('#long-demo summary').textContent(),/3:40/);
   await go('docs');
   await el('#docs-search').fill('unicornxyz');
   await page.waitForFunction(()=>document.querySelector('#docs-count').textContent.includes('No matching'));

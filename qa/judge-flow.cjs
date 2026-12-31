@@ -18,7 +18,7 @@ const {pathToFileURL} = require('node:url');
       if (id === 'video' && !playerChecked) {
         playerChecked=true;
         assert.equal(src,null);
-        assert.equal(await page.locator('#walkthrough').getAttribute('preload'),'none');
+        assert.equal(await page.locator('[data-page=video] video,#current-tour,#play-short').count(),0);
         await page.locator('#long-demo summary').click();
         await page.waitForFunction(()=>document.getElementById('demo-video-embed').src.startsWith('https://www.youtube-nocookie.com/embed/'));
         await page.locator('#long-demo summary').click();

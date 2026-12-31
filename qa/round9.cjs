@@ -6,9 +6,8 @@ module.exports=async(page,go,el)=>{
   const labels=await el('#dual-keeper-race tr').filter({hasText:'Loser refusal'}).locator('td').evaluateAll(ns=>ns.map(n=>n.dataset.column));
   assert.deepEqual(labels,['Reconciliation check','Keeper A / Keeper B','Expected']);
   await go('video');
-  await el('#play-short').focus();
-  await el('#walkthrough').dispatchEvent('play');
-  assert(await el('#walkthrough:focus').count());
+  await el('#long-demo summary').focus();
+  assert(await el('#long-demo summary:focus').count());
   await go('testlab');
   const addr='GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56';
   await el('#phone-addr').evaluate((n,a)=>{n.value=' '+a;n.dispatchEvent(new Event('input'))},addr);

@@ -15,7 +15,7 @@ else if(s.indexOf("https://friendbot.stellar.org")===0){u="/api/friendbot"+s.sli
 <!-- Single live version: bump liqward-build (and BUILD_ID in the script + footer stamp) on every deploy.
      Open tabs compare this stamp against the live page and offer a reload when a newer build is live,
      so nobody — user, judge or agent — stays stuck reviewing an old copy. -->
-<meta name="liqward-build" content="2026-12-31.2232-ist">
+<meta name="liqward-build" content="2026-12-31.2237-ist">
 <script>try{var _t=localStorage.getItem("liqward-theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -960,9 +960,6 @@ header.site #lw-mode-pill{position:static;max-width:100%;white-space:normal;line
 #temp-status:not([hidden]){display:inline-block;font-weight:700;color:var(--mint-ink)}
 .step-return{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
 #app .step-return button{flex:1 1 auto;min-height:44px;padding:8px 10px}
-.short-film{position:relative}
-#walkthrough{max-height:clamp(180px,42dvh,460px);object-fit:contain}
-#play-short:not([hidden]){position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max-content;max-width:95%}
 #new-receipts{margin:14px 0}
 #new-receipts .addr{display:block;overflow-wrap:anywhere}
 /* Responsive review and navigation. */
@@ -1340,7 +1337,7 @@ header.site #main-nav button[aria-controls]:active,
     <tr>
       <td class="mono">1:40–2:00</td>
       <td>Skim the limits, then optionally start the video or the checklist.</td>
-      <td><a href="#/docs" style="font-weight:800">Docs / FAQ</a> · <a href="#/video" style="font-weight:800">Demo videos (0:34 and 3:40)</a> · <a href="#/checklist" style="font-weight:800">Test Checklist</a></td>
+      <td><a href="#/docs" style="font-weight:800">Docs / FAQ</a> · <a href="#/video" style="font-weight:800">Demo video (3:40)</a> · <a href="#/checklist" style="font-weight:800">Test Checklist</a></td>
       <td>Testnet only; contract-owned position only; no always-on keeper; caller needs a Blend USDC trustline; exact Blend USDC issuer <span class="addr">GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56</span> (Circle test USDC does not count); Blend faucet claim flow UNTESTED and not needed. The video is a screen recording of this site — no rescue is executed on camera.</td>
       <td>Every limit you would ask about is already written down, with the same numbers as the proof page.</td>
     </tr>
@@ -1413,7 +1410,7 @@ header.site #main-nav button[aria-controls]:active,
     </tr>
     <tr>
       <td><strong>Demo video is a real screen recording</strong> — 3:40 narrated how-to tour of this site being operated, small subtitles with on/off toggle. No rescue is executed on camera; the rescue proof is the transaction record above.</td>
-      <td><span class="pill pend">NO EXPLORER RECORD — VIDEO ONLY</span> <a href="#/video/extended" style="font-weight:800">Watch extended recording</a></td>
+      <td><span class="pill pend">NO EXPLORER RECORD — VIDEO ONLY</span> <a href="#/video/extended" style="font-weight:800">Watch recording</a></td>
       <td><a class="btn ghost small" href="https://github.com/DarkFlamerDev/liqward/tree/main/assets" target="_blank" rel="noopener">Video assets in repo</a></td>
     </tr>
     <tr>
@@ -2291,15 +2288,10 @@ header.site #main-nav button[aria-controls]:active,
   <div class="demo-intro page-intro card">
     <div class="kicker">Demo Video</div>
     <h1 class="route-title">See a simulated rescue</h1>
-    <p class="lede" id="demo-lede">Stellar Testnet · Watch the short walkthrough or try the interactive tour. <button type="button" class="btn ghost small" id="current-tour">Show me around</button>. Live balances and ledger numbers change.</p>
+    <p class="lede" id="demo-lede">Recorded on Stellar Testnet. Live balances and ledger numbers may differ.</p>
   </div>
   <div class="card" style="margin-top:20px;padding:14px">
-    <div class="short-film">
-    <video poster="preview.png" id="walkthrough" aria-label="LiqWard simulator, proof and Test Lab walkthrough" controls playsinline preload="none" width="1280" height="800" style="display:block;width:100%;height:auto;background:#060e23;border-radius:14px" src="walkthrough.mp4"></video>
-    <button type="button" id="play-short" class="btn primary">▶ Play walkthrough · 0:34</button>
-    </div>
-    <p id="demo-caption">No rescue is submitted in the recording. Leaving this page stops playback.</p>
-    <details id="long-demo" style="margin-top:16px"><summary>Extended recording · 3:40 · English captions</summary>
+    <details id="long-demo"><summary>Watch recording · 3:40 · English captions</summary>
     <div id="demo-video-wrap" style="position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#0f172a">
       <iframe loading="lazy" id="demo-video-embed" title="LiqWard live screen recording — operating the website" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
     </div>
@@ -2537,7 +2529,7 @@ header.site #main-nav button[aria-controls]:active,
       <tr class="lw-num-row"><td class="mono">Friendbot 10,000 test XLM</td><td>Instant wallet funding amount (XLM only, no USDC)</td><td><span class="pill live lw-num-label">LIVE AT VISIT · TESTNET</span></td><td>At your click</td><td>friendbot.stellar.org via Test Lab</td></tr>
       <tr class="lw-num-row"><td class="mono">SpendLog ~1,040 bytes at full scale</td><td>Storage margin estimate</td><td><span class="pill pend lw-num-label">DOCUMENTED · NOT PROVEN AT MAX SCALE</span></td><td>29 Dec 2026</td><td>Contract storage notes; see Limitations</td></tr>
       <tr class="lw-num-row"><td class="mono">DoraHacks Build 57198</td><td>Stellar Hacks: Full Orbit submission</td><td><span class="pill live lw-num-label">RECORD</span></td><td>28 Dec 2026</td><td>Submitted 28 Dec 2026; team Gaurav, Akash</td></tr>
-      <tr class="lw-num-row"><td class="mono">Build 2026-12-31.2232-ist</td><td>This deployed website build</td><td><span class="pill live lw-num-label">LIVE AT VISIT</span></td><td>30 Dec 2026</td><td>Footer build stamp + claims.json build field (same stamp)</td></tr>
+      <tr class="lw-num-row"><td class="mono">Build 2026-12-31.2237-ist</td><td>This deployed website build</td><td><span class="pill live lw-num-label">LIVE AT VISIT</span></td><td>30 Dec 2026</td><td>Footer build stamp + claims.json build field (same stamp)</td></tr>
       <tr class="lw-num-row"><td class="mono">Live HF / reserve / ledger / balances</td><td>Any number read from Horizon or Soroban RPC in your tab</td><td><span class="pill live lw-num-label">LIVE AT VISIT</span></td><td>Timestamp shown beside it</td><td>Horizon testnet / Soroban RPC; a failed read is UNKNOWN</td></tr>
     </table>
   </div>
@@ -2740,7 +2732,7 @@ header.site #main-nav button[aria-controls]:active,
 
 <section class="page" data-page="limitations">
   <div class="page-intro card">
-    <div class="kicker">Limitations · own page · as of 30 Dec 2026 · build 2026-12-31.2232-ist</div>
+    <div class="kicker">Limitations · own page · as of 30 Dec 2026 · build 2026-12-31.2237-ist</div>
     <h1 class="route-title">Limitations, plainly — everything LiqWard cannot do</h1>
     <p class="lede">This page is the complete limitations list in one place: each limit, why it exists, what would change it, its state label and as-of date. The same list is machine-readable in <a href="/LIMITATIONS.md" target="_blank" rel="noopener" style="font-weight:800">LIMITATIONS.md</a> and summarised on <a href="#/honesty" style="font-weight:800">Honesty &amp; Lab</a>. Nothing here is hidden in a footnote: if a limit matters to your decision, it is on this page. A failed lookup anywhere on this site is UNKNOWN — missing is never a pass.</p>
     <div class="row" style="margin-top:14px">
@@ -2798,7 +2790,7 @@ header.site #main-nav button[aria-controls]:active,
         <a href="https://stellar.expert/explorer/testnet/contract/CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX" target="_blank" rel="noopener">Judge contract (current)</a><a href="https://github.com/DarkFlamerDev/liqward" target="_blank" rel="noopener">GitHub</a><a href="#/testlab">Test Lab</a><a href="#/proof">Proof</a><a href="#/checklist">Checklist</a><a href="#/docs">Docs</a>
       </div>
     </div>
-    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 2026-12-31.2232-ist</span> · <span class="pill live">CARGO TEST 44/44</span> <span class="mono">WASM SHA-256 4665d514…cd5d1e</span> · <span class="mono" id="footer-commit">Source DarkFlamerDev/liqward (main; build stamp identifies this deployed version)</span> · <a href="/claims.json" target="_blank" rel="noopener">claims.json</a> · <a href="/llms.txt" target="_blank" rel="noopener">llms.txt</a> · <a href="#/honesty">Honesty &amp; Lab</a> · <a href="#/limitations">Limitations</a> · <a href="/LIMITATIONS.md" target="_blank" rel="noopener">LIMITATIONS.md</a> · <a href="https://github.com/DarkFlamerDev/liqward/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a></p>
+    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 2026-12-31.2237-ist</span> · <span class="pill live">CARGO TEST 44/44</span> <span class="mono">WASM SHA-256 4665d514…cd5d1e</span> · <span class="mono" id="footer-commit">Source DarkFlamerDev/liqward (main; build stamp identifies this deployed version)</span> · <a href="/claims.json" target="_blank" rel="noopener">claims.json</a> · <a href="/llms.txt" target="_blank" rel="noopener">llms.txt</a> · <a href="#/honesty">Honesty &amp; Lab</a> · <a href="#/limitations">Limitations</a> · <a href="/LIMITATIONS.md" target="_blank" rel="noopener">LIMITATIONS.md</a> · <a href="https://github.com/DarkFlamerDev/liqward/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a></p>
   </div>
 </footer>
 <div class="update-bar" id="update-bar" role="status" hidden>
@@ -7579,20 +7571,14 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
   var selectedChapter=null,videoTimeout;
   function monitorPlayer(){
     clearTimeout(videoTimeout);
-    dstat2.hidden=false;dstat2.textContent="Loading extended recording…";
+    dstat2.hidden=false;dstat2.textContent="Loading recording…";
     videoTimeout=setTimeout(()=>{
       dstat2.textContent="If the player is blocked or blank, open the recording on YouTube below.";
     },7000);
   }
-  const film=document.getElementById("walkthrough"),play=document.getElementById("play-short");
-  play.onclick=()=>film.play().catch(()=>{play.textContent="Retry walkthrough · 0:34";play.hidden=false;});
-  film.addEventListener("play",()=>{if(document.activeElement===play){film.tabIndex=0;film.focus({preventScroll:true});}play.hidden=true;});
-  film.addEventListener("ended",()=>{play.hidden=false;});
   function syncDemo(){
     var active=!!document.querySelector('.page.on[data-page="video"]');
-    const short=document.getElementById("walkthrough"),extra=document.getElementById("long-demo");
-    if(!active||extra.open)short.pause();
-    active=active&&extra.open;
+    active=active&&document.getElementById("long-demo").open;
     if(active===demb.hasAttribute("src"))return;
     // Navigating an attached frame can consume a browser Back action.
     var frame=demb.cloneNode(false);
@@ -7614,13 +7600,12 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
     frame.style.scrollMarginTop=(document.querySelector('header.site').offsetHeight+10)+'px';frame.scrollIntoView({behavior:'instant'});
   });
   document.getElementById("long-demo").addEventListener("toggle",syncDemo);
-  document.getElementById("walkthrough").addEventListener("play",()=>document.getElementById("long-demo").open=false);
   queueMicrotask(syncDemo);
   window.addEventListener("hashchange",syncDemo);
   if(dstat2)dstat2.hidden=true;
   if(dyt){dyt.href="https://youtu.be/"+DEMO_YT_ID;dyt.hidden=false;}var drow=document.getElementById("demo-video-row");if(drow)drow.hidden=false;
  }
- if(!DEMO_YT_ID){var dw=document.getElementById("demo-video-wrap");if(dw)dw.hidden=true;var dc=document.getElementById("demo-caption");if(dc)dc.hidden=true;var dr=document.getElementById("demo-video-row");if(dr)dr.hidden=true;var dy2=document.getElementById("demo-video-ytlink");if(dy2)dy2.hidden=true;}
+ if(!DEMO_YT_ID){var dw=document.getElementById("demo-video-wrap");if(dw)dw.hidden=true;var dr=document.getElementById("demo-video-row");if(dr)dr.hidden=true;var dy2=document.getElementById("demo-video-ytlink");if(dy2)dy2.hidden=true;}
  var rl=document.getElementById("refusal-live");
  if(!rl)return;
  async function refusalRead(){
@@ -7862,7 +7847,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)poll
    tag and the footer stamp). An open tab periodically re-reads the live
    page's stamp; if a newer build is live it offers a reload, so no one
    keeps reviewing an old copy. Fails silently offline / in sandboxes. */
-var BUILD_ID="2026-12-31.2232-ist";
+var BUILD_ID="2026-12-31.2237-ist";
 var updateDismissed="",updateShown="",updateInFlight=false;
 function checkForUpdate(){
   if(document.hidden||updateShown||updateInFlight)return;
@@ -8496,7 +8481,6 @@ function initTour(){
   $("lw-tour-jump").onclick=()=>positionTour(tourIdx,true);
   $("tour-info").onclick=()=>{tourTips($("lw-tour-body").hidden);positionTour(tourIdx);};
   window.addEventListener("resize",()=>{if(tourIdx>=0)positionTour(tourIdx);});
-  $("current-tour").addEventListener("click",function(){tourShow(0);});
 
   $("lw-tour-start").addEventListener("click",function(){tourShow(0);});
   var hdr=$("lw-tour-header");if(hdr)hdr.addEventListener("click",function(){tourShow(0);});
@@ -8524,7 +8508,7 @@ function download(name,content,type){
   setTimeout(function(){URL.revokeObjectURL(url);a.remove();},500);
 }
 var REPORT={project:"LiqWard — Blend Liquidation Guardian on Stellar",team:["Gaurav","Akash"],
- asOf:"2026-12-30",build:"2026-12-31.2232-ist",
+ asOf:"2026-12-30",build:"2026-12-31.2237-ist",
  submission:"Submitted to Stellar Hacks: Full Orbit (DoraHacks Build 57198) on 2026-12-28",
  judgeContract:JUDGE,blendUsdcIssuer:BLEND_ISSUER,
  networkModes:{testnet:"default, full write path, instant wallet + Friendbot",mainnet:"READ-ONLY, writes blocked in code, no mainnet deployment"},
