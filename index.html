@@ -137,6 +137,11 @@ nav.main{margin-left:auto;display:flex;align-items:center;gap:1px;flex-wrap:nowr
   :root:not([data-theme="dark"]){--button-shadow:var(--light-button-shadow)}
 }
 :root[data-theme="light"]{--button-shadow:var(--light-button-shadow)}
+/* Match the Dashboard label on dark surfaces only. */
+:root[data-theme="dark"] :is(button,.btn,[role="button"],input:is([type="button"],[type="submit"],[type="reset"]),nav.main a,.menu-panel a,#lw-net-select):not(:where(.primary,.danger,[data-page="testlab"] *,[aria-pressed=true],.check.done .box)){--button-label:var(--mint-ink);color:var(--button-label);text-shadow:0 0 8px rgba(46,230,168,.32)}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme]) :is(button,.btn,[role="button"],input:is([type="button"],[type="submit"],[type="reset"]),nav.main a,.menu-panel a,#lw-net-select):not(:where(.primary,.danger,[data-page="testlab"] *,[aria-pressed=true],.check.done .box)){--button-label:var(--mint-ink);color:var(--button-label);text-shadow:0 0 8px rgba(46,230,168,.32)}
+}
 button,.btn,[role="button"],input:is([type="button"],[type="submit"],[type="reset"]),nav.main a,.menu-panel a,#lw-net-select{
   box-shadow:var(--button-shadow);
   /* Preserve button dimensions and keyboard focus across component styles. */
@@ -854,7 +859,7 @@ header.site .netbar{row-gap:6px}
 /* Keep navigation, dialogs and feedback within the visual viewport. */
 #wallet-choices{position:fixed;inset:0;margin:auto;max-height:calc(100dvh - 32px);max-width:calc(100vw - 32px);overscroll-behavior:contain}
 header.site .menu-panel.open{position:absolute;top:100%;inset-inline:0;background:var(--panel);box-shadow:var(--shadow);max-height:min(56dvh,var(--menu-room,56dvh));overflow:auto}
-header.site #main-nav button[aria-controls],header.site #menu-more{background:var(--panel2);color:var(--ink);border-color:var(--line)}
+header.site #main-nav button[aria-controls],header.site #menu-more{background:var(--panel2);color:var(--button-label,var(--ink));border-color:var(--line)}
 header.site :is(#main-nav button,#menu-btn,#menu-more).current-group{background:var(--tint-mint);color:var(--mint-ink)}
 #menu-btn[aria-expanded=true] svg{display:none}
 #menu-btn[aria-expanded=true]::after{content:"×";font-size:24px}
