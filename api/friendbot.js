@@ -84,10 +84,19 @@ module.exports=async(req,res)=>{
       if(outStatus>=500||outStatus===429)rollbackHit(addrHits,addr,now);
       return res.status(outStatus).json({error:"upstream returned non-JSON response",status:r.status});
     }
+    // Some Friendbot versions return only a hash. Confirm it without resubmitting.
+    if(r.status===200&&typeof payload?.hash==="string"&&/^[a-f0-9]{64}$/.test(payload.hash)&&payload.successful===undefined){
+      const check=await fetch("https://horizon-testnet.stellar.org/transactions/"+payload.hash,{redirect:"error",signal:c.signal});
+      if(check.status===200){
+        const tx=JSON.parse(await readBody(check));
+        if(tx?.hash===payload.hash&&tx.successful===true&&Number.isSafeInteger(tx.ledger)&&tx.ledger>0)
+          return res.status(200).json(tx);
+      }
+    }
     /* An invalid 200 cannot confirm funding or reserve the dedup slot. */
     if(r.status===200&&(!payload||typeof payload.hash!=="string"||
         !/^[a-f0-9]{64}$/i.test(payload.hash)||
-        (payload.successful!==undefined&&payload.successful!==true))){
+        payload.successful!==true)){
       rollbackHit(addrHits,addr,now);
       return res.status(502).json({error:"invalid Friendbot transaction receipt"});
     }

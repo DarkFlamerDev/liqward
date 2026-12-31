@@ -106,7 +106,7 @@ async function checkReview(mode,pattern){
  const pass="Test SDF Network ; September 2015",fields={};
  const doc={getElementById:id=>fields[id]??={value:"caller"}};
  const native={asset_type:"native",balance:"2",selling_liabilities:"0"};
- const trust={asset_type:"credit_alphanum4",asset_code:"USDC",balance:"0",asset_issuer:"issuer",is_authorized:true,limit:"1",buying_liabilities:"0"};
+ const trust={asset_type:"credit_alphanum4",asset_code:"USDC",balance:"0",asset_issuer:"issuer",is_authorized:true,limit:"1",selling_liabilities:"0",buying_liabilities:"0"};
  const acct={id:"caller",sequence:"10",num_sponsoring:mode==='sponsor'?4:0,num_sponsored:0,subentry_count:mode==='new'?0:1,balances:mode==='new'?[native]:[native,trust]};
  const sdk={StrKey:{isValidEd25519PublicKey:()=>true},Networks:{TESTNET:pass},Account:class{},TransactionBuilder:class{addOperation(op){this.op=op;return this}setTimeout(){return this}build(){return {op:this.op}}},Contract:class{call(method){return method}},Address:{fromString:()=>({toScVal(){}})},scValToNative:v=>v.amount,rpc:{
   Api:{isSimulationSuccess:r=>!!r.result},
@@ -123,7 +123,7 @@ async function checkReview(mode,pattern){
  }};
  const ctx={window:{...w,StellarSdk:sdk},document:doc,validAddr:()=>true,normalizeAddr:String,esc:String,connectedAddr:"",myAddr:"",labNotice(){},setInterval(){},setTimeout,clearTimeout,loadingHtml:String,errLinksHtml:()=>"",ensureSdk:()=>true,HORIZON:"https://offline.test",BLEND_USDC_ISSUER:"issuer",fetchJson:url=>({ok:true,j:url.endsWith('/')?{network_passphrase:pass,history_latest_ledger:head.sequence}:acct})};
  vm.createContext(ctx);
- vm.runInContext(s.slice(s.indexOf('function toStroops('),s.indexOf('function blendLineCapacity('))+s.slice(s.indexOf('var SR_CONTRACT='),s.indexOf('/* Signed-vs-prepared binding')),ctx);
+ vm.runInContext(s.slice(s.indexOf('function toStroops('),s.indexOf('function capacityDescription('))+s.slice(s.indexOf('var SR_CONTRACT='),s.indexOf('/* Signed-vs-prepared binding')),ctx);
  ctx.srAssertAllowlist=()=>true;
  const pending=ctx.srPrepare();
  assert.equal(fields['sr-reset'].disabled,true);

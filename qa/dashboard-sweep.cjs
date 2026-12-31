@@ -50,7 +50,8 @@ for(let p=300;p<=650;p++){
   fired++;
   const target=hf<1.15?1.45:1.35;
   const need=Number($('#sim-repay').textContent);
-  assert.ok(Math.abs(need-(300-p*.855/target)*1.001)<1.0001e-7);
+  const remaining=BigInt(p)*8550000000n/BigInt(Math.round(target*1000));
+  assert.equal(Math.round(need*1e7),Number(((3000000000n-remaining)*1001n+999n)/1000n));
   set('#sim-budget',(need-1e-7).toFixed(7));
   assert.equal($('#sim-rescue').disabled,true);
   set('#sim-budget',need);

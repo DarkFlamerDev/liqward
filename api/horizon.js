@@ -12,20 +12,59 @@ const IMMUTABLE=[/^\/transactions\/[0-9a-f]{64}$/,
 const PAGINATED=[/^\/ledgers$/, /^\/transactions\/[0-9a-f]{64}\/effects$/];
 /* Match success data to the requested resource before it can be cached.
    A failed transaction is itself a valid receipt. */
-function matchesRead(path,data,limit){
+const ledgerId=n=>Number.isSafeInteger(n)&&n>0&&n<=4294967295;
+function timestamp(v){
+  if(typeof v!=='string'||!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,9})?Z$/.test(v))return false;
+  const t=Date.parse(v);
+  return Number.isFinite(t)&&new Date(t).toISOString().slice(0,19)===v.slice(0,19);
+}
+function amount(v){
+  if(typeof v!=='string'||!/^\d{1,12}(?:\.\d{1,7})?$/.test(v))return null;
+  const [w,f='']=v.split('.'),n=BigInt(w+f.padEnd(7,'0'));
+  return n<=9223372036854775807n?n:null;
+}
+function account(data,key){
+  if(data.account_id!==key||typeof data.sequence!=='string'||!/^\d{1,19}$/.test(data.sequence)||
+     BigInt(data.sequence)>9223372036854775807n||!Array.isArray(data.balances))return false;
+  const seen=new Set();
+  for(const row of data.balances){
+    const total=amount(row?.balance);
+    if(total===null)return false;
+    let id=row.asset_type;
+    if(id==='liquidity_pool_shares'){
+      if(typeof row.liquidity_pool_id!=='string'||!/^[a-f0-9]{64}$/.test(row.liquidity_pool_id))return false;
+      id=row.liquidity_pool_id;
+    }else{
+      const sell=amount(row.selling_liabilities),buy=amount(row.buying_liabilities);
+      if(sell===null||buy===null||sell>total)return false;
+      if(id!=='native'){
+        const code=row.asset_code,limit=amount(row.limit);
+        if(typeof code!=='string'||!/^[a-zA-Z0-9]{1,12}$/.test(code)||
+           id!==(code.length<=4?'credit_alphanum4':'credit_alphanum12')||
+           typeof row.asset_issuer!=='string'||!validStrKey(row.asset_issuer)||
+           limit===null||total+buy>limit)return false;
+        id=code+':'+row.asset_issuer;
+      }
+    }
+    if(seen.has(id))return false;
+    seen.add(id);
+  }
+  return seen.has('native');
+}
+function matchesRead(path,data,limit,order='asc'){
   if(!data||typeof data!=="object"||Array.isArray(data))return false;
-  if(path==="/")return typeof data.network_passphrase==="string"&&!!data.network_passphrase;
+  if(path==="/")return data.network_passphrase==="Test SDF Network ; September 2015";
   if(PAGINATED.some(re=>re.test(path))){
     const rows=data._embedded?.records;
     if(!Array.isArray(rows)||rows.length>limit)return false;
-    return rows.every(row=>path==="/ledgers"
-      ? Number.isSafeInteger(row?.sequence)&&row.sequence>0
+    return rows.every((row,i)=>path==="/ledgers"
+      ? ledgerId(row?.sequence)&&timestamp(row.closed_at)&&(!i||(order==="desc"?row.sequence<rows[i-1].sequence:row.sequence>rows[i-1].sequence))
       : typeof row?.type==="string"&&row.type.trim().length>0);
   }
   const [,kind,key]=path.split("/");
-  if(kind==="transactions")return data.hash===key&&typeof data.successful==="boolean";
-  if(kind==="accounts")return data.account_id===key&&Array.isArray(data.balances);
-  return kind==="ledgers"&&data.sequence===Number(key);
+  if(kind==="transactions")return data.hash===key&&typeof data.successful==="boolean"&&ledgerId(data.ledger)&&timestamp(data.created_at);
+  if(kind==="accounts")return account(data,key);
+  return kind==="ledgers"&&ledgerId(data.sequence)&&data.sequence===Number(key)&&timestamp(data.closed_at);
 }
 function readTimeoutMs(envVal,fallback){
   const n=Number(envVal);
@@ -141,7 +180,7 @@ module.exports=async(req,res)=>{
         const outStatus=r.status===200?502:r.status;
         return res.status(outStatus).json({error:"upstream returned non-JSON response",status:r.status});
       }
-      if(r.status===200&&!matchesRead(path,payload,Number(req.query.limit||200)))
+      if(r.status===200&&!matchesRead(path,payload,Number(req.query.limit||200),req.query.order))
         return res.status(502).json({error:"unexpected Horizon response for requested resource"});
       if(r.status===200&&IMMUTABLE.some(re=>re.test(path)))
         res.setHeader("cache-control","public, s-maxage=15, stale-while-revalidate=60");

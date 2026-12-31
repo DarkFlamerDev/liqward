@@ -26,14 +26,27 @@ async function run(handler,query,payload,status,expected,cache=false){
     await run(horizon,{path},body,200,502);
   }
   await run(horizon,{path:'/ledgers',cursor:'foo'},null,0,400);
-  await run(horizon,{path:tx},{hash,successful:false},200,200,true);
+  const closed_at='2026-12-31T00:00:00Z',ledger={sequence:12,closed_at};
+  const native={asset_type:'native',balance:'10.0000000',buying_liabilities:'0',selling_liabilities:'0'};
+  const account={account_id:addr,sequence:'123',balances:[native]};
+  for(const [path,body] of [
+    ['/',{network_passphrase:'Public Global Stellar Network ; September 2015'}],
+    ['/ledgers/12',{sequence:12,closed_at:'2026-02-30T00:00:00Z'}],
+    [tx,{hash,successful:true,ledger:0,created_at:closed_at}],
+    [tx,{hash,successful:true,ledger:1,created_at:'invalid'}],
+    ['/accounts/'+addr,{...account,sequence:'-1'}],
+    ['/accounts/'+addr,{...account,balances:[{...native,selling_liabilities:'11'}]}],
+    ['/accounts/'+addr,{...account,balances:[]}]
+  ])await run(horizon,{path},body,200,502);
+  for(const sequence of [12,13])await run(horizon,{path:'/ledgers',order:'desc'},{_embedded:{records:[ledger,{sequence,closed_at}]}},200,502);
+  await run(horizon,{path:tx},{hash,successful:false,ledger:12,created_at:closed_at},200,200,true);
   await run(horizon,{path:tx+'/effects',limit:'200'},{_embedded:{records:[]}},200,200,true);
-  await run(horizon,{path:'/ledgers/12'},{sequence:12},200,200,true);
-  await run(horizon,{path:'/ledgers',limit:'1',order:'desc'},{_embedded:{records:[{sequence:12}]}},200,200);
-  await run(horizon,{path:'/accounts/'+addr},{account_id:addr,balances:[]},200,200);
+  await run(horizon,{path:'/ledgers/12'},ledger,200,200,true);
+  await run(horizon,{path:'/ledgers',limit:'1',order:'desc'},{_embedded:{records:[ledger]}},200,200);
+  await run(horizon,{path:'/accounts/'+addr},account,200,200);
   await run(horizon,{path:'/'},{network_passphrase:'Test SDF Network ; September 2015'},200,200);
   await run(horizon,{path:tx},{title:'not found'},404,404);
-  for(const body of [null,{}, {hash:'wrong'}, {hash,successful:false}]){
+  for(const body of [null,{}, {hash}, {hash:'wrong'}, {hash,successful:false}]){
     await run(friendbot,{addr},body,200,502);
     if(friendbot._addrHits.has(addr)){console.error('Malformed receipt blocks retries');friendbot._addrHits.clear();failures++}
   }

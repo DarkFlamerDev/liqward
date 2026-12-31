@@ -246,6 +246,13 @@ function failure(e){
   :e.message||'Could not save profile.';
 }
 let queue=Promise.resolve();
+function validRecovery(box){
+ if(!box||typeof box!=='object'||Array.isArray(box))return false;
+ const shape=Object.keys(box).sort().join(',');
+ if(shape!=='iv,wrapped'&&!(shape==='algorithm,iv,version,wrapped'&&box.version===1&&box.algorithm==='AES-GCM'))return false;
+ const exact=(v,n)=>typeof v==='string'&&v.length===n*4/3&&b64(raw(v))===v;
+ try{return exact(box.iv,12)&&exact(box.wrapped,48)}catch{return false}
+}
 function save(change,k=key,s=salt,done=home,recoveryBox=undefined){
  const view=epoch;
  saving++;
@@ -258,7 +265,7 @@ function save(change,k=key,s=salt,done=home,recoveryBox=undefined){
    if(conflict||localStorage.getItem(keyName)!==record){external();throw Error('Changes not saved. Another tab changed the profile.')}
    // Preserve the wrapped key only while the password-derived key is unchanged.
    const rescue=recoveryBox===undefined&&k===key&&record?JSON.parse(record).recovery:recoveryBox;
-   const value=JSON.stringify({salt:b64(s),iv:b64(iv),data:b64(data),recovery:rescue});
+   const value=JSON.stringify({salt:b64(s),iv:b64(iv),data:b64(data),recovery:validRecovery(rescue)?rescue:null});
    localStorage.setItem(keyName,value);record=value;profile=next;key=k;salt=s;sync();text('lp-error','');done();
  };
  const result=queue.then(()=>navigator.locks?navigator.locks.request(keyName,run):run()).finally(()=>saving--);
@@ -359,12 +366,13 @@ function setupRecovery(){
  passwordUI();on('lp-return',()=>returnHome('lp-setup'));
  submit(async()=>{
    const view=epoch,row=JSON.parse(record);
-   const current=await derive($('lp-current').value,salt,true);
+   const password=$('lp-current').value,current=await derive(password,salt);
    const valid=await crypto.subtle.decrypt({name:'AES-GCM',iv:raw(row.iv)},current,raw(row.data)).catch(()=>null);
    if(view!==epoch||!modal.open)return;
    if(!valid)return fieldError('lp-current','Incorrect password.');
    const code=bytes(32),iv=bytes(12),wrapping=await recoveryKey(code,'wrapKey');
-   const wrapped=await crypto.subtle.wrapKey('raw',current,wrapping,{name:'AES-GCM',iv});
+   const nextSalt=bytes(16),next=await derive(password,nextSalt,true);
+   const wrapped=await crypto.subtle.wrapKey('raw',next,wrapping,{name:'AES-GCM',iv});
    if(view!==epoch||!modal.open)return;
    page('Save your code',`<p>Save this code privately. It will only work after activation. Until then, your existing sign-in settings stay unchanged.</p>
     <code id="lp-code" class="lp-box"></code>${btn('lp-copy-code','Copy recovery code')}<label><input type="checkbox" id="lp-saved"> I saved this code privately</label>
@@ -383,13 +391,13 @@ function setupRecovery(){
      if(!ack.checked||saving)return;
      activate.disabled=ack.disabled=true;
      try{
-      await save(profile,key,salt,()=>returnHome('lp-setup'),{iv:b64(iv),wrapped:b64(wrapped)});
+      await save(profile,next,nextSalt,()=>returnHome('lp-setup'),{version:1,algorithm:'AES-GCM',iv:b64(iv),wrapped:b64(wrapped)});
      }catch(e){activate.disabled=ack.disabled=false;err(failure(e))}
     };
  });
 }
 function forgot(row){
- const box=row.recovery;
+ const box=validRecovery(row.recovery)?row.recovery:null;
  page('Forgot password?',box?`<form><p>Use your saved code to set a new password. The code expires after a successful reset.</p>
  <label>Recovery code<input type="password" id="lp-recovery" autocomplete="off" required></label>
  ${passwords}<button type="submit" class="btn primary">Reset password</button></form>`:
@@ -406,7 +414,7 @@ function forgot(row){
     const wrapping=await recoveryKey(Uint8Array.from(code.match(/../g),x=>parseInt(x,16)),'unwrapKey');
     const old=await crypto.subtle.unwrapKey('raw',raw(box.wrapped),wrapping,{name:'AES-GCM',iv:raw(box.iv)},'AES-GCM',false,['decrypt']);
     const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:raw(row.iv)},old,raw(row.data));
-    data=decodeProfile(clear);
+    data=await checkedProfile(clear);
    }catch{if(view===epoch)fieldError('lp-recovery','Code or profile data could not be verified. No changes made.');return}
    if(view!==epoch||!modal.open)return;
    const s=bytes(16),next=await derive($('lp-pass').value,s);
@@ -432,11 +440,26 @@ function decodeProfile(data){
  if(!map(p)||typeof p.name!=='string'||!p.name.trim()||p.name.length>50||
     !map(p.visible)||!Object.values(p.visible).every(x=>typeof x==='boolean')||
     !Array.isArray(p.wallets)||new Set(p.wallets).size>10||
-    !p.wallets.every(a=>typeof a==='string'&&lwChecks.address(a))||
-    (p.labels!=null&&(!map(p.labels)||!Object.values(p.labels).every(x=>typeof x==='string')))||
+    !p.wallets.every(a=>typeof a==='string'&&a===a.trim()&&lwChecks.address(a))||
+    (p.labels!=null&&(!map(p.labels)||!Object.keys(p.labels).every(a=>a===a.trim()&&lwChecks.address(a))||!Object.values(p.labels).every(x=>typeof x==='string')))||
     (p.email!=null&&typeof p.email!=='string')||(p.color!=null&&!colors.includes(p.color))||
     (p.image!=null&&(typeof p.image!=='string'||!/^data:image\/(webp|png|jpeg);base64,/.test(p.image))))throw Error('Invalid profile');
+ if(p.image){
+  const encoded=p.image.split(',')[1];
+  if(p.image.length>1000000||!encoded||!(/^(?:UklGR|iVBORw0KGgo|\/9j\/)/.test(encoded)))p.image=null;
+ }
  p.wallets=[...new Set(p.wallets)];
+ return p;
+}
+async function checkedProfile(data){
+ const p=decodeProfile(data);
+ if(p.image){
+  const img=new Image();
+  try{
+   img.src=p.image;await img.decode();
+   if(img.naturalWidth!==384||img.naturalHeight!==384)p.image=null;
+  }catch{p.image=null}
+ }
  return p;
 }
 function damaged(){
@@ -459,8 +482,9 @@ function unlock(){
    if(!data){$('lp-pass').value='';return fieldError('lp-pass','Incorrect password or damaged profile · Attempts since sign-in or page load (no lockout) '+(++attempts))}
    let p;
    try{
-    p=decodeProfile(data);
+    p=await checkedProfile(data);
    }catch{return damaged()}
+   if(view!==epoch||!modal.open)return;
    attempts=0;profile=p;salt=s;key=k;sync();home();
  });
 }
@@ -581,6 +605,9 @@ function trustline(b,net){
  const format=n=>n/10000000n+'.'+String(n%10000000n).padStart(7,'0');
  const name=net==='testnet'?'Blend USDC':'USDC · unverified issuer '+b.asset_issuer;
  const state=b.is_authorized===true?'Authorized':b.is_authorized_to_maintain_liabilities===true?'Maintain liabilities only':b.is_authorized===false?'Unauthorized':'Authorization unknown';
+ if((b.selling_liabilities&&units(b.selling_liabilities)>units(b.balance))||
+    (b.limit&&units(b.balance)+units(b.buying_liabilities||'0')>units(b.limit)))
+  return name+' · UNKNOWN · Inconsistent trustline balances. Refresh to verify.';
  let available='unknown';
  if(b.is_authorized===true&&/^\d+(?:\.\d{1,7})?$/.test(b.selling_liabilities)){
   const diff=units(b.balance)-units(b.selling_liabilities);
@@ -599,6 +626,7 @@ function nativeSummary(data,x){
  const total=x.balance+' XLM total',selling=x.selling_liabilities;
  if(!selling)return total+' · Spendable unknown';
  const amount=v=>{const [whole,fraction='']=v.split('.');return BigInt(whole)*10000000n+BigInt(fraction.padEnd(7,'0'))};
+ if(amount(selling)>amount(x.balance))return "XLM · UNKNOWN · Selling liabilities exceed balance.";
  const free=lwChecks.available(data,amount(x.balance),amount(selling));
  if(free===null)return total+' · Minimum and spendable unknown';
  const show=n=>n/10000000n+'.'+String(n%10000000n).padStart(7,'0');
@@ -660,6 +688,7 @@ function addWatch(addr,label,done){
 function wallets(preview=false,focusAddr){
  const active=lwChecks.profileWallet(),root=$('lp-wallets');
  stopBalances(true);root.replaceChildren();
+ for(const link of modal.querySelectorAll('[data-testlink]'))link.hidden=window.__lwNet!=='testnet';
  if(!preview)text('lp-count',profile.wallets.length+'/10 watched · '+(10-profile.wallets.length)+' slots left');
  const list=[...new Set([active,...profile.wallets].filter(Boolean))];
  for(const [i,addr] of list.entries()){
@@ -765,17 +794,17 @@ function home(){
  page('Your profile',`
  <section class="lp-box"><div class="lp-row">${btn('lp-photo',avatar)}${btn('lp-edit','Edit profile')}</div>
  <h3 id="lp-user"></h3><span id="lp-contact"></span><small>Local profile · Signed in</small></section>
- <div class="lp-row"><h3>Wallets · ${window.__lwNet==='testnet'?'Testnet':window.__lwNet==='mainnet'?'Mainnet':'Offline'}</h3>${btn('lp-refresh','Refresh')}</div>
+ <div class="lp-row"><h3 id="lp-wallet-network">Wallets · ${window.__lwNet==='testnet'?'Testnet':window.__lwNet==='mainnet'?'Mainnet':'Offline'}</h3>${btn('lp-refresh','Refresh')}</div>
  <div id="lp-wallets" class="lp-stack"></div>
  <a href="#/docs">Account troubleshooting</a>
- ${window.__lwNet==='testnet'?'<a href="#/testlab/usdc">Compare USDC issuers</a><a href="#/testlab/rescue">Check bounty readiness</a>':''}
+ <a data-testlink href="#/testlab/usdc">Compare USDC issuers</a><a data-testlink href="#/testlab/rescue">Check bounty readiness</a>
  ${btn('lp-connect',$('wallet-header-btn').textContent==='Connect Wallet'?'Connect wallet':'Wallet options')}
  <form class="lp-box"><small role="status" id="lp-count"></small><label>Nickname (optional)<input id="lp-nick" maxlength="32"></label><label>Watch a public address<input id="lp-extra" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="G…" maxlength="56" required></label>
  <button type="submit" class="btn ghost">Add wallet</button><small>Watch only. Adding an address cannot authorise transactions.</small></form>
  ${position}
  <div class="lp-box"><h3>Privacy</h3><small>Choose what appears in your preview. Email is always hidden.</small><div id="lp-options" class="lp-stack"></div>${btn('lp-preview-btn','Public preview')}</div>
  <section class="lp-box"><h3>Sign-in settings</h3>
- <small id="lp-recovery-note" role="status">${JSON.parse(record).recovery?'Recovery code active.':'Set up a code now to recover a forgotten password.'}</small>
+ <small id="lp-recovery-note" role="status">${validRecovery(JSON.parse(record).recovery)?'Recovery code active.':'Set up a code now to recover a forgotten password.'}</small>
  ${btn('lp-setup','Manage recovery code')}${btn('lp-rotate','Change password')}${btn('lp-lock','Log out')}
  <small>Logging out locks this profile only. Manage your wallet separately.</small></section>
  <section class="lp-box"><small>Exports include saved watchlist addresses. An active wallet is included only if watched. This app cannot import them. Plaintext includes contact information and watched addresses.</small>
@@ -819,6 +848,12 @@ function home(){
   if(confirm('Save an unencrypted file? Anyone with the file can read your profile data.'))download(JSON.stringify(profile,null,2),'liqward-profile.json');
  });
 }
+document.addEventListener('lw-network',()=>{
+ if(!modal.open||!profile||!$('lp-wallets'))return;
+ const previewing=!!$('lp-preview');
+ if(!previewing)text('lp-wallet-network','Wallets · '+(window.__lwNet==='mainnet'?'Mainnet':'Testnet'));
+ if(!previewing||profile.visible.wallet||profile.visible.balances)wallets(previewing);
+});
 $('wallet-choices').addEventListener('click',e=>{
  if(!modal.open||!e.target.closest('[data-wallet-choice]:not([data-wallet-choice=close])'))return;
  if(!canLeave()){e.preventDefault();e.stopImmediatePropagation();return}
@@ -826,7 +861,7 @@ $('wallet-choices').addEventListener('click',e=>{
 },true);
 modal.addEventListener('click',e=>{
  const link=e.target.closest('a[href^="#/"]');if(!link)return;
- if(!canLeave()){e.preventDefault();return}
+ if(!canLeave()){e.preventDefault();e.stopImmediatePropagation();return}
  if($('lp-preview')){
   const host=document.querySelector('.page[data-page="position"]');
   if(host&&!$('lp-resume')){

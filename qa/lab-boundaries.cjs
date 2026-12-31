@@ -12,6 +12,7 @@ function load(start,end){
   require('node:vm').runInNewContext(html.slice(first,last),ctx);
 }
 load('function fmtStroops(', 'async function rpcCtx');
+load('function bufferedRepay(', 'function simRepayStroops(');
 load('/*ENV-CORE-START*/','["env-coll","env-debt"');
 load('function num(id)','/* ---------- lookalike');
 load('function renderKeeper()', '$("#kp-reset")');

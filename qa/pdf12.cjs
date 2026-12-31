@@ -13,7 +13,7 @@ const handler=require('../api/soroban');
  const request={body,headers:{'content-type':'application/json'},method:'POST'};
  const res={setHeader(){},status(s){this.code=s;return this},json(data){this.data=data}};
  let calls=0;
- global.fetch=async()=>{calls++;return Response.json({jsonrpc:'2.0',id:1,result:{latestLedger:1}})};
+ global.fetch=async()=>{calls++;return Response.json({jsonrpc:'2.0',id:1,result:{latestLedger:1,transactionData:'AAAA',minResourceFee:'10',results:[{xdr:'AAAA'}]}})};
  await handler(request,res);assert.equal(res.code,400);assert.equal(calls,0);
  body.method='simulateTransaction';await handler(request,res);assert.equal(res.code,200);assert.equal(calls,1);
  global.fetch=async()=>{throw Error('offline')};await handler(request,res);assert.equal(res.code,502);
