@@ -15,14 +15,22 @@ else if(s.indexOf("https://friendbot.stellar.org")===0){u="/api/friendbot"+s.sli
 <!-- Single live version: bump liqward-build (and BUILD_ID in the script + footer stamp) on every deploy.
      Open tabs compare this stamp against the live page and offer a reload when a newer build is live,
      so nobody — user, judge or agent — stays stuck reviewing an old copy. -->
-<meta name="liqward-build" content="2026-12-31.0245-ist">
+<meta name="liqward-build" content="2026-12-31.1100-ist">
 <script>try{var _t=localStorage.getItem("liqward-theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta property="og:title" content="LiqWard — Blend Liquidation Guardian on Stellar">
 <meta property="og:description" content="A Soroban guardian contract owns a Blend position and repays from its own reserve before liquidation. Testnet only — verify every rescue transaction yourself.">
 <meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='19' fill='none' stroke='%232e7cf6' stroke-width='4' stroke-linecap='round' stroke-dasharray='86 34'/%3E%3Ccircle cx='24' cy='24' r='8.5' fill='none' stroke='%232ee6a8' stroke-width='4'/%3E%3Ccircle cx='24' cy='24' r='2.6' fill='%232ee6a8'/%3E%3Ccircle cx='41.5' cy='13' r='3.4' fill='%232ee6a8'/%3E%3C/svg%3E">
+<link rel="icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="manifest" href="/manifest.json">
+<meta property="og:image" content="https://liqward.vercel.app/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="LiqWard — Blend liquidation guardian on Stellar Testnet">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://liqward.vercel.app/preview.png">
 <title>LiqWard — Blend Liquidation Guardian on Stellar</title>
 <meta name="description" content="LiqWard is a Stellar testnet prototype: a Soroban guardian contract owns a Blend position, computes the health factor itself from the Blend position and fresh oracle prices, and repays from its own reserve before liquidation. Permissionless rescue proven on testnet (mainnet mode is read-only) — verify the contract and every rescue transaction yourself.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -876,6 +884,9 @@ body:has(.page.on[data-page=docs]) canvas.bg{visibility:hidden}
  #app table.stack-data td[data-column]::before{content:attr(data-column);display:block;color:var(--mint-ink);font-size:12px;font-weight:700}
  #app .timeline td .btn{min-height:44px}
 }
+header.site #lw-mode-pill{position:static;max-width:100%;white-space:normal;line-height:1.5}
+@media(max-width:760px),(max-height:540px){body header.site{position:relative;top:auto}}
+#swap-amount-error:not(:empty){display:block;margin-top:8px;color:var(--red-ink);font-weight:700}
 </style></head>
 <body>
 <canvas class="bg" id="cvA" aria-hidden="true"></canvas>
@@ -1683,7 +1694,7 @@ body:has(.page.on[data-page=docs]) canvas.bg{visibility:hidden}
     <div class="spread"><h3>5 · Testnet wallet swap</h3><label>Slippage <select id="swap-slip" aria-label="Slippage tolerance"><option value="10">0.1%</option><option selected value="50">0.5%</option><option value="100">1%</option><option value="200">2%</option></select></label></div>
     <div class="swap-box">
       <div class="spread"><label for="swap-amount">You pay</label><span id="swap-xlm">Testnet</span></div>
-      <div class="swap-pair"><input id="swap-amount" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off" maxlength="18" value="10"><select id="swap-from" aria-label="Token to pay"></select></div>
+      <div class="swap-pair"><input id="swap-amount" aria-describedby="swap-amount-error" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off" maxlength="18" value="10"><select id="swap-from" aria-label="Token to pay"></select></div><small id="swap-amount-error" role="status"></small>
       <div id="swap-pcts"><button type="button" disabled>25%</button><button type="button" disabled>50%</button><button type="button" disabled>Max</button></div>
     </div>
     <button type="button" class="btn small" id="swap-flip">⇅ Reverse pair</button>
@@ -2075,11 +2086,11 @@ body:has(.page.on[data-page=docs]) canvas.bg{visibility:hidden}
   <div class="demo-intro page-intro card">
     <div class="kicker">Demo Video</div>
     <h2>See a simulated rescue</h2>
-    <p class="lede" id="demo-lede">3:40 · Stellar Testnet · English captions. The recording shows an earlier layout. Live balances and ledger numbers change.</p>
+    <p class="lede" id="demo-lede">3:40 · Stellar Testnet · English captions. For the current interface, use <button type="button" class="btn ghost small" id="current-tour">Show me around</button>. Live balances and ledger numbers change.</p>
   </div>
   <div class="card" style="margin-top:20px;padding:14px">
     <div id="demo-video-wrap" style="position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#0f172a">
-      <iframe id="demo-video-embed" title="LiqWard live screen recording — operating the website" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      <iframe loading="lazy" id="demo-video-embed" title="LiqWard live screen recording — operating the website" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
     </div>
     <div id="demo-video-status" class="note warn" role="status" style="margin-top:10px"><strong>Demo video coming soon.</strong> A fresh recording is being prepared and will play here. Until then, verify the receipts on the Proof page.</div>
     <div class="row" id="demo-video-row" style="margin-top:10px" hidden><span class="mut small">Small English subtitles via the player's CC button — toggle them on or off any time.</span> <a id="demo-video-ytlink" class="btn ghost small" href="#" target="_blank" rel="noopener" hidden>Watch on YouTube</a></div>
@@ -2314,7 +2325,7 @@ body:has(.page.on[data-page=docs]) canvas.bg{visibility:hidden}
       <tr class="lw-num-row"><td class="mono">Friendbot 10,000 test XLM</td><td>Instant wallet funding amount (XLM only, no USDC)</td><td><span class="pill live lw-num-label">LIVE AT VISIT · TESTNET</span></td><td>At your click</td><td>friendbot.stellar.org via Test Lab</td></tr>
       <tr class="lw-num-row"><td class="mono">SpendLog ~1,040 bytes at full scale</td><td>Storage margin estimate</td><td><span class="pill pend lw-num-label">DOCUMENTED · NOT PROVEN AT MAX SCALE</span></td><td>29 Dec 2026</td><td>Contract storage notes; see Limitations</td></tr>
       <tr class="lw-num-row"><td class="mono">DoraHacks Build 57198</td><td>Stellar Hacks: Full Orbit submission</td><td><span class="pill live lw-num-label">RECORD</span></td><td>28 Dec 2026</td><td>Submitted 28 Dec 2026; team Gaurav, Akash</td></tr>
-      <tr class="lw-num-row"><td class="mono">Build 2026-12-31.0245-ist</td><td>This deployed website build</td><td><span class="pill live lw-num-label">LIVE AT VISIT</span></td><td>30 Dec 2026</td><td>Footer build stamp + claims.json build field (same stamp)</td></tr>
+      <tr class="lw-num-row"><td class="mono">Build 2026-12-31.1100-ist</td><td>This deployed website build</td><td><span class="pill live lw-num-label">LIVE AT VISIT</span></td><td>30 Dec 2026</td><td>Footer build stamp + claims.json build field (same stamp)</td></tr>
       <tr class="lw-num-row"><td class="mono">Live HF / reserve / ledger / balances</td><td>Any number read from Horizon or Soroban RPC in your tab</td><td><span class="pill live lw-num-label">LIVE AT VISIT</span></td><td>Timestamp shown beside it</td><td>Horizon testnet / Soroban RPC; a failed read is UNKNOWN</td></tr>
     </table>
   </div>
@@ -2515,7 +2526,7 @@ body:has(.page.on[data-page=docs]) canvas.bg{visibility:hidden}
 
 <section class="page" data-page="limitations">
   <div class="page-intro card">
-    <div class="kicker">Limitations · own page · as of 30 Dec 2026 · build 2026-12-31.0245-ist</div>
+    <div class="kicker">Limitations · own page · as of 30 Dec 2026 · build 2026-12-31.1100-ist</div>
     <h2>Limitations, plainly — everything LiqWard cannot do</h2>
     <p class="lede">This page is the complete limitations list in one place: each limit, why it exists, what would change it, its state label and as-of date. The same list is machine-readable in <a href="/LIMITATIONS.md" style="font-weight:800">LIMITATIONS.md</a> and summarised on <a href="#/honesty" style="font-weight:800">Honesty &amp; Lab</a>. Nothing here is hidden in a footnote: if a limit matters to your decision, it is on this page. A failed lookup anywhere on this site is UNKNOWN — missing is never a pass.</p>
     <div class="row" style="margin-top:14px">
@@ -2573,7 +2584,7 @@ body:has(.page.on[data-page=docs]) canvas.bg{visibility:hidden}
         <a href="https://stellar.expert/explorer/testnet/contract/CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX" target="_blank" rel="noopener">Judge contract (current)</a><a href="https://github.com/DarkFlamerDev/liqward" target="_blank" rel="noopener">GitHub</a><a href="#/testlab">Test Lab</a><a href="#/proof">Proof</a><a href="#/checklist">Checklist</a><a href="#/docs">Docs</a>
       </div>
     </div>
-    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 2026-12-31.0245-ist</span> · <span class="pill live">CARGO TEST 44/44</span> <span class="mono">WASM SHA-256 4665d514…cd5d1e</span> · <span class="mono" id="footer-commit">Source DarkFlamerDev/liqward (main; build stamp identifies this deployed version)</span> · <a href="/claims.json">claims.json</a> · <a href="/llms.txt">llms.txt</a> · <a href="#/honesty">Honesty &amp; Lab</a> · <a href="#/limitations">Limitations</a> · <a href="/LIMITATIONS.md">LIMITATIONS.md</a> · <a href="https://github.com/DarkFlamerDev/liqward/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a></p>
+    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 2026-12-31.1100-ist</span> · <span class="pill live">CARGO TEST 44/44</span> <span class="mono">WASM SHA-256 4665d514…cd5d1e</span> · <span class="mono" id="footer-commit">Source DarkFlamerDev/liqward (main; build stamp identifies this deployed version)</span> · <a href="/claims.json">claims.json</a> · <a href="/llms.txt">llms.txt</a> · <a href="#/honesty">Honesty &amp; Lab</a> · <a href="#/limitations">Limitations</a> · <a href="/LIMITATIONS.md">LIMITATIONS.md</a> · <a href="https://github.com/DarkFlamerDev/liqward/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a></p>
   </div>
 </footer>
 <div class="update-bar" id="update-bar" role="status" hidden>
@@ -3094,6 +3105,8 @@ var PAGES=[
  {id:"honesty",label:"Honesty & Lab",bg:7,title:"Honesty & Lab — LiqWard"},
  {id:"limitations",label:"Limitations",bg:7,title:"Limitations — LiqWard"}
 ];
+const entry=PAGES.find(p=>location.pathname==="/"+p.id);
+if(entry&&!location.hash)history.replaceState(history.state,"","/"+location.search+"#/"+entry.id);
 var navHtml=PAGES.filter(function(p){return p.nav!==false;}).map(function(p){return '<a href="#/'+p.id+'" data-nav="'+p.id+'">'+p.label+'</a>'}).join(" ");
 $("#main-nav").innerHTML=navHtml;
 $("#menu-panel").innerHTML=navHtml;
@@ -3277,21 +3290,30 @@ var _cr=document.getElementById("check-reset");
 if(_cr)_cr.addEventListener("click",function(){window.verifyAllGen=(window.verifyAllGen||0)+1;var _vs=document.getElementById("verify-all-status");if(_vs)_vs.textContent="Progress reset — run Verify all again for a fresh count.";checkState={};saveChecks();renderChecks();toast("Checklist progress reset — 0 / "+CHECKS.length);});
 
 /* ---------- copy helpers ---------- */
-function copyText(text,label){
+window.lwCopy=copyText;
+function copyText(text,label,button){
+  const seq=button._copySeq=(button._copySeq||0)+1;
+  clearTimeout(button._copyTimer);
+  button._copyLabel ||= button.textContent;
+  function feedback(ok){
+    if(seq!==button._copySeq)return;
+    button.textContent=ok?"Copied":"Copy failed";
+    button._copyTimer=setTimeout(()=>button.textContent=button._copyLabel,2000);
+    toast(ok?label+" copied":"Copy failed — select the text and copy it manually");
+  }
   function fallback(){
     var ta=document.createElement("textarea");ta.value=text;ta.setAttribute("readonly","");
     ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);
     ta.select();try{ta.setSelectionRange(0,ta.value.length);}catch(e){}var ok=false;
     try{ok=document.execCommand("copy");}catch(e){}
-    document.body.removeChild(ta);
-    toast(ok?label+" copied":"Copy failed — select the text and copy it manually");
+    document.body.removeChild(ta);feedback(ok);
   }
   if(navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(text).then(function(){toast(label+" copied");},fallback);
+    Promise.resolve().then(()=>navigator.clipboard.writeText(text)).then(()=>feedback(true),fallback);
   }else fallback();
 }
 $$("[data-copy]").forEach(function(b){b.addEventListener("click",function(){
-  copyText(document.getElementById(b.getAttribute("data-copy")).textContent.trim(),b.textContent.replace(/^Copy\s+/,"")||"Address");
+  copyText(document.getElementById(b.getAttribute("data-copy")).textContent.trim(),(b._copyLabel||b.textContent).replace(/^Copy\s+/,"")||"Address",b);
 });});
 
 /* ---------- Horizon helpers ---------- */
@@ -3314,7 +3336,7 @@ function validAddr(a){a=normalizeAddr(a);
   }
   return bytes[33]===(crc&255)&&bytes[34]===(crc>>>8);
 }
-window.lwChecks={account:validAccountData,address:validAddr,refresh:srSyncButtons};
+window.lwChecks={settingUp:function(){return setupBusy;},account:validAccountData,address:validAddr,refresh:srSyncButtons};
 function loadingHtml(msg){
   return '<div class="skel" role="status" aria-busy="true" aria-label="'+esc(msg)+'">'
     +'<div class="row"><span class="spin"></span><strong class="small">'+esc(msg)+'</strong></div>'
@@ -3671,6 +3693,10 @@ function simRepay(price){return Math.max(0,sim.debt-(sim.coll*price*sim.cf*sim.l
 function simNeedStroops(price){return Math.ceil(simRepay(price)*1.001*1e7-1e-6);}
 function simNeed(price){return simNeedStroops(price)/1e7;} /* minimum repay + 0.1% buffer, stroop-rounded up; caller bounty is not modelled in this simulator */
 function simFmt(n){return n.toFixed(7).replace(/(\.\d*?)0+$/,"$1").replace(/\.$/,"");}
+function budgetMessage(){
+  const n=$("#sim-budget").valueAsNumber;
+  return n>1000000?"Reserve exceeds the maximum of 1,000,000 USDC.":n<0?"Reserve cannot be negative.":"Enter 0–1,000,000 USDC with up to 7 decimals.";
+}
 function simReserveInput(){
   var el=$("#sim-budget"),b=el.valueAsNumber;
   if(!el.validity.valid||!Number.isFinite(b)||b<0||b>1000000)return null;
@@ -3703,7 +3729,7 @@ function renderRadar(price,hf,liqPrice,fallPct){
   if(hf>=sim.target){zone="SAFE";zoneColor="var(--mint-ink)";zoneNote="HF "+hfFmt(hf)+" is at or above the 1.35 target.";}
   else if(hf>=sim.trigger){zone="WATCH";zoneColor="var(--amber-ink)";zoneNote="HF "+hfFmt(hf)+" is above the 1.25 trigger but below the 1.35 target — rescue is not callable yet.";}
   else if(hf<1){zone="DANGER";zoneColor="var(--red-ink)";zoneNote="HF "+hfFmt(hf)+" is below 1.0 — liquidation territory. Too late in this simulation: rescue is not callable here, raise the price or reset.";}
-  else if(reserveShort){zone="DANGER";zoneColor="var(--red-ink)";zoneNote="HF "+hfFmt(hf)+" is below the 1.25 trigger, but the simulated reserve "+(reserve===null?"is blank or invalid":"is "+simFmt(reserve)+" USDC")+" and one rescue needs "+simFmt(need)+" USDC — rescue is blocked in this simulation until the reserve covers the repay.";}
+  else if(reserveShort){zone="DANGER";zoneColor="var(--red-ink)";zoneNote="HF "+hfFmt(hf)+" is below the 1.25 trigger, but the simulated reserve "+(reserve===null?"is unavailable. "+budgetMessage():"is "+simFmt(reserve)+" USDC")+" and one rescue needs "+simFmt(need)+" USDC — rescue is blocked in this simulation until the reserve covers the repay.";}
   else if(hf>=1.15){zone="DANGER";zoneColor="var(--red-ink)";zoneNote="HF "+hfFmt(hf)+" is below the 1.25 trigger — rescue would be callable.";}
   else{zone="DANGER";zoneColor="var(--red-ink)";zoneNote="HF "+hfFmt(hf)+" is in the emergency band (below 1.15) — rescue targets 1.45 and would be callable.";}
   zoneEl.textContent=zone;zoneEl.style.color=zoneColor;
@@ -3774,7 +3800,7 @@ function renderSim(keepReceipt){
     : "From the slider price down to the liquidation price.";
   if(reserve===null){
     $("#risk-runway").textContent="—";
-    $("#risk-runway-note").textContent="Enter a valid reserve budget between 0 and 1,000,000 USDC — one rescue here needs "+simFmt(need)+" USDC (minimum repay + 0.1% buffer).";
+    $("#risk-runway-note").textContent=budgetMessage()+" One rescue here needs "+simFmt(need)+" USDC (minimum repay + 0.1% buffer).";
   }else if(hf<1){
     $("#risk-runway").textContent="0 rescues — too late";
     $("#risk-runway-note").textContent="HF is below 1.0 — liquidation territory, so a rescue here would be too late and no rescue count applies, whatever the reserve budget ("+simFmt(reserve)+" USDC). Raise the price above the liquidation price or reset.";
@@ -3804,7 +3830,7 @@ function renderSim(keepReceipt){
   document.querySelectorAll(".sim-ts").forEach(function(el){el.textContent=ts;});
   var v=$("#sim-verdict"),btn=$("#sim-rescue");
   var help=$("#budget-help");
-  if(help)help.textContent=reserve===null?"Enter 0–1,000,000 USDC with up to 7 decimals.":"";
+  if(help)help.textContent=reserve===null?budgetMessage():"";
   if(hf<1){
     $("#sim-status").textContent="Liquidation zone";
     v.className="note err";v.innerHTML="<strong>Below 1.0 — liquidation territory.</strong> In a real Blend position this is where a liquidation auction can start, so a rescue here would be too late. The 1.25 trigger exists so rescue can be called long before this point. Raise the price or reset to try again.";
@@ -3812,7 +3838,7 @@ function renderSim(keepReceipt){
   }else if(hf<sim.trigger){
     $("#sim-status").textContent=reserve===null?"Blocked · invalid reserve":Math.round(reserve*1e7)<simNeedStroops(price)?"Blocked · low reserve":"Ready to simulate";
     if(reserve===null){
-      v.className="note err";v.innerHTML="<strong>Reserve is blank or invalid.</strong> One simulated rescue here needs <strong>"+simFmt(need)+" USDC</strong> (minimum repay "+simFmt(repay)+" + 0.1% buffer). Enter a reserve budget of at least that much — nothing is spent until you do.";
+      v.className="note err";v.innerHTML="<strong>"+budgetMessage()+"</strong> One simulated rescue here needs <strong>"+simFmt(need)+" USDC</strong> (minimum repay "+simFmt(repay)+" + 0.1% buffer). Enter a reserve budget of at least that much — nothing is spent until you do.";
       btn.disabled=true;btn.textContent="Enter a valid reserve — need "+simFmt(need)+" USDC";
     }else if(Math.round(reserve*1e7)<simNeedStroops(price)){
       v.className="note err";v.innerHTML="<strong>Reserve too low.</strong> One simulated rescue here needs <strong>"+simFmt(need)+" USDC</strong> (minimum repay "+simFmt(repay)+" + 0.1% buffer), you have <strong>"+simFmt(reserve)+" USDC</strong> — short by <strong>"+simFmt((simNeedStroops(price)-Math.round(reserve*1e7))/1e7)+" USDC</strong>. The real contract rejects before funds move in this state; this simulation does the same, so no debt or reserve changes.";
@@ -4031,14 +4057,16 @@ function loadScriptOnce(src,test,integrity){
 function ensureSdk(){
   var test=function(){return !!(window.StellarSdk&&window.StellarSdk.Keypair);};
   if(test())return Promise.resolve(true);
-  return loadScriptOnce("https://cdn.jsdelivr.net/npm/@stellar/stellar-sdk@13.3.0/dist/stellar-sdk.min.js",test,"sha384-3jPXcuOAHzHirss4I4jS2G12UiHyZK1HMdrMcCevQgOB+Wp+kGzXR/IVxpribz3H")
+  return loadScriptOnce("/vendor/stellar-sdk.min.js",test,"sha384-3jPXcuOAHzHirss4I4jS2G12UiHyZK1HMdrMcCevQgOB+Wp+kGzXR/IVxpribz3H")
+    .then(function(ok){return ok||loadScriptOnce("https://cdn.jsdelivr.net/npm/@stellar/stellar-sdk@13.3.0/dist/stellar-sdk.min.js",test,"sha384-3jPXcuOAHzHirss4I4jS2G12UiHyZK1HMdrMcCevQgOB+Wp+kGzXR/IVxpribz3H");})
     .then(function(ok){return ok||loadScriptOnce("https://unpkg.com/@stellar/stellar-sdk@13.3.0/dist/stellar-sdk.min.js",test,"sha384-3jPXcuOAHzHirss4I4jS2G12UiHyZK1HMdrMcCevQgOB+Wp+kGzXR/IVxpribz3H");});
 }
 window.lwLoadSdk=ensureSdk;
 function ensureFreighter(){
   var test=function(){return !!(window.freighterApi&&window.freighterApi.isConnected);};
   if(test())return Promise.resolve(true);
-  return loadScriptOnce("https://cdn.jsdelivr.net/npm/@stellar/freighter-api@6.0.1/build/index.min.js",test,"sha384-PBwq0JVfqy16Z6jvKJPx93jpStXbwF2oWvsRTODkvE/3hOX5zmLvAuMiKgAaxe2b")
+  return loadScriptOnce("/vendor/freighter-api.min.js",test,"sha384-PBwq0JVfqy16Z6jvKJPx93jpStXbwF2oWvsRTODkvE/3hOX5zmLvAuMiKgAaxe2b")
+    .then(function(ok){return ok||loadScriptOnce("https://cdn.jsdelivr.net/npm/@stellar/freighter-api@6.0.1/build/index.min.js",test,"sha384-PBwq0JVfqy16Z6jvKJPx93jpStXbwF2oWvsRTODkvE/3hOX5zmLvAuMiKgAaxe2b");})
     .then(function(ok){return ok||loadScriptOnce("https://unpkg.com/@stellar/freighter-api@6.0.1/build/index.min.js",test,"sha384-PBwq0JVfqy16Z6jvKJPx93jpStXbwF2oWvsRTODkvE/3hOX5zmLvAuMiKgAaxe2b");});
 }
 function displayLabWallet(kp,out){
@@ -4057,8 +4085,8 @@ function displayLabWallet(kp,out){
       +'<div class="row" style="margin-top:8px"><button class="btn ghost small" id="toggle-sec" aria-pressed="false">Show secret</button>'
       +'<button class="btn ghost small" id="copy-sec">Copy secret</button></div>'
       +'<div class="note warn" style="margin-top:14px"><strong>Save the secret key now</strong> if you want to reuse this account — the public address is kept for this browser session only (refresh-safe), but the secret is not stored anywhere and cannot be recovered. It is a testnet key with no real value. Never share a secret key with anyone.</div>';
-    $("#copy-pub").addEventListener("click",function(){copyText(myAddr,"Address");});
-    $("#copy-sec").addEventListener("click",function(){copyText(secret,"Secret key");});
+    $("#copy-pub").addEventListener("click",function(){copyText(myAddr,"Address",this);});
+    $("#copy-sec").addEventListener("click",function(){copyText(secret,"Secret key",this);});
     $("#toggle-sec").addEventListener("click",function(){
       shown=!shown;
       $("#secret-val").textContent=shown?secret:"••••••••••••••••••••••••••••••••";
@@ -4078,7 +4106,7 @@ function setSetupBusy(value){
   setupBusy=value;
   ["gen-btn","assets-all-btn","trustline-btn"].forEach(function(id){
     var b=$("#"+id);
-    b.disabled=value||!!b.dataset.swapLock||(id!=="gen-btn"&&window.__lwNet==="mainnet");
+    b.disabled=value||!!b.dataset.swapLock||window.__lwNet==="mainnet";
   });
   swapWalletChanged.controls();
 }
@@ -4086,13 +4114,14 @@ $("#lw-net-select").addEventListener("change",function(){
   if(setupBusy)queueMicrotask(function(){if(setupBusy)setSetupBusy(true);});
 });
 $("#gen-btn").addEventListener("click",function(){
-  if(setupBusy)return;
+  if(setupBusy||window.__lwNet==="mainnet")return;
   var out=$("#gen-result"),btn=this;
   if(myAddr&&!confirm("Generate a NEW account? The current address "+myAddr+" will be replaced on this page. Its secret key is not stored anywhere — if you have not saved it, that account cannot be recovered."))return;
   setSetupBusy(true);out.innerHTML=loadingHtml("Generating a keypair in your browser…");
   ensureSdk().then(function(ok){
+    if(window.__lwNet==="mainnet"){out.textContent="Switch to Testnet to generate a wallet.";return;}
     if(!ok){
-      labNotice(out,"Wallet generation failed · retry");out.innerHTML='<div class="note err"><strong>The Stellar SDK could not be loaded</strong> from either CDN, so key generation cannot run. Check your connection and try again — or paste an existing testnet address into steps 2–4 instead; those checks do not need the SDK.</div>';
+      labNotice(out,"Wallet generation failed · retry");out.innerHTML='<div class="note err"><strong>The Stellar SDK could not be loaded</strong> from this site or its backups, so key generation cannot run. Check your connection and try again — or paste an existing testnet address into steps 2–4 instead; those checks do not need the SDK.</div>';
       return;
     }
     var kp=window.StellarSdk.Keypair.random();
@@ -4550,15 +4579,18 @@ var swapWalletChanged=(function(){
     var blocked=window.__lwNet==="mainnet",locked=busy||!!pending;
     from.disabled=to.disabled=flip.disabled=amount.disabled=slip.disabled=locked;
     send.textContent=quote?.addLine?"Confirm trustline + swap":"Confirm swap";
-    review.disabled=busy||blocked||loading||(!pending&&!lwInstantKp());
-    review.textContent=pending?"Check transaction":!lwInstantKp()?"Create a temporary wallet in step 1":quote?"Refresh quote":"Review swap";
+    const invalid=!pending&&!validSwapAmount();
+    if(amount.setAttribute)amount.setAttribute("aria-invalid",String(invalid));
+    $("#swap-amount-error").textContent=invalid?"Enter a positive amount with up to 10 whole digits and 7 decimals.":"";
+    review.disabled=busy||blocked||loading||invalid||(!pending&&!lwInstantKp());
+    review.textContent=pending?"Check transaction":invalid?"Correct the amount":!lwInstantKp()?"Create a temporary wallet in step 1":quote?"Refresh quote":"Review swap";
     review.className="btn "+(quote?"ghost":"primary");
     send.hidden=!quote;send.disabled=!quote||locked||blocked||setupBusy;
     buttons.forEach(function(b){b.disabled=locked||!available;});
     ["gen-btn","trustline-btn","assets-all-btn"].forEach(function(id){
       var el=$("#"+id);
       if(locked&&!el.disabled){el.dataset.swapLock="1";el.disabled=true;}
-      else if(!locked&&el.dataset.swapLock){delete el.dataset.swapLock;el.disabled=blocked&&id!=="gen-btn";}
+      else if(!locked&&el.dataset.swapLock){delete el.dataset.swapLock;el.disabled=blocked||setupBusy;}
     });
   }
   function clearQuote(){
@@ -4615,6 +4647,9 @@ var swapWalletChanged=(function(){
   function current(q){
     return q&&q.from===from.value&&q.to===to.value&&q.kp===lwInstantKp()&&q.version===version&&q.expires>Date.now()&&window.__lwNet==="testnet"&&q.input===amount.value&&q.bps===Number(slip.value);
   }
+  function validSwapAmount(){
+    return /^\d{1,10}(?:\.\d{1,7})?$/.test(amount.value)&&toStroops(amount.value)>0n;
+  }
   amount.oninput=slip.onchange=clearQuote;
   buttons.forEach(function(b,i){b.onclick=function(){
     amount.value=stroopsToStr(available*BigInt([25,50,100][i])/100n);clearQuote();
@@ -4626,8 +4661,9 @@ var swapWalletChanged=(function(){
     if(pending){busy=true;controls();try{await checkReceipt();}finally{busy=false;controls();}return;}
     clearQuote();
     var kp=lwInstantKp(),id=version,input=amount.value,bps=Number(slip.value);
+    if(!validSwapAmount())return;
     if(!kp){msg("Create an instant wallet in step 1 and fund it in step 2 to swap.","");return;}
-    if(!/^\d{1,10}(?:\.\d{1,7})?$/.test(input)||!toStroops(input)){msg("Enter a positive amount with up to 7 decimals.","warn");return;}
+
     var value=stroopsToStr(toStroops(input));
     loading=true;review.disabled=true;msg("Looking for the best Stellar route…","");
     try{
@@ -5178,7 +5214,7 @@ async function srPrepare(){
     if(state==="FAIL")blocked=true;}
   try{
     if(!await srWithTimeout(ensureSdk(),15000,"Stellar SDK load"))
-      throw new Error("Stellar SDK could not be loaded from either CDN");
+      throw new Error("Stellar SDK could not be loaded from this site or its backups");
     var S=window.StellarSdk;
     if(!S.StrKey.isValidEd25519PublicKey(caller))
       throw new Error("caller address fails the Stellar checksum");
@@ -5704,11 +5740,22 @@ function fmtStroops(v){ /* BigInt stroops -> trimmed decimal string */
   try{var b=BigInt(v),neg=b<0n;if(neg)b=-b;var w=b/10000000n,f=String(b%10000000n).padStart(7,"0").replace(/0+$/,"");
   return (neg?"-":"")+w.toString()+(f?"."+f:"");}catch(e){return "Unavailable";}
 }
-async function rpcCtx(){
+async function rpcCtx(useProxy){
   if(typeof ensureSdk!=="function"||!await ensureSdk())throw new Error("sdk unavailable");
   var S=window.StellarSdk;
   if(!S.rpc||!S.rpc.Server)throw new Error("Soroban RPC SDK unavailable");
   var rpc=new S.rpc.Server("https://soroban-testnet.stellar.org",{allowHttp:false});
+  if(useProxy&&/^https?:$/.test(location.protocol)){
+    const direct=rpc,proxy=new S.rpc.Server(location.origin+"/api/soroban",{allowHttp:location.protocol==="http:"});
+    async function fallback(method,arg){
+      try{
+        const result=await srWithTimeout(proxy[method](arg),8000,"Testnet proxy");
+        if(method==="getAccount"||Number(result?.latestLedger)>0)return result;
+      }catch(e){ /* Retry transport errors once, preserving actual chain refusals. */ }
+      return direct[method](arg);
+    }
+    rpc={getAccount:x=>fallback("getAccount",x),simulateTransaction:x=>fallback("simulateTransaction",x)};
+  }
   var source=await srWithTimeout(rpc.getAccount(OWNER),12000,"Testnet account");
   return {S:S,rpc:rpc,source:source};
 }
@@ -6071,7 +6118,7 @@ var atkSeq=0;
 async function runAttackLab(){
   var btn=document.getElementById("atk-run"),sum=document.getElementById("atk-summary");
   if(!btn||!sum)return;
-  var my=++atkSeq;btn.disabled=true;
+  var my=++atkSeq;btn.disabled=true;btn.textContent="Running simulations…";
   sum.textContent="Running read-only simulations against testnet RPC…";
   ATK.forEach(function(a){
     var p=document.getElementById("atk-pill-"+a.key),o=document.getElementById("atk-out-"+a.key);
@@ -6080,7 +6127,7 @@ async function runAttackLab(){
   });
   var verified=0,refused=0,controlOk=false;
   try{
-    var ctx=await rpcCtx();
+    var ctx=await rpcCtx(true);
     /* Ephemeral caller for the no-trustline row: generated locally, never
        funded, secret never shown or stored; only its public key is used
        as a simulation argument. */
@@ -6133,7 +6180,7 @@ async function runAttackLab(){
         if(o)o.textContent="No verified read-only result for this run. Retry.";
       });
     }
-  }finally{if(my===atkSeq)btn.disabled=false;}
+  }finally{if(my===atkSeq){btn.disabled=false;btn.textContent=verified===ATK.length?"Run again":"Retry read-only simulations";}}
 }
 var atkBtn=document.getElementById("atk-run");
 if(atkBtn)atkBtn.addEventListener("click",runAttackLab);
@@ -6644,7 +6691,7 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
   finally{if(my===readSeq&&btn)btn.disabled=false;}
  }
  if(btn)btn.addEventListener("click",read);
- read();
+ if(!window.location||location.hash==="#/home")read();
  /* READY must never go stale: re-read every 60s while the tab is visible,
     and expire the pill to UNVERIFIED if no successful read lands for 5 min. */
  var lastOk=0;
@@ -6697,7 +6744,7 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
  if(!DEMO_YT_ID){var dw=document.getElementById("demo-video-wrap");if(dw)dw.hidden=true;var dc=document.getElementById("demo-caption");if(dc)dc.hidden=true;var dr=document.getElementById("demo-video-row");if(dr)dr.hidden=true;var dy2=document.getElementById("demo-video-ytlink");if(dy2)dy2.hidden=true;}
  var rl=document.getElementById("refusal-live");
  if(!rl)return;
- (async function(){
+ async function refusalRead(){
   try{
    if(!await ensureSdk())throw new Error("sdk");
    var S=window.StellarSdk,rpc=new S.rpc.Server("https://soroban-testnet.stellar.org",{allowHttp:false});
@@ -6713,7 +6760,10 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
        ?"Read-only rescue() simulation on the closed v3 contract at ledger "+latest.sequence+" was refused: "+err+" — Error(Contract, #9) is NoDebt, the no-debt refusal, distinct from #7 (healthy)."
        :"Read-only rescue() simulation on the closed v3 contract at ledger "+latest.sequence+" was refused with an unclassified error: "+err+" — no refusal label is claimed for it.";}
   }catch(e){rl.textContent="Refusal simulation could not be read right now — no refusal is claimed without a live read.";}
- })();
+ }
+ const parent=rl.closest("details");
+ if(!parent||parent.open)refusalRead();
+ else parent.addEventListener("toggle",refusalRead,{once:true});
 })();
 
 /* Independent read-only live Guardian RPC panel. No signing or writes. */
@@ -6851,6 +6901,12 @@ var netState={seq:null,closedAt:null,latency:null,ok:false,fails:0,updatedAt:nul
 function renderNet(){
   var bar=$("#netbar"),txt=$("#net-text");
   if(!bar||!txt)return;
+  if(window.__lwNet==="mainnet"){
+    bar.classList.remove("ok","bad");
+    $("#net-retry").hidden=true;
+    txt.textContent="Mainnet · read-only. Check live Mainnet data in Honesty & Lab.";
+    return;
+  }
   var retryBtn=$("#net-retry"),ageNow=netState.closedAt?Math.round((Date.now()-netState.closedAt)/1000):null;
   var stale=ageNow!==null&&ageNow>30;
   bar.classList.toggle("ok",netState.ok&&!stale);
@@ -6858,7 +6914,7 @@ function renderNet(){
   if(retryBtn)retryBtn.hidden=!(netState.fails>=1||(ageNow!==null&&ageNow>20));
   if(netState.seq){
     var ago=netState.closedAt?Math.max(0,Math.round((Date.now()-netState.closedAt)/1000)):null;
-    txt.textContent=(window.__lwNet==="mainnet"?"Testnet demo · Mainnet reads in Honesty & Lab · ledger ":"Testnet · last confirmed ledger ")+netState.seq.toLocaleString("en-US")
+    txt.textContent="Testnet · last confirmed ledger "+netState.seq.toLocaleString("en-US")
       +(ago!==null?" · closed "+ago+"s ago":"")
       +(netState.latency!==null?" · Horizon "+netState.latency+"ms":"")
       +(netState.ok?"":" · reconnecting, showing last confirmed state")
@@ -6869,7 +6925,7 @@ function renderNet(){
   }
 }
 var netInFlight=false,netTimer=null;
-$("#lw-net-select").addEventListener("change",function(){queueMicrotask(renderNet);});
+document.addEventListener("lw-network",renderNet);
 function scheduleNet(delay){
   clearTimeout(netTimer);
   netTimer=setTimeout(function(){pollNet(false);},delay);
@@ -6920,7 +6976,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)poll
    tag and the footer stamp). An open tab periodically re-reads the live
    page's stamp; if a newer build is live it offers a reload, so no one
    keeps reviewing an old copy. Fails silently offline / in sandboxes. */
-var BUILD_ID="2026-12-31.0245-ist";
+var BUILD_ID="2026-12-31.1100-ist";
 var updateDismissed=false,updateShown=false,updateInFlight=false;
 function checkForUpdate(){
   if(document.hidden||updateDismissed||updateShown||updateInFlight)return;
@@ -7013,7 +7069,7 @@ setInterval(function(){
 },1500);
 var engCopy=$("#eng-log-copy"),engDl=$("#eng-log-download"),engClear=$("#eng-log-clear");
 if(engCopy)engCopy.addEventListener("click",function(){
-  copyText(JSON.stringify(LOG,null,2),"Log JSON");});
+  copyText(JSON.stringify(LOG,null,2),"Log JSON",this);});
 if(engDl)engDl.addEventListener("click",function(){
   var blob=new Blob([JSON.stringify(LOG,null,2)],{type:"application/json"});
   var a=document.createElement("a");
@@ -7397,7 +7453,7 @@ function traceHtml(lines){return '<details class="lw-trace" style="margin-top:8p
 function pill(state){var cls=state==="PASS"?"live":(state==="FAIL"?"err":"pend");return '<span class="pill '+cls+'">'+state+"</span>";}
 
 /* ---------- network mode ---------- */
-var WRITE_IDS=["fund-btn","custom-send","assets-all-btn","trustline-btn","swap-btn","sr-sign-freighter"];
+var WRITE_IDS=["gen-btn","fund-btn","custom-send","assets-all-btn","trustline-btn","swap-btn","sr-sign-freighter"];
 function getNet(){try{return localStorage.getItem("liqward-network")==="mainnet"?"mainnet":"testnet";}catch(e){return "testnet";}}
 window.__lwNet=getNet();
 window.__lwGuardWrite=function(action){
@@ -7410,6 +7466,8 @@ window.__lwGuardWrite=function(action){
 };
 function applyNet(){
   var net=window.__lwNet,main=net==="mainnet";
+  document.querySelector('[data-wallet-choice="temporary"]').disabled=main;
+  document.dispatchEvent(new Event("lw-network"));
   var pillEl=$("lw-mode-pill"),sel=$("lw-net-select");
   if(sel)sel.value=net;
   if(pillEl){pillEl.textContent=main?"MAINNET READS · TESTNET DEMO · WRITES OFF":"TESTNET · LIMITED WRITES";
@@ -7417,7 +7475,8 @@ function applyNet(){
   WRITE_IDS.forEach(function(id){var b=$(id);if(!b)return;
     if(main){b.disabled=true;b.setAttribute("data-lw-blocked","1");b.title="Blocked in Mainnet READ-ONLY mode";}
     else if(b.getAttribute("data-lw-blocked")){b.removeAttribute("data-lw-blocked");b.title="";
-      if(["custom-send","assets-all-btn","trustline-btn","swap-btn"].includes(id))b.disabled=false;
+      if(id==="gen-btn")b.disabled=!!b.dataset.swapLock||!!window.lwChecks.settingUp();
+      else if(["custom-send","assets-all-btn","trustline-btn","swap-btn"].includes(id))b.disabled=false;
       else if(id==="fund-btn")b.disabled=!!document.querySelector("#fund-result [aria-busy=true]");
       else window.lwChecks.refresh();}});
 }
@@ -7473,6 +7532,7 @@ function positionTour(i){
   window.scrollBy({top:focus.getBoundingClientRect().top-top-Math.max(8,(gap-focus.offsetHeight)*.6),behavior:"instant"});
 }
 function initTour(){
+  $("current-tour").addEventListener("click",function(){tourShow(0);});
 
   $("lw-tour-start").addEventListener("click",function(){tourShow(0);});
   var hdr=$("lw-tour-header");if(hdr)hdr.addEventListener("click",function(){tourShow(0);});
@@ -7501,7 +7561,7 @@ function download(name,content,type){
   setTimeout(function(){URL.revokeObjectURL(url);a.remove();},500);
 }
 var REPORT={project:"LiqWard — Blend Liquidation Guardian on Stellar",team:["Gaurav","Akash"],
- asOf:"2026-12-30",build:"2026-12-31.0245-ist",
+ asOf:"2026-12-30",build:"2026-12-31.1100-ist",
  submission:"Submitted to Stellar Hacks: Full Orbit (DoraHacks Build 57198) on 2026-12-28",
  judgeContract:JUDGE,blendUsdcIssuer:BLEND_ISSUER,
  networkModes:{testnet:"default, full write path, instant wallet + Friendbot",mainnet:"READ-ONLY, writes blocked in code, no mainnet deployment"},
@@ -7512,13 +7572,7 @@ var REPORT={project:"LiqWard — Blend Liquidation Guardian on Stellar",team:["G
 function initReport(){
   var c=$("lw-copy-verify");
   if(c)c.addEventListener("click",function(){
-    var cmd="node proof.mjs";
-    function fallback(){c.textContent="Copy manually: "+cmd;}
-    if(!navigator.clipboard||!navigator.clipboard.writeText){fallback();return;}
-    navigator.clipboard.writeText(cmd).then(function(){
-      c.textContent="Copied: "+cmd;
-      setTimeout(function(){c.textContent="Copy verify command";},3000);
-    },fallback);
+    window.lwCopy("node proof.mjs","Verify command",c);
   });
   var j=$("lw-report-json");
   if(j)j.addEventListener("click",function(){download("liqward-offline-report.json",JSON.stringify(REPORT,null,2),"application/json");});

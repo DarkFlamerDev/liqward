@@ -5,11 +5,13 @@ mkdir -p public
 cp index.html public/
 cp claims.json llms.txt AGENTS.md openapi.json mcp.json proof.mjs LIMITATIONS.md package.json robots.txt public/
 cp README.md LICENSE public/
+cp -R vendor favicon.ico icon-*.png preview.png sitemap.xml manifest.json public/
 node - <<'NODE'
 const fs = require('node:fs');
 const crypto = require('node:crypto');
 const files = fs.readdirSync('public').sort();
 const manifest = {
+  ...require("./manifest.json"),
   format: 'static-html-v1',
   entrypoint: 'index.html',
   built_at: new Date().toISOString(),

@@ -32,7 +32,7 @@ const withDeadline=new Function(cut('function srWithTimeout(', '/* Read-only sna
   Date.now=()=>1800000000000;
   for(const lag of [0,1,5,6])await judge('normal',lag);
   for(const mode of ['future','timeout','missing collateral','negative spend','bad reserve','bad liability','missing ledger'])await judge(mode);
-  const context=new Function('window','ensureSdk','srWithTimeout','OWNER',cut('async function rpcCtx()', '/* ================= C.')+';return rpcCtx')(
+  const context=new Function('window','ensureSdk','srWithTimeout','OWNER',cut('async function rpcCtx(useProxy)', '/* ================= C.')+';return rpcCtx')(
    {StellarSdk:{rpc:{Server:class{getAccount(){return new Promise(()=>{})}}}}},async()=>true,
    (p,ms,label)=>{assert.equal(ms,12000);return withDeadline(p,80,label)},'fixture');
   await assert.rejects(context(),/timed out/);
