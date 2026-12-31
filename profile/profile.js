@@ -427,6 +427,8 @@ function unlock(){
   if(raw(row.salt).length!==16||raw(row.iv).length!==12||raw(row.data).length<17)return damaged();
  }catch{return damaged()}
  page('Sign in',`<form><img class="lp-sign-logo" src="/icon-192.png" width="48" height="48" alt="LiqWard">${legal}<label>Profile password<input type="password" autocomplete="current-password" id="lp-pass" required></label><button type=submit class="btn ghost">Sign in</button></form>${btn('lp-forgot','Forgot password?')}`);
+ content.insertAdjacentHTML('beforeend',btn('lp-options-back','Back to profile options'));
+ on('lp-options-back',()=>returnHome('lp-login'));
  passwordUI();on('lp-forgot',()=>forgot(row));
  submit(async()=>{
    const view=epoch,s=raw(row.salt),k=await derive($('lp-pass').value,s);
@@ -512,7 +514,7 @@ function edit(){
  if(!profile){passwordUI();validateField('lp-address')}
  content.querySelector('form').oninput=()=>dirty=true;
  content.insertAdjacentHTML('beforeend',btn('lp-cancel','Cancel'));
- on('lp-cancel',()=>{if(canLeave()){dirty=false;if(conflict)lock();else if(profile)returnHome(editOpener);else modal.close()}});
+ on('lp-cancel',()=>{if(canLeave()){dirty=false;if(conflict)lock();else if(profile)returnHome(editOpener);else{draft=null;returnHome('lp-create')}}});
  $('lp-name').value=draft.name||'';$('lp-email').value=draft.email||'';
  $('lp-photo').setAttribute('aria-label','View profile picture');
  on('lp-photo',showPhoto);on('lp-add-image',showPhoto);
@@ -716,7 +718,22 @@ function home(){
   page('Storage unavailable',`<p>Browser storage is blocked. Enable site storage for LiqWard in this browser, then retry. Your saved profile cannot be checked yet.</p>${btn('lp-retry','Retry storage')}`);
   on('lp-retry',lock);return;
  }
- if(!profile)return record!==null?unlock():edit();
+ if(!profile){
+  page('Profile',`
+   <img class="lp-sign-logo" src="/icon-192.png" width="48" height="48" alt="LiqWard">
+   ${btn('lp-login','Login',record===null?'':'primary')}
+   ${btn('lp-create','Create Profile',record===null?'primary':'')}
+   <small id="lp-choice-note" role="status">Profiles are saved in this browser only.</small>`);
+  on('lp-login',()=>{
+   if(record===null)return text('lp-choice-note','No profile saved here. Choose Create Profile or log in from the browser where you created it.');
+   unlock();
+  });
+  on('lp-create',()=>{
+   if(record!==null)return text('lp-choice-note','This browser already has a profile. Choose Login to sign in or reset your password.');
+   edit();
+  });
+  return;
+ }
  page('Your profile',`
  <section class="lp-box"><div class="lp-row">${btn('lp-photo',avatar)}${btn('lp-edit','Edit profile')}</div>
  <h3 id="lp-user"></h3><span id="lp-contact"></span><small>Local profile · Signed in</small></section>
