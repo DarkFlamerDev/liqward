@@ -2,7 +2,8 @@
 // Exercise real controls in an isolated, offline browser context.
 const assert=require('node:assert/strict');
 module.exports=async function round3(browser,base){
-  const page=await browser.newPage({viewport:{width:1363,height:800},reducedMotion:'reduce'});
+  const context=await browser.newContext({viewport:{width:1363,height:800},reducedMotion:'reduce'});
+  const page=await context.newPage();
   const errors=[];
   page.on('pageerror',err=>errors.push(err.message));
   // A same-origin fixture keeps relative /api URLs and storage usable in WebKit.
@@ -80,6 +81,6 @@ module.exports=async function round3(browser,base){
   await require('./round9.cjs')(page,go,el);
   await require('./round10.cjs')(page,go,el);
   assert.deepEqual(errors,[]);
-  await page.close();
+  await context.close();
   console.log('Round 3 controls passed');
 };
