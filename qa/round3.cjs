@@ -5,7 +5,15 @@ module.exports=async function round3(browser,base){
   const page=await browser.newPage({viewport:{width:1363,height:800},reducedMotion:'reduce'});
   const errors=[];
   page.on('pageerror',err=>errors.push(err.message));
-  await page.route('**/*',r=>r.request().url().startsWith('file:')?r.continue():r.abort());
+  // A same-origin fixture keeps relative /api URLs and storage usable in WebKit.
+  const html=require('node:fs').readFileSync(new URL(base),'utf8');
+  base='https://liqward.test/';
+  await page.route('**/*',route=>{
+    const url=new URL(route.request().url());
+    if(url.origin==='https://liqward.test'&&url.pathname==='/')
+      return route.fulfill({contentType:'text/html',body:html});
+    return route.fulfill({status:503,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:'{}'});
+  });
   page.setDefaultTimeout(6000);
   const el=s=>page.locator(s);
   const go=async id=>{
