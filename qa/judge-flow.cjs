@@ -11,15 +11,12 @@ const {pathToFileURL} = require('node:url');
     await page.route('**/*', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
     const base = pathToFileURL('index.html').href;
     const player = page.locator('#demo-video-embed');
-    let playerChecked=false;
     async function check(id) {
       await page.locator('.page.on[data-page="'+id+'"]').waitFor({timeout:5000});
       const src = await player.getAttribute('src');
-      if (id === 'video' && !playerChecked) {
-        playerChecked=true;
-        assert.equal(src,null);
+      if (id === 'video') {
+        assert.equal(await page.locator("#long-demo").evaluate(node => node.open),true);
         assert.equal(await page.locator('[data-page=video] video,#current-tour,#play-short').count(),0);
-        await page.locator('#long-demo summary').click();
         await page.waitForFunction(()=>document.getElementById('demo-video-embed').src.startsWith('https://www.youtube-nocookie.com/embed/'));
         await page.locator('#long-demo summary').click();
         await page.waitForFunction(()=>!document.getElementById('demo-video-embed').hasAttribute('src'));

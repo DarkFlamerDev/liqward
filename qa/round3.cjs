@@ -71,7 +71,7 @@ module.exports=async function round3(browser,base){
     assert.equal(new Set(labels).size,58);
   }
   await go('video');
-  await el('#long-demo > summary').click();
+  assert(await el("#long-demo").evaluate(node => node.open));
   await el('[data-chapter="97"]').click();
   assert.equal(await el('[data-chapter][aria-pressed=true]').getAttribute('data-chapter'),'97');
   assert.match(await el('#demo-video-embed').getAttribute('src'),/start=97/);
