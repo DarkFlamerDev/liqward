@@ -15,7 +15,7 @@ else if(s.indexOf("https://friendbot.stellar.org")===0){u="/api/friendbot"+s.sli
 <!-- Single live version: bump liqward-build (and BUILD_ID in the script + footer stamp) on every deploy.
      Open tabs compare this stamp against the live page and offer a reload when a newer build is live,
      so nobody — user, judge or agent — stays stuck reviewing an old copy. -->
-<meta name="liqward-build" content="2026-12-31.1215-ist">
+<meta name="liqward-build" content="2026-12-31.1250-ist">
 <script>try{var _t=localStorage.getItem("liqward-theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -531,11 +531,11 @@ p,h1,h2,h3,h4,li,summary,.lede,.mono,.badge,.stat-num,.note,td,th{overflow-wrap:
 .pill,.btn{overflow-wrap:normal;word-break:normal;flex:none;max-width:100%}
 .pill{text-align:center;line-height:1.4}
 td.mono,th.mono{white-space:nowrap}
-td .mono{white-space:nowrap} /* test-name identifiers stay intact; table scrolls instead */
+td .mono{white-space:normal;overflow-wrap:anywhere}
 .note{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin}
-.note .mono{white-space:nowrap}
+.note .mono{white-space:normal;overflow-wrap:anywhere}
 .logbox{word-break:normal;overflow-wrap:break-word}
-table{box-shadow:inset -16px 0 12px -10px rgba(46,230,168,.30);border-radius:8px}
+table{border-radius:8px}
 table{display:block;overflow-x:auto;overflow-y:hidden;max-width:100%;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:thin;padding-bottom:6px}
 /* Real overflowing content is a named keyboard scroll target; inset focus stays visible in cards. */
 [data-liqward-scroll-tabstop]:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
@@ -548,7 +548,7 @@ table.timeline th:first-child,table.timeline td:first-child{min-width:128px}
 [data-page="keeper"] table,[data-page="testlab"] table,[data-page="proof"] table{display:block;table-layout:auto;width:auto}
 @media (max-width:1100px){
   /* visible scroll hint on contained wide tables */
-  table{box-shadow:inset -16px 0 12px -10px rgba(46,230,168,.38);border-radius:8px}
+  table[data-overflow-x]{box-shadow:inset -16px 0 12px -10px rgba(46,230,168,.38)}
   table::-webkit-scrollbar{height:8px}
   table::-webkit-scrollbar-thumb{background:rgba(46,230,168,.45);border-radius:99px}
   table::-webkit-scrollbar-track{background:rgba(127,147,190,.18);border-radius:99px}
@@ -808,16 +808,22 @@ header.site .netbar{row-gap:6px}
 }
 
 </style><style>
-/* Place each trace beside its evidence on narrow screens. */
-@media(max-width:760px){
- #app [data-page=honesty] table:has(.lw-trace){display:block;width:100%;min-width:0;overflow:visible;border:0;box-shadow:none}
- #app [data-page=honesty] table:has(.lw-trace) tbody{display:block}
- #app [data-page=honesty] table:has(.lw-trace) tr{display:block;padding:12px;margin-block:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel2)}
- #app [data-page=honesty] table:has(.lw-trace) tr:has(th){position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;padding:0;margin:0}
- #app [data-page=honesty] table:has(.lw-trace) tr th:nth-child(n){display:block;min-width:0;width:auto;padding:0;white-space:normal;overflow-wrap:anywhere}
- #app [data-page=honesty] table:has(.lw-trace) tr td:nth-child(n){display:block;width:auto;min-width:0;max-width:100%;padding:7px 0;white-space:normal;overflow-wrap:anywhere;border:0}
- #app [data-page=honesty] td[data-trace-label]:not(:last-child):before{content:attr(data-trace-label);display:block;color:var(--mint-ink);font-size:12px;font-weight:700;margin-bottom:3px}
- #app .lw-trace summary{min-height:44px}
+/* Compact rows keep each value next to its field name. */
+@media(max-width:1050px){
+ #app table.compact-rows{display:block;width:100%;min-width:0;overflow:visible;border:0;box-shadow:none}
+ #app table.compact-rows tbody{display:block}
+ #app table.compact-rows tr{display:block;padding:12px;margin-block:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel2)}
+ #app table.compact-rows tr:has(th){position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;padding:0;margin:0}
+ #app table.compact-rows tr th:nth-child(n){display:block;min-width:0;width:auto;padding:0;white-space:normal;overflow-wrap:anywhere}
+ #app table.compact-rows tr td:nth-child(n){display:block;width:auto;min-width:0;max-width:100%;padding:6px 0;white-space:normal;overflow-wrap:anywhere;border:0}
+ #app .compact-rows td[data-field]::before{content:attr(data-field);display:block;color:var(--mint-ink);font:700 12px/1.4 system-ui;margin-bottom:3px}
+ #app .compact-rows .lw-trace summary{min-height:44px}
+ #app .eng-table.compact-rows tr:not(:has(th)){display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px}
+ #app .eng-table.compact-rows td:nth-child(n+3){grid-column:1/-1}
+}
+@media(min-width:640px) and (max-width:1050px){
+ #app table.compact-rows:not(.eng-table) tr:not(:has(th)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px}
+ #app .compact-rows td:has(details),#app .compact-rows td:last-child:nth-child(odd){grid-column:1/-1}
 }
 #demo-pool{margin-top:16px;padding:14px 18px}
 #demo-pool summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:800;color:var(--mint-ink)}
@@ -901,6 +907,45 @@ header.site #lw-mode-pill{position:static;max-width:100%;white-space:normal;line
 #play-short:not([hidden]){position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max-content;max-width:95%}
 #new-receipts{margin:14px 0}
 #new-receipts .addr{display:block;overflow-wrap:anywhere}
+/* Responsive review and navigation. */
+#app .hero-glass{grid-template-columns:repeat(3,minmax(0,1fr))}
+#app .hero-glass .g{min-width:0;overflow-wrap:anywhere}
+#app .note :is(.mono,.addr,code),#app [data-page=honesty] :is(th,td,td .mono,td code,td .addr){
+ min-width:0;white-space:normal;overflow-wrap:anywhere;word-break:normal
+}
+#app [data-page=honesty] td .pill{white-space:normal;overflow-wrap:anywhere}
+#app .timeline-filter select{display:block;width:100%;min-height:44px;padding:8px 12px;margin-top:6px;border-radius:10px;color:var(--ink);background:var(--panel2);border:1px solid var(--line);font:inherit}
+#proof-back{margin-block:16px;min-height:44px}
+#lw-verify-cmd>div{display:flex;align-items:center;gap:10px;margin-block:10px}
+#lw-verify-cmd code{min-width:0;flex:1;white-space:pre;overflow-x:auto;border-radius:8px;padding:12px;background:var(--panel2)}
+#lw-verify-cmd button{min-height:44px}
+#app .model-help{margin:12px 0}
+#app .model-help summary{cursor:pointer;font-weight:700;padding:12px 0}
+#app .live-shortcut{display:none}
+#wallet-choices>.spread:first-child{position:sticky;top:0;background:var(--panel);z-index:2;padding-block:8px}
+#wallet-choices{padding-top:0;scroll-padding-top:74px}
+header.site .menu-panel.more-below{border-bottom:3px solid var(--mint-ink);box-shadow:inset 0 -15px 12px -14px var(--mint-ink)}
+body:has(#lw-tour-bar:not([hidden])) #toast{display:none}
+body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-margin-bottom:46dvh}
+#lw-tour-bar .spread{display:flex;gap:6px;align-items:center}
+#lw-tour-title{flex:1}
+@media(max-width:540px){
+ #app .hero-glass{grid-template-columns:1fr;gap:6px;padding:10px}
+ #app .hero-glass .g{display:flex;gap:12px;align-items:center}
+ #app .hero-glass .g b{min-width:48px}
+ #app .hero-glass .g span{font-size:13px;margin:0}
+ #app .live-shortcut{display:flex;width:100%;margin-bottom:12px;color:var(--mint-ink);min-height:44px}
+ #lw-tour-bar{inset-inline:6px!important;bottom:6px!important;padding:8px}
+ #lw-tour-bar .spread{display:grid;grid-template-columns:1fr 1fr}
+ #lw-tour-title{grid-column:1/-1;font-size:14px}
+ #lw-tour-bar .row{display:grid;grid-template-columns:1fr 1fr;margin-top:6px!important}
+ #lw-tour-bar button{min-height:44px;padding:6px;font-size:13px}
+}
+@media(max-height:540px) and (min-width:670px){
+ header.site .menu-panel.open,#menu-extra:not([hidden]){grid-template-columns:repeat(4,minmax(0,1fr))}
+ header.site .menu-panel.open{max-height:65dvh;scroll-padding:8px}
+ #lw-tour-bar{max-height:42dvh}
+}
 </style></head>
 <body>
 <canvas class="bg" id="cvA" aria-hidden="true"></canvas>
@@ -946,6 +991,7 @@ header.site #lw-mode-pill{position:static;max-width:100%;white-space:normal;line
       <span class="badge"><span class="dot"></span> Stellar Testnet · Real transactions</span>
       <span class="badge"><span class="dot"></span> Soroban contract deployed · Testnet</span>
     </div>
+    <button class="btn ghost small live-shortcut" type="button" data-jump="judge-live">View live rescue status ↓</button>
     <h1>A Blend position,<br><span class="grad">rescued before liquidation.</span></h1>
     <p class="lede">On Stellar Testnet, anyone can trigger repayment from a contract’s USDC reserve when its health factor drops below 1.25. No keeper runs automatically.</p>
     <details><summary>How repayment works</summary><p>The contract checks the Blend position and fresh oracle prices. It targets 1.35, or 1.45 below HF 1.15. If the full repayment exceeds the available reserve or caps, the call fails. The caller bounty can shrink. Liquidation starts at HF 1.0.</p></details>
@@ -961,7 +1007,7 @@ header.site #lw-mode-pill{position:static;max-width:100%;white-space:normal;line
       <div class="hero-glass">
         <div class="g"><b>1.25</b> <span>Trigger HF — rescue callable below this</span></div>
         <div class="g"><b>1.35</b> <span>Normal target · 1.45 below HF 1.15</span></div>
-        <div class="g"><b>58</b> <span>Proof transactions listed — verify live on Horizon</span></div>
+        <div class="g"><b>58</b> <span>Transactions on Horizon</span></div>
       </div>
       <p class="hv-cap"><span class="pill sim">EXAMPLE · SIMULATED</span> Live health factor and reserve are shown below.</p>
     </div>
@@ -1450,9 +1496,10 @@ header.site #lw-mode-pill{position:static;max-width:100%;white-space:normal;line
       </div>
       <div class="card card-risk">
         <div class="spread"><h3 style="margin:0">Risk runway — what a rescue would do</h3><span class="pill sim">SIMULATED · APPROXIMATION</span></div>
-        <p class="mut small" style="margin-top:8px">Liquidation price, distance to liquidation, reserve runway and crash scenarios, derived from the simulator above with the same health-factor formula — one collateral, one debt, slider price instead of the oracle, no interest or fees, so treat every number here as an approximation, not a Blend quote. <strong>Oracle transparency:</strong> the real v3 contract reads the Blend pool SEP-40 oracle and rejects prices older than 1,800 seconds (30 minutes) or future-stamped; this dashboard does <strong>not</strong> read that oracle — the $0.42 start is the recorded rescue price, and the “computed … local” time under each number is only when your browser last recalculated the simulation, not an oracle timestamp. Set your own simulated reserve budget below to see your runway; it is <strong>not a live contract balance</strong>. Running the simulated rescue spends from it and Reset restores 100.</p>
+
         <label class="f" for="sim-budget">Your simulated reserve budget (USDC, up to 7 decimals)</label>
         <input type="number" aria-describedby="budget-help" id="sim-budget" value="100" step="0.0000001" min="0" max="1000000" inputmode="decimal"><small id="budget-help" role="status"></small>
+        <details class="model-help"><summary>Runway assumptions and oracle details</summary><p class="mut small" style="margin-top:8px">Liquidation price, distance to liquidation, reserve runway and crash scenarios, derived from the simulator above with the same health-factor formula — one collateral, one debt, slider price instead of the oracle, no interest or fees, so treat every number here as an approximation, not a Blend quote. <strong>Oracle transparency:</strong> the real v3 contract reads the Blend pool SEP-40 oracle and rejects prices older than 1,800 seconds (30 minutes) or future-stamped; this dashboard does <strong>not</strong> read that oracle — the $0.42 start is the recorded rescue price, and the “computed … local” time under each number is only when your browser last recalculated the simulation, not an oracle timestamp. Set your own simulated reserve budget below to see your runway; it is <strong>not a live contract balance</strong>. Running the simulated rescue spends from it and Reset restores 100.</p></details>
         <p class="mut small" style="margin-top:6px">Runway = your budget ÷ repay incl. 0.1% buffer at the slider price, rounded down. <span class="pill sim">SIMULATED</span></p>
         <div class="risk-grid">
           <div>
@@ -1480,7 +1527,7 @@ header.site #lw-mode-pill{position:static;max-width:100%;white-space:normal;line
       </div>
       <div class="card card-radar" id="predictive-radar">
         <div class="spread"><h3 style="margin:0">Predictive Radar — how close, and how soon?</h3><span class="pill sim">SIMULATED · APPROXIMATION</span></div>
-        <p class="mut small" style="margin-top:8px">An early-warning view of the same simulated position above (starting recorded position: 1,000 XLM collateral / 300 USDC debt, factors 0.90 / 0.95; the debt falls after a simulated rescue). It follows the price slider — drag it and the radar moves. <strong>Zones:</strong> <span class="pill live">SAFE</span> HF at or above the 1.35 target · <span class="pill pend">WATCH</span> HF 1.25 to below 1.35 (above the rescue trigger, below target) · <span class="pill bad">DANGER</span> HF below the 1.25 trigger (the rescue zone — callable only while HF is at or above 1.0 and the simulated reserve covers the repay; below 1.15 is the emergency band, below 1.0 is liquidation territory and too late). The time estimate is only as good as the fall rate you assume below — it is an assumption you choose, <strong>not a prediction</strong>.</p>
+
         <label class="f" for="radar-rate">Assumed XLM fall rate (% per day, compounded) — <span class="mono" id="radar-rate-val">3.0%/day</span></label>
         <input type="range" id="radar-rate" min="0.5" max="20" step="0.1" value="3" aria-label="Assumed XLM fall rate in percent per day">
         <div class="gauge-lbls"><span>0.5%/day slow slide</span><span>3%/day</span><span>20%/day crash</span></div>
@@ -1493,6 +1540,7 @@ header.site #lw-mode-pill{position:static;max-width:100%;white-space:normal;line
         <label class="f" for="radar-rate-num" style="margin-top:12px">Or type a fall rate (% per day, 0.1 to 99.9, one decimal — the slider above covers 0.5 to 20)</label>
         <input type="number" id="radar-rate-num" value="3" step="0.1" min="0.1" max="99.9" inputmode="decimal">
         <p class="mut small" id="radar-rate-note" style="margin-top:6px" role="status">Time estimate uses your assumed rate only. <span class="pill sim">SIMULATED</span></p>
+        <details class="model-help"><summary>Radar zones and assumptions</summary><p class="mut small" style="margin-top:8px">An early-warning view of the same simulated position above (starting recorded position: 1,000 XLM collateral / 300 USDC debt, factors 0.90 / 0.95; the debt falls after a simulated rescue). It follows the price slider — drag it and the radar moves. <strong>Zones:</strong> <span class="pill live">SAFE</span> HF at or above the 1.35 target · <span class="pill pend">WATCH</span> HF 1.25 to below 1.35 (above the rescue trigger, below target) · <span class="pill bad">DANGER</span> HF below the 1.25 trigger (the rescue zone — callable only while HF is at or above 1.0 and the simulated reserve covers the repay; below 1.15 is the emergency band, below 1.0 is liquidation territory and too late). The time estimate is only as good as the fall rate you enter — it is an assumption you choose, <strong>not a prediction</strong>.</p></details>
         <div class="risk-grid">
           <div>
             <div class="stat-num" id="radar-zone">DANGER</div>
@@ -2278,8 +2326,7 @@ header.site #lw-mode-pill{position:static;max-width:100%;white-space:normal;line
       <a class="btn ghost" href="/LIMITATIONS.md" target="_blank" rel="noopener">LIMITATIONS.md</a>
     </div>
     <p class="mut small" style="margin-top:10px">Copy-ready verify commands (from a repository checkout):</p>
-    <p class="mono small" id="lw-verify-cmd" style="margin-top:6px;word-break:break-all">node proof.mjs &nbsp;·&nbsp; node proof.mjs --offline &nbsp;·&nbsp; npm run verify:all &nbsp;·&nbsp; cd contracts/liqward-keeper-v2 &amp;&amp; cargo test --locked &nbsp;·&nbsp; curl -s https://liqward-rkwok777s-projects.vercel.app/claims.json</p>
-    <button class="btn ghost small" id="lw-copy-verify" type="button" style="margin-top:8px">Copy verify command</button></details>
+    <div id="lw-verify-cmd"></div></details>
   </div>
 
   <div class="card" style="margin-top:16px" id="lw-real-table">
@@ -2350,7 +2397,7 @@ header.site #lw-mode-pill{position:static;max-width:100%;white-space:normal;line
       <tr class="lw-num-row"><td class="mono">Friendbot 10,000 test XLM</td><td>Instant wallet funding amount (XLM only, no USDC)</td><td><span class="pill live lw-num-label">LIVE AT VISIT · TESTNET</span></td><td>At your click</td><td>friendbot.stellar.org via Test Lab</td></tr>
       <tr class="lw-num-row"><td class="mono">SpendLog ~1,040 bytes at full scale</td><td>Storage margin estimate</td><td><span class="pill pend lw-num-label">DOCUMENTED · NOT PROVEN AT MAX SCALE</span></td><td>29 Dec 2026</td><td>Contract storage notes; see Limitations</td></tr>
       <tr class="lw-num-row"><td class="mono">DoraHacks Build 57198</td><td>Stellar Hacks: Full Orbit submission</td><td><span class="pill live lw-num-label">RECORD</span></td><td>28 Dec 2026</td><td>Submitted 28 Dec 2026; team Gaurav, Akash</td></tr>
-      <tr class="lw-num-row"><td class="mono">Build 2026-12-31.1215-ist</td><td>This deployed website build</td><td><span class="pill live lw-num-label">LIVE AT VISIT</span></td><td>30 Dec 2026</td><td>Footer build stamp + claims.json build field (same stamp)</td></tr>
+      <tr class="lw-num-row"><td class="mono">Build 2026-12-31.1250-ist</td><td>This deployed website build</td><td><span class="pill live lw-num-label">LIVE AT VISIT</span></td><td>30 Dec 2026</td><td>Footer build stamp + claims.json build field (same stamp)</td></tr>
       <tr class="lw-num-row"><td class="mono">Live HF / reserve / ledger / balances</td><td>Any number read from Horizon or Soroban RPC in your tab</td><td><span class="pill live lw-num-label">LIVE AT VISIT</span></td><td>Timestamp shown beside it</td><td>Horizon testnet / Soroban RPC; a failed read is UNKNOWN</td></tr>
     </table>
   </div>
@@ -2552,7 +2599,7 @@ header.site #lw-mode-pill{position:static;max-width:100%;white-space:normal;line
 
 <section class="page" data-page="limitations">
   <div class="page-intro card">
-    <div class="kicker">Limitations · own page · as of 30 Dec 2026 · build 2026-12-31.1215-ist</div>
+    <div class="kicker">Limitations · own page · as of 30 Dec 2026 · build 2026-12-31.1250-ist</div>
     <h2>Limitations, plainly — everything LiqWard cannot do</h2>
     <p class="lede">This page is the complete limitations list in one place: each limit, why it exists, what would change it, its state label and as-of date. The same list is machine-readable in <a href="/LIMITATIONS.md" style="font-weight:800">LIMITATIONS.md</a> and summarised on <a href="#/honesty" style="font-weight:800">Honesty &amp; Lab</a>. Nothing here is hidden in a footnote: if a limit matters to your decision, it is on this page. A failed lookup anywhere on this site is UNKNOWN — missing is never a pass.</p>
     <div class="row" style="margin-top:14px">
@@ -2601,7 +2648,7 @@ header.site #lw-mode-pill{position:static;max-width:100%;white-space:normal;line
   <p class="small">Public address only. No mobile signing.</p>
 </dialog>
 
-<div id="lw-tour-bar" class="card" hidden role="dialog" aria-label="Guided tour" style="position:fixed;left:16px;right:16px;bottom:16px;z-index:60;max-width:640px;margin:0 auto"><div class="spread"><strong id="lw-tour-title">Tour</strong><button class="btn ghost small" id="lw-tour-close" type="button">Close tour</button></div><p class="mut small" id="lw-tour-body" style="margin-top:8px"></p><div class="row" style="margin-top:12px"><button class="btn ghost" id="lw-tour-prev" type="button">Back</button><button class="btn primary" id="lw-tour-next" type="button">Next stop</button></div></div>
+<div id="lw-tour-bar" class="card" hidden role="dialog" aria-label="Guided tour" style="position:fixed;left:16px;right:16px;bottom:16px;z-index:60;max-width:640px;margin:0 auto"><div class="spread"><strong id="lw-tour-title">Tour</strong><button class="btn ghost small" id="tour-info" type="button" aria-controls="lw-tour-body" aria-expanded="true">Hide tips</button><button class="btn ghost small" id="lw-tour-close" type="button">Close tour</button></div><p class="mut small" id="lw-tour-body" style="margin-top:8px"></p><div class="row" style="margin-top:12px"><button class="btn ghost" id="lw-tour-prev" type="button">Back</button><button class="btn primary" id="lw-tour-next" type="button">Next stop</button></div></div>
 <footer>
   <div class="wrap">
     <div class="spread">
@@ -2610,7 +2657,7 @@ header.site #lw-mode-pill{position:static;max-width:100%;white-space:normal;line
         <a href="https://stellar.expert/explorer/testnet/contract/CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX" target="_blank" rel="noopener">Judge contract (current)</a><a href="https://github.com/DarkFlamerDev/liqward" target="_blank" rel="noopener">GitHub</a><a href="#/testlab">Test Lab</a><a href="#/proof">Proof</a><a href="#/checklist">Checklist</a><a href="#/docs">Docs</a>
       </div>
     </div>
-    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 2026-12-31.1215-ist</span> · <span class="pill live">CARGO TEST 44/44</span> <span class="mono">WASM SHA-256 4665d514…cd5d1e</span> · <span class="mono" id="footer-commit">Source DarkFlamerDev/liqward (main; build stamp identifies this deployed version)</span> · <a href="/claims.json">claims.json</a> · <a href="/llms.txt">llms.txt</a> · <a href="#/honesty">Honesty &amp; Lab</a> · <a href="#/limitations">Limitations</a> · <a href="/LIMITATIONS.md">LIMITATIONS.md</a> · <a href="https://github.com/DarkFlamerDev/liqward/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a></p>
+    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 2026-12-31.1250-ist</span> · <span class="pill live">CARGO TEST 44/44</span> <span class="mono">WASM SHA-256 4665d514…cd5d1e</span> · <span class="mono" id="footer-commit">Source DarkFlamerDev/liqward (main; build stamp identifies this deployed version)</span> · <a href="/claims.json">claims.json</a> · <a href="/llms.txt">llms.txt</a> · <a href="#/honesty">Honesty &amp; Lab</a> · <a href="#/limitations">Limitations</a> · <a href="/LIMITATIONS.md">LIMITATIONS.md</a> · <a href="https://github.com/DarkFlamerDev/liqward/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a></p>
   </div>
 </footer>
 <div class="update-bar" id="update-bar" role="status" hidden>
@@ -3225,6 +3272,7 @@ window.addEventListener("hashchange",route);
     if(el.hasAttribute(marker)){el.removeAttribute(attr);el.removeAttribute(marker);}
   }
   function clearScroll(el){
+    el.removeAttribute("data-overflow-x");
     removeOwned(el,"data-liqward-scroll-tabstop","tabindex");
     removeOwned(el,"data-liqward-scroll-role","role");
     removeOwned(el,"data-liqward-scroll-label","aria-label");
@@ -3245,6 +3293,7 @@ window.addEventListener("hashchange",route);
       var overflow=(canScroll.test(style.overflowX)&&el.scrollWidth>el.clientWidth+1)||
         (canScroll.test(style.overflowY)&&el.scrollHeight>el.clientHeight+1);
       if(!overflow){clearScroll(el);return;}
+      if(el.tagName==="TABLE")el.toggleAttribute("data-overflow-x",canScroll.test(style.overflowX)&&el.scrollWidth>el.clientWidth+1);
       if(!el.hasAttribute("tabindex")){
         el.setAttribute("tabindex","0");el.setAttribute("data-liqward-scroll-tabstop","");
       }
@@ -3263,6 +3312,7 @@ window.addEventListener("hashchange",route);
   window.addEventListener("resize",scheduleScroll);
   window.addEventListener("hashchange",scheduleScroll);
   app.addEventListener("load",scheduleScroll,true);
+  app.addEventListener("toggle",scheduleScroll,true);
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(scheduleScroll);
   scheduleScroll();
 })();
@@ -5966,7 +6016,7 @@ function renderEnvelope(){
   if(debtS===0n){
     nowEl.className="note ok";
     nowEl.innerHTML="<strong>No debt.</strong> HF is not defined and rescue would refuse <span class=\"mono\">#9 NoDebt</span>; no reserve is needed for rescue. <span class=\"pill sim\">SIMULATED</span>";
-    zonesEl.innerHTML="<tr><td colspan=\"5\">N/A — no debt, so no protection zones apply.</td></tr>";
+    zonesEl.innerHTML="<tr><td colspan=\"8\">N/A — no debt, so no protection zones apply.</td></tr>";
     return;
   }else{
     var emergency=hf<ENV.emergTrigger;
@@ -7114,7 +7164,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)poll
    tag and the footer stamp). An open tab periodically re-reads the live
    page's stamp; if a newer build is live it offers a reload, so no one
    keeps reviewing an old copy. Fails silently offline / in sandboxes. */
-var BUILD_ID="2026-12-31.1215-ist";
+var BUILD_ID="2026-12-31.1250-ist";
 var updateDismissed=false,updateShown=false,updateInFlight=false;
 function checkForUpdate(){
   if(document.hidden||updateDismissed||updateShown||updateInFlight)return;
@@ -7655,6 +7705,7 @@ function tourShow(i){
   if(i<0||i>=TOUR.length){bar.hidden=true;tourIdx=-1;var back=tourOpener&&tourOpener.getClientRects().length?tourOpener:document.querySelector(".page.on :is(h1,h2,h3)");
     if(back){if(back.tabIndex<0)back.tabIndex=-1;back.focus({preventScroll:true});}return;}
   bar.hidden=false;
+  tourTips(!matchMedia("(max-width:480px), (max-height:540px)").matches);
   $("lw-tour-title").textContent=TOUR[i].title;
   $("lw-tour-body").textContent=TOUR[i].body;
   $("lw-tour-prev").disabled=i===0;
@@ -7666,6 +7717,11 @@ function tourShow(i){
   }
   positionTour(i);
 }
+function tourTips(show){
+  $("lw-tour-body").hidden=!show;
+  $("tour-info").textContent=show?"Hide tips":"Show tips";
+  $("tour-info").setAttribute("aria-expanded",String(show));
+}
 function positionTour(i){
   var bar=$("lw-tour-bar");
   var focus=document.querySelector(["#judge-refresh","#sim-price","#verify-all","#lw-ev-btn","#gen-btn"][i]);
@@ -7673,9 +7729,12 @@ function positionTour(i){
   var header=document.querySelector("header.site");
   var top=getComputedStyle(header).position==="sticky"?header.offsetHeight:0;
   var gap=bar.getBoundingClientRect().top-top;
-  window.scrollBy({top:focus.getBoundingClientRect().top-top-Math.max(8,(gap-focus.offsetHeight)*.6),behavior:"instant"});
+  const offset=i===1?12:Math.max(8,(gap-focus.offsetHeight)*.45);
+  window.scrollBy({top:focus.getBoundingClientRect().top-top-offset,behavior:"instant"});
 }
 function initTour(){
+  $("tour-info").onclick=()=>{tourTips($("lw-tour-body").hidden);positionTour(tourIdx);};
+  window.addEventListener("resize",()=>{if(tourIdx>=0)positionTour(tourIdx);});
   $("current-tour").addEventListener("click",function(){tourShow(0);});
 
   $("lw-tour-start").addEventListener("click",function(){tourShow(0);});
@@ -7686,7 +7745,7 @@ function initTour(){
   if(close)close.addEventListener("click",function(){tourShow(-1);});
   document.addEventListener("keydown",function(e){if(tourIdx<0)return;
     if(e.key==="Escape")tourShow(-1);
-    if(e.key==="Tab"){
+    if(e.key==="Tab"&&$("lw-tour-bar").contains(e.target)){
       var items=Array.from($("lw-tour-bar").querySelectorAll("button:not(:disabled)"));
       var idx=items.indexOf(document.activeElement);
       e.preventDefault();items[(idx+(e.shiftKey?-1:1)+items.length)%items.length].focus();
@@ -7705,7 +7764,7 @@ function download(name,content,type){
   setTimeout(function(){URL.revokeObjectURL(url);a.remove();},500);
 }
 var REPORT={project:"LiqWard — Blend Liquidation Guardian on Stellar",team:["Gaurav","Akash"],
- asOf:"2026-12-30",build:"2026-12-31.1215-ist",
+ asOf:"2026-12-30",build:"2026-12-31.1250-ist",
  submission:"Submitted to Stellar Hacks: Full Orbit (DoraHacks Build 57198) on 2026-12-28",
  judgeContract:JUDGE,blendUsdcIssuer:BLEND_ISSUER,
  networkModes:{testnet:"default, full write path, instant wallet + Friendbot",mainnet:"READ-ONLY, writes blocked in code, no mainnet deployment"},
@@ -7714,10 +7773,16 @@ var REPORT={project:"LiqWard — Blend Liquidation Guardian on Stellar",team:["G
  verify:["node proof.mjs","node proof.mjs --offline","cd contracts/liqward-keeper-v2 && cargo test --locked"],
  note:"Offline snapshot generated in the visitor tab. Live values must be re-checked on Horizon; a failed lookup is UNKNOWN, never a pass."};
 function initReport(){
-  var c=$("lw-copy-verify");
-  if(c)c.addEventListener("click",function(){
-    window.lwCopy("node proof.mjs","Verify command",c);
-  });
+  const commands=["node proof.mjs","node proof.mjs --offline","npm run verify:all",
+    "cd contracts/liqward-keeper-v2 && cargo test --locked","curl -s https://liqward.vercel.app/claims.json"];
+  for(const command of commands){
+    const row=document.createElement("div"),code=document.createElement("code"),copy=document.createElement("button");
+    code.textContent=command;code.tabIndex=0;
+    copy.type="button";copy.className="btn ghost small";copy.textContent="Copy";
+    copy.setAttribute("aria-label","Copy "+command);
+    copy.onclick=()=>window.lwCopy(command,"Verify command",copy);
+    row.append(code,copy);$("lw-verify-cmd").append(row);
+  }
   var j=$("lw-report-json");
   if(j)j.addEventListener("click",function(){download("liqward-offline-report.json",JSON.stringify(REPORT,null,2),"application/json");});
   var h=$("lw-report-html");
@@ -8035,12 +8100,19 @@ function init(){
       });
     });
   });
-  document.querySelectorAll('[data-page="honesty"] table').forEach(table=>{
-    if(!table.querySelector('.lw-trace'))return;
-    const labels=Array.from(table.rows[0].cells,cell=>cell.textContent.trim());
-    for(const row of Array.from(table.rows).slice(1)){
-      Array.from(row.cells).forEach((cell,i)=>cell.dataset.traceLabel=labels[i]||'');
+  document.querySelectorAll('[data-page="honesty"] table,.eng-table,.card-step4 details table,#protection-envelope table').forEach(table=>{
+    const fields=Array.from(table.rows[0].cells,cell=>cell.textContent.trim());
+    table.classList.add("compact-rows");
+    function labelRows(){
+      for(const row of Array.from(table.rows).slice(1)){
+        Array.from(row.cells).forEach((cell,i)=>{
+          if(fields[i]&&cell.colSpan===1&&!cell.querySelector('.lw-trace'))cell.dataset.field=fields[i];
+        });
+      }
     }
+    labelRows();
+    const zones=table.querySelector('#env-zones');
+    if(zones)new MutationObserver(labelRows).observe(zones,{childList:true});
   });
   initNet();initTour();initReport();initEval();initLook();initXdr();initHealth();initHealthHistory();}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
@@ -8105,6 +8177,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
    const open=panel.classList.contains('open');
    more.setAttribute('aria-expanded',String(open));
    if(!open)expand(false);
+   else showMenuPosition();
  }).observe(panel,{attributes:true,attributeFilter:['class']});
  const home=page('home'),parts=[...home.children],live=q('#judge-live');
  q('.hero .badge:last-child').remove();
@@ -8185,6 +8258,15 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
  <label>Search transactions<input type="search" id="tx-search" placeholder="Step, ledger or hash"></label>
  <label>Recorded outcome <select id="tx-outcome"><option value="">All</option><option value="true">Successful</option><option value="false">Failed</option></select></label>
  <small role="status" id="tx-count"></small></div>`);
+ const back=document.createElement('button');
+ back.type='button';back.className='btn ghost small';back.id='proof-back';
+ back.textContent='↑ Back to filters';
+ back.onclick=()=>{
+   const search=q('#tx-search');
+   search.style.scrollMarginTop=(q('header.site').offsetHeight+46)+'px';
+   search.scrollIntoView({block:'start',behavior:'instant'});search.focus({preventScroll:true});
+ };
+ timeline.after(back);
  const newer=document.createElement("section");
  newer.id="new-receipts";
  newer.innerHTML="<h4>Signed Testnet rescues · 27 Dec 2026</h4>";
@@ -8242,6 +8324,13 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
    panel.style.setProperty('--menu-room',Math.max(90,innerHeight-q('header.site').getBoundingClientRect().bottom-12)+'px');
  }
  addEventListener('resize',menuState);
+ function showMenuPosition(){
+   const moreBelow=panel.scrollHeight-panel.scrollTop-panel.clientHeight>2;
+   panel.classList.toggle('more-below',moreBelow);
+ }
+ panel.addEventListener('scroll',showMenuPosition,{passive:true});
+ new ResizeObserver(showMenuPosition).observe(panel);
+ new ResizeObserver(showMenuPosition).observe(group);
  addEventListener('hashchange',menuState);
  new MutationObserver(menuState).observe(panel,{attributeFilter:['class']});
  menuState();

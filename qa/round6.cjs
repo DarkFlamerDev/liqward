@@ -1,0 +1,65 @@
+// playwright regression cases for the audit viewports. No wallet writes.
+const assert=require('node:assert/strict');
+module.exports=async function round6(page,go,el){
+  const resize=(width,height)=>page.setViewportSize({width,height});
+  const openAndMeasure=async route=>{
+    await go(route);
+    const problems=await page.evaluate(()=>{
+      const root=document.querySelector('.page.on');
+      for(const d of root.querySelectorAll('details:not(.model-help)'))d.open=true;
+      return [...root.querySelectorAll('.compact-rows,.compact-rows td,.note,.hero-glass .g')]
+        .filter(t=>t.clientWidth&&t.scrollWidth>t.clientWidth+3)
+        .map(t=>[t.innerText.slice(0,55),t.clientWidth,t.scrollWidth]).slice(0,5);
+    });
+    assert.deepEqual(problems,[],route+' overflow '+JSON.stringify(problems));
+  };
+  for(const [w,h] of [[320,640],[390,844]]){
+    await resize(w,h);
+    for(const route of ['home','dashboard','engineering','honesty','testlab'])await openAndMeasure(route);
+    assert.equal(await el('.card-step4 td[data-field="Repay?"]').count()>=2,true);
+    for(const id of ['sim-budget','radar-rate','radar-rate-num']){
+      await go('dashboard');
+      assert(await el('#'+id).evaluate(n=>n.getBoundingClientRect().bottom-n.closest('.card').getBoundingClientRect().top<innerHeight));
+    }
+  }
+  await resize(1024,768);
+  await openAndMeasure('dashboard');
+  assert(await el('#env-zones td:last-child').first().getAttribute('data-field'));
+  await resize(1366,768);
+  await openAndMeasure('honesty');
+  assert.equal(await el('#lw-verify-cmd button').count(),5);
+  await resize(844,390);
+  await openAndMeasure('honesty');
+  assert(await el('.lw-trace').first().evaluate(n=>n.clientWidth>innerWidth/2));
+  await el('#wallet-header-btn').click();
+  assert(await el('#wallet-choices').evaluate(d=>{
+    d.scrollTop=d.scrollHeight;
+    const r=d.querySelector('[data-wallet-choice=close]').getBoundingClientRect();
+    return r.top>=d.getBoundingClientRect().top-1&&r.bottom<=innerHeight;
+  }));
+  await el('[data-wallet-choice=close]').click();
+  await resize(390,844);
+  await go('proof');
+  assert((await el('#tx-outcome').boundingBox()).height>=44);
+  await el('#proof-back').click();
+  assert(await el('#tx-search:focus').count());
+  await resize(320,640);
+  await go('home');
+  assert((await el('.live-shortcut').boundingBox()).y<640);
+  await el('#lw-tour-start').click();
+  for(const route of ['dashboard','proof','honesty','testlab']){
+    await el('#lw-tour-next').click();
+    await el('[data-page="'+route+'"].on').waitFor();
+    if(route==='dashboard'){
+      const bar=await el('#lw-tour-bar').boundingBox();
+      for(const id of ['sim-price','shock']){
+        const b=await el('#'+id).boundingBox();
+        assert(b.y>=-1&&b.y+b.height<=bar.y,id+' hidden under tour');
+      }
+    }
+  }
+  assert(await el('#toast').isHidden());
+  await el('#lw-tour-next').click();
+  assert(await el('#lw-tour-bar').isHidden());
+  console.log('Round 6 controls and expanded panels passed');
+};
