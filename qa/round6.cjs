@@ -39,6 +39,17 @@ module.exports=async function round6(page,go,el){
   }));
   await el('[data-wallet-choice=close]').click();
   await resize(390,844);
+  await el('#menu-btn').click();
+  await el('#menu-more').click();
+  await resize(844,390);
+  await el('#menu-extra a').last().scrollIntoViewIfNeeded();
+  await page.waitForFunction(()=>{
+    const last=document.querySelector('#menu-extra a:last-child').getBoundingClientRect();
+    const menu=document.querySelector('#menu-panel').getBoundingClientRect();
+    return last.bottom<=Math.min(menu.bottom,innerHeight)+1;
+  });
+  await el('#menu-btn').click();
+  await resize(390,844);
   await go('proof');
   assert((await el('#tx-outcome').boundingBox()).height>=44);
   await el('#proof-back').click();
@@ -46,6 +57,8 @@ module.exports=async function round6(page,go,el){
   await resize(320,640);
   await go('home');
   assert((await el('.live-shortcut').boundingBox()).y<640);
+  await el('.live-shortcut').click();
+  assert(await el('#judge-live:focus').count());
   await el('#lw-tour-start').click();
   for(const route of ['dashboard','proof','honesty','testlab']){
     await el('#lw-tour-next').click();

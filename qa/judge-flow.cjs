@@ -53,7 +53,7 @@ const {pathToFileURL} = require('node:url');
       await check('proof');
       assert.ok(Math.abs(await page.evaluate(()=>scrollY)-offset)<2);
       await go('position');
-      await page.locator('[data-jump="judge-live"]').click();
+      await page.locator('.page.on[data-page="position"] [data-jump="judge-live"]').click();
       await check('home');
       await page.waitForFunction(()=>{
         const y=document.querySelector('#judge-live').getBoundingClientRect().top;
