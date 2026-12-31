@@ -1,5 +1,4 @@
 /* LiqWard profile and mobile navigation */
-.logo .ring{animation:none!important}
 body:has(.lp-dialog[open]){overflow:hidden}
 /* The rounded disclosure owns its shadow. Keep the label clear inside it. */
 body :is(button,.btn,nav a,summary,#lw-net-select):not(.box){min-height:48px!important}
@@ -75,11 +74,13 @@ header.site .brand{flex:none}
  #lp-bar button{justify-content:center;flex:1;max-width:260px}
  body{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
  body:has(dialog[open]) #lp-bar{visibility:hidden}
- header.site .head-in{padding:6px;gap:4px}
- header.site .head-actions{margin:0;gap:4px;flex:1;min-width:0}
+ header.site .head-in{padding:6px 22px 6px 4px;gap:5px}
+ :root body header.site .head-in :is(#theme-btn,#lw-net-select,#wallet-header-btn){min-height:44px!important;height:auto!important}
+ header.site .head-in #theme-btn{width:44px}
+ header.site .head-actions{margin:0 0 0 auto;gap:4px;flex:1;min-width:0;max-width:258px}
  header.site .head-actions :is(#wallet-header-btn,#lw-net-select){font-size:12px;min-width:0;flex:1;margin:0;height:auto}
  header.site .head-actions #wallet-header-btn{padding:2px;white-space:normal;line-height:1.12}
- header.site .head-actions #lw-net-select{padding:0 15px 0 3px;max-width:100px}
+ header.site .head-actions #lw-net-select{padding:0 15px 0 3px;max-width:92px}
  header.site .brand small{display:none!important}
  header.site .brand{font-size:15px;gap:4px}
  header.site .brand svg{width:24px}
@@ -89,6 +90,10 @@ header.site .brand{flex:none}
 :root body :is(#lp-card,#lp-mobile,#lp-head,#lp-theme).lp-white{
  background:#fff!important;color:#0c182d!important;-webkit-text-fill-color:currentColor!important;
 }
+:root body #lp-bar :is(#lp-mobile,#lp-menu){
+ background:#ddecff!important;color:#0c182d!important;-webkit-text-fill-color:currentColor!important;
+}
+:root body #lp-bar :is(#lp-mobile,#lp-menu):active{background:#c8e1ff!important}
 :root body #lp #lp-colors button{background:var(--swatch)!important}
 :root body #lp #lp-photo{background:none!important}
 :root body .lp-dialog button:disabled{opacity:.7}
