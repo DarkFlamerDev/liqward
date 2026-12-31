@@ -224,7 +224,7 @@ async function derive(password,s,exportable=false){
 }
 function lock(){
  nickDrafts.clear();$('lp-resume')?.remove();
- watchDraft=null;conflict=false;text('lp-conflict','');key=profile=draft=null;record=readRecord();sync();
+ watchDraft=null;activeRecovery=null;conflict=false;text('lp-conflict','');key=profile=draft=null;record=readRecord();sync();
  if(photo.open)photo.close();if(modal.open)home();
 }
 function external(){
@@ -245,7 +245,7 @@ function failure(e){
   ?'Browser storage is full or blocked. Keep this window open, enable storage or free space and retry.'
   :e.message||'Could not save profile.';
 }
-let queue=Promise.resolve();
+let queue=Promise.resolve(),activeRecovery=null;
 function validRecovery(box){
  if(!box||typeof box!=='object'||Array.isArray(box))return false;
  const shape=Object.keys(box).sort().join(',');
@@ -260,13 +260,14 @@ function save(change,k=key,s=salt,done=home,recoveryBox=undefined){
    if(view!==epoch||!modal.open)return;
    const next=typeof change==='function'?change(profile):change;
    const iv=bytes(12);
-   const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,enc.encode(JSON.stringify(next)));
+   // Bind the public wrapper to an authenticated copy inside the record.
+   const rescue=recoveryBox===undefined&&k===key?activeRecovery:recoveryBox;
+   const recovery=validRecovery(rescue)?rescue:null;
+   const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,enc.encode(JSON.stringify({...next,_recovery:recovery})));
    if(view!==epoch||!modal.open)return;
    if(conflict||localStorage.getItem(keyName)!==record){external();throw Error('Changes not saved. Another tab changed the profile.')}
-   // Preserve the wrapped key only while the password-derived key is unchanged.
-   const rescue=recoveryBox===undefined&&k===key&&record?JSON.parse(record).recovery:recoveryBox;
-   const value=JSON.stringify({salt:b64(s),iv:b64(iv),data:b64(data),recovery:validRecovery(rescue)?rescue:null});
-   localStorage.setItem(keyName,value);record=value;profile=next;key=k;salt=s;sync();text('lp-error','');done();
+   const value=JSON.stringify({salt:b64(s),iv:b64(iv),data:b64(data),recovery});
+   localStorage.setItem(keyName,value);record=value;activeRecovery=recovery;profile=next;key=k;salt=s;sync();text('lp-error','');done();
  };
  const result=queue.then(()=>navigator.locks?navigator.locks.request(keyName,run):run()).finally(()=>saving--);
  queue=result.catch(()=>{});
@@ -415,6 +416,8 @@ function forgot(row){
     const old=await crypto.subtle.unwrapKey('raw',raw(box.wrapped),wrapping,{name:'AES-GCM',iv:raw(box.iv)},'AES-GCM',false,['decrypt']);
     const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:raw(row.iv)},old,raw(row.data));
     data=await checkedProfile(clear);
+    if(Object.hasOwn(data,'_recovery')&&JSON.stringify(data._recovery)!==JSON.stringify(box))throw Error('Recovery mismatch');
+    delete data._recovery;
    }catch{if(view===epoch)fieldError('lp-recovery','Code or profile data could not be verified. No changes made.');return}
    if(view!==epoch||!modal.open)return;
    const s=bytes(16),next=await derive($('lp-pass').value,s);
@@ -456,6 +459,10 @@ async function checkedProfile(data){
  if(p.image){
   const img=new Image();
   try{
+   const [prefix,encoded]=p.image.split(',');
+   const binary=atob(encoded);
+   const type=binary.startsWith('RIFF')&&binary.slice(8,12)==='WEBP'?'webp':binary.startsWith('\x89PNG')?'png':binary.startsWith('\xff\xd8\xff')?'jpeg':null;
+   if(!type||prefix!=='data:image/'+type+';base64'||btoa(binary)!==encoded)throw Error('Invalid image');
    img.src=p.image;await img.decode();
    if(img.naturalWidth!==384||img.naturalHeight!==384)p.image=null;
   }catch{p.image=null}
@@ -485,6 +492,9 @@ function unlock(){
     p=await checkedProfile(data);
    }catch{return damaged()}
    if(view!==epoch||!modal.open)return;
+   const bound=Object.hasOwn(p,'_recovery')?JSON.stringify(p._recovery)===JSON.stringify(row.recovery):row.recovery?.version===undefined;
+   activeRecovery=bound&&validRecovery(row.recovery)?row.recovery:null;
+   delete p._recovery;
    attempts=0;profile=p;salt=s;key=k;sync();home();
  });
 }
@@ -804,7 +814,7 @@ function home(){
  ${position}
  <div class="lp-box"><h3>Privacy</h3><small>Choose what appears in your preview. Email is always hidden.</small><div id="lp-options" class="lp-stack"></div>${btn('lp-preview-btn','Public preview')}</div>
  <section class="lp-box"><h3>Sign-in settings</h3>
- <small id="lp-recovery-note" role="status">${validRecovery(JSON.parse(record).recovery)?'Recovery code active.':'Set up a code now to recover a forgotten password.'}</small>
+ <small id="lp-recovery-note" role="status">${activeRecovery?'Recovery code active.':JSON.parse(record).recovery?'Recovery data damaged. Generate a replacement code.':'Set up a code now to recover a forgotten password.'}</small>
  ${btn('lp-setup','Manage recovery code')}${btn('lp-rotate','Change password')}${btn('lp-lock','Log out')}
  <small>Logging out locks this profile only. Manage your wallet separately.</small></section>
  <section class="lp-box"><small>Exports include saved watchlist addresses. An active wallet is included only if watched. This app cannot import them. Plaintext includes contact information and watched addresses.</small>

@@ -6285,7 +6285,7 @@ async function srReceipt(rpc,hash,timeout){
       var body=await response.json();
       if(!body||body.id!==1||body.jsonrpc!=="2.0"||body.error||!body.result)throw error;
       var r=body.result;
-      return {status:r.status,ledger:r.ledger,txHash:r.txHash};
+      return {status:r.status,ledger:r.ledger,txHash:r.txHash,...(Array.isArray(r.diagnosticEventsXdr)?{diagnosticEventsXdr:r.diagnosticEventsXdr}:{})};
     }finally{clearTimeout(timer);}
   }
 }
@@ -6341,7 +6341,7 @@ async function srPoll(S,rpc,hash){
         +'<div id="sr-reconcile" style="margin-top:10px">'+loadingHtml("Reconciling repay and bounty from Horizon effects…")+"</div>"
         +srHashLinks(hash);
       srInvalidate("");
-      await srReconcile(hash,got.ledger);
+      await srReconcile(hash,got.ledger,srRescueEvent(S,got,SR.caller));
       return;
     }
     if(got.status==="FAILED"&&ledgerOk&&identityOk){
@@ -6372,7 +6372,28 @@ function srUnverified(hash,message){
     finally{SR.busy=false;srSyncButtons();}
   });
 }
-async function srReconcile(hash,confirmedLedger){
+// Decode only events from the identity-checked RPC transaction. A Horizon
+// credit alone cannot establish that the guardian paid a bounty.
+function srRescueEvent(S,receipt,caller){
+  try{
+    var meta=receipt.resultMetaXdr;
+    var events=meta?.switch()===3?meta.v3().sorobanMeta()?.events():null;
+    if(!events)events=(receipt.diagnosticEventsXdr||[]).map(function(d){
+      return typeof d==="string"?S.xdr.DiagnosticEvent.fromXDR(d,"base64"):d;
+    }).filter(d=>d.inSuccessfulContractCall()).map(d=>d.event());
+    var matches=[];
+    for(const event of events){
+      if(!event.contractId()||S.StrKey.encodeContract(event.contractId())!==SR_CONTRACT)continue;
+      const body=event.body().v0(),topics=body.topics();
+      if(topics.length!==2||S.scValToNative(topics[0])!=="rescue"||S.scValToNative(topics[1])!==caller)continue;
+      const fields=S.scValToNative(body.data());
+      if(!Array.isArray(fields)||fields.length!==5||typeof fields[3]!=="bigint"||fields[3]<0n)return null;
+      matches.push(fields[3]);
+    }
+    return matches.length===1?matches[0]:null;
+  }catch{return null}
+}
+async function srReconcile(hash,confirmedLedger,eventBounty){
   var box=srEl("sr-reconcile");if(!box)return;
   try{
     var txRes=null;
@@ -6395,7 +6416,7 @@ async function srReconcile(hash,confirmedLedger){
     if(!Array.isArray(records))throw new Error("Horizon effects identity malformed");
     var movements=records.filter(function(r){
       return r.asset_code==="USDC"&&r.asset_issuer===BLEND_USDC_ISSUER&&
-        /credited|debited/.test(String(r.type||""));});
+        /^(account|contract)_(credited|debited)$/.test(String(r.type||""));});
     movements.forEach(function(r){
       if(!r||typeof r.amount!=="string"||!/^\d+(\.\d{1,7})?$/.test(r.amount)||Number(r.amount)<=0
          ||typeof (r.account||r.contract)!=="string"||!(r.account||r.contract))
@@ -6416,8 +6437,8 @@ async function srReconcile(hash,confirmedLedger){
     var html='<div class="note"><strong>Horizon reconciliation</strong> · successful flag <span class="mono">'+
       esc(String(txRes.j.successful))+'</span> · ledger <span class="mono">'+esc(String(txRes.j.ledger||"UNKNOWN"))+
       '</span> · fee charged <span class="mono">'+esc(srFmtStroops(txRes.j.fee_charged||"UNKNOWN"))+"</span>";
-    if(bounty)html+='<br><strong>Bounty to caller: <span class="mono">'+esc(bounty.amount)+'</span> Blend USDC</strong> (exact Blend issuer, credited to <span class="addr">'+esc(SR.caller)+"</span>).";
-    else html+='<br><strong>Bounty: UNKNOWN</strong> — no Blend USDC credit to the caller found in Horizon effects. Do not claim a bounty from this page; verify on the explorer.';
+    if(bounty&&typeof eventBounty==="bigint"&&toStroops(bounty.amount)===eventBounty)html+='<br><strong>Bounty to caller: <span class="mono">'+esc(bounty.amount)+'</span> Blend USDC</strong> (exact Blend issuer, credited to <span class="addr">'+esc(SR.caller)+"</span>).";
+    else html+='<br><strong>Bounty: UNKNOWN</strong> — a unique caller credit and matching rescue event could not both be verified. Do not claim a bounty from this page; verify on the explorer.';
     if(repayCandidate)html+='<br>Repay candidate: <span class="mono">'+esc(repayCandidate.amount)+'</span> Blend USDC credited to <span class="addr">'+esc(repayCandidate.account||repayCandidate.contract||"UNKNOWN")+'</span> — labelled candidate, verify it is the Blend pool on the explorer before quoting it as the repay.';
     else html+="<br>Repay amount: <strong>UNKNOWN</strong> from effects alone ("+otherCredits.length+" non-caller Blend USDC credits) — movements below, verify on the explorer.";
     html+='<table style="margin-top:10px"><tr><th>Effect</th><th>Account / contract</th><th>Blend USDC</th></tr>';

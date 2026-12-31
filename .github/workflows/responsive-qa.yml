@@ -37,6 +37,10 @@ jobs:
         run: |
           node qa/interaction-recovery.cjs
           node qa/backend-profile.cjs
+          node qa/backend-validation.cjs
+          node qa/profile-regression.cjs
+          node qa/dashboard-sweep.cjs
+          node qa/proxy-responses.cjs
           node qa/swap-logic.cjs
           node qa/swap-state.cjs
           node qa/lab-boundaries.cjs
