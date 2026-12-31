@@ -6,8 +6,7 @@ cp index.html public/
 cp claims.json llms.txt AGENTS.md openapi.json mcp.json proof.mjs LIMITATIONS.md package.json robots.txt public/
 cp README.md LICENSE public/
 cp -R vendor favicon.ico icon-*.png preview.png sitemap.xml manifest.json public/
-mkdir -p public/assets
-cp assets/walkthrough.mp4 public/assets/
+cp walkthrough.mp4 public/
 node - <<'NODE'
 const fs = require('node:fs');
 const crypto = require('node:crypto');
