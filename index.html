@@ -314,7 +314,7 @@ table.timeline .tx-result .skel{min-height:0;padding:8px}
 .skip-link:focus{top:12px}
 html{scrollbar-gutter:stable}
 input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
-/* skeleton loaders: fixed-height placeholder so results do not shift layout */
+/* skeleton loaders: minimum height allows enlarged text */
 .skel{border:1px solid var(--line);border-radius:12px;background:var(--panel2);padding:14px;min-height:118px}
 .skel .bar{height:13px;border-radius:6px;margin:9px 0;background:linear-gradient(90deg,color-mix(in srgb,var(--ink) 10%,transparent) 25%,color-mix(in srgb,var(--ink) 22%,transparent) 50%,color-mix(in srgb,var(--ink) 10%,transparent) 75%);background-size:200% 100%;animation:shimmer 1.25s linear infinite}
 .skel .bar.w60{width:60%}.skel .bar.w85{width:85%}.skel .bar.w40{width:40%}
@@ -972,7 +972,11 @@ header.site #wallet-header-btn{height:auto;white-space:normal;overflow-wrap:anyw
 #app .lab-network{max-width:100%;font-size:clamp(10px,2.7vw,12px);white-space:normal;line-height:1.5}
 #app [data-page=home]>.hero-visual{margin-top:16px;background-color:var(--panel)}
 #app #lw-ev-out .pill{white-space:nowrap;min-width:max-content;word-break:normal}
-#app #lw-verify-cmd code{white-space:pre-wrap;overflow-wrap:anywhere}
+#app #lw-verify-cmd code{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}
+@media(max-width:480px){
+ #lw-verify-cmd>div{flex-direction:column;align-items:stretch;gap:6px;margin-bottom:16px}
+ #lw-verify-cmd button{align-self:flex-end}
+}
 </style></head>
 <body>
 <canvas class="bg" id="cvA" aria-hidden="true"></canvas>
@@ -2316,7 +2320,7 @@ header.site #wallet-header-btn{height:auto;white-space:normal;overflow-wrap:anyw
       <tr><td>20</td><td>Structured logging</td><td><span class="pill live">DONE IN PAGE</span></td><td>JSON log entries with level, event, status and milliseconds — viewable, copyable and downloadable above. In-tab only; nothing is sent anywhere.</td></tr>
       <tr><td>21</td><td>Responsive layouts</td><td><span class="pill live">DONE IN PAGE</span></td><td>Responsive CSS reflows every page for phone, tablet, laptop and desktop widths and tables become stacked cards; exact per-device overflow measurement is still being completed, so treat this as responsive layout, not a measured guarantee on every device.</td></tr>
       <tr><td>22</td><td>Smooth page transitions</td><td><span class="pill live">DONE IN PAGE</span></td><td>Pages fade/slide in and each page's background crossfades to its own demo; reduced-motion settings are respected.</td></tr>
-      <tr><td>23</td><td>Skeleton loaders</td><td><span class="pill live">DONE IN PAGE</span></td><td>Balance, funding and verification results show fixed-height skeleton placeholders while loading.</td></tr>
+      <tr><td>23</td><td>Skeleton loaders</td><td><span class="pill live">DONE IN PAGE</span></td><td>Balance and funding checks show loading placeholders that expand with text. Receipt rows show progress while Horizon responds.</td></tr>
       <tr><td>24</td><td>Proper empty states</td><td><span class="pill live">DONE IN PAGE</span></td><td>Docs search with no match, an un-run test panel and an empty log each explain what to do next instead of showing a blank box.</td></tr>
       <tr><td>25</td><td>Optimistic UI</td><td><span class="pill live">DONE IN PAGE</span></td><td>Checklist ticks and theme changes apply instantly; a repeat balance lookup shows the cached result immediately while a fresh read runs behind it.</td></tr>
       <tr><td>26</td><td>Prevent layout shifts</td><td><span class="pill live">DONE IN PAGE</span></td><td>Skeletons reserve their final height, the scrollbar gutter is stable, and result areas keep a minimum height while loading.</td></tr>
@@ -3345,6 +3349,13 @@ window.addEventListener("hashchange",route);
     var kind=el.tagName==="TABLE"?"table":el.classList.contains("logbox")?"log":"details";
     return (title?title+" — ":"")+"Scrollable "+kind;
   }
+  function updateScrollHint(el){
+    const room=el.scrollWidth-el.clientWidth-el.scrollLeft;
+    el.toggleAttribute("data-overflow-x",room>1&&/^(auto|scroll|overlay)$/.test(getComputedStyle(el).overflowX));
+  }
+  app.addEventListener("scroll",function(e){
+    if(e.target.tagName==="TABLE")updateScrollHint(e.target);
+  },{capture:true,passive:true});
   function refreshScroll(){
     pending=false;
     const counts=new Map();
@@ -3354,7 +3365,7 @@ window.addEventListener("hashchange",route);
       var overflow=(canScroll.test(style.overflowX)&&el.scrollWidth>el.clientWidth+1)||
         (canScroll.test(style.overflowY)&&el.scrollHeight>el.clientHeight+1);
       if(!overflow){clearScroll(el);return;}
-      if(el.tagName==="TABLE")el.toggleAttribute("data-overflow-x",canScroll.test(style.overflowX)&&el.scrollWidth>el.clientWidth+1);
+      if(el.tagName==="TABLE")updateScrollHint(el);
       if(!el.hasAttribute("tabindex")){
         el.setAttribute("tabindex","0");el.setAttribute("data-liqward-scroll-tabstop","");
       }
@@ -8254,14 +8265,14 @@ if(RM)drawFrame(performance.now());else rafId=requestAnimationFrame(loop);
    var home=cv.closest('[data-page="home"]');
    if(raf!==null)cancelAnimationFrame(raf);
    raf=null;
-   if(!inView||!home||!home.classList.contains("on")||document.hidden)return;
+   if(!home||!home.classList.contains("on")||document.hidden)return;
    palette();
    if(!pts.length||W!==cv.getBoundingClientRect().width||H!==cv.getBoundingClientRect().height)size();
    function loop(now){
      raf=null;
      if(document.hidden||!home.classList.contains("on"))return;
      draw(now);
-     if(!RM)raf=requestAnimationFrame(loop);
+     if(inView&&!RM)raf=requestAnimationFrame(loop);
    }
    loop(performance.now());
  }
@@ -8431,7 +8442,7 @@ function initReport(){
     "cd contracts/liqward-keeper-v2 && cargo test --locked","curl -s https://liqward.vercel.app/claims.json"];
   for(const command of commands){
     const row=document.createElement("div"),code=document.createElement("code"),copy=document.createElement("button");
-    code.textContent=command;code.tabIndex=0;
+    code.textContent=command;
     copy.type="button";copy.className="btn ghost small";copy.textContent="Copy";
     copy.setAttribute("aria-label","Copy "+command);
     copy.onclick=()=>window.lwCopy(command,"Verify command",copy);
@@ -9061,7 +9072,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
    }
  }
  function menuState(){
-   const secondary=extra.some(a=>a.hash===location.hash);
+   const secondary=extra.some(a=>a.hash===location.hash||location.hash.startsWith(a.hash+'/'));
    for(const button of [more,toggle,q('#menu-btn')])button.classList.toggle('current-group',secondary);
    panel.style.setProperty('--menu-room',Math.max(90,innerHeight-q('header.site').getBoundingClientRect().bottom-12)+'px');
  }
