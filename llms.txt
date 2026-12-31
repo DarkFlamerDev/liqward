@@ -29,4 +29,4 @@ Free to test on testnet; test XLM has no real value. The caller needs test XLM f
 
 ## Pages
 #/home live judge position · #/judges how to test · #/dashboard simulator + Attack Lab · #/testlab wallet, Friendbot, exact-token check, signed rescue · #/proof 58-transaction timeline · #/honesty real/mocked/not-built table, evidence matrix, named rules, diagnostics, census, source health, lab tools · #/docs FAQ · #/engineering tests and logs · #/video demo recording (no rescue submitted on camera).
-- Limitations (own page + file): #/limitations and /LIMITATIONS.md — every limit labelled and dated. Build 2026-12-31.1250-ist.
+- Limitations (own page + file): #/limitations and /LIMITATIONS.md — every limit labelled and dated. Build 2026-12-31.1400-ist.

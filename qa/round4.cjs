@@ -19,9 +19,9 @@ module.exports=async(page,go,el)=>{
   await page.waitForFunction(()=>document.querySelector('#phone-result').textContent.includes('valid Stellar'));
   assert.equal(await el('.step-return').count(),6);
   await el('#sr-card .step-return button').first().click();
-  assert(await el('#exchange h3:focus').count());
+  assert(await el('#exchange h2:focus').count());
   await el('#exchange .step-return button').last().click();
-  assert(await el('#sr-card h3:focus').count());
+  assert(await el('#sr-card h2:focus').count());
   await el('#sr-card .step-return button').last().click();
   assert(await el('.step-links button:focus').count());
   await go('honesty');

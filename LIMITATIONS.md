@@ -1,6 +1,6 @@
 # LiqWard — Limitations
 
-As of 30 Dec 2026 · build 2026-12-31.1250-ist · team Gaurav, Akash · testnet only.
+As of 30 Dec 2026 · build 2026-12-31.1400-ist · team Gaurav, Akash · testnet only.
 Same list as the website Limitations page (#/limitations). A failed lookup is UNKNOWN — missing is never a pass.
 
 ## Network — NOT BUILT (as of 30 Dec 2026)

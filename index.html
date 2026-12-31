@@ -15,7 +15,7 @@ else if(s.indexOf("https://friendbot.stellar.org")===0){u="/api/friendbot"+s.sli
 <!-- Single live version: bump liqward-build (and BUILD_ID in the script + footer stamp) on every deploy.
      Open tabs compare this stamp against the live page and offer a reload when a newer build is live,
      so nobody — user, judge or agent — stays stuck reviewing an old copy. -->
-<meta name="liqward-build" content="2026-12-31.1250-ist">
+<meta name="liqward-build" content="2026-12-31.1400-ist">
 <script>try{var _t=localStorage.getItem("liqward-theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -147,8 +147,8 @@ nav.main a.active{color:var(--ink);background:var(--tint-mint);box-shadow:inset 
 @keyframes pageIn{from{transform:translateY(6px)}to{transform:none}}
 .kicker{font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--mint-ink);margin-bottom:10px}
 h1{font-size:clamp(29px,5vw,46px);line-height:1.08;font-weight:800;letter-spacing:-.02em}
-h2{font-size:clamp(22px,3.4vw,30px);line-height:1.15;font-weight:800;letter-spacing:-.015em;margin-bottom:10px}
-h3{font-size:15.5px;font-weight:800;margin-bottom:7px}
+#wallet-title,.route-title{font-size:clamp(22px,3.4vw,30px);line-height:1.15;font-weight:800;letter-spacing:-.015em;margin-bottom:10px}
+h2{font-size:15.5px;font-weight:800;margin-bottom:7px}
 .page>h2,.page>.kicker,.page>.lede{text-shadow:0 1px 0 var(--bg),0 0 14px var(--bg)}
 .lede{color:var(--muted);font-size:clamp(14.5px,1.8vw,16.5px);line-height:1.6;max-width:640px;margin-top:13px}
 .grad{background:var(--grad-text);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -255,7 +255,7 @@ footer a{color:var(--ink);font-weight:700;display:inline-flex;align-items:center
 .check{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
 .check .box{width:38px;height:38px;flex:none;border-radius:8px;border:2px solid var(--faint);display:flex;align-items:center;justify-content:center;font-weight:800;color:transparent;transition:all .25s;margin-top:2px}
 .check.done .box{background:var(--mint);border-color:var(--mint);color:#04121f}
-.check.done h3{color:var(--mint-ink)}
+.check.done h2{color:var(--mint-ink)}
 details{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:2px 16px}
 summary{cursor:pointer;font-weight:800;font-size:14.5px;padding:12px 0;min-height:46px;display:flex;align-items:center}
 details p{padding:0 0 14px;color:var(--muted);line-height:1.62;font-size:14px}
@@ -346,7 +346,7 @@ input[aria-invalid="true"]{border-color:rgba(255,107,122,.75)}
 .masonry .grid.g2s{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;break-inside:avoid;margin:0 0 16px}
 .masonry .grid.g2s .card{margin:0}
 [data-page="keeper"] .card,[data-page="position"] .card,[data-page="testlab"] .card,[data-page="dashboard"] .card{padding:clamp(18px,2.4vw,26px)}
-[data-page="keeper"] h3,[data-page="position"] h3,[data-page="testlab"] h3,[data-page="dashboard"] h3{font-size:16.5px;line-height:1.35}
+[data-page="keeper"] h2,[data-page="position"] h2,[data-page="testlab"] h2,[data-page="dashboard"] h2{font-size:16.5px;line-height:1.35}
 [data-page="keeper"] .small,[data-page="position"] .small,[data-page="testlab"] .small,[data-page="dashboard"] .small{font-size:14px;line-height:1.68}
 [data-page="keeper"] .note,[data-page="position"] .note,[data-page="testlab"] .note,[data-page="dashboard"] .note{font-size:13.5px;line-height:1.65;padding:14px 16px}
 [data-page="keeper"] table,[data-page="position"] table,[data-page="testlab"] table,[data-page="dashboard"] table{font-size:14px}
@@ -480,7 +480,7 @@ details:not([open])>*:not(summary){display:none!important}
  [data-page="keeper"] .masonry{grid-template-columns:minmax(0,1fr)!important;align-items:stretch}
  [data-page="keeper"] .masonry .card{grid-column:1/-1!important;grid-row:auto!important}
  [data-page="keeper"] .masonry .card-settings{order:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 20px;align-items:start}
- [data-page="keeper"] .card-settings h3,[data-page="keeper"] #kp-result,[data-page="keeper"] .card-settings>p{grid-column:1/-1}
+ [data-page="keeper"] .card-settings h2,[data-page="keeper"] #kp-result,[data-page="keeper"] .card-settings>p{grid-column:1/-1}
  [data-page="keeper"] .card-settings label{margin:0}
  [data-page="keeper"] .card-settings label[for="kp-trigger"]{grid-row:2;grid-column:1}
  [data-page="keeper"] #kp-trigger{grid-row:3;grid-column:1}
@@ -512,7 +512,7 @@ details:not([open])>*:not(summary){display:none!important}
 /* Page-intro contrast cards — owner requested text on solid surfaces. */
 .page-intro{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2.4vw,22px);box-shadow:var(--shadow);max-width:100%;min-width:0;margin-bottom:16px}
 .page-intro .lede{color:var(--ink);max-width:90ch;text-shadow:none;overflow-wrap:anywhere}
-.page-intro h2,.page-intro .kicker{text-shadow:none}
+.page-intro .route-title,.page-intro .kicker{text-shadow:none}
 @keyframes btnpulse{0%,100%{box-shadow:0 0 0 0 rgba(52,211,153,.45)}50%{box-shadow:0 0 0 7px rgba(52,211,153,0)}}
 .btn.pulse{animation:btnpulse 2.4s ease-in-out infinite;transition:transform .15s ease}
 .btn.pulse:hover{transform:translateY(-1px)}
@@ -659,7 +659,7 @@ footer{margin-top:auto}
 }
 
 /* Test Lab feedback */
-[data-page="testlab"] .card>.spread:first-child h3{color:var(--mint-ink);font-weight:850;line-height:1.3}
+[data-page="testlab"] .card>.spread:first-child h2{color:var(--mint-ink);font-weight:850;line-height:1.3}
 [data-page="testlab"] [id$="-result"]>.note:is(.ok,.err,.warn){border-inline-start-width:4px}
 [data-page="testlab"] .note.ok>strong:first-child{color:var(--mint-ink);font-weight:850}
 #gen-result>.note.ok,#fund-result>.note.ok,#freighter-result>.note.ok,.lab-amount{
@@ -683,7 +683,7 @@ footer{margin-top:auto}
 #assets-all-btn{width:100%;margin:12px 0}
 #exchange{margin:16px auto 0;max-width:550px;padding:clamp(10px,2vw,20px);background:var(--panel2);border:1px solid var(--line);border-radius:22px}
 #exchange .spread{gap:6px;font-size:13px;font-weight:650;color:var(--muted)}
-#exchange h3{margin:0;color:var(--ink);font-size:22px}
+#exchange h2{margin:0;color:var(--ink);font-size:22px}
 #swap-slip{display:inline-block;width:auto;margin:0 0 0 5px;padding:5px 8px;min-height:40px;background:var(--input);color:var(--ink);border:1px solid var(--line);border-radius:12px}
 .swap-box{position:relative;border-radius:16px;border:1px solid var(--line);background:var(--input);padding:14px;margin-top:12px}
 #swap-flip{display:block;margin:10px auto 0;min-height:44px;padding:6px 18px}
@@ -947,6 +947,18 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
  header.site .menu-panel.open{max-height:65dvh;scroll-padding:8px}
  #lw-tour-bar{max-height:42dvh}
 }
+
+:root[data-theme="dark"]{color-scheme:dark}
+:root[data-theme="light"]{color-scheme:light}
+#lw-xdr-input{display:block;background:var(--input);color:var(--ink);border:1px solid var(--muted);border-radius:10px;padding:10px;font:1rem/1.45 monospace;resize:vertical}
+#lw-xdr-input::placeholder{color:var(--muted);opacity:1}
+header.site #wallet-header-btn{height:auto;white-space:normal;overflow-wrap:anywhere;line-height:1.25;padding-block:6px}
+#app [data-page=judges] td>.btn{min-width:0;max-width:calc(100% - 6px);height:auto;overflow-wrap:anywhere;white-space:normal}
+#app #env-zones td{white-space:normal;overflow-wrap:anywhere;min-width:0}
+@media(forced-colors:active){
+ .gauge,.playbar{background:Canvas;border:2px solid CanvasText}
+ .gauge .needle,.playbar .needle{forced-color-adjust:none;background:Highlight;outline:2px solid CanvasText;box-shadow:none}
+}
 </style></head>
 <body>
 <canvas class="bg" id="cvA" aria-hidden="true"></canvas>
@@ -982,7 +994,7 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
 </header>
 
 <main class="wrap" id="app" tabindex="-1">
-<noscript><div class="card" style="margin:16px 0"><h3>JavaScript is off — here is the proof without it</h3><p class="mut small">LiqWard is a Blend liquidation guardian on Stellar <strong>testnet</strong>. Judge contract <span class="addr">CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX</span> · v3 proof contract (closed) <span class="addr">CDUNDKOJLWKJRLXHYIO6SUEFHFRILSXMZLBMTQDEF54HGC2HRSYUQV2W</span> · stranger rescue tx <a href="https://stellar.expert/explorer/testnet/tx/31c4166a4826b5a4447af28cb8139d93e256f5a0595e42444f4d9007a89735ad">31c4166a…35ad</a> (ledger 6452102, HF 1.1969 → 1.3501). Code: <a href="https://github.com/DarkFlamerDev/liqward">github.com/DarkFlamerDev/liqward</a>. Enable JavaScript for the live state, simulator and proof verification.</p></div></noscript>
+<noscript><div class="card" style="margin:16px 0"><h2>JavaScript is off — here is the proof without it</h2><p class="mut small">LiqWard is a Blend liquidation guardian on Stellar <strong>testnet</strong>. Judge contract <span class="addr">CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX</span> · v3 proof contract (closed) <span class="addr">CDUNDKOJLWKJRLXHYIO6SUEFHFRILSXMZLBMTQDEF54HGC2HRSYUQV2W</span> · stranger rescue tx <a href="https://stellar.expert/explorer/testnet/tx/31c4166a4826b5a4447af28cb8139d93e256f5a0595e42444f4d9007a89735ad">31c4166a…35ad</a> (ledger 6452102, HF 1.1969 → 1.3501). Code: <a href="https://github.com/DarkFlamerDev/liqward">github.com/DarkFlamerDev/liqward</a>. Enable JavaScript for the live state, simulator and proof verification.</p></div></noscript>
 <!-- ============ HOME ============ -->
 <section class="page" data-page="home">
   <div class="hero">
@@ -1018,20 +1030,20 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
   <div class="card" style="margin-top:24px">
     <div class="kicker" style="margin-bottom:6px">Judging? Primary route — no wallet, two minutes, three checks</div>
     <div class="grid g3" style="margin-top:12px">
-      <div><div class="step-num">1</div> <h3>Simulate, no wallet</h3> <p class="mut small">Drag the XLM price in the <a href="#/dashboard" style="font-weight:800">Dashboard</a> and read the live guardian state — no account, no funds, nothing to sign. The wallet route below is optional.</p></div>
-      <div><div class="step-num">2</div> <h3>Verify the proof</h3> <p class="mut small">On the <a href="#/proof" style="font-weight:800">Proof page</a>, verify all rescues live via Horizon — including the failed first attempts, with hashes.</p></div>
-      <div><div class="step-num">3</div> <h3>Read the limits</h3> <p class="mut small">Testnet only. The v3 rescue is <strong>permissionless</strong>: any wallet can trigger it, but the contract itself recomputes the health factor from the Blend position and fresh oracle prices, rejects stale prices and healthy positions, calculates the minimum repay plus a documented 0.1% rounding buffer, and verifies the result in the same transaction. Scope is XLM collateral + USDC debt on testnet.</p></div>
+      <div><div class="step-num">1</div> <h2>Simulate, no wallet</h2> <p class="mut small">Drag the XLM price in the <a href="#/dashboard" style="font-weight:800">Dashboard</a> and read the live guardian state — no account, no funds, nothing to sign. The wallet route below is optional.</p></div>
+      <div><div class="step-num">2</div> <h2>Verify the proof</h2> <p class="mut small">On the <a href="#/proof" style="font-weight:800">Proof page</a>, verify all rescues live via Horizon — including the failed first attempts, with hashes.</p></div>
+      <div><div class="step-num">3</div> <h2>Read the limits</h2> <p class="mut small">Testnet only. The v3 rescue is <strong>permissionless</strong>: any wallet can trigger it, but the contract itself recomputes the health factor from the Blend position and fresh oracle prices, rejects stale prices and healthy positions, calculates the minimum repay plus a documented 0.1% rounding buffer, and verifies the result in the same transaction. Scope is XLM collateral + USDC debt on testnet.</p></div>
     </div>
   </div>
 
 
   <div class="card" style="margin-top:16px">
     <div class="kicker" style="margin-bottom:6px">Primary test route · no wallet needed · two-minute guided try</div>
-    <h3 style="margin:0">Test it in two minutes</h3>
+    <h2 style="margin:0">Test it in two minutes</h2>
     <div class="grid g3" style="margin-top:12px">
-      <div><div class="step-num">1</div> <h3>Simulate <span class="pill sim">SIMULATED</span></h3><p class="mut small">Drag the XLM price in the <a href="#/dashboard" style="font-weight:800">Dashboard</a> and watch HF, liquidation price and reserve runway move. No wallet, no funds.</p></div>
-      <div><div class="step-num">2</div> <h3>Verify live proof <span class="pill live">ON-CHAIN</span></h3><p class="mut small">Open the <a href="#/proof" style="font-weight:800">Proof page</a> and verify all 58 listed historical transactions against Horizon yourself (27 Dec signed runs and judge fixture v3 are separate records), failed attempts included.</p></div>
-      <div><div class="step-num">3</div> <h3>Read the receipt <span class="pill live">ON-CHAIN</span></h3><p class="mut small">The v3 receipt below has every number in one place — copy it, open the tx, check it. Then watch the <a href="#/video" style="font-weight:800">live screen-recorded demo</a>.</p></div>
+      <div><div class="step-num">1</div> <h2>Simulate <span class="pill sim">SIMULATED</span></h2><p class="mut small">Drag the XLM price in the <a href="#/dashboard" style="font-weight:800">Dashboard</a> and watch HF, liquidation price and reserve runway move. No wallet, no funds.</p></div>
+      <div><div class="step-num">2</div> <h2>Verify live proof <span class="pill live">ON-CHAIN</span></h2><p class="mut small">Open the <a href="#/proof" style="font-weight:800">Proof page</a> and verify all 58 listed historical transactions against Horizon yourself (27 Dec signed runs and judge fixture v3 are separate records), failed attempts included.</p></div>
+      <div><div class="step-num">3</div> <h2>Read the receipt <span class="pill live">ON-CHAIN</span></h2><p class="mut small">The v3 receipt below has every number in one place — copy it, open the tx, check it. Then watch the <a href="#/video" style="font-weight:800">live screen-recorded demo</a>.</p></div>
     </div>
     <div class="grid g3" style="margin-top:16px">
       <div class="note ok" style="margin:0"><strong>Oracle freshness guard · live.</strong> The contract reads the Blend pool SEP-40 oracle and <strong>rejects prices older than 1,800 seconds (30 minutes) or future-stamped</strong>, then re-checks freshness after the repay. <span id="live-oracle">Reading live oracle price and timestamp from testnet RPC…</span></div>
@@ -1043,7 +1055,7 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
 
   <div class="card" style="margin-top:16px" id="judge-live">
     <div class="spread"><div><div class="kicker" style="margin-bottom:6px">Optional wallet route · live test position · Stellar testnet</div>
-    <h3 style="margin:0" id="judge-title" role="status" aria-live="polite" aria-atomic="true">Checking live rescue readiness…</h3></div><span class="pill sim" id="judge-status">READING LIVE STATE…</span></div>
+    <h2 style="margin:0"><span id="judge-title" role="status" aria-live="polite" aria-atomic="true">Checking live rescue readiness…</span></h2></div><span class="pill sim" id="judge-status">READING LIVE STATE…</span></div>
     <div class="grid g4" style="margin-top:16px">
       <div><div class="stat-num" id="judge-hf">…</div><div class="stat-lbl" id="judge-hf-lbl">Health factor, read live from the judge contract (opened at 1.1969, ledger 6472797; trigger 1.25, target 1.35)</div></div>
       <div><div class="stat-num" id="judge-pos">…</div><div class="stat-lbl">Collateral / Blend debt, read live (opened 100 XLM / 30 USDC)</div></div>
@@ -1057,16 +1069,16 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
     <button class="btn ghost small" id="judge-refresh" type="button" style="margin-top:8px">Refresh live state</button>
     <a class="btn ghost small" style="margin:8px 0 0 6px" href="#/testlab">Open Test Lab</a>
     <div class="grid g3" id="judge-steps" style="margin-top:12px">
-      <div><div class="step-num">1</div> <h3>Testnet wallet + Friendbot</h3> <p class="mut small">Use a fresh testnet-only wallet (never a mainnet seed). Claim test XLM for fees from <a href="#/testlab/fund" style="font-weight:800">Friendbot in Test Lab step 2</a>.</p></div>
-      <div><div class="step-num">2</div> <h3>Add the Blend USDC trustline</h3> <p class="mut small">Asset <strong>USDC</strong>, issuer <span class="addr">GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56</span>. The trustline is required or the bounty transfer fails. No USDC purchase is needed — the reserve is prefunded. <strong>Easiest way:</strong> <a href="#/testlab" style="font-weight:800">Test Lab → Start here</a> — one tap creates an instant testnet wallet, funds it with 10,000 test XLM from Friendbot and adds this trustline; the same card swaps testnet XLM → Blend USDC if you want the token itself.</p></div>
-      <div><div class="step-num">3</div> <h3>Call rescue(caller)</h3> <p class="mut small">Call <strong>rescue</strong> on the judge contract with your wallet as caller (Stellar Lab or Soroban RPC). You supply no numbers: the contract reads the Blend position and fresh oracle prices on-chain, computes the minimum repay, and verifies HF after. The contract computes the exact repay at call time — see the live estimate in the note above (opened-at estimate was ~3.403 USDC, HF ~1.1969 → ~1.3501; live HF moves with the oracle).</p></div>
+      <div><div class="step-num">1</div> <h2>Testnet wallet + Friendbot</h2> <p class="mut small">Use a fresh testnet-only wallet (never a mainnet seed). Claim test XLM for fees from <a href="#/testlab/fund" style="font-weight:800">Friendbot in Test Lab step 2</a>.</p></div>
+      <div><div class="step-num">2</div> <h2>Add the Blend USDC trustline</h2> <p class="mut small">Asset <strong>USDC</strong>, issuer <span class="addr">GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56</span>. The trustline is required or the bounty transfer fails. No USDC purchase is needed — the reserve is prefunded. <strong>Easiest way:</strong> <a href="#/testlab" style="font-weight:800">Test Lab → Start here</a> — one tap creates an instant testnet wallet, funds it with 10,000 test XLM from Friendbot and adds this trustline; the same card swaps testnet XLM → Blend USDC if you want the token itself.</p></div>
+      <div><div class="step-num">3</div> <h2>Call rescue(caller)</h2> <p class="mut small">Call <strong>rescue</strong> on the judge contract with your wallet as caller (Stellar Lab or Soroban RPC). You supply no numbers: the contract reads the Blend position and fresh oracle prices on-chain, computes the minimum repay, and verifies HF after. The contract computes the exact repay at call time — see the live estimate in the note above (opened-at estimate was ~3.403 USDC, HF ~1.1969 → ~1.3501; live HF moves with the oracle).</p></div>
     </div>
     <div class="note warn" style="margin-top:14px"><strong>Honest limit:</strong> rescue is permissionless, so the first caller wins — after one rescue HF is ~1.35 and a second call is rejected as healthy, by design. If someone beats you to it, the full proof cycle below (separate contract, stranger rescue at ledger 6457295) shows exactly what happens, or <a href="#/testlab/demo">check demo availability</a> for a 15-minute reservation.</div>
   </div>
 
   <div class="card" style="margin-top:16px">
     <div class="spread"><div><div class="kicker" style="margin-bottom:6px">Rescue receipt · v3 proof contract (closed) · permissionless, stranger-triggered</div>
-    <h3 style="margin:0">One rescue, every number in one place</h3></div><span class="pill live">ON-CHAIN · LEDGER 6452102</span></div>
+    <h2 style="margin:0">One rescue, every number in one place</h2></div><span class="pill live">ON-CHAIN · LEDGER 6452102</span></div>
     <div class="grid g4" style="margin-top:16px">
       <div><div class="stat-num">1.1969 → 1.3501</div><div class="stat-lbl">Health factor, computed on-chain from the Blend position + fresh oracle prices</div></div>
       <div><div class="stat-num">3.4374219 USDC</div><div class="stat-lbl">Total reserve spend = repay 3.4033881 + caller bounty 0.0340338</div></div>
@@ -1084,7 +1096,7 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
 
   <div class="card" style="margin-top:16px" id="refusal-receipt">
     <div class="spread"><div><div class="kicker" style="margin-bottom:6px">Refusal receipt · labelled, not a mystery failure</div>
-    <h3 style="margin:0">When LiqWard says no, it says why</h3></div><span class="pill sim">READ-ONLY SIMULATION + TESTS</span></div>
+    <h2 style="margin:0">When LiqWard says no, it says why</h2></div><span class="pill sim">READ-ONLY SIMULATION + TESTS</span></div>
     <div class="grid g3" style="margin-top:16px">
       <div class="note" style="margin:0"><strong>Healthy (#7) or no debt (#9).</strong> <span id="refusal-live">Simulating rescue() on the closed v3 contract…</span> No funds move and no bounty is paid on a refusal.</div>
       <div class="note" style="margin:0"><strong>Cap / reserve reject.</strong> If the per-rescue cap, reserve floor or rolling 24h cap cannot cover the full repay, rescue rejects before funds move. The bounty may shrink to fit — no capped partial rescue below target. Proven by cargo regression tests <span class="mono">capped_partial_rescue_rejected_below_target</span>, <span class="mono">bounty_cannot_breach_reserve_floor</span>, <span class="mono">bounty_cannot_breach_daily_cap</span>, <span class="mono">rolling_budget_smaller_than_required_repay_reverts_all_effects</span>.</div>
@@ -1111,7 +1123,7 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
     <div class="spread">
       <div>
         <div class="kicker" style="margin-bottom:6px">v3 proof contract (closed) · historical proof · 26 Dec 2026</div>
-        <h3 style="margin:0">Contract-owned Blend position, rescued from its own reserve</h3>
+        <h2 style="margin:0">Contract-owned Blend position, rescued from its own reserve</h2>
       </div>
       <span class="pill sim">V3 PROOF · CLOSED · TESTNET · CARGO 22/22 PASS</span>
     </div>
@@ -1135,9 +1147,9 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
   </div>
 
   <div class="grid g3" style="margin-top:16px">
-    <div class="card"><div class="step-num">1</div> <h3>Monitor the health factor</h3> <p class="mut small">The v3 contract computes the position health factor itself from the Blend pool and fresh oracle prices — trigger at <strong>1.25</strong>, well before the liquidation line at 1.0, and a stale price rejects the rescue.</p></div>
-    <div class="card"><div class="step-num">2</div> <h3>Compute the repay amount</h3> <p class="mut small">The repay amount aims at the target health factor <strong>1.35</strong> (1.45 below HF 1.15) and is capped on-chain at 100 USDC per rescue; if the cap, reserve floor or daily cap cannot cover the full needed repay, the v3 rescue <strong>rejects before any funds move</strong> — there is no partial rescue. The caller bounty can shrink (to zero) to fit remaining room; the repay never shrinks.</p></div>
-    <div class="card"><div class="step-num">3</div> <h3>Repay from the reserve</h3> <p class="mut small">Any wallet may call the rescue (permissionless, small bounded bounty — the caller needs a Blend USDC trustline). The contract enforces trigger, cap, reserve floor, rolling 24h cap, cooldown and existing debt on-chain, repays the minimum amount plus a 0.1% rounding buffer from its own reserve, and re-verifies HF in the same transaction — debt reduced, collateral untouched.</p></div>
+    <div class="card"><div class="step-num">1</div> <h2>Monitor the health factor</h2> <p class="mut small">The v3 contract computes the position health factor itself from the Blend pool and fresh oracle prices — trigger at <strong>1.25</strong>, well before the liquidation line at 1.0, and a stale price rejects the rescue.</p></div>
+    <div class="card"><div class="step-num">2</div> <h2>Compute the repay amount</h2> <p class="mut small">The repay amount aims at the target health factor <strong>1.35</strong> (1.45 below HF 1.15) and is capped on-chain at 100 USDC per rescue; if the cap, reserve floor or daily cap cannot cover the full needed repay, the v3 rescue <strong>rejects before any funds move</strong> — there is no partial rescue. The caller bounty can shrink (to zero) to fit remaining room; the repay never shrinks.</p></div>
+    <div class="card"><div class="step-num">3</div> <h2>Repay from the reserve</h2> <p class="mut small">Any wallet may call the rescue (permissionless, small bounded bounty — the caller needs a Blend USDC trustline). The contract enforces trigger, cap, reserve floor, rolling 24h cap, cooldown and existing debt on-chain, repays the minimum amount plus a 0.1% rounding buffer from its own reserve, and re-verifies HF in the same transaction — debt reduced, collateral untouched.</p></div>
   </div>
 
   <div class="grid g4" style="margin-top:16px">
@@ -1158,14 +1170,14 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
 <section class="page" data-page="judges">
   <div class="page-intro card">
   <div class="kicker">How to test</div>
-  <h2>Test LiqWard in two minutes</h2>
+  <h1 class="route-title">Test LiqWard in two minutes</h1>
   <p class="lede">Every claim below carries two links: see it on Stellar, and read the code. Competitor comparison is dated and honest — the core idea is not new, and we do not claim otherwise.</p>
   <button type="button" class="btn ghost small" id="lw-tour-header">Show me around · 5 stops</button>
   </div>
 <!-- ============ PRESENTATION: INTRO ============ -->
 <div class="card" id="presentation-intro" style="margin-top:16px">
   <div class="kicker" style="margin-bottom:6px">Presentation · Stellar Hacks: Full Orbit · testnet only</div>
-  <h3 style="margin:0">LiqWard in one line — and what it is not</h3>
+  <h2 style="margin:0">LiqWard in one line — and what it is not</h2>
   <p class="mut small" style="margin-top:10px;max-width:820px">A Soroban guardian contract owns a Blend position (100 XLM collateral / 30 USDC debt) and a prefunded 10 USDC reserve. When the contract-computed health factor — real Blend position plus fresh oracle prices, checked on-chain — falls below the 1.25 trigger, <strong>anyone</strong> may call <span class="mono">rescue(caller)</span>; the contract calculates the minimum repay plus a documented 0.1% rounding buffer toward the 1.35 target (1.45 in the emergency band below 1.15), pays the caller a bounded bounty, and re-verifies the health factor in the same transaction.</p>
   <div class="grid g3" style="margin-top:14px">
     <div class="note ok" style="margin:0"><strong>Proven on testnet.</strong> Permissionless stranger rescue at ledger 6452102 (HF 1.1969 → 1.3501, total reserve spend 3.4374219 USDC), a second stranger proof cycle at ledger 6457295, owner overpay refund and 100 XLM collateral return, and a live judge-ready position open now at ledger 6472797. 58 proof transactions, failed first attempts included.</div>
@@ -1177,7 +1189,7 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
 <!-- ============ PRESENTATION: JUDGES GUIDE ============ -->
 <div class="card" id="presentation-judges-guide" style="margin-top:16px">
   <div class="kicker" style="margin-bottom:6px">Testing guide · two minutes, no wallet</div>
-  <h3 style="margin:0">The 2-minute route — what to look at, and where</h3>
+  <h2 style="margin:0">The 2-minute route — what to look at, and where</h2>
   <p class="mut small" style="margin-top:8px">Times are a suggested path, not a timer on the page. The wallet route is optional and sits outside these two minutes. Live pills are timestamped reads — press refresh before trusting a READY label, because prices move.</p>
   <table style="margin-top:12px">
     <tr><th scope="col">Time</th><th scope="col">Do this</th><th scope="col">Where</th><th scope="col">What to look for</th><th scope="col">Pass signal</th></tr>
@@ -1222,7 +1234,7 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
 <!-- ============ PRESENTATION: CLAIM DUAL LINKS ============ -->
 <div class="card" id="presentation-claims" style="margin-top:16px">
   <div class="kicker" style="margin-bottom:6px">Claim check · every big claim, two ways to verify it</div>
-  <h3 style="margin:0">See it on the explorer, read it in the code</h3>
+  <h2 style="margin:0">See it on the explorer, read it in the code</h2>
   <p class="mut small" style="margin-top:8px">Explorer links open Stellar testnet records outside this page. Code links open the public GitHub repository <span class="mono">DarkFlamerDev/liqward</span>. Where a claim has no on-chain record (tests, licence, video), the explorer cell says so instead of pointing somewhere irrelevant.</p>
   <table style="margin-top:12px">
     <tr><th scope="col">Claim (exact wording we stand behind)</th><th scope="col">See it on Stellar explorer</th><th scope="col">Read the code (GitHub)</th></tr>
@@ -1292,7 +1304,7 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
 <!-- ============ PRESENTATION: COMPETITOR COMPARISON ============ -->
 <div class="card" id="presentation-competitors" style="margin-top:16px">
   <div class="kicker" style="margin-bottom:6px">Honest comparison · checked 26–27 Dec 2026 · verified facts only</div>
-  <h3 style="margin:0">LiqWard next to Aegis and Parachute</h3>
+  <h2 style="margin:0">LiqWard next to Aegis and Parachute</h2>
   <p class="mut small" style="margin-top:8px;max-width:860px">The core idea — repay a Blend position from a reserve before liquidation — is <strong>not new</strong>, and we make no first or novelty claim. In our dated check we did not find the exact same bundle elsewhere; that is a search result, not proof of uniqueness. No copying is alleged against any project; similar ideas in the same hackathon are expected. Cells marked <span class="pill pend">UNKNOWN</span> were not verified by us and should not be read as “absent”.</p>
   <table style="margin-top:12px">
     <tr><th scope="col">Dimension</th><th scope="col">LiqWard (this project)</th><th scope="col">Aegis (same hackathon)</th><th scope="col">Parachute</th></tr>
@@ -1351,7 +1363,7 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
 <!-- ============ PRESENTATION: GUARD RULES / CLAIM CHECK ============ -->
 <div class="card" id="presentation-guards" style="margin-top:16px">
   <div class="kicker" style="margin-bottom:6px">Guard rules · claim check</div>
-  <h3 style="margin:0">Every guard, its exact rule, and what happens when it bites</h3>
+  <h2 style="margin:0">Every guard, its exact rule, and what happens when it bites</h2>
   <p class="mut small" style="margin-top:8px">Config values below are the deployed v3/judge configuration as stated on the Keeper page (trigger 1.25, target 1.35, emergency below 1.15 → 1.45, cap 100 USDC, rolling 24h cap 500 USDC, cooldown 60s, oracle max age 1,800s). The reserve-floor amount itself is not published on this site — treat it as <span class="pill pend">UNKNOWN</span> until read from <span class="mono">get_config</span> live.</p>
   <table style="margin-top:12px">
     <tr><th scope="col">Guard / claim</th><th scope="col">Exact rule</th><th scope="col">On breach / honest limit</th><th scope="col">Check it</th></tr>
@@ -1420,7 +1432,7 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
 
 <!-- ============ PRESENTATION: RUBRIC ============ -->
 <div class="card" id="presentation-rubric" style="margin-top:16px">
-  <h3>Project evidence and limitations</h3>
+  <h2>Project evidence and limitations</h2>
   <table style="margin-top:12px">
     <tr><th scope="col">Criterion</th><th scope="col">Evidence, and where it lives</th><th scope="col">Honest limit</th></tr>
     <tr>
@@ -1454,12 +1466,12 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
 <section class="page" data-page="dashboard">
   <div class="page-intro card">
   <div class="kicker">Dashboard</div>
-  <h2>Health-factor simulator</h2>
+  <h1 class="route-title">Health-factor simulator</h1>
   <p class="lede">It opens at the recorded assisted-rescue moment — XLM at $0.42 (<strong>recorded price, not live</strong>), health factor 1.197, minimum repay 34.00 USDC (34.034 USDC with the 0.1% buffer). Drag the price and watch the trigger and repay change. <span class="pill sim">SIMPLIFIED DEMO</span> — uses the Blend TestnetV2 reserve factors (XLM collateral factor 0.90, USDC liability factor 0.95) on the starting recorded position (1,000 XLM collateral / 300 USDC debt — the debt falls after a simulated rescue); no funds move here. <strong>Scale note:</strong> the simulator is 10× the live judge position (1,000 XLM / 300 USDC / 100 reserve vs 100 / 30 / 10) so the numbers are easy to read — the HF maths is identical.</p>
   </div>
 
   <div class="card" id="guardian-live-card" style="margin-top:16px">
-    <div class="spread"><h3 style="margin:0">Closed v3 proof contract · live read (historical)</h3><span class="pill sim" id="guardian-rpc-state">NOT READ</span></div>
+    <div class="spread"><h2 style="margin:0">Closed v3 proof contract · live read (historical)</h2><span class="pill sim" id="guardian-rpc-state">NOT READ</span></div>
     <p class="mut small" style="margin:8px 0">Actual read-only Soroban RPC calls to the <strong>closed</strong> v3 proof contract — historical, not the live judge position on the Home page, so expect CLOSED / IDLE here. Independent of the simulator. No wallet, signature or transaction submission. Refresh for current values.</p>
     <button class="btn primary small" id="guardian-rpc-refresh" type="button">Read live guardian state</button>
     <p class="mono small" id="guardian-rpc-time" style="margin-top:12px" role="status">Not yet checked.</p>
@@ -1467,7 +1479,7 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
   </div>
   <div class="masonry" style="margin-top:20px">
     <div class="card card-sim">
-      <div class="spread"><h3 style="margin:0">Position simulator</h3><span class="pill sim">SIMPLIFIED DEMO</span></div>
+      <div class="spread"><h2 style="margin:0">Position simulator</h2><span class="pill sim">SIMPLIFIED DEMO</span></div>
       <label class="f" for="sim-price">XLM price (slider — recorded $0.42 start, not a live oracle feed) — <span class="mono" id="sim-price-val">$0.420</span></label>
       <input type="range" id="sim-price" min="0.30" max="0.65" step="0.001" value="0.42" aria-label="XLM price in dollars">
       <div class="gauge-lbls price-axis"><span>$0.30</span><span title="Recorded rescue">$0.42</span><span>$0.65</span></div>
@@ -1492,11 +1504,11 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
         <div class="card"><div class="stat-num" id="sim-status" role="status" aria-live="polite" aria-atomic="true">Trigger fired</div><div class="stat-lbl">Keeper status</div></div>
       </div>
       <div class="card card-how">
-        <h3>How the repay is calculated (minimum + 0.1% buffer)</h3>
+        <h2>How the repay is calculated (minimum + 0.1% buffer)</h2>
         <p class="mut small">Blend health factor = (collateral value × <strong>0.90</strong> collateral factor) ÷ (debt ÷ <strong>0.95</strong> liability factor) — the Blend TestnetV2 reserve factors for XLM and USDC. At $0.42: ($420 × 0.90) ÷ (300 ÷ 0.95) = $378 ÷ $315.79 = <strong>HF 1.197</strong>. Minimum repay to target 1.35 = 300 − ($420 × 0.90 × 0.95 ÷ 1.35) = <strong>34.00 USDC</strong>; with the contract 0.1% rounding buffer the simulated rescue spends <strong>34.034 USDC</strong>. Simplified: one collateral, one debt, slider price instead of the oracle, no interest or fees.</p>
       </div>
       <div class="card card-risk">
-        <div class="spread"><h3 style="margin:0">Risk runway — what a rescue would do</h3><span class="pill sim">SIMULATED · APPROXIMATION</span></div>
+        <div class="spread"><h2 style="margin:0">Risk runway — what a rescue would do</h2><span class="pill sim">SIMULATED · APPROXIMATION</span></div>
 
         <label class="f" for="sim-budget">Your simulated reserve budget (USDC, up to 7 decimals)</label>
         <input type="number" aria-describedby="budget-help" id="sim-budget" value="100" step="0.0000001" min="0" max="1000000" inputmode="decimal"><small id="budget-help" role="status"></small>
@@ -1527,7 +1539,7 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
         </div>
       </div>
       <div class="card card-radar" id="predictive-radar">
-        <div class="spread"><h3 style="margin:0">Predictive Radar — how close, and how soon?</h3><span class="pill sim">SIMULATED · APPROXIMATION</span></div>
+        <div class="spread"><h2 style="margin:0">Predictive Radar — how close, and how soon?</h2><span class="pill sim">SIMULATED · APPROXIMATION</span></div>
 
         <label class="f" for="radar-rate">Assumed XLM fall rate (% per day, compounded) — <span class="mono" id="radar-rate-val">3.0%/day</span></label>
         <input type="range" id="radar-rate" min="0.5" max="20" step="0.1" value="3" aria-label="Assumed XLM fall rate in percent per day">
@@ -1564,7 +1576,7 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
       </div>
       <!-- C. PROTECTION ENVELOPE -->
 <div class="card" id="protection-envelope" style="margin-top:16px">
-  <div class="spread"><h3 style="margin:0">Protection envelope — how much reserve covers which price zone?</h3><span class="pill sim">SIMULATED · APPROXIMATION</span></div>
+  <div class="spread"><h2 style="margin:0">Protection envelope — how much reserve covers which price zone?</h2><span class="pill sim">SIMULATED · APPROXIMATION</span></div>
   <p class="mut small" style="margin-top:8px">Read-only risk maths, computed in your browser with exact <span class="mono">BigInt</span> stroop arithmetic (7 decimals, no floating point in the money path). It answers one question: <strong>if XLM falls into each zone, what is the smallest reserve that still lets one rescue succeed, and how short is your reserve?</strong> Defaults are the live judge fixture (100 XLM / 30 USDC / 10 USDC reserve) at the <strong>recorded $0.42</strong> price — recorded, not a live oracle feed. Change any input and every number below recomputes. <span class="pill sim">SIMULATED</span></p>
   <p class="mut small" style="margin-top:8px"><strong>Formula (same HF maths the contract uses, simplified):</strong>
     <span class="mono">HF = collateral × price × 0.90 ÷ (debt ÷ 0.95)</span> — Blend XLM collateral factor 0.90, USDC liability factor 0.95, USDC priced at exactly $1.
@@ -1590,7 +1602,7 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
 
 <!-- ================= D. LIVE ATTACK LAB ================= -->
 <div class="card" id="attack-lab" style="margin-top:16px">
-  <div class="spread"><h3 style="margin:0">Live attack lab — try to make the contract say yes when it must say no</h3><span class="pill live">READ-ONLY SIMULATION</span></div>
+  <div class="spread"><h2 style="margin:0">Live attack lab — try to make the contract say yes when it must say no</h2><span class="pill live">READ-ONLY SIMULATION</span></div>
   <p class="mut small" style="margin-top:8px">Every row is a real Soroban RPC <span class="mono">simulateTransaction</span> against the deployed testnet contracts — no wallet, no signature, no transaction is submitted, and no funds can move. The panel shows the <strong>actual error code the chain returned</strong>, at the ledger it returned it. If a row ever succeeds or returns a different code than expected, it says so in red/amber instead of claiming the label. Simulation source account is the team owner account; <span class="mono">require_auth</span> is recorded, not signature-verified, in simulation — so wrong-owner rows prove the contract's owner check logic, while a real attack transaction would additionally need that stranger's own signature. Judge fixture: <span class="mono small" style="word-break:break-all">CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX</span> · Closed v3 proof: <span class="mono small" style="word-break:break-all">CDUNDKOJLWKJRLXHYIO6SUEFHFRILSXMZLBMTQDEF54HGC2HRSYUQV2W</span></p>
   <div class="row" style="margin-top:10px">
     <button class="btn primary small" id="atk-run" type="button">Run all read-only attacks</button>
@@ -1608,7 +1620,7 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
 
 <!-- ================= E. EMERGENCY EXIT ================= -->
 <div class="card" id="emergency-exit" style="margin-top:16px">
-  <div class="spread"><h3 style="margin:0">Emergency exit — the owner can always leave, in two reviewed steps</h3><span class="pill live">EXIT PROVEN ON SEPARATE POSITION</span></div>
+  <div class="spread"><h2 style="margin:0">Emergency exit — the owner can always leave, in two reviewed steps</h2><span class="pill live">EXIT PROVEN ON SEPARATE POSITION</span></div>
   <p class="mut small" style="margin-top:8px">Exit is <strong>owner-only</strong> and deliberately <strong>two separate signed transactions</strong>, reviewed one at a time — never one blind click, and this panel never signs anything. A pause stops rescues, <strong>not</strong> the owner's exit: <span class="mono">owner_repay</span> and <span class="mono">close_position</span> contain no paused check (code inspection of <span class="mono">contracts/liqward-keeper-v2/src/lib.rs</span>; a dedicated paused-exit unit test is <span class="pill pend">PENDING</span>). Nobody else can do this for you or to you: a stranger calling either function is refused <span class="mono">Error(Contract, #10) OwnerMismatch</span> — try it in the attack lab above.</p>
   <div class="grid" style="gap:12px;margin-top:12px">
     <div class="note" style="margin:0"><strong>Step 1 — <span class="mono">owner_repay(owner, amount)</span>.</strong> The owner repays the contract's Blend debt from the owner's <em>own</em> wallet (the rescue reserve is untouched). Review before signing: contract address, amount, and that the amount covers the live debt including interest accrued since the last read. Overpaying is safe by design: any excess the pool refunds goes back to the <strong>owner</strong>, never strands in the vault (proven on-chain, ledger 6452104; first attempt failed at 6452103, reason UNKNOWN). Repaying when debt is already zero is refused <span class="mono">#9 NoDebt</span> before any transfer, so owner funds stay untouched.</div>
@@ -1625,7 +1637,7 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
 
 <!-- ================= F. DUAL-KEEPER RACE ================= -->
 <div class="card" id="dual-keeper-race" style="margin-top:16px">
-  <div class="spread"><h3 style="margin:0">Dual-keeper race — two callers, one rescue, one bounty</h3><span class="pill live">ON-CHAIN RACE: PROVEN</span></div>
+  <div class="spread"><h2 style="margin:0">Dual-keeper race — two callers, one rescue, one bounty</h2><span class="pill live">ON-CHAIN RACE: PROVEN</span></div>
   <p class="mut small" style="margin-top:8px">Rescue is permissionless, so two keepers can race the same unhealthy position. The design claim is narrow and mechanical: Soroban transactions execute serially and atomically, so the first included <span class="mono">rescue(caller)</span> repays to target, pays exactly one bounded bounty, and stamps the 60s cooldown; the second transaction then executes against the <em>new</em> state and must refuse — <span class="mono">Error(Contract, #8) CooldownActive</span> inside the cooldown window, or <span class="mono">#7 HfAboveTrigger</span> after it, since HF is back at target. Reserve is debited once, bounty is paid once, debt falls once. The loser risks only the network fee of an included failed transaction, and can avoid even that by simulating first (as the attack lab does).</p>
   <div class="note ok" style="margin-top:10px"><strong>Proven on-chain (2026-12-27, separate team position <span class="mono">CCGMGWCGRPEJIUVI3CYNB23ZXHQZ5FPKYAODQ2M33G3BGDJL3O6AU3JA</span>):</strong> keeper 2 won — tx <span class="mono">d5d03a7ffac2c59f889d04924f23e9ec462627023c6353da10fe9d3a1a44f0fd</span> SUCCESS; keeper 1 was rejected — tx <span class="mono">b49e4410ff883c38948345e6d3bff34ebb9860bd93cb9dd76f64d5fcd16dfe84</span> FAILED, bounty 0. Both included in ledger 6468759. HF 1.1970 → 1.3501, reserve 10 → 6.5625957 USDC, exactly one bounty (0.0340337 USDC) to the winner.</div>
   <div style="overflow-x:auto;margin-top:12px">
@@ -1658,7 +1670,7 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
 <section class="page" data-page="testlab">
   <div class="page-intro card">
   <div class="kicker">Test Lab</div>
-  <h2>Your test wallet</h2>
+  <h1 class="route-title">Your test wallet</h1>
   <p class="lede">Generate a test wallet or paste your app’s public address in step 3. Connect Wallet opens more options.</p>
   </div>
   <details class="card" id="demo-pool">
@@ -1677,7 +1689,7 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
   </details>
   <div class="lab-flow">
       <div class="card card-step1">
-        <div class="spread"><h3 style="margin:0">1 · Create wallet</h3><span class="pill live">IN YOUR BROWSER</span></div>
+        <div class="spread"><h2 style="margin:0">1 · Create wallet</h2><span class="pill live">IN YOUR BROWSER</span></div>
         <p class="mut small" style="margin-top:8px">Creates a local keypair. Save the secret privately before leaving this tab.</p>
         <button class="btn primary" id="gen-btn" style="margin-top:14px">Generate wallet only</button>
         <div id="gen-result" style="margin-top:14px"></div>
@@ -1689,7 +1701,7 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
       </div>
 
       <div class="card card-step2">
-        <div class="spread"><h3 style="margin:0">2 · Add test XLM</h3><span class="pill live">LIVE</span></div>
+        <div class="spread"><h2 style="margin:0">2 · Add test XLM</h2><span class="pill live">LIVE</span></div>
         <p class="mut small" style="margin-top:8px">Choose fixed funding for a new address or a custom amount for a new or existing address.</p>
         <label class="f" for="fund-addr">Address to fund</label>
         <input type="text" id="fund-addr" aria-describedby="fund-error restored-funding" placeholder="G… auto-filled in step 1" autocomplete="off" spellcheck="false">
@@ -1698,7 +1710,7 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
         <button class="btn primary" id="fund-btn" style="margin-top:12px">Fund with 10,000 test XLM</button>
         <div id="fund-result" style="margin-top:14px"></div>
         <div style="border-top:1px solid var(--line);margin-top:16px;padding-top:14px">
-          <h4>Or add a custom amount</h4>
+          <h3>Or add a custom amount</h3>
           <p class="mut small">Uses the address above. New accounts need at least 1 XLM. Existing accounts can receive smaller top-ups.</p>
           <label class="f" for="custom-amount">Test XLM amount</label>
           <input type="text" id="custom-amount" aria-describedby="amount-error" inputmode="decimal" placeholder="e.g. 250" autocomplete="off" maxlength="12">
@@ -1709,7 +1721,7 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
         </div>
       </div>
       <div class="card card-step3">
-        <div class="spread"><h3 style="margin:0">3 · Check balance</h3><span class="pill live">LIVE</span></div>
+        <div class="spread"><h2 style="margin:0">3 · Check balance</h2><span class="pill live">LIVE</span></div>
         <p class="mut small" style="margin-top:8px">Read your test XLM and token balances directly from Horizon.</p>
         <label class="f" for="bal-addr">Address for test XLM and token balances</label>
         <input type="text" id="bal-addr" placeholder="G..." autocomplete="off" spellcheck="false">
@@ -1722,7 +1734,7 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
 
 
       <div class="card card-step4">
-        <div class="spread"><h3 style="margin:0">4 · Check Blend USDC</h3><span class="pill live">LIVE · HORIZON</span></div>
+        <div class="spread"><h2 style="margin:0">4 · Check Blend USDC</h2><span class="pill live">LIVE · HORIZON</span></div>
         <p class="mut small" style="margin-top:8px">Check the exact issuer before manual repayment. A rescue caller can have zero USDC.</p>
         <details class="review-fold"><summary>Compare issuers and copy addresses</summary>
         <table style="margin-top:12px">
@@ -1757,7 +1769,7 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
       </div>
 
   <section id="exchange" aria-label="Testnet swap">
-    <div class="spread"><h3>5 · Testnet wallet swap</h3><label>Slippage <select id="swap-slip" aria-label="Slippage tolerance"><option value="10">0.1%</option><option selected value="50">0.5%</option><option value="100">1%</option><option value="200">2%</option></select></label></div>
+    <div class="spread"><h2>5 · Testnet wallet swap</h2><label>Slippage <select id="swap-slip" aria-label="Slippage tolerance"><option value="10">0.1%</option><option selected value="50">0.5%</option><option value="100">1%</option><option value="200">2%</option></select></label></div>
     <div class="swap-box">
       <div class="spread"><label for="swap-amount">You pay</label><span id="swap-xlm">Testnet</span></div>
       <div class="swap-pair"><input id="swap-amount" aria-describedby="swap-amount-error" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off" maxlength="18" value="10"><select id="swap-from" aria-label="Token to pay"></select></div><small id="swap-amount-error" role="status"></small>
@@ -1791,7 +1803,7 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
     <p class="mut small">Only this tab’s instant wallet can sign. Testnet rates can differ sharply from market prices. Test tokens have no cash value.</p>
   </section>
 <div class="card card-rescue" id="sr-card">
-        <div class="spread"><h3 style="margin:0">6 · Public rescue preview</h3><span class="pill sim" id="sr-phase">NOT PREPARED</span></div>
+        <div class="spread"><h2 style="margin:0">6 · Public rescue preview</h2><span class="pill sim" id="sr-phase">NOT PREPARED</span></div>
   <div class="note" style="margin-top:14px"><strong>Testing a rescue?</strong> You need test XLM for fees and a Blend USDC trustline for the bounty. The reserve pays the debt. Circle USDC is a different token.</div>
         <p class="mut small" style="margin-top:8px">Review and sign only after all checks pass. This step requests only <span class="mono">rescue(caller)</span> on the judge contract.</p>
         <details class="review-fold">
@@ -1818,7 +1830,7 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
             <span>I reviewed the contract, method, caller, network and fee estimate above, and I understand this signs <span class="mono">rescue(caller)</span> on Stellar testnet only.</span>
           </label>
 
-          <h3 style="margin:18px 0 0">2 · Sign — Varial / Freighter testnet wallet only</h3>
+          <h2 style="margin:18px 0 0">2 · Sign — Varial / Freighter testnet wallet only</h2>
           <p class="mut small" style="margin-top:8px">The wallet must be on Testnet and hold the caller address above. The network passphrase and address are re-checked immediately before signing, and the signed transaction is re-verified against the allowlist before it is submitted. Your secret never touches this page.</p>
           <button class="btn primary" id="sr-sign-freighter" type="button" style="margin-top:10px" disabled>Sign with wallet &amp; submit</button><p id="sign-help" class="small">Connect the caller’s Varial / Freighter wallet on Testnet to sign.</p>
           <div class="note err" style="margin-top:14px"><strong>Never paste a secret key into any website — including this one.</strong> LiqWard has no secret-key entry field and will never ask for one. Signing happens only in your Varial/Freighter testnet wallet extension.</div>
@@ -1829,7 +1841,7 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
 <!-- ================= /BLOCK 1 ================= -->
 
       <div class="card card-wallet">
-        <h3>Using a phone wallet?</h3>
+        <h2>Using a phone wallet?</h2>
         <p class="small">Copy your public address from the wallet app to see its testnet balance. This does not connect the app or allow signing. Never paste your secret key.</p>
         <form id="phone-lookup"><label class="f" for="phone-addr">Public Stellar address</label>
         <input id="phone-addr" type="text" placeholder="G…" autocomplete="off" spellcheck="false" maxlength="56">
@@ -1850,14 +1862,14 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
 <section class="page" data-page="position">
   <div class="page-intro card">
   <div class="kicker">Position</div>
-  <h2>The Blend pool, recorded positions, and the live judge position.</h2>
+  <h1 class="route-title">The Blend pool, recorded positions, and the live judge position.</h1>
   <p class="lede">The recorded rescues happened on the Blend TestnetV2 pool and those positions are closed (debt zero, collateral returned). Separately, a fresh judge-ready position is live now (contract CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX, opened at HF 1.1969, ledger 6472797; live HF is on the home page) — see the home page card to rescue it yourself. Below is the real pool contract and the recorded position from the assisted rescue — plus a live wallet lookup for any address. Limit: the lookup reads wallet balances from Horizon; it does not read a Blend supply/borrow position or health factor from the pool contract.</p>
   </div>
 
   <div class="masonry" style="margin-top:20px">
     <div class="grid" style="gap:12px">
       <div class="card card-pool">
-        <div class="spread"><h3 style="margin:0">Blend TestnetV2 pool</h3><span class="pill live">TESTNET</span></div>
+        <div class="spread"><h2 style="margin:0">Blend TestnetV2 pool</h2><span class="pill live">TESTNET</span></div>
         <p class="addr" style="margin-top:12px" id="pool-addr">CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF</p>
         <div class="row" style="margin-top:14px">
           <button class="btn ghost small" data-copy="pool-addr">Copy pool address</button>
@@ -1865,7 +1877,7 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
         </div>
       </div>
       <div class="card card-guarded">
-        <h3>Earlier assisted wallet · closed (10× the contract example)</h3>
+        <h2>Earlier assisted wallet · closed (10× the contract example)</h2>
         <table>
           <tr><th>Item</th><th>Value</th></tr>
           <tr><td>Account</td><td><span class="addr">GDCM2A3N4RI4LWXHE5IHUQKMFH67RTVPZNSHEEHFO22ALYJM4MIFGLFR</span></td></tr>
@@ -1883,7 +1895,7 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
       </div>
 
       <div class="card card-which">
-        <div class="spread"><h3 style="margin:0">Which USDC? The exact token</h3><span class="pill pend">CHECK BEFORE REPAYING</span></div>
+        <div class="spread"><h2 style="margin:0">Which USDC? The exact token</h2><span class="pill pend">CHECK BEFORE REPAYING</span></div>
         <p class="mut small" style="margin-top:8px">The debt and the 34-USDC rescue repay are in <strong>Blend reserve USDC</strong>. Generic Circle test USDC shares the "USDC" code but is a different token and <strong>cannot</strong> repay this position. Friendbot gives XLM only, so it never funds this reserve.</p>
         <table style="margin-top:12px">
           <tr><th>Token</th><th>Issuer / SAC</th></tr>
@@ -1894,7 +1906,7 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
       </div>
     </div>
     <div class="card card-lookup">
-      <div class="spread"><h3 style="margin:0">Look up any testnet account</h3><span class="pill live">LIVE · HORIZON</span></div>
+      <div class="spread"><h2 style="margin:0">Look up any testnet account</h2><span class="pill live">LIVE · HORIZON</span></div>
       <p class="mut small" style="margin-top:8px">Wallet balances and trustlines, read live — with the exact Blend USDC balance called out separately from Circle test USDC. This does not read Blend supply, borrow or health factor. Try the account you created in the <a href="#/testlab" style="font-weight:700">Test Lab</a>.</p>
       <label class="f" for="pos-addr">Testnet address</label>
       <input type="text" id="pos-addr" placeholder="G..." autocomplete="off" spellcheck="false">
@@ -1908,13 +1920,13 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
 <section class="page" data-page="keeper">
   <div class="page-intro card">
   <div class="kicker">Keeper</div>
-  <h2>Keeper configuration and limits</h2>
+  <h1 class="route-title">Keeper configuration and limits</h1>
   <p class="lede">v3 proof contract (closed) on testnet — permissionless rescue already proven by a stranger wallet; position now closed/idle. Settings below are a preview calculator only.</p>
   </div><details style="margin-top:12px"><summary>Technical notes — config and limits</summary><p>Config: trigger 1.25, target 1.35, emergency below 1.15 to 1.45, repay cap 100 USDC, rolling 24h cap 500 USDC, cooldown 60s, oracle max age 1,800s. Owner/keeper bound atomically by <span class="mono">__constructor</span>; owner has an <span class="mono">owner_repay</span> exit. Cargo test 22/22. Changing preview settings does not change the contract.</p></details>
 
   <div class="masonry" style="margin-top:20px">
     <div class="card card-settings">
-      <h3>Keeper settings</h3>
+      <h2>Keeper settings</h2>
       <label class="f" for="kp-trigger">Trigger health factor (fire below)</label>
       <input type="number" id="kp-trigger" value="1.25" step="0.01" min="1.01" max="2">
       <label class="f" for="kp-target">Target health factor (restore to)</label>
@@ -1929,7 +1941,7 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
     </div>
     <div class="grid" style="gap:12px">
       <div class="card card-build">
-        <h3>Build status</h3>
+        <h2>Build status</h2>
         <table>
           <tr><th>Piece</th><th>Status</th></tr>
           <tr><td>Soroban guardian contract</td><td><span class="pill live">DEPLOYED · TESTNET</span></td></tr>
@@ -1954,27 +1966,27 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
         <p class="mut small" style="margin-top:12px">The v3 contract enforces trigger, cap, reserve floor, rolling 24h cap, cooldown and existing debt on-chain, computes the health factor itself from the Blend position and fresh oracle prices, rejects stale prices and healthy positions, and re-verifies HF after repay in the same transaction. <strong>Trustline note:</strong> the wallet calling a rescue must hold a Blend USDC trustline, otherwise the small bounty transfer fails and the rescue transaction fails with it.</p>
       </div>
       <div class="card card-why">
-        <h3>Why the repay amount matters</h3>
+        <h2>Why the repay amount matters</h2>
         <p class="mut small">Repaying too little leaves the position one price move from liquidation. Repaying everything wastes your reserve and kills your position's upside. LiqWard repays the amount calculated for the target health factor, limited by the reserve and the 100 USDC cap — in the assisted rescue that was 34 USDC out of a 300 USDC debt.</p>
 
       </div>
     </div>
     <div class="card card-contract">
-      <div class="spread"><h3 style="margin:0">Current live judge contract</h3><span class="pill live">LIVE · TESTNET · POSITION OPEN</span></div>
+      <div class="spread"><h2 style="margin:0">Current live judge contract</h2><span class="pill live">LIVE · TESTNET · POSITION OPEN</span></div>
       <p class="addr" style="margin-top:12px" id="keeper-contract-id">CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX</p>
       <p class="mut small" style="margin-top:8px">This is the open judge-ready position (100 XLM / 30 USDC / 10 USDC reserve) read live on the Home page. The v3 proof contract <span class="addr">CDUNDKOJLWKJRLXHYIO6SUEFHFRILSXMZLBMTQDEF54HGC2HRSYUQV2W</span> below is closed historical proof, not the current position.</p>
       <div class="row" style="margin-top:12px">
         <button class="btn ghost small" data-copy="keeper-contract-id">Copy contract ID</button>
         <a class="btn ghost small" href="https://stellar.expert/explorer/testnet/contract/CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX" target="_blank" rel="noopener">Verify judge contract on explorer</a>
       </div>
-      <h3 style="margin-top:18px">Why the contract owns the position</h3>
+      <h2 style="margin-top:18px">Why the contract owns the position</h2>
       <p class="mut small">Blend requires the position owner's authorization. That means a guardian <strong>cannot autonomously repay an external borrower's Blend position</strong> — there is no way around that authorization at rescue time. So LiqWard's design is a <strong>contract-owned Blend position</strong>: the contract supplies the collateral, borrows, holds the reserve, and repays from that reserve when the trigger fires. No external borrower signature is needed in the rescue moment, because the contract is the position owner.</p>
       <p class="mut small" style="margin-top:12px"><strong>What the refund-fix redeploy changed:</strong> (1) owner and keeper are bound in the same transaction that creates the contract, via the atomic <span class="mono">__constructor</span> — the old separate initialize step, and the race to claim it, are gone; (2) <span class="mono">owner_repay</span> lets the owner repay the debt from their own wallet and then withdraw collateral, even while the contract is paused, so collateral cannot stay trapped behind debt; (3) an overpay excess is refunded to the <strong>owner</strong> instead of being trapped in the vault, a zero-debt repay is rejected before funds move, and the rescue reserve is charged only the net amount actually applied. Cargo test on v3: <strong>22/22 pass</strong> (healthy reject, stale-price reject, emergency band, stranger caller + bounty, cooldown, pause, refund, exit).</p>
       <p class="mut small" style="margin-top:12px"><strong>History — superseded, not current:</strong> previous contracts <span class="addr">CC2O4PDACBPCVJEYM5EBCLFSK53GL3GOMJGA5L22TQ265XXP4THXGJXN</span> (v2 Top-4, superseded by v3 P0-fix), <span class="addr">CDUO24A6HRX6QCGNTJNXA6IP2LYRODLQKK6U565H26NEXTGV6LXM7S44</span> (refund-fix redeploy, keeper-attested HF), <span class="addr">CBPM244YCWKQNUP2VHW2IMRNHYGTXZU7K3LPPHMQVXLBTQDO7JX423LZ</span>, <span class="addr">CC77WGQBRAWTAP4MFX36OHCB6ZO3OHZWCY4EHOV5GEHT3XZKOVLGK5IY</span> and <span class="addr">CDWNEV3L3N2MGFUM2SCQ6PDNBI3QZZJA4DMASM7WBAH36XC37URE2JRJ</span> are retired. Their transactions stay on the Proof page, labelled as previous/superseded.</p>
       <div class="note warn" style="margin-top:14px"><strong>v3 upgrade:</strong> the health factor is now <strong>computed by the contract itself</strong> from the real Blend position and fresh oracle prices (stale price = rescue rejected). The keeper supplies no number. Proof below.</div>
     </div>
     <div class="card card-flow">
-      <div class="spread"><h3 style="margin:0">The actual contract flow</h3><span class="pill live">V3 RESCUE SUCCESS · LEDGER 6452102</span></div>
+      <div class="spread"><h2 style="margin:0">The actual contract flow</h2><span class="pill live">V3 RESCUE SUCCESS · LEDGER 6452102</span></div>
       <table style="margin-top:12px">
         <tr><th>Step</th><th>Value</th></tr>
         <tr><td>Collateral supplied by contract</td><td class="mono">100 XLM</td></tr>
@@ -2009,14 +2021,14 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
 <section class="page" data-page="proof">
   <div class="page-intro card">
   <div class="kicker">Rescue Proof</div>
-  <h2>Rescue transactions and verification</h2>
+  <h1 class="route-title">Rescue transactions and verification</h1>
   <p class="lede">On Stellar testnet, a Blend position slid toward liquidation and the LiqWard keeper pulled it back — first in an assisted off-chain rescue, then in a contract-owned position, then on 26 Dec 2026 in the refund-fix redeploy, then in the v3 proof contract (closed, cargo test 22/22 pass), and now a live judge-ready position is open (not yet rescued — that rescue is yours to trigger), where the contract computes the health factor itself from the Blend position and fresh oracle prices. The stranger-wallet permissionless rescue, owner overpay-refund and collateral-return proofs below are from the closed v3 and earlier contracts, not from the live judge position. Open every transaction, or verify them live from Horizon right here. Failed first attempts are included, not hidden, and superseded contracts are labelled as history.</p>
   </div>
 
 
   <div class="card" style="margin-top:20px">
     <div class="spread"><div><div class="kicker" style="margin-bottom:6px">Rescue receipt · v3 proof contract (closed)</div>
-    <h3 style="margin:0">HF 1.1969 → 1.3501 · total cost 3.4374219 USDC</h3></div><span class="pill live">LEDGER 6452102</span></div>
+    <h2 style="margin:0">HF 1.1969 → 1.3501 · total cost 3.4374219 USDC</h2></div><span class="pill live">LEDGER 6452102</span></div>
     <table style="margin-top:12px">
       <tr><th>Item</th><th>Value</th></tr>
       <tr><td>Health factor (on-chain, Blend + fresh oracle)</td><td class="mono">1.1969 → 1.3501</td></tr>
@@ -2044,7 +2056,7 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
 
   <div class="grid g2" style="margin-top:16px;align-items:start">
     <div class="card">
-      <div class="spread"><h3 style="margin:0">Position transaction</h3><span class="pill live">LEDGER 6429428</span></div>
+      <div class="spread"><h2 style="margin:0">Position transaction</h2><span class="pill live">LEDGER 6429428</span></div>
       <p class="addr" style="margin-top:12px">74a9ede6c774c2c3739bd7b1c6167e07fa34881b40e1b51e619480e96d912db9</p>
       <div class="row" style="margin-top:14px">
         <a class="btn ghost small" href="https://stellar.expert/explorer/testnet/tx/74a9ede6c774c2c3739bd7b1c6167e07fa34881b40e1b51e619480e96d912db9" target="_blank" rel="noopener">View on explorer</a>
@@ -2053,7 +2065,7 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
       <div class="tx-result" style="margin-top:12px"></div>
     </div>
     <div class="card">
-      <div class="spread"><h3 style="margin:0">Keeper rescue repay</h3><span class="pill live">LEDGER 6429434</span></div>
+      <div class="spread"><h2 style="margin:0">Keeper rescue repay</h2><span class="pill live">LEDGER 6429434</span></div>
       <p class="addr" style="margin-top:12px">e507046c79be4a81e6dbc94954d0d5103fb2372a66b45c42ab9d9026ee4f9fd2</p>
       <div class="row" style="margin-top:14px">
         <a class="btn ghost small" href="https://stellar.expert/explorer/testnet/tx/e507046c79be4a81e6dbc94954d0d5103fb2372a66b45c42ab9d9026ee4f9fd2" target="_blank" rel="noopener">View on explorer</a>
@@ -2064,7 +2076,7 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
   </div>
 
   <div class="card" style="margin-top:16px">
-    <div class="spread"><h3 style="margin:0">Previous Soroban contract rescue + owner exit — refund-fix redeploy, 26 Dec 2026 (superseded by v3 below)</h3><span class="pill live">SUCCESS · LEDGER 6447985</span></div>
+    <div class="spread"><h2 style="margin:0">Previous Soroban contract rescue + owner exit — refund-fix redeploy, 26 Dec 2026 (superseded by v3 below)</h2><span class="pill live">SUCCESS · LEDGER 6447985</span></div>
     <p class="mut small" style="margin-top:10px">The previous guardian contract (<span class="addr">CDUO24A6HRX6QCGNTJNXA6IP2LYRODLQKK6U565H26NEXTGV6LXM7S44</span>) owns its Blend position — 100 XLM collateral, 30 USDC borrowed, 10 USDC reserve — because Blend authorization makes autonomous repayment of an external borrower's position impossible. Owner and keeper were bound atomically by the <span class="mono">__constructor</span> at creation (no separate initialize, no initialize race), and <span class="mono">owner_repay</span> gives the owner a debt-repay-and-withdraw exit, including while paused, with any overpay excess refunded to the owner. Cargo test: <strong>15/15 pass</strong>. Config: trigger 1.25, target 1.35, cap 100 USDC, cooldown 60s. The rescue repaid <strong>3.4 USDC from the reserve</strong>, leaving the reserve at <strong>6.6 USDC</strong> (10 → 6.6, verified via <span class="mono">get_reserve</span>) and debt at 26.6 USDC. On that contract, health factor 1.197 → 1.350 was <strong>keeper-attested</strong>; v2 (below) computes it on-chain. Owner exit on this same contract: the owner overpaid 30 USDC — net applied <strong>26.6000062 USDC</strong>, refund <strong>3.3999938 USDC to the owner</strong>, debt zero (ledger 6447987) — then <span class="mono">close_position</span> returned the full <strong>100 XLM</strong> collateral to the owner (ledger 6447988).</p>
     <p class="addr" style="margin-top:12px">9a1fdf0c9d26b60ac0315a8a2a91faa8c0c26fa08a2a9dfd5eeae50f82ff3f06</p>
     <div class="row" style="margin-top:14px">
@@ -2078,7 +2090,7 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
 
   </details>
   <div class="card" style="margin-top:16px">
-    <div class="spread"><h3 style="margin:0">Historical timeline · 25–26 Dec 2026</h3><span class="pill live">TESTNET · 25–26 DEC 2026</span></div>
+    <div class="spread"><h2 style="margin:0">Historical timeline · 25–26 Dec 2026</h2><span class="pill live">TESTNET · 25–26 DEC 2026</span></div>
     <p class="mut small" style="margin-top:8px">Every step of every rescue, in ledger order: the earlier assisted rescue, the previous contract (labelled superseded — history, not current), then the refund-fix redeploy of 26 Dec 2026, then the v3 proof contract (closed) — on-chain HF, fresh-oracle guard, permissionless stranger rescue with bounded bounty, graduated policy — with its owner overpay-refund and close proof. <strong>Trustline note:</strong> a wallet calling a v3 rescue must hold a Blend USDC trustline, otherwise the bounty transfer fails. “Verify” reads the transaction live from Horizon and checks the ledger and success flag against this table; the explorer link opens the same transaction outside this page.</p>
     <div class="row" style="margin-top:12px"><button class="btn primary small" id="verify-all">Verify all 58 transactions live</button> <button class="btn ghost small" type="button" id="verify-stop" hidden>Stop checks</button> <button class="btn ghost small" id="verify-toggle" type="button" aria-expanded="true" aria-controls="verify-results">Hide timeline</button><span class="mut small mono" id="verify-all-status" role="status"></span></div>
     <details class="review-fold"><summary>Check the contract and ledger</summary><div class="row"><a class="btn ghost small" href="https://stellar.expert/explorer/testnet/contract/CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX" target="_blank" rel="noopener">Testnet contract</a><a class="btn ghost small" href="https://horizon-testnet.stellar.org/ledgers?order=desc&amp;limit=1" target="_blank" rel="noopener">Testnet ledger</a></div></details>
@@ -2152,7 +2164,7 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
 <section class="page" data-page="video">
   <div class="demo-intro page-intro card">
     <div class="kicker">Demo Video</div>
-    <h2>See a simulated rescue</h2>
+    <h1 class="route-title">See a simulated rescue</h1>
     <p class="lede" id="demo-lede">Stellar Testnet · Watch the short walkthrough or try the interactive tour. <button type="button" class="btn ghost small" id="current-tour">Show me around</button>. Live balances and ledger numbers change.</p>
   </div>
   <div class="card" style="margin-top:20px;padding:14px">
@@ -2180,7 +2192,7 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
 <section class="page" data-page="checklist">
   <div class="page-intro card">
   <div class="kicker">Test Checklist</div>
-  <h2>Verification checklist</h2>
+  <h1 class="route-title">Verification checklist</h1>
   <p class="lede"><span id="check-total">12</span> steps. Some require manual confirmation. Steps tick themselves off as you complete them — an automatic tick means the action was actually performed in this tab (for the proof/contract steps, every listed transaction verified live); a manual tick is your own word after checking, and the two are labelled differently. Progress is saved in this browser (localStorage, UI only), so ticks from an earlier visit may already show; use Reset progress for a clean run. Nothing is pre-ticked on a first visit.</p>
   </div>
   <div class="grid" style="gap:12px;margin-top:20px" id="check-list"></div>
@@ -2196,7 +2208,7 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
 <section class="page" data-page="docs">
   <div class="page-intro card">
   <div class="kicker">Docs / FAQ</div>
-  <h2>How it works, and what it does not do yet</h2>
+  <h1 class="route-title">How it works, and what it does not do yet</h1>
   <label class="f" for="docs-search" style="margin-top:18px">Search these answers</label>
   <input type="search" id="docs-search" placeholder="Wallet, USDC, keeper…" autocomplete="off">
   <div role="status" aria-live="polite" id="docs-count"></div>
@@ -2223,7 +2235,7 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
   </div>
   <div class="card" style="margin-top:16px">
     <div class="spread">
-      <div><h3 style="margin:0">Verification paths</h3><p class="mut small" style="margin-top:6px">The on-chain numbers can be checked live: verify the rescue transactions — failed attempts and the superseded previous contract included — on the Proof page. Simulator and keeper-preview numbers are local maths, labelled as such.</p></div>
+      <div><h2 style="margin:0">Verification paths</h2><p class="mut small" style="margin-top:6px">The on-chain numbers can be checked live: verify the rescue transactions — failed attempts and the superseded previous contract included — on the Proof page. Simulator and keeper-preview numbers are local maths, labelled as such.</p></div>
       <p><a href="#/testlab">Test Lab</a> · <a href="#/proof">Rescue Proof</a></p>
     </div>
   </div>
@@ -2233,7 +2245,7 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
 <section class="page" data-page="engineering">
   <div class="page-intro card">
   <div class="kicker">Engineering</div>
-  <h2>Fast, secure, reliable — with the limits stated</h2>
+  <h1 class="route-title">Fast, secure, reliable — with the limits stated</h1>
   <p class="lede">LiqWard's web app is a static page plus two small same-origin Vercel proxy endpoints (<span class="mono">/api/horizon</span> and <span class="mono">/api/friendbot</span>) that forward public testnet reads: no database, no passwords, no API keys, no cookies. So some classic checklist items are done inside this page, some belong to the hosting/deploy layer, and some simply do not apply without a fuller backend. Every row below says which — nothing is marked done that is not.</p>
   </div>
 
@@ -2246,13 +2258,13 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
 
   <div class="grid g2" style="margin-top:16px;align-items:start">
     <div class="card">
-      <div class="spread"><h3 style="margin:0">In-page integration tests</h3><span class="pill live">RUNS HERE</span></div>
+      <div class="spread"><h2 style="margin:0">In-page integration tests</h2><span class="pill live">RUNS HERE</span></div>
       <p class="mut small" style="margin-top:8px">Assertions against this page's own logic: rescue maths (HF 1.197, exact repay 34.00), address validation, HTML escaping, cache expiry, debounce, pagination, percentile maths and the job-queue concurrency cap. Contract unit tests live with the contract code, not in this page: the v3 proof contract (closed) (<span class="addr">CDUNDKOJLWKJRLXHYIO6SUEFHFRILSXMZLBMTQDEF54HGC2HRSYUQV2W</span>, 26 Dec 2026) passed the original <strong>22/22 Cargo tests</strong>; a separate expanded run executed <a href="https://github.com/DarkFlamerDev/liqward/actions/runs/51973833530" target="_blank" rel="noopener noreferrer">27 functional/security tests plus one known-limitation diagnostic</a>. <a href="https://github.com/DarkFlamerDev/liqward/actions/runs/51967546563" target="_blank" rel="noopener noreferrer">Independent byte-for-byte rebuild of the pinned v3 proof source</a> matches that deployed WASM (49,415 bytes); the owner-exit surplus fix was proven on-chain on two fresh positions with surplus above debt; current source with the AGY contract fixes (44/44 Cargo tests) was deployed on testnet 27 Dec 2026 as WASM 49,915 bytes, SHA-256 4665d514…d1e, and the current judge fixture CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX runs this WASM (previous fixtures CAPONT3F…/CCFV6D3S… are superseded history). This is not an external security audit.</p>
       <button class="btn primary" id="eng-test-btn" style="margin-top:14px">Run tests</button>
       <div role="status" aria-live="polite" id="eng-count"></div><div id="eng-test-out" style="margin-top:14px"><div class="empty">Not run yet in this tab. Tap “Run tests” — results appear here, pass or fail, with counts.</div></div>
     </div>
     <div class="card">
-      <div class="spread"><h3 style="margin:0">Structured log + traces</h3><span class="pill live">IN-TAB ONLY</span></div>
+      <div class="spread"><h2 style="margin:0">Structured log + traces</h2><span class="pill live">IN-TAB ONLY</span></div>
       <p class="mut small" style="margin-top:8px">Ledger polls and requests through the Horizon/Friendbot helper are logged as structured JSON with a trace id — the client-side equivalent of structured logging and tracing. There is no tracing backend to export OpenTelemetry to yet, and the log itself stays in your tab unless you download it.</p>
       <div class="row" style="margin-top:12px">
         <button class="btn ghost small" id="eng-log-copy">Copy log JSON</button>
@@ -2264,7 +2276,7 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
   </div>
 
   <div class="card" style="margin-top:16px">
-    <h3>The 32-point checklist, mapped to this project</h3>
+    <h2>The 32-point checklist, mapped to this project</h2>
     <p class="mut small" style="margin-top:6px"><span class="pill live">DONE IN PAGE</span> means it runs in this tab and you can test it. <span class="pill pend">DEPLOY LEVEL</span> means it belongs to hosting/GitHub/Vercel, not page code. <span class="pill sim">N/A</span> means the thing it protects does not exist here yet — adding it now would be theatre.</p>
     <table class="eng-table" style="margin-top:14px">
       <tr><th>#</th><th>Item</th><th>Status</th><th>What actually happens here</th></tr>
@@ -2308,7 +2320,7 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
 <section class="page" data-page="honesty">
   <div class="page-intro card">
     <div class="kicker">Honesty &amp; Lab · one place · as of 30 Dec 2026</div>
-    <h2>Real, mocked, not built — and the tools to check</h2>
+    <h1 class="route-title">Real, mocked, not built — and the tools to check</h1>
     <p class="lede">Everything a reviewer needs to separate proof from presentation, in one place: the real / mocked / not-built / limitations table, an evidence matrix with a named reason and source per row, named rules with PASS / WARN / FAIL, diagnostic codes explained, the dated census and rival comparison, live source-health probes, and small lab tools. A failed lookup is <strong>UNKNOWN</strong> — missing is never a pass.</p>
     <div class="row" style="margin-top:14px">
       <span class="pill live">SEP-40 ORACLE · REAL USE · NO SEP BADGE CLAIMED</span>
@@ -2332,7 +2344,7 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
 
   <div class="card" style="margin-top:16px" id="lw-real-table">
     <div class="kicker" style="margin-bottom:6px">One table · real / mocked / not built / limitations</div>
-    <h3 style="margin:0">Every feature, its state, as-of date and source</h3>
+    <h2 style="margin:0">Every feature, its state, as-of date and source</h2>
     <table style="margin-top:12px">
       <tr><th scope="col">Feature</th><th scope="col">State</th><th scope="col">As of</th><th scope="col">Source / limit</th><th scope="col">Trace</th></tr>
       <tr><td>Guardian contract rescue (contract-owned Blend position, reserve repay, post-repay HF verify)</td><td><span class="pill live">LIVE · ON-CHAIN</span></td><td>26–27 Dec 2026</td><td>Ledgers 6452102, 6457295, 6468745; judge fixture CD6QHC…ZKQX open at ledger 6472797, real rescue saved for first caller</td><td><details class="lw-trace"><summary>Trace</summary><div>Line-map: Guardian contract rescue (contract-owned Blend position, reserve repay, post-repay HF verify) → LIVE · ON-CHAIN → 26–27 Dec 2026 → Ledgers 6452102, 6457295, 6468745; judge fixture CD6QHC…ZKQX open at ledger 6472797, real rescue saved for first caller<br>Code / verify: index.html Honesty table; claims.json carries the same claims machine-readable</div></details></td></tr>
@@ -2356,7 +2368,7 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
 
   <div class="card" style="margin-top:16px" id="lw-evidence">
     <div class="kicker" style="margin-bottom:6px">Evidence matrix · named reason + source per row</div>
-    <h3 style="margin:0">Claim → verdict → reason → field / raw record → time</h3>
+    <h2 style="margin:0">Claim → verdict → reason → field / raw record → time</h2>
     <table style="margin-top:12px">
       <tr><th scope="col">Claim</th><th scope="col">Verdict</th><th scope="col">Named reason</th><th scope="col">Field / raw record</th><th scope="col">As of</th><th scope="col">Trace</th></tr>
       <tr><td>Stranger rescue restored HF 1.1969 → 1.3501</td><td><span class="pill live">PASS</span></td><td>Transfer effects reconcile: 3.4033881 to pool + 0.0340338 bounty = 3.4374219</td><td>Horizon tx 31c4166a…35ad effects, ledger 6452102</td><td>26 Dec 2026</td><td><details class="lw-trace"><summary>Trace</summary><div>Line-map: Stranger rescue restored HF 1.1969 → 1.3501 → PASS → Transfer effects reconcile: 3.4033881 to pool + 0.0340338 bounty = 3.4374219 → Horizon tx 31c4166a…35ad effects, ledger 6452102 → 26 Dec 2026<br>Code / verify: Horizon / proof/ records named in the row; re-verify with node proof.mjs</div></details></td></tr>
@@ -2374,7 +2386,7 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
 
   <div class="card" style="margin-top:16px" id="lw-numbers">
     <div class="kicker" style="margin-bottom:6px">Number registry · every headline number, labelled</div>
-    <h3 style="margin:0">No naked numbers: label + as-of + source for each big figure</h3>
+    <h2 style="margin:0">No naked numbers: label + as-of + source for each big figure</h2>
     <p class="mut small" style="margin-top:8px">Every headline number used anywhere on this site is listed here with its state label, as-of date and source. Numbers inside the named-rules and diagnostic tables are config thresholds or error codes and are labelled in those tables. Any other number on the site is either your own input, a live-at-visit read with its timestamp beside it, or simulated maths labelled SIMULATED where it appears. If a number is not in this registry and carries no label where it stands, treat it as UNKNOWN and check claims.json.</p>
     <table style="margin-top:12px">
       <tr><th scope="col">Number</th><th scope="col">What it is</th><th scope="col">Label</th><th scope="col">As of</th><th scope="col">Source</th></tr>
@@ -2398,14 +2410,14 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
       <tr class="lw-num-row"><td class="mono">Friendbot 10,000 test XLM</td><td>Instant wallet funding amount (XLM only, no USDC)</td><td><span class="pill live lw-num-label">LIVE AT VISIT · TESTNET</span></td><td>At your click</td><td>friendbot.stellar.org via Test Lab</td></tr>
       <tr class="lw-num-row"><td class="mono">SpendLog ~1,040 bytes at full scale</td><td>Storage margin estimate</td><td><span class="pill pend lw-num-label">DOCUMENTED · NOT PROVEN AT MAX SCALE</span></td><td>29 Dec 2026</td><td>Contract storage notes; see Limitations</td></tr>
       <tr class="lw-num-row"><td class="mono">DoraHacks Build 57198</td><td>Stellar Hacks: Full Orbit submission</td><td><span class="pill live lw-num-label">RECORD</span></td><td>28 Dec 2026</td><td>Submitted 28 Dec 2026; team Gaurav, Akash</td></tr>
-      <tr class="lw-num-row"><td class="mono">Build 2026-12-31.1250-ist</td><td>This deployed website build</td><td><span class="pill live lw-num-label">LIVE AT VISIT</span></td><td>30 Dec 2026</td><td>Footer build stamp + claims.json build field (same stamp)</td></tr>
+      <tr class="lw-num-row"><td class="mono">Build 2026-12-31.1400-ist</td><td>This deployed website build</td><td><span class="pill live lw-num-label">LIVE AT VISIT</span></td><td>30 Dec 2026</td><td>Footer build stamp + claims.json build field (same stamp)</td></tr>
       <tr class="lw-num-row"><td class="mono">Live HF / reserve / ledger / balances</td><td>Any number read from Horizon or Soroban RPC in your tab</td><td><span class="pill live lw-num-label">LIVE AT VISIT</span></td><td>Timestamp shown beside it</td><td>Horizon testnet / Soroban RPC; a failed read is UNKNOWN</td></tr>
     </table>
   </div>
 
   <div class="card" style="margin-top:16px" id="lw-trace-index">
     <div class="kicker" style="margin-bottom:6px">Verdict trace · line-map behind every verdict</div>
-    <h3 style="margin:0">Every verdict can be traced: input → rule → threshold → source field → as-of</h3>
+    <h2 style="margin:0">Every verdict can be traced: input → rule → threshold → source field → as-of</h2>
     <p class="mut small" style="margin-top:8px">Open any <strong>Trace</strong> under a verdict on this page. The same line-map applies site-wide:</p>
     <table style="margin-top:12px">
       <tr><th scope="col">Verdict</th><th scope="col">Input</th><th scope="col">Rule / threshold</th><th scope="col">Source field / raw record</th><th scope="col">As of</th></tr>
@@ -2421,7 +2433,7 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
 
   <div class="card" style="margin-top:16px" id="lw-rules">
     <div class="kicker" style="margin-bottom:6px">Named rules · verdict engine</div>
-    <h3 style="margin:0">Each rule, its threshold, and PASS / WARN / FAIL</h3>
+    <h2 style="margin:0">Each rule, its threshold, and PASS / WARN / FAIL</h2>
     <p class="mut small" style="margin-top:8px">The contract is the verdict engine on-chain; this table names every rule it enforces, plus the honest WARNs where a stronger rule does not exist yet. The evaluator covers six checks only. It cannot verify actual post-repay HF, pause state, cooldown or rolling spend.</p>
     <table style="margin-top:12px">
       <tr><th scope="col">Rule</th><th scope="col">Threshold</th><th scope="col">Verdict</th><th scope="col">Why</th><th scope="col">Trace</th></tr>
@@ -2451,7 +2463,7 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
 
   <div class="card" style="margin-top:16px" id="lw-diagnostics">
     <div class="kicker" style="margin-bottom:6px">Diagnostic codes · explained</div>
-    <h3 style="margin:0">Contract error codes 1–17, in plain words</h3>
+    <h2 style="margin:0">Contract error codes 1–17, in plain words</h2>
     <p class="mut small" style="margin-top:8px">Source: <span class="mono">contracts/liqward-keeper-v2/src/lib.rs</span> Error enum. One known-limitation diagnostic test also documents that a wrongly configured reserve index can mask debt — a configuration risk, not a safety guarantee.</p>
     <table style="margin-top:12px">
       <tr><th scope="col">Code</th><th scope="col">Name</th><th scope="col">Meaning / what to do</th></tr>
@@ -2477,7 +2489,7 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
 
   <div class="card" style="margin-top:16px" id="lw-cancannot">
     <div class="kicker" style="margin-bottom:6px">Can / cannot · with the code file</div>
-    <h3 style="margin:0">Exactly where each ability lives — and where it stops</h3>
+    <h2 style="margin:0">Exactly where each ability lives — and where it stops</h2>
     <table style="margin-top:12px">
       <tr><th scope="col">Can</th><th scope="col">Code</th><th scope="col">Cannot</th><th scope="col">Why / evidence</th></tr>
       <tr><td>Compute HF on-chain from Blend position + oracle</td><td class="mono">contracts/liqward-keeper-v2/src/lib.rs hf_info / rescue</td><td>Guard an external borrower's wallet position</td><td>Blend requires the position owner's authorization</td></tr>
@@ -2492,7 +2504,7 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
 
   <div class="card" style="margin-top:16px" id="lw-census">
     <div class="kicker" style="margin-bottom:6px">Census + comparison · number + source + date</div>
-    <h3 style="margin:0">How crowded this space is — with the limit stated first</h3>
+    <h2 style="margin:0">How crowded this space is — with the limit stated first</h2>
     <p class="mut small" style="margin-top:8px"><strong>Limit first:</strong> the census below is a team GitHub screen at README level dated 28 Dec 2026 — not an official hackathon list, not a source-code audit, and official category counts are UNKNOWN. Rival figures were checked 26–27 Dec 2026; unverified cells stay UNKNOWN, never read as absent.</p>
     <table style="margin-top:12px">
       <tr><th scope="col">Number</th><th scope="col">What it counts</th><th scope="col">Source</th><th scope="col">Date</th></tr>
@@ -2510,11 +2522,11 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
 
   <div class="card" style="margin-top:16px" id="lw-health">
     <div class="kicker" style="margin-bottom:6px">Source health + uptime history · live probes, recorded in your browser</div>
-    <h3 style="margin:0">Core source probes</h3><p class="small">Checks Testnet Horizon and RPC, Mainnet Horizon, claims.json and llms.txt. Excludes Friendbot funding, wallet SDKs and video playback.</p>
+    <h2 style="margin:0">Core source probes</h2><p class="small">Checks Testnet Horizon and RPC, Mainnet Horizon, claims.json and llms.txt. Excludes Friendbot funding, wallet SDKs and video playback.</p>
     <p class="mut small" style="margin-top:8px"><strong>Uptime honesty:</strong> there is no server-side uptime monitor, so uptime before your first probe here is <strong>UNKNOWN</strong> and is never invented. What exists now: this live probe set, run in your tab, each row PASS / FAIL / UNKNOWN with latency, probed URL and as-of time — and <strong>every run is recorded in your browser</strong> (localStorage, this device only) as the uptime history below, with a success rate computed only from your recorded probes. A failed probe is unavailable evidence, never a pass.</p>
     <button class="btn primary" id="lw-health-btn" type="button" style="margin-top:10px">Run source-health probes</button>
     <div id="lw-health-out" style="margin-top:12px"><div class="empty">Not run yet in this tab.</div></div>
-    <h4 style="margin-top:20px">Uptime history (recorded in this browser)</h4>
+    <h3 style="margin-top:20px">Uptime history (recorded in this browser)</h3>
     <div id="lw-uptime-history" style="margin-top:10px"><div class="empty">Loading recorded probe history…</div></div>
     <div class="row" style="margin-top:10px"><button class="btn ghost small" id="lw-uptime-export" type="button">Download probe history (JSON)</button><button class="btn ghost small" id="lw-uptime-clear" type="button">Clear recorded history</button></div>
     <div class="note" style="margin-top:14px"><strong>SEP probe chain:</strong> (1) SEP-40 oracle price + timestamp read live on Home with the 1,800s freshness guard; (2) issuer account lookup only. This check does not verify contract, pool or asset bindings; (3) issuer home_domain → stellar.toml attempt below — if the fetch fails or no domain is published, the result is UNKNOWN, not a pass. SEP-55 attestation: not built. SEP badge: none claimed.</div>
@@ -2524,7 +2536,7 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
 
   <div class="card" style="margin-top:16px" id="lw-threats">
     <div class="kicker" style="margin-bottom:6px">Threat rows</div>
-    <h3 style="margin:0">What could go wrong, and what actually stops it</h3>
+    <h2 style="margin:0">What could go wrong, and what actually stops it</h2>
     <table style="margin-top:12px">
       <tr><th scope="col">Threat</th><th scope="col">Defence in place</th><th scope="col">Residual risk</th></tr>
       <tr><td>Stale or manipulated oracle price triggers a bad rescue</td><td>1,800s freshness + future-stamp rejection, re-checked after repay; HF computed on-chain</td><td>Single oracle, no quorum (WARN); a fresh-but-wrong price is not detected</td></tr>
@@ -2540,30 +2552,30 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
 
   <div class="card" style="margin-top:16px" id="lw-lab">
     <div class="kicker" style="margin-bottom:6px">Lab tools · client-side · nothing is submitted</div>
-    <h3 style="margin:0">Small checks, honest verdicts</h3>
+    <h2 style="margin:0">Small checks, honest verdicts</h2>
 
-    <h4 style="margin-top:18px">Address-lookalike check (exact issuer compare)</h4>
+    <h3 style="margin-top:18px">Address-lookalike check (exact issuer compare)</h3>
     <p class="mut small" style="margin-top:6px">Paste any issuer address. It is compared character by character with the exact Blend USDC issuer <span class="addr">GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56</span> and the Circle test issuer. A near-match is a FAIL, never “close enough”.</p>
     <label class="f" for="lw-look-input">Issuer address to check</label>
     <input type="text" id="lw-look-input" placeholder="G..." autocomplete="off" spellcheck="false">
     <button class="btn primary" id="lw-look-btn" type="button" style="margin-top:10px">Compare exactly</button>
     <div id="lw-look-out" style="margin-top:10px"></div>
 
-    <h4 style="margin-top:22px">XDR decoder (basic, client-side)</h4>
+    <h3 style="margin-top:22px">XDR decoder (basic, client-side)</h3>
     <p class="mut small" style="margin-top:6px">Paste a base64 transaction envelope XDR. Decoding happens in your tab with the Stellar SDK; nothing is submitted. Limit: this summarises envelope type, source, fee, operations, memo and signature count — it is not a full XDR inspector and does not verify signatures.</p>
     <label class="f" for="lw-xdr-input">Base64 XDR</label>
     <textarea id="lw-xdr-input" rows="3" placeholder="AAAA..." autocomplete="off" spellcheck="false" style="width:100%"></textarea>
     <button class="btn primary" id="lw-xdr-btn" type="button" style="margin-top:10px">Decode XDR</button>
     <div id="lw-xdr-out" style="margin-top:10px"></div>
 
-    <h4 style="margin-top:22px">Signer check (quantum honesty)</h4>
+    <h3 style="margin-top:22px">Signer check (quantum honesty)</h3>
     <p class="mut small" style="margin-top:6px">Paste a G-address. LiqWard uses classic ed25519 Stellar accounts only — <strong>no quantum or post-quantum signer support is built or claimed</strong>. This check tells you exactly that, with the StrKey shape verified.</p>
     <label class="f" for="lw-signer-input">Account address</label>
     <input type="text" id="lw-signer-input" placeholder="G..." autocomplete="off" spellcheck="false">
     <button class="btn primary" id="lw-signer-btn" type="button" style="margin-top:10px">Check signer type</button>
     <div id="lw-signer-out" style="margin-top:10px"></div>
 
-    <h4 style="margin-top:22px">CAP-85 tag-risk checklist</h4>
+    <h3 style="margin-top:22px">CAP-85 tag-risk checklist</h3>
     <p class="mut small" style="margin-top:6px"><strong>Honest state: CAP-85 support is NOT BUILT and its applicability here is UNKNOWN.</strong> No CAP-85 claim is made. Until that changes, use this tag/memo hygiene checklist before any transfer outside this site:</p>
     <ul class="mut small" style="margin:8px 0 0 18px;line-height:1.8">
       <li>Confirm whether the destination requires a memo/tag at all — from the destination itself, not from a chat message.</li>
@@ -2573,7 +2585,7 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
     </ul>
     <div class="note warn" style="margin-top:10px">Verdict: <strong>WARN</strong> — checklist only, no CAP-85 implementation exists in this project.</div>
 
-    <h4 style="margin-top:22px">Bond / reserve-coverage checker</h4>
+    <h3 style="margin-top:22px">Bond / reserve-coverage checker</h3>
     <p class="small">PASS ≥33% · WARN ≥15% and below 33% · FAIL below 15%. The upper band approximates the demo reserve of one third of debt. Below 15%, less than half that buffer remains. These are illustrative bands. PASS does not guarantee a rescue.</p>
     <p class="mut small" style="margin-top:6px"><strong>Honest state: there is no bond product.</strong> What exists is a prefunded reserve. This checker measures reserve coverage of the debt (simulated maths, labelled) so the backing claim can be judged numerically.</p>
     <label class="f" for="lw-bond-reserve">Reserve (USDC)</label><input type="number" id="lw-bond-reserve" value="10" step="0.0000001" max="100000000" min="0">
@@ -2581,13 +2593,13 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
     <button class="btn primary" id="lw-bond-btn" type="button" style="margin-top:12px">Check coverage</button>
     <div id="lw-bond-out" style="margin-top:10px"></div>
 
-    <h4 style="margin-top:22px">A/B — one input, two contexts</h4>
+    <h3 style="margin-top:22px">A/B — one input, two contexts</h3>
     <p class="mut small" style="margin-top:6px">Same position, two policy contexts: A = normal target 1.35, B = emergency target 1.45. Simulated maths on the recorded 100 XLM / 30 USDC shape; the contract decides on-chain.</p>
     <label class="f" for="lw-ab-hf">Current health factor</label><input type="number" id="lw-ab-hf" value="1.197" step="0.001" min="0.01">
     <button class="btn primary" id="lw-ab-btn" type="button" style="margin-top:12px">Compare A vs B</button>
     <div id="lw-ab-out" style="margin-top:10px"></div>
 
-    <h4 style="margin-top:22px">Mainnet read-only lookup</h4>
+    <h3 style="margin-top:22px">Mainnet read-only lookup</h3>
     <p class="mut small" style="margin-top:6px">Reads only, straight from Horizon mainnet. This never signs, never submits and needs no key. Switch the header selector to Mainnet READ-ONLY to see every write action blocked.</p>
     <label class="f" for="lw-main-addr">Mainnet account address (G...)</label>
     <input type="text" id="lw-main-addr" placeholder="G..." autocomplete="off" spellcheck="false">
@@ -2600,8 +2612,8 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
 
 <section class="page" data-page="limitations">
   <div class="page-intro card">
-    <div class="kicker">Limitations · own page · as of 30 Dec 2026 · build 2026-12-31.1250-ist</div>
-    <h2>Limitations, plainly — everything LiqWard cannot do</h2>
+    <div class="kicker">Limitations · own page · as of 30 Dec 2026 · build 2026-12-31.1400-ist</div>
+    <h1 class="route-title">Limitations, plainly — everything LiqWard cannot do</h1>
     <p class="lede">This page is the complete limitations list in one place: each limit, why it exists, what would change it, its state label and as-of date. The same list is machine-readable in <a href="/LIMITATIONS.md" style="font-weight:800">LIMITATIONS.md</a> and summarised on <a href="#/honesty" style="font-weight:800">Honesty &amp; Lab</a>. Nothing here is hidden in a footnote: if a limit matters to your decision, it is on this page. A failed lookup anywhere on this site is UNKNOWN — missing is never a pass.</p>
     <div class="row" style="margin-top:14px">
       <span class="pill pend">TESTNET ONLY</span>
@@ -2612,7 +2624,7 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
   </div>
   <div class="card" style="margin-top:16px" id="lw-limitations">
     <div class="kicker" style="margin-bottom:6px">Complete list · limit → why → what would change it</div>
-    <h3 style="margin:0">17 limitations, each labelled and dated</h3>
+    <h2 style="margin:0">17 limitations, each labelled and dated</h2>
     <table style="margin-top:12px">
       <tr><th scope="col">Area</th><th scope="col">Limitation</th><th scope="col">Why</th><th scope="col">What would change it</th><th scope="col">State</th><th scope="col">As of</th></tr>
       <tr class="lw-lim-row"><td>Network</td><td>Testnet only. No mainnet deployment exists; website mainnet mode is read-only with writes blocked in code.</td><td>Mainnet money needs audit, multisig and a hosted keeper first.</td><td>Mainnet deploy after external audit</td><td><span class="pill pend lw-num-label">NOT BUILT</span></td><td>30 Dec 2026</td></tr>
@@ -2658,7 +2670,7 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
         <a href="https://stellar.expert/explorer/testnet/contract/CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX" target="_blank" rel="noopener">Judge contract (current)</a><a href="https://github.com/DarkFlamerDev/liqward" target="_blank" rel="noopener">GitHub</a><a href="#/testlab">Test Lab</a><a href="#/proof">Proof</a><a href="#/checklist">Checklist</a><a href="#/docs">Docs</a>
       </div>
     </div>
-    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 2026-12-31.1250-ist</span> · <span class="pill live">CARGO TEST 44/44</span> <span class="mono">WASM SHA-256 4665d514…cd5d1e</span> · <span class="mono" id="footer-commit">Source DarkFlamerDev/liqward (main; build stamp identifies this deployed version)</span> · <a href="/claims.json">claims.json</a> · <a href="/llms.txt">llms.txt</a> · <a href="#/honesty">Honesty &amp; Lab</a> · <a href="#/limitations">Limitations</a> · <a href="/LIMITATIONS.md">LIMITATIONS.md</a> · <a href="https://github.com/DarkFlamerDev/liqward/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a></p>
+    <p style="margin-top:10px">Testnet prototype. Test XLM has no real value. Nothing on this page is financial advice. <span class="mono" id="build-stamp">Build 2026-12-31.1400-ist</span> · <span class="pill live">CARGO TEST 44/44</span> <span class="mono">WASM SHA-256 4665d514…cd5d1e</span> · <span class="mono" id="footer-commit">Source DarkFlamerDev/liqward (main; build stamp identifies this deployed version)</span> · <a href="/claims.json">claims.json</a> · <a href="/llms.txt">llms.txt</a> · <a href="#/honesty">Honesty &amp; Lab</a> · <a href="#/limitations">Limitations</a> · <a href="/LIMITATIONS.md">LIMITATIONS.md</a> · <a href="https://github.com/DarkFlamerDev/liqward/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence</a></p>
   </div>
 </footer>
 <div class="update-bar" id="update-bar" role="status" hidden>
@@ -3220,6 +3232,9 @@ function restoreVisit(){
 }
 function route(){
   const locationBeforeRoute=location.hash;
+  const walletDialog=$("#wallet-choices");
+  const leavingWallet=walletDialog && walletDialog.open;
+  if(leavingWallet)walletDialog.close();
   // Capture before hiding a tall page clamps scrollY to the next page.
   if(visitKey!==null)visitOffsets.set(visitKey,window.scrollY);
   var raw=(location.hash||"").replace(/^#\/?/,"").split("?")[0].split("/")[0].toLowerCase();
@@ -3255,7 +3270,8 @@ function route(){
     var stranded=ae&&ae!==document.body&&
       ((ae.closest&&ae.closest(".page")&&!ae.closest(".page").classList.contains("on"))||
        (ae.closest&&ae.closest("header.site")));
-    if(stranded){var h=$(".page.on h1,.page.on h2");if(h){h.setAttribute("tabindex","-1");h.focus({preventScroll:true});}}
+    if(leavingWallet){$("#wallet-header-btn").focus({preventScroll:true});}
+    else if(stranded){var h=$(".page.on h1,.page.on h2");if(h){h.setAttribute("tabindex","-1");h.focus({preventScroll:true});}}
   }
   routeBooted=true;
   if(page.id==="testlab"&&window.__lwNet!=="mainnet")toast("Test Lab open · Stellar Testnet");
@@ -3283,11 +3299,14 @@ window.addEventListener("hashchange",route);
     var heading=card&&card.querySelector("h2,h3,h4");
     if(!heading&&section)heading=section.querySelector("h1,h2,h3");
     var title=heading?heading.textContent.trim().replace(/\s+/g," "):"";
+    const subject=el.querySelector("strong,b,caption");
+    if(subject&&subject.textContent.trim())title+=" — "+subject.textContent.trim();
     var kind=el.tagName==="TABLE"?"table":el.classList.contains("logbox")?"log":"details";
     return (title?title+" — ":"")+"Scrollable "+kind;
   }
   function refreshScroll(){
     pending=false;
+    const counts=new Map();
     app.querySelectorAll(selector).forEach(function(el){
       if(!el.closest(".page.on")||!el.getClientRects().length){clearScroll(el);return;}
       var style=getComputedStyle(el),canScroll=/^(auto|scroll|overlay)$/;
@@ -3301,8 +3320,10 @@ window.addEventListener("hashchange",route);
       if(el.tagName!=="TABLE"&&!el.hasAttribute("role")){
         el.setAttribute("role","region");el.setAttribute("data-liqward-scroll-role","");
       }
-      if(!el.hasAttribute("aria-label")&&!el.hasAttribute("aria-labelledby")){
-        el.setAttribute("aria-label",nameScroll(el));el.setAttribute("data-liqward-scroll-label","");
+      if((!el.hasAttribute("aria-label")||el.hasAttribute("data-liqward-scroll-label"))&&!el.hasAttribute("aria-labelledby")){
+        const name=nameScroll(el),n=(counts.get(name)||0)+1;
+        counts.set(name,n);
+        el.setAttribute("aria-label",n===1?name:name+" "+n);el.setAttribute("data-liqward-scroll-label","");
       }
     });
   }
@@ -3362,7 +3383,7 @@ function renderChecks(){
   $("#check-list").innerHTML=CHECKS.map(function(c){
     var locked=verifiedOnly(c.id),done=!!checkState[c.id];var auto=checkState[c.id]==='auto';
     return '<div class="check'+(done?" done":"")+'"><button class="box" data-check="'+c.id+'" aria-label="'+(auto?"Verified automatically: ":locked?"Requires live check: ":"Toggle step: ")+c.title+'" aria-pressed="'+done+'"'+(locked?' disabled title="Requires a live check"':auto?' aria-disabled="true" title="Verified automatically — locked"':"")+'>✓</button>'
-      +'<div style="flex:1;min-width:200px"><h3 style="margin-bottom:4px">'+c.title+(auto?' <span class="pill live">AUTO-VERIFIED</span>':done?' <span class="pill sim">MANUALLY TICKED</span>':"")+'</h3><p class="mut small">'+c.desc+'</p></div>'
+      +'<div style="flex:1;min-width:200px"><h2 style="margin-bottom:4px">'+c.title+(auto?' <span class="pill live">AUTO-VERIFIED</span>':done?' <span class="pill sim">MANUALLY TICKED</span>':"")+'</h2><p class="mut small">'+c.desc+'</p></div>'
       +'<a class="btn ghost small" data-step-link="'+c.id+'" href="'+c.href+'"'+(c.href.indexOf("http")===0?' target="_blank" rel="noopener"':"")+'>'+c.cta+'</a></div>';
   }).join("");
   var n=CHECKS.filter(function(c){return checkState[c.id]}).length;
@@ -7165,7 +7186,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)poll
    tag and the footer stamp). An open tab periodically re-reads the live
    page's stamp; if a newer build is live it offers a reload, so no one
    keeps reviewing an old copy. Fails silently offline / in sandboxes. */
-var BUILD_ID="2026-12-31.1250-ist";
+var BUILD_ID="2026-12-31.1400-ist";
 var updateDismissed=false,updateShown=false,updateInFlight=false;
 function checkForUpdate(){
   if(document.hidden||updateDismissed||updateShown||updateInFlight)return;
@@ -7765,7 +7786,7 @@ function download(name,content,type){
   setTimeout(function(){URL.revokeObjectURL(url);a.remove();},500);
 }
 var REPORT={project:"LiqWard — Blend Liquidation Guardian on Stellar",team:["Gaurav","Akash"],
- asOf:"2026-12-30",build:"2026-12-31.1250-ist",
+ asOf:"2026-12-30",build:"2026-12-31.1400-ist",
  submission:"Submitted to Stellar Hacks: Full Orbit (DoraHacks Build 57198) on 2026-12-28",
  judgeContract:JUDGE,blendUsdcIssuer:BLEND_ISSUER,
  networkModes:{testnet:"default, full write path, instant wallet + Friendbot",mainnet:"READ-ONLY, writes blocked in code, no mainnet deployment"},
@@ -8166,11 +8187,22 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
  });
 
  function menus(){
+   const focused=document.activeElement;
+   const wasInside=panel.contains(focused);
+   const wide=matchMedia("(min-width:1101px)").matches;
    expand(false);
    if(matchMedia("(min-width:1101px)").matches)panel.replaceChildren(...extra);
    else{
      group.replaceChildren(...extra);
      panel.replaceChildren(...top.map(a=>a.cloneNode(true)),toggle,group);
+   }
+   if(wasInside && panel.classList.contains('open')){
+     const destination=focused.dataset.nav;
+     const target=destination && (panel.querySelector('[data-nav="'+destination+'"]')||main.querySelector('[data-nav="'+destination+'"]'));
+     if(target && group.contains(target))expand(true);
+     if(!target || !panel.contains(target))q('#menu-btn').click();
+     (target || (wide?more:q('#menu-btn'))).focus({preventScroll:true});
+     if(target && panel.contains(target))target.scrollIntoView({block:'nearest',behavior:'instant'});
    }
  }
  menus();matchMedia('(min-width:1101px)').addEventListener('change',menus);
@@ -8181,6 +8213,13 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
    if(!open)expand(false);
    else showMenuPosition();
  }).observe(panel,{attributes:true,attributeFilter:['class']});
+ q('.brand').addEventListener('click',event=>{
+   if(location.hash!=='#/home'||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+   event.preventDefault();
+   window.scrollTo({top:0,behavior:'instant'});
+   const title=page('home').querySelector('h1');
+   title.tabIndex=-1;title.focus({preventScroll:true});
+ });
  const home=page('home'),parts=[...home.children],live=q('#judge-live');
  q('.hero .badge:last-child').remove();
  parts[1].remove();parts[0].after(live);
@@ -8198,7 +8237,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
  [2,4,5,6,7,8,9,10].forEach((i,j)=>fold(parts[i],['Two-minute walkthrough','Recorded rescue receipt','When a rescue is refused','Technical notes','Contract history','How protection works','Project metrics','More resources'][j]));
  intro('judges','1. Lower the simulated price and run a rescue. Check that debt falls and health rises. 2. Verify the transaction records. 3. Review the limits. No wallet required.',link('dashboard','1 · Simulate')+link('proof','2 · Verify')+link('limitations','3 · Limits')+link('checklist','Optional checklist'));
 
- for(const x of [...page('judges').children].slice(1))fold(x,x.querySelector('h3')?.textContent||'Details');
+ for(const x of [...page('judges').children].slice(1))fold(x,x.querySelector('h2')?.textContent||'Details');
  intro('dashboard','Test a price drop without a wallet. These inputs are simulated and separate from the live position.');
  page('dashboard').append(fold(q('#guardian-live-card'),'Closed v3 contract · historical reference'));
  intro('proof','Check records against Horizon. A match includes recorded failures and does not imply that every transaction was a rescue.',jump('verify-results','View timeline'));
@@ -8207,7 +8246,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
  intro('position','The earlier wallet held 1,000 XLM against 300 USDC. The separate contract example opened with 100 XLM against 30 USDC. Looking up an address only reads balances and does not enroll a loan.',jump('judge-live','View live contract'));
  intro('keeper','No hosted keeper is running here. An eligible caller must submit a rescue. These settings only change a preview.');
  intro('honesty','Review what runs on Stellar, what is simulated and what remains unbuilt.',jump('lw-real-table','Status')+jump('lw-evidence','Evidence')+jump('lw-diagnostics','Errors')+jump('lw-health','Source health')+jump('lw-lab','Utilities'));
- for(const x of [...page('honesty').children].slice(1))if(!['lw-real-table','lw-rules'].includes(x.id))fold(x,x.querySelector('h3')?.textContent||x.id);
+ for(const x of [...page('honesty').children].slice(1))if(!['lw-real-table','lw-rules'].includes(x.id))fold(x,x.querySelector('h2')?.textContent||x.id);
  intro('engineering','Run local checks and inspect the evidence.');
  fold(page('engineering').lastElementChild,'Engineering checklist');
  intro('limitations','Testnet only. Contract ownership, reserve limits, oracle freshness and caller availability all affect whether a rescue can execute.');
@@ -8271,7 +8310,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
  timeline.after(back);
  const newer=document.createElement("section");
  newer.id="new-receipts";
- newer.innerHTML="<h4>Signed Testnet rescues · 27 Dec 2026</h4>";
+ newer.innerHTML="<h3>Signed Testnet rescues · 27 Dec 2026</h3>";
  const recent=[
    ["Stranger rescue","6468745","8d1840c36c827324c440d08ed897360bf44288291fe007f925f1b4cb26f01073"],
    ["V3 signed rescue","6472826","115ce525a7923e8a56b922a8b330a34e896958152f0273c158066c9569361888"]
@@ -8349,7 +8388,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
    button.onclick=()=>{
      card.style.scrollMarginTop=(q('header.site').offsetHeight+12)+'px';
      card.scrollIntoView({block:'start',behavior:'instant'});
-     const heading=card.querySelector('h3');heading.tabIndex=-1;heading.focus({preventScroll:true});
+     const heading=card.querySelector('h2');heading.tabIndex=-1;heading.focus({preventScroll:true});
    };
    shortcuts.append(button);
    const nav=document.createElement('nav');

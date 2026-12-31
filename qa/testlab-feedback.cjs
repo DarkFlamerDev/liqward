@@ -13,7 +13,7 @@ const {pathToFileURL} = require('node:url');
     await page.goto(pathToFileURL('index.html').href+'#/testlab');
     for(const width of [1280,360]){
       await page.setViewportSize({width,height:800});
-      const steps = await page.locator('.lab-flow h3').evaluateAll(nodes =>
+      const steps = await page.locator('.lab-flow h2').evaluateAll(nodes =>
         nodes.slice(0,6).map(n=>[n.textContent.trim()[0],n.getBoundingClientRect().top]));
       assert.equal(steps.map(s=>s[0]).join(''),'123456');
       assert.ok(steps.every((s,i)=>!i || s[1]>steps[i-1][1]));
