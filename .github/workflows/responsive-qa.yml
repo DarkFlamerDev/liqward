@@ -170,7 +170,7 @@ jobs:
         run: |
           rustup toolchain install 1.101.0 --profile minimal
           test "$(git hash-object original-v3/contracts/liqward-keeper-v2/src/lib.rs)" = 6b4afe66e115b6a7222f40c064f32193afa29995
-          test "$(git hash-object contracts/liqward-keeper-v2/src/lib.rs)" = 181eacb5936764ffdaa10722bdbb55f0718d4a1d
+          test "$(git hash-object contracts/liqward-keeper-v2/src/lib.rs)" = ba165e56ba930fdf7a71fab2acf95483fd4ee5b0
       - name: Locked V3 unit and diagnostic tests
         working-directory: contracts/liqward-keeper-v2
         run: cargo +1.101.0 test --locked

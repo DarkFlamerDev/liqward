@@ -501,7 +501,7 @@ impl LiqWardKeeper {
         //              * 10^usdc_decimals / usdc_price   (floor, safe side)
         let pool: Address = must(e, &DataKey::Pool);
         let usdc: Address = must(e, &DataKey::Usdc);
-        let usdc_res: Reserve = e.invoke_contract(&pool, &Symbol::new(e, "get_reserve"), (usdc.clone(),).into_val(&e));
+        let usdc_res: Reserve = e.invoke_contract(&pool, &Symbol::new(e, "get_reserve"), (usdc.clone(),).into_val(e));
         let debt_max = mul_div_floor(
             mul_div_floor(info.coll_base, HF_SCALE as i128, target as i128),
             usdc_res.config.l_factor as i128, 10_000_000);
