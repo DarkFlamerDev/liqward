@@ -74,13 +74,13 @@ header.site .brand{flex:none}
  #lp-bar button{justify-content:center;flex:1;max-width:260px}
  body{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
  body:has(dialog[open]) #lp-bar{visibility:hidden}
- header.site .head-in{padding:6px 22px 6px 4px;gap:5px}
+ header.site .head-in{padding:6px 10px 6px 6px;gap:5px}
  :root body header.site .head-in :is(#theme-btn,#lw-net-select,#wallet-header-btn){min-height:44px!important;height:auto!important}
  header.site .head-in #theme-btn{width:44px}
- header.site .head-actions{margin:0 0 0 auto;gap:4px;flex:1;min-width:0;max-width:258px}
+ header.site .head-actions{margin:0 0 0 auto;gap:4px;flex:1;min-width:0;max-width:224px}
  header.site .head-actions :is(#wallet-header-btn,#lw-net-select){font-size:12px;min-width:0;flex:1;margin:0;height:auto}
  header.site .head-actions #wallet-header-btn{padding:2px;white-space:normal;line-height:1.12}
- header.site .head-actions #lw-net-select{padding:0 15px 0 3px;max-width:92px}
+ header.site .head-actions #lw-net-select{padding:0 15px 0 3px;max-width:84px}
  header.site .brand small{display:none!important}
  header.site .brand{font-size:15px;gap:4px}
  header.site .brand svg{width:24px}
@@ -149,6 +149,16 @@ summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-r
  #lp-colors button{forced-color-adjust:none}
  #lp-colors button:focus-visible{outline-color:Highlight}
 }
+#lp .lp-password{position:relative;margin-top:5px}
+#lp .lp-password input{margin:0;padding-inline-end:50px}
+#lp .lp-password .lp-eye{
+ position:absolute;inset:0 0 0 auto;margin:auto;display:grid;place-items:center;
+ width:46px;min-width:44px;height:44px;min-height:44px!important;padding:0;
+ color:var(--ink)!important;background:transparent!important;box-shadow:none!important;
+ border:0;border-radius:10px;cursor:pointer
+}
+#lp .lp-password .lp-eye:focus-visible{outline:2px solid var(--focus);outline-offset:-3px}
+.lp-password input[type=password]+button .lp-slash{display:none}
 @media print{
  :root body :is(header.site,footer,#lp-bar,#lw-tour-bar,#update-bar,dialog,.toast,canvas,.veil){display:none!important}
  :root body,:root body #app,:root body #app *{

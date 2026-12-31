@@ -300,11 +300,19 @@ function passwordUI(){
   const id=field.id==='lp-pass'?'lp-reveal':field.id+'-reveal';
   const label=field.id==='lp-recovery'?'recovery code':field.id==='lp-current'?'current password':
     field.id==='lp-confirm'?'confirmation':$('lp-confirm')?'new password':'password';
-  field.parentElement.insertAdjacentHTML('afterend',btn(id,'Show '+label));
-  $(id).setAttribute('aria-controls',field.id);
+  const caption=field.parentElement,group=document.createElement('div');
+  caption.htmlFor=field.id;
+  caption.replaceWith(group);
+  group.append(caption);
+  const row=document.createElement('div');
+  row.className='lp-password';
+  group.append(row,$(field.id+'-error'));
+  row.append(field);
+  row.insertAdjacentHTML('beforeend','<button type="button" class="lp-eye" id="'+id+'" aria-controls="'+field.id+'" aria-label="Show '+label+'"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="lp-slash" d="M3 3L21 21"/></svg></button>');
   on(id,()=>{
    const show=field.type==='password';
-   field.type=show?'text':'password';text(id,(show?'Hide ':'Show ')+label);
+   field.type=show?'text':'password';
+   $(id).setAttribute('aria-label',(show?'Hide ':'Show ')+label);
   });
  }
  const confirmInput=$('lp-confirm');
