@@ -1,12 +1,15 @@
 /* LiqWard profile and mobile navigation */
 .logo .ring{animation:none!important}
 body:has(.lp-dialog[open]){overflow:hidden}
-body :is(button,.btn,nav a,summary,#lw-net-select):not(.box){
- min-height:48px!important;box-shadow:0 8px 20px rgba(15,23,42,.12);
+/* The rounded disclosure owns its shadow. Keep the label clear inside it. */
+body :is(button,.btn,nav a,summary,#lw-net-select):not(.box){min-height:48px!important}
+.hero-grid details{margin-block:14px}
+body :is(button,.btn,nav a,.hero-grid details,#lw-net-select):not(.box){
+ box-shadow:0 8px 20px rgba(15,23,42,.12);
 }
-body :is(button,.btn,nav a,summary,#lw-net-select):active{box-shadow:0 2px 5px rgba(15,23,42,.12)}
-:root[data-theme=dark] body :is(button,.btn,nav a,summary,#lw-net-select):not(:active){box-shadow:var(--dark-button-glow)}
-@media(prefers-color-scheme:dark){:root:not([data-theme]) body :is(button,.btn,nav a,summary,#lw-net-select):not(:active){box-shadow:var(--dark-button-glow)}}
+body :is(button,.btn,nav a,.hero-grid details,#lw-net-select):active{box-shadow:0 2px 5px rgba(15,23,42,.12)}
+:root[data-theme=dark] body :is(button,.btn,nav a,.hero-grid details,#lw-net-select):not(:active){box-shadow:var(--dark-button-glow)}
+@media(prefers-color-scheme:dark){:root:not([data-theme]) body :is(button,.btn,nav a,.hero-grid details,#lw-net-select):not(:active){box-shadow:var(--dark-button-glow)}}
 .lp-dialog{margin:auto;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:22px;padding:20px;width:min(540px,96vw);max-height:92dvh;overflow:auto;overscroll-behavior:contain}
 .lp-dialog::backdrop{background:rgba(1,7,21,.63)}
 .lp-dialog :is(button,a.btn){position:relative;overflow:hidden;min-width:48px}
@@ -98,7 +101,7 @@ header.site .brand{flex:none}
 }
 .lp-dialog input[aria-invalid=true]{border-color:var(--red-ink)}
 #lp{padding-top:0;scroll-padding-top:84px}
-#lp .lp-sticky{position:sticky;top:0;z-index:4;background:var(--panel2);padding:10px 0;flex-wrap:nowrap;border-bottom:1px solid var(--line)}
+#lp .lp-sticky{position:sticky;top:0;z-index:4;background:var(--bg);padding:10px 0;flex-wrap:nowrap}
 #lp-title{min-width:0;font-size:1.15rem}
 #lp-close{flex:none}
 #lp-drawer nav{grid-template-columns:repeat(auto-fit,minmax(min(135px,100%),1fr))}

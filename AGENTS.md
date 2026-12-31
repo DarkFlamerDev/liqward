@@ -31,4 +31,4 @@ curl -s https://liqward-rkwok777s-projects.vercel.app/claims.json
 - SEP-40 oracle use is real; no SEP certification badge is claimed.
 - A failed live lookup is unavailable evidence (UNKNOWN), never a pass. Missing is not passing.
 
-- Limitations stop: open #/limitations (or /LIMITATIONS.md) — complete labelled list. Number registry + verdict traces + browser-local uptime history are on #/honesty. Build 2026-12-31.2130-ist.
+- Limitations stop: open #/limitations (or /LIMITATIONS.md) — complete labelled list. Number registry + verdict traces + browser-local uptime history are on #/honesty. Build 2026-12-31.2137-ist.
