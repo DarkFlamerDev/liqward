@@ -53,6 +53,7 @@ const base=pathToFileURL(path.resolve(process.argv[2]||'index.html')).href;
  await ctx.close();
  }
  }
+ await require("./round3.cjs")(browser,base);
  }finally{await browser.close()}
  fs.writeFileSync(process.env.QA_OUTPUT||'responsive-results.json',JSON.stringify(results,null,2));
  console.log(JSON.stringify({total:results.length,pass:results.filter(r=>!r.issues.length).length,fail:results.filter(r=>r.issues.length).length}));

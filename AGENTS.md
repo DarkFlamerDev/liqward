@@ -7,7 +7,7 @@ Start with `/claims.json` — every claim there carries a state (ON-CHAIN / BUIL
 
 ## Five-stop walkthrough (no wallet needed, about two minutes)
 1. `#/home` — read the live judge position card. Judge contract `CD6QHCPSEUI2LKK7WWATN5COPEUDZUCIT4HRMZ4B2MLBEWQC6EYVZKQX` (opened ledger 6472797, 100 XLM collateral / 30 USDC debt / 10 USDC reserve). READY means the contract gates passed at that ledger for the simulation account; it is not a guarantee for every caller. The real rescue on this fixture is saved for the first caller — a read-only review does not need to spend it.
-2. `#/dashboard` — drag the XLM price slider (SIMULATED maths, labelled), then run the Attack Lab: real read-only `simulateTransaction` calls that must refuse healthy, stale-price and underfunded rescues with the actual chain error code.
+2. `#/dashboard` — drag the XLM price slider (SIMULATED maths, labelled), then run the Attack Lab: read-only `simulateTransaction` probes show actual chain responses. Healthy and stale-price refusals use unit tests with mocks.
 3. `#/proof` — press Verify-all: 58 listed transactions (failed first attempts included, reasons UNKNOWN) are re-checked against Horizon testnet in your tab. 58/58 is only true after that run.
 4. `#/honesty` — one-place real / mocked / not-built / limitations table, evidence matrix (named reason + source per row), named-rule PASS/WARN/FAIL table, diagnostic codes 1–17 explained, census and rival comparison with number + source + date, live source-health probes, and small lab tools (exact-issuer lookalike check, XDR decoder, signer/CAP-85/bond honest checks, A/B context compare, offline report download).
 5. `#/testlab` — optional wallet route: generate a testnet account in the browser, fund it with Friendbot (10,000 test XLM, XLM only), run the exact Blend USDC trustline check (issuer `GATALTGTWIOT6BUDBCZM3Q4OQ4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56`; Circle test USDC never counts), then the step-5 preflight simulation. Signing, if chosen, is wallet-extension only and allowlisted to `rescue(caller)` on the judge contract on testnet. This site has no secret-key entry field and never asks for one.
@@ -31,4 +31,4 @@ curl -s https://liqward-rkwok777s-projects.vercel.app/claims.json
 - SEP-40 oracle use is real; no SEP certification badge is claimed.
 - A failed live lookup is unavailable evidence (UNKNOWN), never a pass. Missing is not passing.
 
-- Limitations stop: open #/limitations (or /LIMITATIONS.md) — complete labelled list. Number registry + verdict traces + browser-local uptime history are on #/honesty. Build 2026-12-31.1100-ist.
+- Limitations stop: open #/limitations (or /LIMITATIONS.md) — complete labelled list. Number registry + verdict traces + browser-local uptime history are on #/honesty. Build 2026-12-31.1145-ist.
