@@ -59,6 +59,13 @@ assert.equal(reads,1);
  assert.equal(calls,1);
  assert.match(out.innerHTML,/network changed/);
  assert(!out.innerHTML.includes('Connected on Stellar Testnet'));
+ pass=testnet;
+ api.requestAccess=()=>Promise.reject(null);
+ connectFreighter(out,btn,1);await new Promise(resolve=>setImmediate(resolve));
+ assert.match(out.innerHTML,/Wallet request cancelled/);assert.equal(btn.disabled,false);
+ api.isConnected=()=>{throw Error('locked')};
+ connectFreighter(out,btn,1);await new Promise(resolve=>setImmediate(resolve));
+ assert.match(out.innerHTML,/locked/);assert.equal(btn.disabled,false);
  console.log('Wallet approval, asset identities, address autofill, independent lookup and stale balances passed');
 })().catch(e=>{console.error(e);process.exitCode=1});
 for(const key of ['balance','buying_liabilities','selling_liabilities','limit']){

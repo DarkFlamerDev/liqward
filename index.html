@@ -83,7 +83,7 @@ else if(s.indexOf("https://friendbot.stellar.org")===0){u="/api/friendbot"+s.sli
 html{scroll-behavior:smooth}
 body{font-family:"Manrope",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);
   font-size:15px;line-height:1.55;
-  -webkit-font-smoothing:antialiased;overflow-x:hidden;min-height:100dvh;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;min-height:100vh;min-height:100dvh;
   padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 a{color:inherit}
@@ -785,9 +785,9 @@ header.site nav.main{gap:6px}
 header.site #net-retry{min-height:36px!important}
 @media(max-height:520px){
  header.site:not(:has(.menu-panel.open)){position:relative}
- header.site:has(.menu-panel.open){max-height:95dvh;overflow-y:auto}
+ header.site:has(.menu-panel.open){max-height:95vh;max-height:95dvh;overflow-y:auto}
 }
-header.site .menu-panel.open{max-height:55dvh;overflow-y:auto;overscroll-behavior:contain}
+header.site .menu-panel.open{max-height:55vh;max-height:55dvh;overflow-y:auto;overscroll-behavior:contain}
 #lw-main-btn,#lw-main-ledger{display:flex;width:100%;justify-content:center}
 #app [data-page=judges] td>.btn{display:flex;width:fit-content;max-width:100%;white-space:normal;margin:6px 0}
 #app [data-page=judges] td>.btn+.btn{margin-top:10px}
@@ -806,15 +806,15 @@ header.site nav.main a{min-height:36px;font-size:12px!important;padding:5px 4px!
 #app [data-page=judges] td:has(>.btn),#app .timeline td:has(>[data-verify-tx]){vertical-align:top}
 #app [data-page=judges] td>.btn,#app .timeline td>.btn{margin:4px 3px;vertical-align:middle;min-height:36px}
 @media(min-width:621px){#app .timeline td:has(>[data-verify-tx]){min-width:222px}}
-#lw-tour-bar{max-height:44dvh;overflow:auto;overscroll-behavior:contain;background:var(--panel);padding:14px}
-body:has(#lw-tour-bar:not([hidden])){padding-bottom:46dvh}
+#lw-tour-bar{max-height:44vh;max-height:44dvh;overflow:auto;overscroll-behavior:contain;background:var(--panel);padding:14px}
+body:has(#lw-tour-bar:not([hidden])){padding-bottom:46vh;padding-bottom:46dvh}
 #lw-tour-bar .row{gap:10px}
 #lw-tour-close{min-height:38px}
 @media(max-height:520px){#lw-tour-bar{bottom:4px!important;padding:8px}#lw-tour-body{font-size:12px;line-height:1.35}}
 @media(prefers-reduced-motion:reduce){.logo .ring,.logo,.btn{animation:none!important;transition:none!important}}
 </style>
 <style>
-#wallet-choices{width:min(440px,94vw);max-height:90dvh;overflow:auto;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:22px}
+#wallet-choices{width:min(440px,94vw);max-height:90vh;max-height:90dvh;overflow:auto;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:22px}
 #wallet-choices::backdrop{background:#04142ac2}
 #wallet-choices>button{width:100%;margin:18px 0 6px}
 header.site .netbar{row-gap:6px}
@@ -893,8 +893,8 @@ header.site .netbar{row-gap:6px}
 #demo-pool .row{gap:10px;flex-wrap:wrap}
 #demo-pool .btn{flex:1 1 190px;min-height:44px}
 /* Keep navigation, dialogs and feedback within the visual viewport. */
-#wallet-choices{position:fixed;inset:0;margin:auto;max-height:calc(100dvh - 32px);max-width:calc(100vw - 32px);overscroll-behavior:contain}
-header.site .menu-panel.open{position:absolute;top:100%;inset-inline:0;background:var(--panel);box-shadow:var(--shadow);max-height:min(56dvh,var(--menu-room,56dvh));overflow:auto}
+#wallet-choices{position:fixed;inset:0;margin:auto;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);max-width:calc(100vw - 32px);overscroll-behavior:contain}
+header.site .menu-panel.open{position:absolute;top:100%;inset-inline:0;background:var(--panel);box-shadow:var(--shadow);max-height:min(56vh,var(--menu-room,56vh));max-height:min(56dvh,var(--menu-room,56dvh));overflow:auto}
 header.site #main-nav button[aria-controls],header.site #menu-more{background:var(--panel2);color:var(--button-label,var(--ink));border-color:var(--line)}
 header.site :is(#main-nav button,#menu-btn,#menu-more).current-group{background:var(--button-press);color:var(--mint-ink)}
 #menu-btn[aria-expanded=true] svg{display:none}
@@ -903,7 +903,7 @@ header.site :is(#menu-btn,#theme-btn){width:44px;height:44px}
 header.site :is(#wallet-header-btn,#lw-net-select,#net-retry){min-height:44px!important}
 header.site #net-text{white-space:normal;overflow-wrap:anywhere;min-width:0;line-height:1.45;flex:1 1 260px;max-height:none;display:block}
 header.site .netbar{align-items:center;flex-wrap:wrap}
-@media(max-height:540px){header.site:has(.menu-panel.open){position:relative;overflow:visible;max-height:none}header.site .menu-panel.open{position:static;max-height:55dvh}}
+@media(max-height:540px){header.site:has(.menu-panel.open){position:relative;overflow:visible;max-height:none}header.site .menu-panel.open{position:static;max-height:55vh;max-height:55dvh}}
 @media(max-width:470px){
  header.site .head-in{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;gap:5px 8px}
  header.site .brand span{display:inline}
@@ -983,7 +983,7 @@ header.site #lw-mode-pill{position:static;max-width:100%;white-space:normal;line
 #wallet-choices{padding-top:0;scroll-padding-top:74px}
 header.site .menu-panel.more-below{border-bottom:3px solid var(--mint-ink);box-shadow:inset 0 -15px 12px -14px var(--mint-ink)}
 body:has(#lw-tour-bar:not([hidden])) #toast{display:none}
-body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-margin-bottom:46dvh}
+body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-margin-bottom:46vh;scroll-margin-bottom:46dvh}
 #lw-tour-bar .spread{display:flex;gap:6px;align-items:center}
 #lw-tour-title{flex:1}
 @media(max-width:540px){
@@ -1001,8 +1001,8 @@ body:has(#lw-tour-bar:not([hidden])) .page :is(button,input,select,a){scroll-mar
 }
 @media(max-height:540px) and (min-width:670px){
  header.site .menu-panel.open,#menu-extra:not([hidden]){grid-template-columns:repeat(4,minmax(0,1fr))}
- header.site .menu-panel.open{max-height:65dvh;scroll-padding:8px}
- #lw-tour-bar{max-height:42dvh}
+ header.site .menu-panel.open{max-height:65vh;max-height:65dvh;scroll-padding:8px}
+ #lw-tour-bar{max-height:42vh;max-height:42dvh}
 }
 
 :root[data-theme="dark"]{color-scheme:dark}
@@ -3266,13 +3266,19 @@ function drawFrame(now){
 function loop(){
   rafId=null;
   if(!front.ctx||!back.ctx||document.hidden)return; /* paused; visibilitychange resumes */
-  drawFrame(performance.now());
+  // Bound decorative painting on high-refresh screens, keeping transitions smooth.
+  const now=performance.now();
+  if(fading||now-lastT>=1000/30-1)drawFrame(now);
   if(!RM&&rafId===null)rafId=requestAnimationFrame(loop);
 }
 document.addEventListener("visibilitychange",function(){
   if(!document.hidden&&!RM&&rafId===null)rafId=requestAnimationFrame(loop);
 });
-if(motionQuery.addEventListener)motionQuery.addEventListener("change",function(event){
+function watchMotion(query,fn){
+  if(query.addEventListener)query.addEventListener("change",fn);
+  else if(query.addListener)query.addListener(fn);
+}
+watchMotion(motionQuery,function(event){
   RM=event.matches;
   if(rafId!==null)cancelAnimationFrame(rafId);
   rafId=null;
@@ -5586,11 +5592,6 @@ function connectFreighter(out,btn,seq){
     if(!res||!res.error)return null;
     return typeof res.error==="string"?res.error:(res.error.message||"wallet error");
   }
-  function withTimeout(promise,ms,label){
-    return Promise.race([promise,new Promise(function(_,reject){
-      setTimeout(function(){reject(new Error(label+" timed out"));},ms);
-    })]);
-  }
   btn.disabled=true;
   out.innerHTML=loadingHtml("Detecting the Varial (formerly Freighter) extension…");
   /* Early-exit sentinel: detection already rendered its own final message
@@ -5599,7 +5600,7 @@ function connectFreighter(out,btn,seq){
      retries below, but an early exit must never be overwritten by that
      wrong-network message. */
   var EARLY_EXIT={earlyExit:true};
-  withTimeout(api.isConnected(),6000,"Wallet detection").then(function(conn){
+  srWithTimeout(Promise.resolve().then(()=>api.isConnected()),6000,"Wallet detection").then(function(conn){
     if(seq!==testSeq.wallet)return EARLY_EXIT;
     if(walletErr(conn)){
       /* Transient wallet error (locked/busy): show it and keep the button
@@ -5614,7 +5615,7 @@ function connectFreighter(out,btn,seq){
       return EARLY_EXIT;
     }
     out.innerHTML=loadingHtml("Extension found. Checking the wallet network before reading the address…");
-    return withTimeout(api.getNetwork(),8000,"Network check");
+    return srWithTimeout(api.getNetwork(),8000,"Network check");
   }).then(function(net){
     if(seq!==testSeq.wallet||net===EARLY_EXIT)return null;net=net||{};
     var TESTNET_PASSPHRASE="Test SDF Network ; September 2015";
@@ -5627,7 +5628,7 @@ function connectFreighter(out,btn,seq){
       return null;
     }
     out.innerHTML=loadingHtml("On testnet. Asking the wallet for read-only address access — approve in the extension…");
-    return withTimeout(api.requestAccess(),60000,"Wallet approval").then(async function(res){
+    return srWithTimeout(api.requestAccess(),60000,"Wallet approval").then(async function(res){
       if(!walletErr(res)&&validAddr(res?.address)){
         await verifyApprovedWallet(api,res.address,passphrase);
       }
@@ -5653,7 +5654,7 @@ function connectFreighter(out,btn,seq){
   }).catch(function(e){
     if(seq!==testSeq.wallet)return;
     walletPending=false;btn.disabled=false;setHeaderWalletBtn("Connect Wallet",false);
-    out.innerHTML='<div class="note err"><strong>Wallet connection failed.</strong> '+esc(e.message||e)+'. Make sure the extension is unlocked and set to Testnet, then try again.</div>'+manual;
+    out.innerHTML='<div class="note err"><strong>Wallet connection failed.</strong> '+esc(e?.message||e||"Wallet request cancelled")+'. Make sure the extension is unlocked and set to Testnet, then try again.</div>'+manual;
   });
 }
 
@@ -7395,8 +7396,9 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
  function big(v){if(typeof v==="bigint")return v;if(typeof v==="string"&&/^-?\d+$/.test(v))return BigInt(v);if(typeof v==="number"&&Number.isSafeInteger(v))return BigInt(v);return null;}
  function fmt(v,p){var b=big(v);if(b===null)return "Unavailable";var neg=b<0n;if(neg)b=-b;var s=10n**BigInt(p),w=b/s,f=String(b%s).padStart(p,"0").replace(/0+$/,"");return (neg?"-":"")+w.toString()+(f?"."+f:"");}
  var readSeq=0;
- var lastAttempt=0;
+ var lastAttempt=0,expiryTimer=null;
  async function read(){
+  if(expiryTimer!==null){window.clearTimeout(expiryTimer);expiryTimer=null;}
   lastAttempt=Date.now();document.getElementById("last-snapshot").textContent="";
   var my=++readSeq;if(btn)btn.disabled=true;
   st.profileSnapshot=null;st.textContent="READING LIVE STATE…";st.className="pill sim";
@@ -7454,13 +7456,14 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
      &&cfg.trigger_hf<cfg.target_hf&&cfg.target_hf<=cfg.emergency_target_hf&&cfg.emergency_target_hf<=30000
      &&cfg.bounty_bps>=0&&cfg.bounty_bps<=500&&maxAge>=60&&maxAge<=3600
      &&big(cfg.cooldown_secs)>=60n&&big(cfg.cooldown_secs)<=604800n
-     &&big(cfg.max_repay)>0n&&big(cfg.daily_cap)>0n;
+     &&big(cfg.max_repay)>0n&&big(cfg.daily_cap)>0n
+     &&[cfg.reserve_floor,cfg.max_bounty].every(v=>big(v)!==null&&big(v)>=0n);
    var skew=Math.max(xTs,uTs)-close; /* oracle ts ahead of ledger close */
    var future=timeOk&&skew>0; /* any future-stamped oracle price: always NOT READY, simulation cannot override */
    var clockLabel=wallAge<0?"device clock behind by "+(-wallAge)+"s":"closed "+wallAge+"s ago";
    var ageAtClose=close-Math.min(xTs,uTs),age=nowSec-Math.min(xTs,uTs);
    var oracleLabel=!timeOk?"timestamp unverified":future?"future-stamped":wallAge<0?ageAtClose+"s at ledger close":age+"s at check ("+ageAtClose+"s at ledger close)";
-   var fresh=!future&&xTs>0&&uTs>0&&maxAge>=0&&ageAtClose<=maxAge&&wallAge>=-5&&wallAge<=60;
+   var fresh=!future&&xTs>0&&uTs>0&&maxAge>=0&&ageAtClose<=maxAge&&age<maxAge&&wallAge>=-5&&wallAge<60;
    var hfB=big(hv.hf_scaled),hf=hfB===null?NaN:Number(hfB),debt=big(hv.debt_underlying);
    var trigB=big(cfg.trigger_hf),trigger=trigB===null?NaN:Number(trigB);
    var emergTrigB=big(cfg.emergency_trigger_hf),emergency=emergTrigB!==null&&hf<Number(emergTrigB);
@@ -7504,17 +7507,12 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
      if(liab&&typeof liab==="object"&&!Array.isArray(liab)&&debt!==null&&debt>=0n){
        var entries=liab instanceof Map?Array.from(liab.entries()):Object.entries(liab);
        var norm=entries.map(function(e){var b=big(e[1]);if(b===null)throw new Error("malformed liability");return [String(e[0]),b];});
-       var collOk=true;
-       if(debt>0n){
-         /* Missing collateral can never be READY: contract hf_info must report
-            positive collateral and the pool position must show a positive
-            index-0 (XLM) collateral entry, all typed values. */
-         collOk=collUnder!==null&&collUnder>0n&&!!collMap&&typeof collMap==="object"&&!Array.isArray(collMap);
-         if(collOk){
-           var centries=collMap instanceof Map?Array.from(collMap.entries()):Object.entries(collMap);
-           var cnorm=centries.map(function(e){var b=big(e[1]);if(b===null||b<0n)throw new Error("malformed collateral");return [String(e[0]),b];});
-           collOk=cnorm.length===1&&cnorm[0][0]==="0"&&cnorm[0][1]>0n;
-         }
+       // A debt-free snapshot must still agree with the pool's collateral map.
+       let collOk=false;
+       if(collUnder!==null&&collUnder>=0n&&collMap&&typeof collMap==="object"&&!Array.isArray(collMap)){
+         const entries=collMap instanceof Map?Array.from(collMap.entries()):Object.entries(collMap);
+         collOk=collUnder===0n?debt===0n&&entries.length===0:
+           entries.length===1&&String(entries[0][0])==="0"&&big(entries[0][1])>0n;
        }
        poolOk=collOk&&(debt===0n?norm.length===0
          :(norm.length===1&&norm[0][0]==="3"&&norm[0][1]>0n));
@@ -7541,7 +7539,7 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
      &&Number.isSafeInteger(latest.sequence)&&latest.sequence>0
      &&simLedgerMax-simLedgerMin<=2
      &&latest.sequence>=simLedgerMax&&latest.sequence-simLedgerMax<=2;
-   const debtFree=debt===0n&&poolOk&&ledgerBound&&collUnder!==null&&collUnder>=0n&&wallAge>=-5&&wallAge<=60;
+   const debtFree=debt===0n&&poolOk&&ledgerBound&&collUnder!==null&&collUnder>=0n&&wallAge>=-5&&wallAge<60;
    document.getElementById("judge-hf").textContent=debt===0n?(debtFree?"No debt":"UNKNOWN"):fmt(hf,4);
    document.getElementById("judge-pos").textContent=debt===0n&&!debtFree?"UNKNOWN":fmt(hv.collateral_underlying,7)+" XLM / "+fmt(hv.debt_underlying,7)+" USDC";
    document.getElementById("judge-reserve").textContent=fmt(rv,7)+" USDC";
@@ -7558,7 +7556,7 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
    else if(paused===true)reason="PAUSED — NOT READY";
    else if(future)reason="FUTURE-STAMPED ORACLE PRICE — NOT READY";
    else if(wallAge < -5)reason="DEVICE CLOCK BEHIND LEDGER — NOT READY";
-   else if(wallAge > 60)reason="LEDGER TOO OLD OR DEVICE CLOCK AHEAD — NOT READY";
+   else if(wallAge >= 60)reason="LEDGER TOO OLD OR DEVICE CLOCK AHEAD — NOT READY";
    else if(!fresh)reason="STALE PRICE — NOT READY";
    else if(hf>=trigger)reason="HEALTHY — NOT READY";
    else if(poolState==="missing")reason="POOL POSITION READ UNAVAILABLE — NOT READY";
@@ -7596,6 +7594,9 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
      +" · debt "+fmt(hv.debt_underlying,7)+" USDC · "
      +(ready?"read-only rescue simulation succeeded for the team simulation source account (the owner account, which holds the Blend USDC trustline). Your own wallet and trustline were NOT checked by this pill. READY means the contract gates pass right now for that account — an actual rescue by you still needs your funded source account, your Blend USDC trustline to receive the bounty, and inclusion while prices stay fresh, so READY is not a guarantee that every caller succeeds. Test Lab step 6 preflight checks your caller properly.":"do not call rescue and do not rely on the opened-at numbers; a gate above blocks rescue right now."+(poolState==="missing"?" The pool position read itself was unavailable — that is a missing read, not a proven inconsistency; retry refresh.":poolState==="inconsistent"?" The pool position does not match the supported XLM collateral and USDC debt — treat as inconsistent until a fresh read agrees.":""));
    lastOk=Date.now();
+   if(ready&&window.setTimeout){
+     expiryTimer=window.setTimeout(()=>{expiryTimer=null;if(my===readSeq)refreshIfOld();},Math.max(1,st.profileSnapshot.expires-Date.now()+1));
+   }
    document.getElementById('last-snapshot').textContent='Ledger '+latest.sequence+' · checked '+new Date().toISOString().slice(11,19).concat(" UTC");
    if(typeof netState!=="undefined"&&netState&&latest.sequence>(netState.seq||0)){netState.seq=latest.sequence;netState.closedAt=close*1000;netState.ok=true;netState.updatedAt=Date.now();if(typeof renderNet==="function")renderNet();}
   }catch(e){if(my!==readSeq)return;st.profileSnapshot=null;st.textContent="LIVE STATE UNVERIFIED";st.className="pill warn";["judge-hf","judge-pos","judge-reserve","read-trigger","judge-bounty"].forEach(function(id){var el=document.getElementById(id);if(el)el.textContent="—";});var lo1=document.getElementById("live-oracle");if(lo1)lo1.textContent="Live oracle read failed — no current price is claimed.";var jt2=document.getElementById("judge-title"),jb2=document.getElementById("judge-bounty");if(jt2)jt2.textContent="Rescue readiness unverified — do not call yet";if(jb2)jb2.textContent="—";note.textContent=String(e&&e.message).includes("timed out")?"Testnet RPC timed out. Refresh to try again.":"Live judge-contract read failed — opened-at numbers (HF 1.1969, reserve 10 USDC) are historical, not confirmed current. Retry refresh.";}
@@ -7604,16 +7605,22 @@ if(mqLight.addEventListener)mqLight.addEventListener("change",function(){if(RM)d
  if(btn)btn.addEventListener("click",read);
  if(!window.location||location.hash==="#/home")read();
  /* READY must never go stale: re-read every 60s while the tab is visible,
-    and expire the pill to UNVERIFIED if no successful read lands for 5 min. */
+    and retire readiness when the ledger or either price expires. */
  var lastOk=0;
  function visibleJudge(){return !document.hidden&&st.getClientRects().length>0;}
- function refreshIfOld(){if(visibleJudge()&&(!btn||!btn.disabled)&&Date.now()-lastOk>=60000&&Date.now()-lastAttempt>=10000)read();}
+ function refreshIfOld(){
+   if(st.textContent.startsWith("READY")&&Date.now()>=(st.profileSnapshot?.expires||0)){
+     st.textContent="STATE EXPIRED — REFRESH";st.className="pill sim";st.profileSnapshot=null;
+     document.getElementById("judge-title").textContent="Refresh before using this snapshot";
+     document.getElementById("judge-bounty").textContent="—";lastOk=0;
+     note.textContent="The previous snapshot has expired. Refresh for current readiness.";
+   }
+   if(visibleJudge()&&(!btn||!btn.disabled)&&Date.now()-lastOk>=60000&&Date.now()-lastAttempt>=10000)read();}
  setInterval(refreshIfOld,60000);
  if(document.addEventListener){
    document.addEventListener("visibilitychange",refreshIfOld);
    window.addEventListener("hashchange",refreshIfOld);
  }
- setInterval(function(){if(Date.now()-lastOk>300000&&st.textContent.indexOf("READY")===0){st.textContent="STATE EXPIRED — REFRESH";document.getElementById("judge-title").textContent="Refresh before using this snapshot";st.className="pill sim";refreshIfOld();}},30000);
  /* lastOk is set only by a completed read above — never by pill text,
     so a stale READY cannot renew itself. */
 })();
@@ -8405,10 +8412,11 @@ if(RM)drawFrame(performance.now());else rafId=requestAnimationFrame(loop);
    if(!home||!home.classList.contains("on")||document.hidden)return;
    palette();
    if(!pts.length||W!==cv.getBoundingClientRect().width||H!==cv.getBoundingClientRect().height)size();
+   let lastPaint=-Infinity;
    function loop(now){
      raf=null;
      if(document.hidden||!home.classList.contains("on"))return;
-     draw(now);
+     if(now-lastPaint>=1000/30-1){draw(now);lastPaint=now;}
      if(inView&&!RM)raf=requestAnimationFrame(loop);
    }
    loop(performance.now());
@@ -8423,7 +8431,9 @@ if(RM)drawFrame(performance.now());else rafId=requestAnimationFrame(loop);
  window.addEventListener("resize",redraw);
  window.addEventListener("hashchange",redraw);
  document.addEventListener("visibilitychange",redraw);
- if(motion.addEventListener)motion.addEventListener("change",function(e){RM=e.matches;redraw();});
+ const changed=e=>{RM=e.matches;redraw();};
+ if(motion.addEventListener)motion.addEventListener("change",changed);
+ else if(motion.addListener)motion.addListener(changed);
  var scheme=window.matchMedia("(prefers-color-scheme: dark)");
  if(scheme.addEventListener)scheme.addEventListener("change",redraw);
  var tb=document.getElementById("theme-btn");if(tb)tb.addEventListener("click",redraw);window.addEventListener("lw-theme",redraw);

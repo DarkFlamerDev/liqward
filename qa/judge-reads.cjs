@@ -2,6 +2,7 @@ const assert=require('node:assert/strict'),fs=require('fs');
 const src=fs.readFileSync('index.html','utf8');
 function cut(a,b){let i=src.indexOf(a),j=src.indexOf(b,i);assert(i>=0&&j>i);return src.slice(i,j)}
 async function judge(mode,lag=0){
+ let expiry;
  const now=Math.floor(Date.now()/1000),els={};
  const doc={getElementById:id=>els[id]??={addEventListener(k,f){this.fn=f}}};
  const hf={debt_underlying:300000000n,collateral_underlying:1000000000n,coll_base:378000000n,xlm_price:4200000n,usdc_price:10000000n,xlm_price_ts:mode==='future'?now+1:now,usdc_price_ts:now,liab_base:315789474n,hf_scaled:11969};
@@ -24,18 +25,23 @@ async function judge(mode,lag=0){
  }
  if(mode==='conflicting debt')hf.debt_underlying=0n;
  if(mode==='unbound debt'){hf.debt_underlying=0n;vals.get_positions.liabilities={}}
+ if(mode==='wrong closed collateral'){hf.debt_underlying=0n;hf.collateral_underlying=0n;vals.get_positions.liabilities={};}
+ if(mode==='missing floor')delete cfg.reserve_floor;
+ if(mode==='negative bounty')cfg.max_bounty=-1n;
+ if(mode==='expired at check'){hf.xlm_price_ts=now-1801;hf.usdc_price_ts=now-4;}
  if(mode==='paused')vals.is_paused=true;
  if(mode==='bad reserve')vals.rescue=false;
  if(mode==='negative spend')vals.rolling_spent_24h=-1n;
  if(mode==='missing collateral')delete hf.collateral_underlying;
  if(mode==='bad liability')vals.get_positions.liabilities[3]=true;
- const S={rpc:{Server:class{async getAccount(){if(mode==="timeout")return new Promise(()=>{});return {sequenceNumber:()=>1}} async getLatestLedger(){return {sequence:123,closeTime:now+lag}} async simulateTransaction(tx){return {latestLedger:['unbound debt','missing ledger'].includes(mode)?null:123,result:{retval:{switch:()=>({name:'scvI128'}),value:tx.pool&&tx.method==='get_reserve'?{config:tx.asset==='native'?{index:0,decimals:7,c_factor:9000000}:{index:3,decimals:7,l_factor:9500000}}:vals[tx.method]}}}}},Api:{isSimulationSuccess:()=>true}},Account:class{},TransactionBuilder:class{addOperation(x){this.x=x;return this} setTimeout(){return this} build(){return this.x}},Contract:class{constructor(id){this.pool=id.startsWith('CCEB')}call(method,asset){return {method,asset,pool:this.pool}}},Asset:{native:()=>({contractId:()=> 'native'})},Address:{fromString:v=>({toScVal:()=>v})},Networks:{TESTNET:'fixture'},scValToNative:v=>v.value};
- new Function('document','window','ensureSdk','srWithTimeout','setInterval','BLEND_USDC_SAC',cut('/* Judge-ready instance live read','/* Footer commit'))(doc,{StellarSdk:S,rescueRetvalOk:new Function('window',cut('window.rescueRetvalOk=', 'function simNeedStroops')+';return window.rescueRetvalOk')({})},async()=>true,(promise,ms,label)=>{
+ const S={rpc:{Server:class{async getAccount(){if(mode==="timeout")return new Promise(()=>{});return {sequenceNumber:()=>1}} async getLatestLedger(){return {sequence:123,closeTime:now+lag-(mode==="expired at check"?4:0)}} async simulateTransaction(tx){return {latestLedger:['unbound debt','missing ledger'].includes(mode)?null:123,result:{retval:{switch:()=>({name:'scvI128'}),value:tx.pool&&tx.method==='get_reserve'?{config:tx.asset==='native'?{index:0,decimals:7,c_factor:9000000}:{index:3,decimals:7,l_factor:9500000}}:vals[tx.method]}}}}},Api:{isSimulationSuccess:()=>true}},Account:class{},TransactionBuilder:class{addOperation(x){this.x=x;return this} setTimeout(){return this} build(){return this.x}},Contract:class{constructor(id){this.pool=id.startsWith('CCEB')}call(method,asset){return {method,asset,pool:this.pool}}},Asset:{native:()=>({contractId:()=> 'native'})},Address:{fromString:v=>({toScVal:()=>v})},Networks:{TESTNET:'fixture'},scValToNative:v=>v.value};
+ new Function('document','window','ensureSdk','srWithTimeout','setInterval','BLEND_USDC_SAC',cut('/* Judge-ready instance live read','/* Footer commit'))(doc,{setTimeout(fn,ms){expiry={fn,ms};return 1},clearTimeout(){},StellarSdk:S,rescueRetvalOk:new Function('window',cut('window.rescueRetvalOk=', 'function simNeedStroops')+';return window.rescueRetvalOk')({})},async()=>true,(promise,ms,label)=>{
    assert.equal(ms,12000);
    return withDeadline(promise,80,label);
  },()=>{},'fixture');
  await els['judge-refresh'].fn();
  const status=els['judge-status'].textContent;
+ if(mode==='expired at check')assert.match(status,/STALE PRICE/);
  const snapshot=els['judge-status'].profileSnapshot;
  if(['bad config','bad band','bad price type','wrong XLM price','wrong USDC price','negative price','future','missing timestamp','missing ledger','timeout'].includes(mode))
    assert.ok(!snapshot?.verified,mode+' must not present a verified profile health zone');
@@ -45,7 +51,16 @@ async function judge(mode,lag=0){
   assert.match(status,/POOL DEBT UNVERIFIED/);
  }
  if(mode==='paused'){assert.equal(snapshot.paused,true);assert.equal(snapshot.verified,true);assert.match(status,/PAUSED/)}
- if(mode==='normal'&&lag===0)assert.equal(snapshot.verified,true);
+ if(mode==='normal'&&lag===0){
+   assert.equal(snapshot.verified,true);assert.equal(expiry.ms,60001);
+   const before=Date.now;doc.hidden=true;
+   try{Date.now=()=>before()+60001;expiry.fn();
+     assert.match(els['judge-status'].textContent,/EXPIRED/);
+     assert.equal(els['judge-status'].profileSnapshot,null);
+   }finally{Date.now=before}
+ }
+ if(mode==='wrong closed collateral')assert.equal(snapshot.debtFree,false);
+ if(['negative bounty','missing floor','expired at check'].includes(mode))assert.equal(snapshot.verified,false);
  assert.equal(status.startsWith('READY'),mode==='normal'&&lag<=5,mode+' '+status);
  assert.equal(els['judge-refresh'].disabled,false);
  if(mode==='missing timestamp')assert.match(status,/TIMESTAMP UNVERIFIED/);
@@ -92,7 +107,7 @@ const withDeadline=new Function(cut('function srWithTimeout(', '/* Read-only sna
   Date.now=()=>1800000000000;
   await snapshots();
   for(const lag of [0,1,5,6])await judge('normal',lag);
-  for(const mode of ['conflicting debt','unbound debt','paused','missing timestamp','other collateral','wrong XLM price','wrong USDC price','negative price','bad price type','bad config','bad band','excess reserve','excess debit','bad health','collateral remains','closed','future','timeout','missing collateral','negative spend','bad reserve','bad liability','missing ledger'])await judge(mode);
+  for(const mode of ['negative bounty','missing floor','expired at check','wrong closed collateral','conflicting debt','unbound debt','paused','missing timestamp','other collateral','wrong XLM price','wrong USDC price','negative price','bad price type','bad config','bad band','excess reserve','excess debit','bad health','collateral remains','closed','future','timeout','missing collateral','negative spend','bad reserve','bad liability','missing ledger'])await judge(mode);
   const context=new Function('window','ensureSdk','srWithTimeout','OWNER',cut('async function rpcCtx(useProxy)', '/* ================= C.')+';return rpcCtx')(
    {StellarSdk:{rpc:{Server:class{getAccount(){return new Promise(()=>{})}}}}},async()=>true,
    (p,ms,label)=>{assert.equal(ms,12000);return withDeadline(p,80,label)},'fixture');
